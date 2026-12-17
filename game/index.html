@@ -1795,6 +1795,40 @@ body.aim .trStage,body.aim .trStage *{cursor:none!important}
 #trRows select{appearance:none;-webkit-appearance:none;width:100%;min-height:36px;padding:7px 34px 7px 12px;background:#12131a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2322f2ff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid rgba(255,255,255,.16);border-radius:6px;color:#fff;font:600 14px/1.2 "Chakra Petch",sans-serif;cursor:pointer}
 #trRows select:hover{border-color:rgba(34,242,255,.5)}#trRows select:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}#trRows select:disabled{opacity:.45;cursor:default}
 #trRows select option{background:#12131a;color:#fff}
+/* results: analytics column beside the score on desktop */
+.trResCard.ana{width:min(1080px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);column-gap:30px;align-items:start}
+.trResCard.ana>*{grid-column:1}
+.trResCard.ana>.trAna{grid-column:2;grid-row:1 / span 12;align-self:center}
+.trAna[hidden]{display:none}
+.trAna{display:grid;gap:10px;text-align:left}
+.anaC{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);display:grid;gap:8px}
+.anaC>small{font:700 calc(11px + var(--fz))/1 "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.anaNote{font-size:calc(13px + var(--fz));color:var(--mute);line-height:1.35}.anaNote b{color:#fff}
+.anaEmpty{margin:0;font-size:calc(13px + var(--fz));color:var(--mute)}
+.anaBars{display:flex;align-items:flex-end;gap:4px;height:56px}
+.anaBars i{flex:1;height:var(--h);min-height:2px;border-radius:3px 3px 1px 1px;background:linear-gradient(180deg,var(--cyan),color-mix(in srgb,var(--cyan) 35%,transparent))}
+.anaSpread{width:148px;height:148px;justify-self:center;overflow:visible}
+.anaSpread line{stroke:rgba(255,255,255,.12);stroke-width:1}
+.anaSpread .ring{fill:rgba(34,242,255,.06);stroke:rgba(34,242,255,.55);stroke-width:1.4}.anaSpread .ring.bull{fill:rgba(182,255,59,.08);stroke:rgba(182,255,59,.6)}
+.anaSpread circle.h{fill:#b6ff3b}.anaSpread circle.m{fill:#ff5d7a}
+.anaKey{display:flex;justify-content:center;gap:12px;align-items:center;font-size:calc(12px + var(--fz));color:var(--mute)}
+.anaKey i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:-6px}.anaKey i.h{background:#b6ff3b}.anaKey i.m{background:#ff5d7a}
+.anaSpark{width:100%;height:64px;overflow:visible}
+.anaSpark polyline{fill:none;stroke:var(--cyan);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.anaSpark circle{fill:#fff;stroke:var(--cyan);stroke-width:2}.anaSpark .pb{stroke:#ffc94a;stroke-width:1;stroke-dasharray:4 4;opacity:.7}
+.rpTrend{display:inline-block;vertical-align:middle;margin-left:10px}.rpTrend .anaSpark{width:96px;height:26px}.rpTrend .anaSpark circle{r:2.4}
+/* fixes: one highlighted pause item at a time; the HUD hides under the results card */
+.trPause nav:hover button:focus-visible:not(:hover){color:#fff;transform:none}
+.trPause nav:hover button:focus-visible:not(:hover)::before{opacity:0}
+.trPause nav button[data-pm="exit"]:focus-visible:not(:hover){color:rgba(255,255,255,.75)}
+.trStage:has(> .trRes:not([hidden])) .trHud{opacity:0;transition:opacity .2s}
+.trPop{transition:top .15s ease-out}
+@media (max-width:900px){.trResCard.ana{display:block}.trAna{margin-top:14px}}
+.anaEmpty b{color:#fff}
+.rpBest{display:flex;align-items:center;gap:4px;white-space:nowrap}.rpTrend{margin-left:auto;flex:none}
+.trResCard.ana{padding-top:clamp(14px,2.2vh,24px);padding-bottom:clamp(14px,2.2vh,24px)}
+.trResCard.ana .trResBig{font-size:clamp(40px,5vw,66px);margin:2px 0 6px}
+.trResCard.ana .rStats{margin:8px 0}.trResCard.ana .ovBtns{margin-top:10px}
 </style>
 </head>
 <body>
@@ -2073,6 +2107,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
           <p class="rrLine" id="ovR" hidden></p>
           <div class="ovX" id="ovX" hidden></div>
           <div class="rStats" id="rStats" hidden></div>
+          <div class="trAna" id="trAna" hidden></div>
           <div class="ovBtns"><button id="go" type="button">Start</button><button type="button" id="ovSet" class="alt">Settings</button><button type="button" id="ovPick" class="alt">All drills</button><a class="btn ghost" id="ovD" href="#duels" hidden>Back to duels</a></div>
           <p class="keyHint">Space to start · Esc pauses · R restarts · O settings · F full screen</p>
           <div id="modes" hidden></div>
@@ -2657,7 +2692,7 @@ function clearTargets(){R.tg.slice().forEach(kill)}
 const areaK=()=>({tight:.75,normal:1,wide:1.3})[GV('area')]||1,sz=()=>+GV('tgSize')||1;
 const dirPos=(yd,pd,dist)=>{const y=yd*D2R,p=pd*D2R;return new T.Vector3(-Math.sin(y)*Math.cos(p)*dist,EYE[1]+Math.sin(p)*dist,-Math.cos(y)*Math.cos(p)*dist)};
 function spawnGrid(){const C=5,RW=4,a=areaK(),used=R.tg.map(t=>t.cell),open=[];for(let i=0;i<C*RW;i++)if(!used.includes(i)&&i!==R.lastCell)open.push(i);
-  const c=open[Math.floor(rnd()*open.length)];spawn(new T.Vector3(((c%C)/(C-1)-.5)*7.2*a,2.1+((Math.floor(c/C))/(RW-1)-.5)*3.6*a,WZ),.42*sz(),{cell:c})}
+  const c=open[Math.floor(rnd()*open.length)];spawn(new T.Vector3(((c%C)/(C-1)-.5)*7.2*a,2.15+((Math.floor(c/C))/(RW-1)-.5)*2.9*a,WZ),.42*sz(),{cell:c})}
 function spawnMulti(){const a=areaK(),w=10*a,h=4.2*a;let p;for(let i=0;i<24;i++){p=new T.Vector3((rnd()-.5)*w,Math.max(.5,2.2+(rnd()-.5)*h),WZ);if(R.tg.every(t=>t.m.position.distanceTo(p)>1.15))break}spawn(p,.28*sz())}
 function spawnFlick(){const a=areaK(),c=R.fc++%2===0;const yd=c?(rnd()-.5)*3:(rnd()<.5?-1:1)*(8+rnd()*40)*a,pd=c?1+(rnd()-.5)*2:-6+rnd()*26*a;spawn(dirPos(yd,Math.max(-7,pd),12),.45*sz(),{yd,pd})}
 function spawnMicro(){const a=areaK(),pv=R.prev||{yd:0,pd:2},an=rnd()*Math.PI*2,d=2.5+rnd()*4.5;let yd=pv.yd+Math.cos(an)*d,pd=pv.pd+Math.sin(an)*d;
@@ -2670,7 +2705,7 @@ function trackStep(dt){const t=R.tg[0];if(!t)return;const k=R.trk,a=areaK(),sp=(
   const e=Math.min(1,dt*5);k.vx+=(k.tx-k.vx)*e;k.vy+=(k.ty-k.vy)*e;k.x+=k.vx*dt;k.y+=k.vy*dt;
   const lim=6*a;if(Math.abs(k.x)>lim){k.x=Math.sign(k.x)*lim;k.tx=-k.tx;k.vx=-k.vx}if(k.y<.9||k.y>3.7){k.y=Math.max(.9,Math.min(3.7,k.y));k.ty=-k.ty;k.vy=-k.vy}
   t.m.position.set(k.x,k.y,-11);aim();ray.setFromCamera({x:0,y:0},cam);const on=ray.intersectObject(t.m,false).length>0&&(!GV('trkHold')||R.fire||R.padFire);
-  if(on){R.onT+=dt;R.off=0;R.tick+=dt;const lit=A.tgLit&&t.shape!=='disc';if(lit&&!t.lit){t.lit=1;t.m.material.emissive.set('#ffffff').multiplyScalar(.55)}
+  if(on){R.onT+=dt;if(R.bk)R.bk[bkI()]+=dt;R.off=0;R.tick+=dt;const lit=A.tgLit&&t.shape!=='disc';if(lit&&!t.lit){t.lit=1;t.m.material.emissive.set('#ffffff').multiplyScalar(.55)}
     while(R.tick>=.25){R.tick-=.25;R.combo++;R.maxC=Math.max(R.maxC,R.combo);R.pts+=25+Math.min(R.combo,40)*.625;const gain=Math.max(1,Math.round((2+S.lv.value)*.5*mult()));R.earned+=gain;S.coins+=gain;$('coins').textContent=fmt(S.coins);
       if(R.combo%2===0&&A.hitOn)sfxAt(A.hitVol*.5,()=>(TSND[A.hitSnd]||TSND.beep)[1](A.pace?1+Math.min(R.combo,40)*.012:1));if(R.combo%8===0)popTxt('+'+Math.round(25*8+Math.min(R.combo,40)*5))}
     if(A.tracer){const from=new T.Vector3();muzzle.getWorldPosition(from);setTracer(from,t.m.position);tracer.material.opacity=.35}}
@@ -2686,19 +2721,50 @@ function step(dt){const m=R.mode;
   else{if(!R.tg.length)spawnTrack();trackStep(dt)}}
 const maxMult=()=>2+S.lv.combo*.5,mult=()=>Math.min(1+R.combo*.1,maxMult());
 const MF={grid:.7,multi:.7,flick:1.2,micro:1.2,reflex:1.4};
-function onHit(t,bull,point){const react=Math.max(0,R.t-t.born);R.hits++;R.combo++;R.maxC=Math.max(R.maxC,R.combo);R.rtSum+=react;R.rtN++;if(bull)R.bulls++;
+function onHit(t,bull,point){const react=Math.max(0,R.t-t.born);R.hits++;if(R.bk)R.bk[bkI()]++;R.combo++;R.maxC=Math.max(R.maxC,R.combo);R.rtSum+=react;R.rtN++;if(bull)R.bulls++;
   achInc('hits');if(bull)achInc('bulls');if(R.mode==='reflex')achInc('riders');ctAdd(R.mode==='grid'||R.mode==='multi'?'g_hits':'f_hits',1);if(bull)ctAdd('bulls',1);ctMax('streak',R.combo);
   const gain=Math.max(1,Math.round((2+S.lv.value)*mult()*(MF[R.mode]||1)*(bull?1.3:1)));R.earned+=gain;S.coins+=gain;$('coins').textContent=fmt(S.coins);
   const pts=100+(bull?50:0)+Math.min(R.combo,20)*5+(R.mode==='flick'||R.mode==='reflex'?Math.max(0,Math.round(150-react*200)):0);R.pts+=pts;
   sndHit(bull);burst(t,bull,point);hitMark(bull);popTxt('+'+pts,bull?'bull':'');streakUp();
   if(R.mode==='grid')R.lastCell=t.cell;kill(t);if(R.mode==='grid')spawnGrid();else if(R.mode==='multi')spawnMulti();else if(R.mode==='flick')spawnFlick();else if(R.mode==='micro')spawnMicro();else if(R.mode==='reflex')R.gap=.2+rnd()*.4}
 const MILE=[10,25,50,100];
+/* ---------- round analytics: where each shot landed against the nearest target, and pace across the round ---------- */
+const BK=12,bkI=()=>Math.max(0,Math.min(BK-1,Math.floor(R.t/R.dur*BK)));
+let AM=null,AV=null;
+function shotLog(h){if(!R.sh||R.sh.length>=400||!R.tg.length)return;if(!AM){AM=new T.Matrix4();AV=new T.Vector3()}cam.updateMatrixWorld();AM.copy(cam.matrixWorld).invert();let best=null,bd=1e9;
+  for(const t of R.tg){AV.copy(t.m.position).applyMatrix4(AM);if(AV.z>-.1)continue;const ax=Math.atan2(AV.x,-AV.z),ay=Math.atan2(AV.y,-AV.z),d=ax*ax+ay*ay;if(d<bd){bd=d;best={ax,ay,dist:AV.length(),t}}}
+  if(!best)return;const g=best.t.m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const ar=Math.atan2(g.boundingSphere.radius*best.t.m.scale.x,best.dist);if(!(ar>0))return;
+  const c=v=>Math.round(Math.max(-3.4,Math.min(3.4,v))*100)/100;R.sh.push([c(-best.ax/ar),c(-best.ay/ar),h?1:0])}
+function histOf(m){const H=S.st.hist;return H&&typeof H==='object'&&Array.isArray(H[m])?H[m].filter(v=>Number.isFinite(v)&&v>=0):[]}
+function histPush(m,pts){if(!S.st.hist||typeof S.st.hist!=='object'||Array.isArray(S.st.hist))S.st.hist={};S.st.hist[m]=histOf(m).concat(pts).slice(-12)}
+function sparkSVG(a,w,h,pb){if(a.length<2)return '';const mx=Math.max(...a,pb||0)||1,mn=Math.min(...a)*.85,sx=i=>(i/(a.length-1)*(w-8)+4).toFixed(1),sy=v=>(h-4-(v-mn)/(mx-mn||1)*(h-10)).toFixed(1);
+  const pts=a.map((v,i)=>sx(i)+','+sy(v)).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" class="anaSpark" aria-hidden="true">${pb?`<line x1="0" x2="${w}" y1="${sy(pb)}" y2="${sy(pb)}" class="pb"/>`:''}<polyline points="${pts}"/><circle cx="${sx(a.length-1)}" cy="${sy(a[a.length-1])}" r="3.2"/></svg>`}
+function anaRender(track,full,plain,pts){const el=$('trAna'),card=el.closest('.trResCard'),out=[];
+  /* pace: hits (or seconds on target) in each twelfth of the round */
+  const segs=Math.max(1,Math.min(BK,Math.ceil(R.t/R.dur*BK-.01))),bk=(R.bk||[]).slice(0,segs),cap=track?R.dur/BK:Math.max(1,...bk);
+  if(R.t>=3&&(track?R.onT>0:R.hits>0)){let note='';
+    if(segs>=6){const h=Math.floor(segs/2),avg=a=>a.reduce((s,v)=>s+v,0)/a.length,f=avg(bk.slice(0,h)),l=avg(bk.slice(segs-h,full?segs:segs-1>h?segs-1:segs));
+      note=f>0&&l<f*.82?'You slowed down towards the end.':f>0&&l>f*1.18?'You got faster as the round went on.':'Steady pace all round.'}
+    out.push(`<div class="anaC"><small>${track?'Time on target':'Hits'} across the round</small><div class="anaBars">${bk.map((v,i)=>`<i style="--h:${Math.max(3,Math.round(Math.min(1,v/cap)*100))}%" title="${track?Math.round(v/cap*100)+'% on target':v+' hits'}"></i>`).join('')}</div>${note?`<span class="anaNote">${note}</span>`:''}</div>`)}
+  /* spread: every shot against the target it was closest to; the ring is the target's edge */
+  const sh=R.sh||[];if(!track&&sh.length>=3){const k=36,cx=74,ms=sh.filter(s=>!s[2]),hs=sh.filter(s=>s[2]);let note='Not enough misses to show a pattern. Nice.';
+    if(ms.length>=3){const mx=ms.reduce((s,v)=>s+v[0],0)/ms.length,my=ms.reduce((s,v)=>s+v[1],0)/ms.length,v=my>.45?'high':my<-.45?'low':'',hz=mx>.45?'right':mx<-.45?'left':'';
+      note=v||hz?`Most misses land ${[v,hz].filter(Boolean).join(' and ')} of the target.`:'Misses are spread evenly, with no pull to one side.'}
+    else if(hs.length){const r=hs.reduce((s,v)=>s+Math.hypot(v[0],v[1]),0)/hs.length;note=`Hits land ${Math.round(r*100)}% of the way from centre to edge on average.`}
+    const cl=v=>Math.max(-1.9,Math.min(1.9,v)),dots=sh.map(s=>`<circle cx="${(cx+cl(s[0])*k).toFixed(1)}" cy="${(cx-cl(s[1])*k).toFixed(1)}" r="2.8" class="${s[2]?'h':'m'}"/>`).join('');
+    out.push(`<div class="anaC"><small>Shot spread</small><svg viewBox="0 0 148 148" class="anaSpread" aria-label="${hs.length} hits and ${ms.length} misses around the target"><line x1="${cx}" x2="${cx}" y1="6" y2="142"/><line y1="${cx}" y2="${cx}" x1="6" x2="142"/><circle cx="${cx}" cy="${cx}" r="${k}" class="ring"/><circle cx="${cx}" cy="${cx}" r="${(k*.38).toFixed(1)}" class="ring bull"/>${dots}</svg><span class="anaKey"><i class="h"></i>Hit <i class="m"></i>Miss</span><span class="anaNote">${note}</span></div>`)}
+  /* history: last full rounds of this drill */
+  const hist=histOf(R.mode),pb=S.st.ptsBy[R.mode]||0;
+  if(plain){const avg=hist.length?Math.round(hist.slice(-5).reduce((s,v)=>s+v,0)/Math.min(5,hist.length)):0;
+    out.push(`<div class="anaC"><small>Your ${esc(modeName(R.mode))} history</small>${hist.length>=2?sparkSVG(hist,220,64,pb)+`<span class="anaNote">Last ${Math.min(5,hist.length)} average <b>${fmt(avg)}</b> · Best <b>${fmt(pb)}</b></span>`:`<p class="anaEmpty">${hist.length?`First full round saved: <b>${fmt(hist[0])}</b>. Play another to see your trend.`:'Play a full round to start your history.'}${!full?' Rounds you leave early aren\'t saved.':''}</p>`}</div>`)}
+  el.innerHTML=out.join('');el.hidden=!out.length;card.classList.toggle('ana',!!out.length)}
 function streakUp(){if(MILE.includes(R.combo))popTxt(R.combo+' streak','big')}
 function breakStreak(){R.combo=0}
 function shoot(){if(!R.on||R.paused||R.cd>0||!ren)return;if(R.mode==='track'){R.fire=true;return}
   aim();sndShot();R.shots++;recoil=1;if(A.shake&&!reduce)kickV=.0045;xhKick();
   if(A.flash){flash.intensity=2.4;muzzle.visible=true;muzzle.material.rotation=Math.random()*6;muzzle.scale.setScalar((.26+Math.random()*.12)*((G.wp&&G.wp.fl)||1))}
-  ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(R.tg.map(t=>t.m),false)[0];const from=new T.Vector3();muzzle.getWorldPosition(from);let to;
+  ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(R.tg.map(t=>t.m),false)[0];shotLog(h);const from=new T.Vector3();muzzle.getWorldPosition(from);let to;
   if(h){const t=h.object.userData.t,bull=ray.ray.distanceToPoint(t.m.position)<t.m.scale.x*.38;to=h.point.clone();onHit(t,bull,h.point)}
   else{breakStreak();R.pts=Math.max(0,R.pts-25);const rh=ray.intersectObjects(G.room,false)[0];if(rh){hole(rh);to=rh.point.clone()}else to=ray.ray.at(60,new T.Vector3());sndMiss()}
   if(A.tracer){setTracer(from,to);tracer.material.opacity=.8}hud()}
@@ -2714,7 +2780,9 @@ function effects(dt){for(const b of bits){if(!b.visible)continue;const u=b.userD
   const now=performance.now();for(let i=decals.length-1;i>=0;i--){if(now-decals[i].userData.born>9000){scene.remove(decals[i]);decals.splice(i,1)}}
   for(const t of R.tg){if(t.grow<1){t.grow=Math.min(1,t.grow+dt*12);}const k=t.max?.3+.7*Math.max(0,t.life/t.max):1;t.m.scale.setScalar(t.r*(reduce?1:.4+.6*t.grow)*k);if(t.shape==='cube'&&!reduce)t.m.rotation.y+=dt*.8}}
 function hitMark(bull){if(!A.hitMark)return;const m=$('trHm');m.classList.remove('on','bull');void m.offsetWidth;m.classList.add('on');m.classList.toggle('bull',!!bull)}
-function popTxt(txt,cls){if(!A.pops)return;const box=$('trPops'),p=document.createElement('i');p.className='trPop '+(cls||'');p.textContent=txt;box.appendChild(p);while(box.children.length>5)box.firstChild.remove();setTimeout(()=>p.remove(),800)}
+/* newer pops push older ones up, so a hit and a streak never print on top of each other */
+function popTxt(txt,cls){if(!A.pops)return;const box=$('trPops'),p=document.createElement('i');p.className='trPop '+(cls||'');p.textContent=txt;
+  for(const o of box.children)o.style.top=((parseFloat(o.style.top)||0)-24)+'px';box.appendChild(p);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>p.remove(),800)}
 function xhKick(){if(!A.xh.dyn)return;const x=$('trXh');x.classList.remove('kick');void x.offsetWidth;x.classList.add('kick')}
 /* ---------- crosshair ---------- */
 function xhMarkup(o,big){
@@ -2738,10 +2806,10 @@ function hudLayout(){$('trHud').querySelectorAll('[data-h]').forEach(e=>e.hidden
 function cdShow(n){const c=$('trCd');if(n<=0){c.hidden=true;return}c.hidden=false;c.querySelector('b').textContent=n;c.classList.remove('beat');void c.offsetWidth;c.classList.add('beat');if(A.cdSnd)sfxAt(.7,()=>tone(660,.09,{vol:.25,type:'triangle'}))}
 function cdTick(dt){const a=Math.ceil(R.cd);R.cd-=dt;const b=Math.ceil(R.cd);if(b!==a){cdShow(b);if(b<=0&&A.cdSnd)sfxAt(.7,()=>tone(990,.16,{vol:.28,type:'triangle'}))}}
 /* o = {kind:'daily'|'duel', mode, seed, len} for a challenge round: seeded targets, default drill settings, scored, never ranked */
-function startRound(o){ensure3d();if(!ren)return;if(!$('rPick').hidden)pickShow(false);$('ovD').hidden=true;const ch=o&&o.kind&&modeOk(o.mode)?o:null;RNG=ch?seeded(String(ch.seed)):null;
+function startRound(o){ensure3d();if(!ren)return;if(!$('rPick').hidden)pickShow(false);$('ovD').hidden=true;$('trAna').hidden=true;$('trAna').closest('.trResCard').classList.remove('ana');const ch=o&&o.kind&&modeOk(o.mode)?o:null;RNG=ch?seeded(String(ch.seed)):null;
   $('ovR').hidden=true;$('ovX').hidden=true;$('lvUp').hidden=true;R.xpG=0;$('rStats').hidden=true;clearTargets();
   const mode=ch?ch.mode:modeOk(S.mode)?S.mode:'grid';
-  Object.assign(R,{on:true,paused:false,t:0,dur:ch?(ch.len||30):Math.min(120,(+A.len||60)+5*S.lv.time),hits:0,shots:0,combo:0,maxC:0,earned:0,pts:0,mode,onT:0,off:0,tick:0,rtSum:0,rtN:0,bulls:0,exp:0,
+  Object.assign(R,{on:true,paused:false,t:0,dur:ch?(ch.len||30):Math.min(120,(+A.len||60)+5*S.lv.time),hits:0,shots:0,combo:0,maxC:0,earned:0,pts:0,mode,onT:0,off:0,tick:0,rtSum:0,rtN:0,bulls:0,exp:0,sh:[],bk:new Array(BK).fill(0),
     fc:0,gap:.5,prev:null,lastCell:-1,fire:false,padFire:false,kind:ch?ch.kind:'',ch,custom:!ch&&isCustom(),cd:ch?3:Math.min(+A.cdLen||0,reduce?1:5)});
   wRunStart(R,'range',R.dur);buildFrame();cdShow(Math.ceil(R.cd));$('chHud').hidden=!ch;$('trCustom').hidden=!R.custom;$('hAl').textContent=mode==='track'?'On target':'Accuracy';
   lastHud='';yaw=0;pitch=0;adsHeld=false;$('ov').hidden=true;$('trPause').hidden=true;fig.dataset.mode=mode;SFX.start();enterFS();lock();hud()}
@@ -2751,11 +2819,12 @@ function endRound(quit,again){if(!R.on)return;if(!again)exitFS();$('trCd').hidde
   clearTargets();tracer.material.opacity=0;S.st.rounds++;S.st.earned+=R.earned;wRunEnd(R,R.earned);const track=R.mode==='track',nm=modeName(R.mode);
   const acc=track?(R.t?Math.round(R.onT/R.t*100):0):(R.shots?Math.round(R.hits/R.shots*100):0),full=R.t>=R.dur-.1&&!quit,plain=!R.kind&&!R.custom,pts=Math.round(R.pts);
   if(plain&&R.earned>(S.st.bestBy[R.mode]||0))S.st.bestBy[R.mode]=R.earned;if(plain&&R.earned>S.st.best)S.st.best=R.earned;
-  const pb=plain&&full&&pts>(S.st.ptsBy[R.mode]||0);if(pb)S.st.ptsBy[R.mode]=pts;
+  const pb=plain&&full&&pts>(S.st.ptsBy[R.mode]||0);if(pb)S.st.ptsBy[R.mode]=pts;if(plain&&full)histPush(R.mode,pts);
   const line=track?`${acc}% of the time on target, longest lock ${(R.maxC/4).toFixed(2)} s`:`${R.hits} hits from ${R.shots} shots, ${acc}% accuracy${R.exp?`, ${R.exp} got away`:''}`;
   if(R.earned)log(`${nm} round · ${line}`,R.earned);save();
   $('ovE').textContent=nm;$('ovT').textContent=pb?'New personal best!':quit?'Round ended early':'Round complete';$('ovS').hidden=false;$('ovS').innerHTML=`${fmt(pts)}<small>points</small>`;
   $('ovP').textContent=`${line}. You earned ${fmt(R.earned)} coins.${R.custom?' Custom drill settings: this round doesn\'t count for rank or records.':''}`;
+  try{anaRender(track,full,plain,pts)}catch(e){$('trAna').hidden=true}
   roundReport(full,acc,track);achRound(full,acc,track);roundXP(full,acc,track);
   const kind=R.kind,custom=R.custom;R.kind='';RNG=null;$('chHud').hidden=true;$('trCustom').hidden=true;
   if(kind){$('ovR').hidden=true;chEnd(kind,full,quit)}else showRR(rateRound(full&&!custom,acc,track));
@@ -3658,7 +3727,7 @@ function extNorm(){const o=v=>v&&typeof v==='object'&&!Array.isArray(v);if(!o(S.
 const MODE_TAG={grid:['Click','Speed'],flick:['Click','Flicks'],micro:['Click','Precision'],multi:['Click','Target switching'],track:['Hold','Smooth aim'],reflex:['Click','Reaction']};
 function renderPick(){$('trSensChip').textContent=sensSummary();$('rpGrid').innerHTML=Object.entries(MODES).map(([k,m])=>{const b=S.st.bestBy[k],p=S.st.ptsBy&&S.st.ptsBy[k],u=MODE_UI[k]||{c:'var(--cyan)'};
   return `<button type="button" class="rpCard" data-rp="${k}" style="--c:${u.c}" aria-label="Play ${m.name}. ${m.sum} Your best: ${p?fmt(p)+' points':'none yet'}."><span class="rpArt" aria-hidden="true">${MODE_ART[k]||''}</span>
-  <span class="rpBody"><span class="rpTags">${(MODE_TAG[k]||[]).map(x=>`<i>${x}</i>`).join('')}</span><strong>${m.name}</strong><span class="rpDesc">${m.sum}</span><span class="rpBest">Best <b>${p?fmt(p)+' pts':'–'}</b>${b?` · <b>+${fmt(b)}</b> coins`:''}</span></span>
+  <span class="rpBody"><span class="rpTags">${(MODE_TAG[k]||[]).map(x=>`<i>${x}</i>`).join('')}</span><strong>${m.name}</strong><span class="rpDesc">${m.sum}</span><span class="rpBest">Best <b>${p?fmt(p)+' pts':'–'}</b>${b?` · <b>+${fmt(b)}</b> coins`:''}${histOf(k).length>=2?`<span class="rpTrend" title="Your last ${histOf(k).length} full rounds">${sparkSVG(histOf(k),96,26,p)}</span>`:''}</span></span>
   <span class="rpGo">Play<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></button>`}).join('')}
 function pickShow(on){$('rPick').hidden=!on;$('range').classList.toggle('picking',on);if(on){renderPick();renderDuel()}else{resize();frameGo()}}
 function pickMode(k){if(!modeOk(k))return;S.mode=k;save();pickShow(false);ensure3d();buildFrame();
