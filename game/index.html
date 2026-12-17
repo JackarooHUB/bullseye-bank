@@ -1457,6 +1457,7 @@ nav.dock a.dkOn[data-st=off]{--on:#7c86a8;border-color:rgba(124,134,168,.55);bac
 .topbar .dkOn .onTop{height:auto;font-size:calc(16px + var(--fz))}}
 @media(max-width:620px){nav.dock a.dkOn{flex:1;min-width:0;margin-left:2px;padding:6px 2px 4px;border-radius:12px}.dkOn .onTop{gap:4px;font-size:calc(14px + var(--fz))}.onDot{width:8px;height:8px}}
 @media(prefers-reduced-motion:reduce){.onDot{animation:none}}
+.oaDot{flex:none;width:9px;height:9px;border-radius:50%;background:#39ff88;box-shadow:0 0 8px #39ff88}
 /* make room for the badge where the menu has its own row (820-1319px) and in the bottom bar on small tablets */
 @media(min-width:820px) and (max-width:1319px){.topbar nav.dock{gap:0}.topbar nav.dock a:not(.dkPlay):not(.dkOn){padding:0 clamp(7px,calc((100vw - 820px)/45 + 7px),15px)}.topbar nav.dock a.dkOn{margin-left:6px;padding:0 11px}}
 @media(min-width:820px) and (max-width:1059px){.topbar nav.dock a:not(.dkPlay):not(.dkOn) svg{display:none}}
@@ -3009,7 +3010,7 @@ setInterval(()=>{if(SES.r0==null)SES.r0=S.st.rounds;const r=num(S.set&&S.set.rem
 
 /* ================= settings and keyboard shortcuts ================= */
 var THEMES={neon:['Neon','#22f2ff','#ff2bd6','#b6ff3b'],sunset:['Sunset','#ffb347','#ff4f8b','#ffe66d'],toxic:['Toxic','#3bffb0','#a6ff00','#e8ff59'],ice:['Ice','#8fd8ff','#b49cff','#c8fff4'],royal:['Royal','#ffd35a','#b05cff','#ffe9a8']};
-function setDef(){S.set=Object.assign({theme:'neon',motion:'auto',big:true,confirm:true,remind:0,text:'n',ui:'full'},S.set&&typeof S.set==='object'?S.set:{});if(THEMES&&!THEMES[S.set.theme])S.set.theme='neon';return S.set}
+function setDef(){S.set=Object.assign({theme:'neon',motion:'auto',big:true,confirm:true,remind:0,text:'n',ui:'full',onl:true},S.set&&typeof S.set==='object'?S.set:{});if(THEMES&&!THEMES[S.set.theme])S.set.theme='neon';return S.set}
 function applySet(){const s=setDef(),t=THEMES[s.theme],r=document.documentElement;r.style.setProperty('--cyan',t[1]);r.style.setProperty('--mag',t[2]);r.style.setProperty('--lime',t[3]);COL.cyan=t[1];COL.mag=t[2];COL.lime=t[3];
   reduce=s.motion==='auto'?matchMedia('(prefers-reduced-motion: reduce)').matches:s.motion==='less';r.classList.toggle('lessMotion',s.motion==='less');r.classList.toggle('bigText',s.text==='l');
   try{drawWheel()}catch(e){}try{drawCrash()}catch(e){}if(!$('shop').hidden)drawBank()}
@@ -3022,6 +3023,7 @@ function setHTML(){const s=setDef(),seg=(k,o)=>`<div class="seg setSeg" role="gr
   <div class="setRow"><span>Interface sounds<small>Clicks, page swooshes and coin sounds</small></span>${seg('ui',[['full','All'],['clicks','No hover'],['off','Off']])}</div>
 <div class="setRow"><span>Big win banners</span>${seg('big',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Check big bets<small>Asks for a second click before you bet half your coins or more</small></span>${seg('confirm',[[true,'On'],[false,'Off']])}</div>
+  <div class="setRow"><span>Player online alerts<small>A note when another player comes online</small></span>${seg('onl',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Play-time reminder</span>${seg('remind',[[0,'Off'],[30,'Every 30 min'],[60,'Every hour']])}</div>
   ${deskRow()}<h3 class="setH">Keyboard shortcuts</h3><dl class="keys">${KEYS.map(([k,d])=>`<div><dt>${k.split(' ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</dt><dd>${d}</dd></div>`).join('')}</dl>`}
 function openSettings(){openModal(setHTML());$('mdBody').dataset.set='1'}
@@ -3724,6 +3726,21 @@ let ROOM=null,MYPEER='',LOBBY=[],PEND=null,duUnsub=[];
 const DU={state:''};const duRec=()=>`${fmt(S.du.w)} W · ${fmt(S.du.l)} L · ${fmt(S.du.d)} D`;
 const idOk=v=>typeof v==='string'&&/^[a-z0-9]{8,24}$/.test(v),newId=()=>(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,20);
 const pName=p=>cleanName(p&&p.presence&&p.presence.name);
+/* "<name> is online": a toast when another player connects. Players already here when you arrive aren't announced,
+   several tabs of one player count once, a quick reload isn't announced again, and the name waits (up to 4 s) for their page to send it. */
+const OA={known:new Map(),last:new Map(),t0:0,quiet:true};
+function onlineAlerts(){if(!OA.t0){OA.t0=Date.now();setTimeout(()=>{OA.quiet=false},4000)}const now=Date.now(),here=new Set();
+  for(const p of LOBBY){if(p.isMe||p.kind!=='viewer'||typeof p.by!=='string')continue;here.add(p.by);let k=OA.known.get(p.by);
+    if(!k){k={t:now,said:OA.quiet};OA.known.set(p.by,k);if(OA.quiet)OA.last.set(p.by,now)}
+    if(k.said)continue;
+    const named=!!(p.presence&&p.presence.name);
+    if(!named&&now-k.t<4000){if(!k.wait)k.wait=setTimeout(()=>{k.wait=0;onlineAlerts()},4100);continue}
+    k.said=true;clearTimeout(k.wait);
+    if(now-(OA.last.get(p.by)||0)<120000){OA.last.set(p.by,now);continue}OA.last.set(p.by,now);
+    if(!setDef().onl||R.on)continue;
+    const nm=pName(p);toast(`<span class="oaDot" aria-hidden="true"></span>${nm==='Operator'?'A new player is online':`<b>${esc(nm)}</b> is online`}`,'#39ff88');
+    try{tone(987.77,.09,{type:'sine',vol:.04});tone(1318.5,.14,{type:'sine',vol:.04,at:.08})}catch(e){}}
+  for(const u of [...OA.known.keys()])if(!here.has(u)){clearTimeout(OA.known.get(u).wait);OA.known.delete(u)}}
 function duCan(){return !!ROOM&&CANWRITE&&!R.on&&!DU.state}
 /* a mode name from another page must be one of ours (not 'constructor' and friends) */
 const modeOk=m=>typeof m==='string'&&Object.prototype.hasOwnProperty.call(MODES,m);
@@ -3749,7 +3766,7 @@ async function liveStart(){if(ROOM)return;try{ROOM=await claude.use('room')}catc
     if(PEND&&!LOBBY.some(p=>p.peer===PEND.from))duHideInvite();
     if(DU.state==='inviting'&&!LOBBY.some(p=>p.peer===DU.opp.peer)){duReset();toast('Your opponent left.','var(--lose)')}
     if(DU.state==='ready'&&DU.opp&&!LOBBY.some(p=>p.peer===DU.opp.peer))duLeft();
-    renderDuel()},()=>{ROOM=null;renderDuel()});
+    onlineAlerts();renderDuel()},()=>{ROOM=null;renderDuel()});
   try{if(typeof ROOM.onConnection==='function')ROOM.onConnection(()=>onUpd())}catch(e){}
   ROOM.on('duel',duMsg);duPresence();setInterval(duPresence,20000);renderDuel()}
 /* ---- the Duels page ---- */
