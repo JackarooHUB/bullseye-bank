@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bullseye bank</title>
-<meta name="claude:search" content="A browser game with a seeded daily challenge and its own daily leaderboard, 48 achievements with coin rewards, an aim trainer with six drills (Gridshot, Flick, Precision, Cluster, Tracking, Reflex) and full settings for sensitivity with game conversions, field of view, crosshair, targets, audio, graphics and key bindings, and pinnable badges, player profiles you open from the leaderboard, live 1v1 duels against other players online (same targets, live score) that can be played for fun or wagered with play coins (both stake the same amount, winner takes the pot, draws refund), daily contracts and a login bonus streak, a casino (coin flip, slots, crash, Plinko, Mines, roulette, blackjack, dice, Hi-Lo, keno and scratch cards) with a progressive jackpot, a lucky game of the day, per-game stats and big win banners, a settings panel (colour themes, motion, text size, keyboard shortcuts, play-time reminders), a bankroll chart, a shared leaderboard and skill ranks (Bronze to Neon Master), a home page (hero, player stats, quick-start mode cards, how it works) where you earn play coins in a first-person 3D aim trainer with flick, tracking and gridshot modes, then bet them in casino mini-games: coin flip, slots and a crash game. Upgrades make each shot worth more. A locker lets you customise your operator with avatars, titles, weapon types (sidearm, SMG, revolver, pulse rifle, shotgun, sniper, railgun) each with its own 3D model, shot sound and recoil, weapon skins, crosshairs, shot effects, target skins, arena colour themes and hit sounds unlocked with coins, plus a free crosshair editor with shareable codes, across common, rare, epic and legendary tiers. Neon cyber arena look: glowing magenta grid floor, cyan neon-tube targets, holo sign and scanlines; a casino marquee with chasing bulbs, a 3D flipping coin, a slot cabinet with a payline and a crash graph with history. Play money only; a synthwave FPS aim trainer combined with a casino or gambling simulator.">
+<meta name="claude:search" content="A browser game with a seeded daily challenge and its own daily leaderboard, 47 achievements with coin rewards, an aim trainer with six drills (Gridshot, Flick, Precision, Cluster, Tracking, Reflex) and full settings for sensitivity with game conversions, field of view, crosshair, targets, audio, graphics and key bindings, and pinnable badges, player profiles you open from the leaderboard, live 1v1 duels against other players online (same targets, live score) that can be played for fun or wagered with play coins (both stake the same amount, winner takes the pot, draws refund), daily contracts and a login bonus streak, a casino (coin flip, slots, crash, Plinko, Mines, roulette, blackjack, dice, Hi-Lo, keno and scratch cards) with a progressive jackpot, a lucky game of the day, per-game stats and big win banners, a settings panel (colour themes, motion, text size, keyboard shortcuts, play-time reminders), a bankroll chart, a shared leaderboard and skill ranks (Bronze to Neon Master), a home page (hero, player stats, quick-start mode cards, how it works) where you earn play coins in a first-person 3D aim trainer with flick, tracking and gridshot modes, then bet them in casino mini-games: coin flip, slots and a crash game. Upgrades make each shot worth more. A locker lets you customise your operator with avatars, titles, weapon types (sidearm, SMG, revolver, pulse rifle, shotgun, sniper, railgun) each with its own 3D model, shot sound and recoil, weapon skins, crosshairs, shot effects, target skins, arena colour themes and hit sounds unlocked with coins, plus a free crosshair editor with shareable codes, across common, rare, epic and legendary tiers. Neon cyber arena look: glowing magenta grid floor, cyan neon-tube targets, holo sign and scanlines; a casino marquee with chasing bulbs, a 3D flipping coin, a slot cabinet with a payline and a crash graph with history. Play money only; a synthwave FPS aim trainer combined with a casino or gambling simulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -2337,38 +2337,11 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
         <h3 class="secT tight">Loadout</h3>
         <div class="loadout">
           <div class="lo" role="button" tabindex="0" data-cat="wpn" title="Change weapon"><small>Weapon</small><div class="gunPrev" id="lkGun"></div><b id="lkGunN"></b></div>
-          <div class="lo" role="button" tabindex="0" data-cat="xh" title="Change crosshair"><small>Crosshair</small><div class="xhPrev" id="lkXh"></div><b id="lkXhN"></b></div>
-          <div class="lo" role="button" tabindex="0" data-cat="fx" title="Change shot fx"><small>Shot FX</small><div class="fxPrev" id="lkFx"></div><b id="lkFxN"></b></div>
-          <div class="lo" role="button" tabindex="0" data-cat="tg" title="Change target"><small>Target</small><div class="tgPrev" id="lkTg"></div><b id="lkTgN"></b></div>
-          <div class="lo" role="button" tabindex="0" data-cat="arena" title="Change arena"><small>Arena</small><div class="arSlot" id="lkAr"></div><b id="lkArN"></b></div>
-          <div class="lo" role="button" tabindex="0" data-cat="snd" title="Change hit sound"><small>Hit sound</small><div class="sndSlot" id="lkSnd"></div><b id="lkSndN"></b></div>
         </div>
-        <p class="note">Collected <b id="lkCount"></b>. Cosmetics are looks only: they never change how much a shot pays.</p>
+        <p class="note">Collected <b id="lkCount"></b>. Cosmetics are looks only. Crosshair, targets, sounds and the room are set in the aim trainer's settings.</p>
       </div>
       <div class="lockerShop">
         <div class="catTabs" id="catTabs" role="tablist" aria-label="Cosmetic type"></div>
-        <div class="card xcEd" id="xcEd" hidden>
-          <div class="xcTop">
-            <div class="xcStage"><div class="xcPv" id="xcPv"></div></div>
-            <div class="xcHead"><h3>Crosshair editor</h3><p>Free to use. Build your own crosshair, or pick a preset below.</p>
-              <label class="xcSw"><input type="checkbox" id="xcOn"> Use my custom crosshair</label>
-              <div class="xcPre" id="xcPre"><button type="button" class="alt" data-pre="minimal">Minimal</button><button type="button" class="alt" data-pre="pro">Pro</button><button type="button" class="alt" data-pre="sniper">Sniper</button><button type="button" class="alt" data-pre="halo">Halo</button></div></div>
-          </div>
-          <div class="xcGrid">
-            <label><span class="lb">Shape</span><select id="xcShape"><option value="cross">Cross</option><option value="t">T-shape</option><option value="circle">Circle</option><option value="dot">Dot only</option></select></label>
-            <label><span class="lb">Line colour</span><input type="color" id="xcC"></label>
-            <label><span class="lb">Dot colour</span><input type="color" id="xcD"></label>
-            <label><span>Length</span><input type="range" id="xcLen" min="2" max="16" step="1"><output></output></label>
-            <label><span>Gap</span><input type="range" id="xcGap" min="0" max="12" step="1"><output></output></label>
-            <label><span>Thickness</span><input type="range" id="xcTh" min="1" max="6" step=".5"><output></output></label>
-            <label><span>Dot size</span><input type="range" id="xcDot" min="1" max="5" step=".5"><output></output></label>
-            <label><span>Opacity</span><input type="range" id="xcOp" min="30" max="100" step="5"><output></output></label>
-            <div class="xcChecks"><label><input type="checkbox" id="xcCdot"> Centre dot</label><label><input type="checkbox" id="xcOl"> Black outline</label><label><input type="checkbox" id="xcGlow"> Neon glow</label></div>
-          </div>
-          <div class="xcShare"><small>Your crosshair code</small><code id="xcCode"></code>
-            <div class="xcRow"><button type="button" id="xcCopy">Copy code</button><input id="xcCodeIn" placeholder="Paste a friend's code" autocomplete="off" spellcheck="false" aria-label="Crosshair code to load"><button type="button" class="alt" id="xcLoad">Load</button><button type="button" class="alt" id="xcReset">Reset</button></div>
-            <p class="xcMsg" id="xcMsg" aria-live="polite"></p></div>
-        </div>
         <div class="lkHead" id="lkHead"></div>
         <div class="items" id="items"></div>
       </div>
@@ -2457,8 +2430,8 @@ const SFX={
     case 'sniper':hiss(.08,{vol:.6,freq:5000,q:.8,to:1500});tone(140,.4,{type:'triangle',vol:.55,to:30});hiss(.6,{vol:.15,freq:900,q:.3,at:.08,to:200});break;
     case 'rail':tone(1800,.22,{type:'sawtooth',vol:.1,to:120});tone(90,.25,{vol:.5,to:30});hiss(.15,{vol:.25,freq:6000,q:2});break;
     default:hiss(.13,{vol:.55,freq:2600,q:.6,to:500});tone(150,.16,{type:'triangle',vol:.5,to:45})}},
-  hit(){(HS[S.cos&&S.cos.eq.snd]||HS.chime).hit()},
-  bull(){(HS[S.cos&&S.cos.eq.snd]||HS.chime).bull()},
+  hit(){(HS.chime).hit()},
+  bull(){(HS.chime).bull()},
   miss(){tone(210,.12,{type:'square',vol:.05,to:140})},
   expire(){tone(520,.24,{vol:.08,to:240})},
   tick(){tone(1700+Math.random()*250,.07,{vol:.06,type:'square'})},
@@ -2539,8 +2512,7 @@ function sfxAt(vol,fn){if(!audio()||S.muted||!(vol>0))return;const g=AC.createGa
 const TSND={beep:['Beep',p=>tone(1250*p,.09,{vol:.35})],tick:['Tick',p=>{tone(3000*p,.03,{type:'square',vol:.12});hiss(.03,{vol:.25,freq:6000,q:1})}],
   pop:['Pop',p=>{tone(500*p,.08,{vol:.45,to:1300*p});hiss(.05,{vol:.12,freq:3000})}],bell:['Bell',p=>{tone(1568*p,.35,{type:'triangle',vol:.25});tone(2350*p,.25,{vol:.1,at:.01})}],
   thud:['Thud',p=>{tone(150*p,.14,{vol:.6,to:60});hiss(.06,{vol:.2,freq:500,type:'lowpass'})}],click:['Click',p=>{tone(2200*p,.04,{type:'square',vol:.12});tone(1500*p,.04,{type:'square',vol:.08,at:.02})}],
-  chirp:['Chirp',p=>tone(900*p,.12,{vol:.3,to:2200*p})],ding:['Ding',p=>{tone(2093*p,.4,{vol:.2});tone(4186*p,.2,{vol:.05})}],
-  locker:['My locker hit sound',(p,b)=>{const h=HS[S.cos.eq.snd]||HS.chime;b?h.bull():h.hit()}]};
+  chirp:['Chirp',p=>tone(900*p,.12,{vol:.3,to:2200*p})],ding:['Ding',p=>{tone(2093*p,.4,{vol:.2});tone(4186*p,.2,{vol:.05})}]};
 let lastHitSnd=0;
 function sndHit(bull){const p=A.pace?1+Math.min(R.combo,20)*.025:1,now=performance.now();
   if(bull&&A.bullOn){lastHitSnd=now;sfxAt(A.bullVol,()=>(TSND[A.bullSnd]||TSND.ding)[1](p,true));return}
@@ -2580,7 +2552,7 @@ function buildGun(id){if(!gun||!G.gun)return;const w=WPN[id]||WPN.pistol,M={m:G.
   muzzle.position.set(0,w.mz[0],w.mz[1]);gun.add(muzzle);gun.position.set(w.pos[0],w.pos[1],w.pos[2]);G.wp=w;G.wpnId=WPN[id]?id:'pistol'}
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=Math.min(+A.aniso||1,ren?ren.capabilities.getMaxAnisotropy():1);
   if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
-const TH=()=>cosItem('arena',S.cos.eq.arena),TGS=()=>cosItem('tg',S.cos.eq.tg);
+const TH=()=>LOOK.arena,TGS=()=>LOOK.tg;
 const rgba=(h,a)=>`rgba(${hex(h)>>16},${hex(h)>>8&255},${hex(h)&255},${a})`;
 const redraw=(t,fn)=>{const c=t.image;fn(c.getContext('2d'),c.width,c.height);t.needsUpdate=true};
 function drawBull(x){const s=TGS();x.clearRect(0,0,256,256);[128,102,77,52,28].forEach((r,i)=>{x.fillStyle=s.rings[i];x.beginPath();x.arc(128,128,r,0,7);x.fill();
@@ -2600,7 +2572,7 @@ function skyTex(kind){return ctex(1024,512,(x,w,h)=>{const g=x.createLinearGradi
 const ROOMS={lab:{n:'Training room',bg:'#8d939c',wall:['#7c818a','#71767f'],floor:['#cfcfca','#bdbdb8'],ceil:['#62666e','#5a5d65'],hemi:[0xffffff,0x8e8e94,.82],sun:.95},
   sky:{n:'Open sky',bg:'#9cc7ee',wall:['#a6aac4','#9b9fb9'],floor:['#f4f4f4','#e4e4e4'],hemi:[0xe4f1ff,0xb5ad98,.88],sun:1.1,sky:'day'},
   night:{n:'Night',bg:'#0b1020',wall:['#2d3243','#282c3c'],floor:['#3c4152','#363b4b'],hemi:[0x8fa8ff,0x22263a,.8],sun:.55,sky:'night'},
-  neon:{n:'Neon arena (locker colours)',bg:'#07050f',wall:['#19152c','#151126'],floor:['#1b1630','#16122a'],ceil:['#0c0917','#0a0814'],hemi:[0x9a80ff,0x1a1230,.85],sun:.4,neon:true}};
+  neon:{n:'Neon arena',bg:'#07050f',wall:['#19152c','#151126'],floor:['#1b1630','#16122a'],ceil:['#0c0917','#0a0814'],hemi:[0x9a80ff,0x1a1230,.85],sun:.4,neon:true}};
 const EYE=[0,1.6,0],WZ=-12,RX=13,RZ0=-16,RZ1=6;
 function tube(g,len,axis,x,y,z,c,role){const t=new T.Group(),d=a=>axis==='x'?[len,a,a]:axis==='y'?[a,len,a]:[a,a,len];
   const core=neon(new T.Color(c).lerp(new T.Color(0xffffff),.45)),h1=haze(c,.35),h2=haze(c,.1);
@@ -2724,7 +2696,7 @@ const MILE=[10,25,50,100];
 function streakUp(){if(MILE.includes(R.combo))popTxt(R.combo+' streak','big')}
 function breakStreak(){R.combo=0}
 function shoot(){if(!R.on||R.paused||R.cd>0||!ren)return;if(R.mode==='track'){R.fire=true;return}
-  aim();if(S.cos.eq.fx==='rainbow')fxRainbow();sndShot();R.shots++;recoil=1;if(A.shake&&!reduce)kickV=.0045;xhKick();
+  aim();sndShot();R.shots++;recoil=1;if(A.shake&&!reduce)kickV=.0045;xhKick();
   if(A.flash){flash.intensity=2.4;muzzle.visible=true;muzzle.material.rotation=Math.random()*6;muzzle.scale.setScalar((.26+Math.random()*.12)*((G.wp&&G.wp.fl)||1))}
   ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(R.tg.map(t=>t.m),false)[0];const from=new T.Vector3();muzzle.getWorldPosition(from);let to;
   if(h){const t=h.object.userData.t,bull=ray.ray.distanceToPoint(t.m.position)<t.m.scale.x*.38;to=h.point.clone();onHit(t,bull,h.point)}
@@ -2745,7 +2717,7 @@ function hitMark(bull){if(!A.hitMark)return;const m=$('trHm');m.classList.remove
 function popTxt(txt,cls){if(!A.pops)return;const box=$('trPops'),p=document.createElement('i');p.className='trPop '+(cls||'');p.textContent=txt;box.appendChild(p);while(box.children.length>5)box.firstChild.remove();setTimeout(()=>p.remove(),800)}
 function xhKick(){if(!A.xh.dyn)return;const x=$('trXh');x.classList.remove('kick');void x.offsetWidth;x.classList.add('kick')}
 /* ---------- crosshair ---------- */
-function xhMarkup(o,big){if(o.lk){const x=cosItem('xh',S.cos.eq.xh),xc=S.cos.xc,s=big?84:28;return `<span class="xhPrev${!xc.on&&x.anim?' prism':''}" style="--xc:${x.a};--xd:${x.b}"><svg width="${s}" height="${s}" viewBox="0 0 28 28">${xc.on?xcInner(xc):XH_SVG[x.id]}</svg></span>`}
+function xhMarkup(o,big){
   const c=48,L=+o.len,th=+o.th,g=+o.gap,ot=o.out?+o.outTh:0,oc=`rgba(0,0,0,${o.outOp})`,st=o.style,rs=[];
   if(st==='cross'||st==='t'||st==='circlex'){if(st!=='t')rs.push([c-th/2,c-g-L,th,L]);rs.push([c-th/2,c+g,th,L],[c-g-L,c-th/2,L,th],[c+g,c-th/2,L,th])}
   if(o.dot||st==='dot'){const d=Math.max(1,+o.dotSz);rs.push([c-d/2,c-d/2,d,d])}
@@ -2880,11 +2852,11 @@ function frame(ts){if(rangeSec.hidden){fOn=false;return}requestAnimationFrame(fr
 /* ---------- settings window ---------- */
 const ST={tab:'sens',sub:{sens:'gen'},bind:null,from:null};
 const SW=['#ffffff','#22f2ff','#22e3f2','#b6ff3b','#ffe14a','#ff9f1c','#ff2bd6','#ff4d6d','#3bff7a','#9d7bff'];
-const TABS=[['sens','Sensitivity'],['xh','Crosshair'],['tg','Targets'],['aud','Audio'],['gfx','Graphics'],['vis','Visuals'],['game','Game'],['bind','Binding'],['skin','Skins']];
+const TABS=[['sens','Sensitivity'],['xh','Crosshair'],['tg','Targets'],['aud','Audio'],['gfx','Graphics'],['vis','Visuals'],['game','Game'],['bind','Binding'],['skin','Weapon']];
 const TSUBS={sens:[['gen','General'],['mouse','Mouse'],['pad','Controller']]};
 const SND_O=Object.entries(TSND).map(([k,v])=>[k,v[0]]),ON=[['1','On'],['0','Off']];
 const rg=(min,max,step,fmtv)=>({min,max,step,f:fmtv}),pct=v=>Math.round(v*100)+'%',xf=v=>'×'+(+v).toFixed(2);
-function rows(tab,sub){const xl=A.xh.lk;switch(tab){
+function rows(tab,sub){const xl=false;A.xh.lk=false;switch(tab){
   case 'sens':if(sub==='mouse')return[['h','Mouse'],['dpi','Mouse DPI','num',{min:100,max:32000,step:50}],['i','Turn distance',`${cm360().toFixed(2)} cm · ${(cm360()/2.54).toFixed(2)} in per 360°`],
       ['raw','Raw input','tog',{note:'Reads the mouse directly, without Windows pointer acceleration.'}],['ySens','Vertical sensitivity','rng',rg(.2,2,.05,xf)],['invY','Invert vertical look','tog']];
     if(sub==='pad')return[['h','Controller'],['pad','Use a controller','tog',{note:'Right stick looks, right trigger fires, left trigger zooms, Start pauses.'}],['padX','Horizontal look speed','rng',rg(.5,8,.1)],['padY','Vertical look speed','rng',rg(.5,8,.1)],
@@ -2894,7 +2866,7 @@ function rows(tab,sub){const xl=A.xh.lk;switch(tab){
       ['h','Hipfire'],['fovT','Field of view type','sel',{o:[['h169','Horizontal (16:9)'],['h43','Horizontal (4:3)'],['v','Vertical']]}],['fov','Field of view','rng',rg(50,130,1)],['i','Angle of view',aovTxt(A.fov)],
       ...(gpf().fov?[['btn',`Use ${gpf().n}'s field of view`,'gameFov']]:[]),
       ['h','Aim down sights'],['ads',`Zoom while holding ${keyName(A.keys.ads)}`,'tog'],['adsFov','Zoom field of view','rng',rg(20,100,1)],['i','Zoom angle of view',aovTxt(A.adsFov)],['adsMul','Zoom sensitivity','rng',rg(.1,2,.01,xf)]];
-  case 'xh':return[['h','Crosshair'],['xh.lk','Use my locker crosshair','tog',{note:'Turn off to build your own below.'}],['xh.style','Style','sel',{o:[['cross','Cross'],['t','T shape'],['dot','Dot'],['circle','Circle'],['circlex','Circle and cross']],off:xl}],
+  case 'xh':return[['h','Crosshair'],['xh.style','Style','sel',{o:[['cross','Cross'],['t','T shape'],['dot','Dot'],['circle','Circle'],['circlex','Circle and cross']],off:xl}],
       ['xh.col','Colour','col',{off:xl}],['xh.op','Opacity','rng',{...rg(.1,1,.05,pct),off:xl}],['h','Lines'],['xh.len','Length','rng',{...rg(1,20,1),off:xl}],['xh.th','Thickness','rng',{...rg(1,8,1),off:xl}],['xh.gap','Gap','rng',{...rg(-2,20,1),off:xl}],
       ['h','Centre dot'],['xh.dot','Show centre dot','tog',{off:xl}],['xh.dotSz','Dot size','rng',{...rg(1,10,1),off:xl}],['h','Outline'],['xh.out','Outline','tog',{off:xl}],['xh.outTh','Outline thickness','rng',{...rg(1,3,1),off:xl}],['xh.outOp','Outline opacity','rng',{...rg(.1,1,.05,pct),off:xl}],
       ['h','Feedback'],['xh.dyn','Kick when firing','tog'],['hitMark','Hit marker','tog']];
@@ -2916,7 +2888,7 @@ function rows(tab,sub){const xl=A.xh.lk;switch(tab){
       ['cdLen','Countdown','seg',{o:[[0,'Off'],[3,'3 s'],[5,'5 s']]}],['fs','Full screen while playing','fs'],['focusPause','Pause when the window loses focus','tog']];
   case 'bind':return[['h','Controls'],['keys.fire','Fire','key'],['keys.ads','Zoom (aim down sights)','key'],['keys.restart','Restart round','key'],['keys.quit','Quit round','key'],['keys.fs','Full screen','key'],['keys.hud','Hide or show the HUD','key'],['keys.set','Open settings','key'],
       ['i','Pause','Esc always pauses (P works too). Click a control, then press a key or mouse button. Esc cancels.']];
-  case 'skin':return[['h','From your locker'],['@wpn','Weapon','skin'],['@gun','Weapon skin','skin'],['@fx','Shot effects','skin'],['@tg','Target skin (bullseye disc)','skin'],['@snd','Locker hit sound','skin'],['@xh','Locker crosshair','skin'],['btn','Open the locker for more','locker']]}
+  case 'skin':return[['h','Weapon'],['@wpn','Weapon','skin'],['btn','Unlock more weapons in the locker','locker']]}
   return[]}
 const gv=p=>p[0]==='@'?S.cos.eq[p.slice(1)]:p.split('.').reduce((o,k)=>o==null?o:o[k],A);
 function sv(p,v){if(p[0]==='@'){const k=p.slice(1);S.cos.eq[k]=v;save();applyCos();return}const ks=p.split('.'),l=ks.pop();ks.reduce((o,k)=>o[k],A)[l]=v}
@@ -2946,11 +2918,11 @@ const fovFan=()=>{const h=Math.min(170,aov(A.fov).h),a=h/2*D2R,x=Math.sin(a)*90,
 function setPrev(){const t=ST.tab,el=$('trPrev');let h='';
   if(t==='sens')h=ST.sub.sens==='pad'?`<div class="tpBig"><b>${A.pad?'On':'Off'}</b><small>${esc(padTxt())}</small></div>`:`<div class="tpBig"><b>${cm360().toFixed(1)}<i>cm</i></b><small>for a full 360° turn at ${A.dpi} DPI</small></div>${fovFan()}<dl class="tpKV"><dt>Game</dt><dd>${esc(gpf().n)}</dd><dt>Degrees per count</dt><dd>${(gpf().y*A.sens).toFixed(4)}°</dd><dt>Field of view</dt><dd>${esc(aovTxt(A.fov))}</dd><dt>Zoomed</dt><dd>${esc(aovTxt(A.adsFov))}</dd></dl>`;
   else if(t==='xh')h=`<div class="tpXh"><div>${xhMarkup(A.xh,1)}</div></div><small class="tpCap">Shown at 3× size</small><div class="tpXhS">${xhMarkup(A.xh)}</div><small class="tpCap">Actual size</small>`;
-  else if(t==='tg')h=`<div class="tpTg ${A.tgShape}" style="--tc:${A.tgCol};--tg:${A.tgGlow}">${A.tgShape==='disc'?tgSVG(TGS()):''}</div><small class="tpCap">${A.tgShape==='disc'?esc(TGS().n)+' target skin':'Your targets'}</small>`;
+  else if(t==='tg')h=`<div class="tpTg ${A.tgShape}" style="--tc:${A.tgCol};--tg:${A.tgGlow}">${A.tgShape==='disc'?tgSVG(TGS()):''}</div><small class="tpCap">${A.tgShape==='disc'?'Bullseye disc':'Your targets'}</small>`;
   else if(t==='vis'){const rm=ROOMS[A.room]||ROOMS.lab;h=`<div class="tpRoom" style="--w1:${rm.wall[0]};--w2:${rm.wall[1]};--f1:${rm.floor[0]};--f2:${rm.floor[1]};--tint:${A.wall};--bg:${rm.bg}"><i></i><b></b></div><small class="tpCap">${esc(rm.n)}</small>`}
   else if(t==='gfx'){let gpu='';try{const gl=ren&&ren.getContext(),x=gl&&gl.getExtension('WEBGL_debug_renderer_info');gpu=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):''}catch(e){}
     h=`<div class="tpBig"><b>${PR.fps?Math.round(PR.fps):'–'}<i>FPS</i></b><small>${R.on?'right now':'in the menu (the menu runs at 30)'}</small></div><dl class="tpKV"><dt>Render size</dt><dd>${ren?Math.round(cv.width)+' × '+Math.round(cv.height):'–'}</dd>${gpu?`<dt>Graphics</dt><dd>${esc(gpu.replace(/^ANGLE \(|\)$/g,'').slice(0,80))}</dd>`:''}</dl>`}
-  else if(t==='skin'){const w=cosItem('wpn',S.cos.eq.wpn),g=cosItem('gun',S.cos.eq.gun);h=`<div class="tpGun">${gunSVG(g,w)}</div><small class="tpCap">${esc(w.n)} · ${esc(g.n)}</small><div class="tpTg disc">${tgSVG(TGS())}</div>`}
+  else if(t==='skin'){const w=cosItem('wpn',S.cos.eq.wpn);h=`<div class="tpGun">${gunSVG(LOOK.gun,w)}</div><small class="tpCap">${esc(w.n)}</small>`}
   else h=`<div class="tpTip"><b>${esc(TABS.find(x=>x[0]===t)[1])}</b><p>${t==='aud'?'Press the play button next to a sound to hear it.':t==='bind'?'Each action can use any key or mouse button. Picking one that is already used swaps the two.':t==='game'?(isCustom()?'Your drill settings are custom, so rounds won\'t count for rank or records.':'Your settings are ranked: rounds count for rank and records.'):''}</p></div>`;
   el.innerHTML=h}
 /* live changes: what you set shows straight away; Save keeps it, Revert goes back to the last save */
@@ -3854,52 +3826,9 @@ const COS={
     {id:'rifle',n:'Pulse Rifle',r:'rare',p:1200,d:'Scoped, steady, punchy.'},
     {id:'shotgun',n:'Scattergun',r:'epic',p:2600,d:'Big boom, big kick.'},
     {id:'sniper',n:'Longshot',r:'epic',p:4000,d:'Long barrel, sharp crack.'},
-    {id:'rail',n:'Railgun',r:'legend',p:9500,d:'Glowing coils and an electric zap.'}]},
-  gun:{n:'Weapon skin',items:[
-    {id:'stock',n:'Stock',r:'common',p:0,body:'#17151f',grip:'#221d33',m:.8,ro:.3,trim:'#22f2ff',sight:'#ff2bd6',cell:'#b6ff3b'},
-    {id:'carbon',n:'Carbon Lime',r:'common',p:250,body:'#0f110c',grip:'#1b2112',m:.3,ro:.7,trim:'#b6ff3b',sight:'#b6ff3b',cell:'#22f2ff'},
-    {id:'jungle',n:'Jungle',r:'common',p:300,body:'#2e3b1c',grip:'#3b2a17',m:.15,ro:.8,trim:'#b6ff3b',sight:'#ffc94a',cell:'#8aff9a'},
-    {id:'arctic',n:'Arctic',r:'common',p:350,body:'#dfe8f0',grip:'#4a5868',m:.2,ro:.6,trim:'#3d9bff',sight:'#22f2ff',cell:'#bff3ff'},
-    {id:'vapor',n:'Vaporwave',r:'rare',p:700,body:'#43206b',grip:'#1d3d66',m:.5,ro:.35,trim:'#ff2bd6',sight:'#22f2ff',cell:'#ffb3f0'},
-    {id:'crimson',n:'Crimson Tide',r:'rare',p:900,body:'#4a0612',grip:'#1a0508',m:.6,ro:.3,trim:'#ff1f3d',sight:'#ffffff',cell:'#ff6b6b'},
-    {id:'chrome',n:'Chrome',r:'rare',p:1200,body:'#d3dae6',grip:'#2a2a33',m:.35,ro:.18,trim:'#22f2ff',sight:'#ffffff',cell:'#22f2ff'},
-    {id:'ember',n:'Obsidian Ember',r:'epic',p:1600,body:'#0b0908',grip:'#1d0e08',m:.6,ro:.5,trim:'#ff6a1f',sight:'#ffc94a',cell:'#ff3b1f'},
-    {id:'void',n:'Void Walker',r:'epic',p:2200,body:'#12051f',grip:'#0a0312',m:.7,ro:.2,trim:'#9d7bff',sight:'#ff2bd6',cell:'#9d7bff'},
-    {id:'gold',n:'Gold Rush',r:'epic',p:3000,body:'#c98a06',grip:'#1b1408',m:.55,ro:.3,trim:'#fff1b8',sight:'#ffffff',cell:'#ffd45a'},
-    {id:'prism',n:'Prism',r:'legend',p:8000,body:'#101018',grip:'#1a1a24',m:.9,ro:.25,trim:'#ff2bd6',sight:'#22f2ff',cell:'#b6ff3b',anim:1},
-    {id:'lv10',n:'Circuit',r:'rare',p:0,lv:10,body:'#06352c',grip:'#0a1a16',m:.4,ro:.45,trim:'#3dffb0',sight:'#ffd45a',cell:'#ffd45a'},
-    {id:'lv40',n:'Plasma Core',r:'epic',p:0,lv:40,body:'#1a0f4a',grip:'#0c0826',m:.7,ro:.2,trim:'#5f8bff',sight:'#ffffff',cell:'#ff6be3'}]},
-  xh:{n:'Crosshair',items:[
-    {id:'classic',n:'Classic',r:'common',p:0,a:'#22f2ff',b:'#ff2bd6'},{id:'dot',n:'Red Dot',r:'common',p:150,a:'#ff4d6d',b:'#ff4d6d'},
-    {id:'ring',n:'Halo',r:'rare',p:450,a:'#b6ff3b',b:'#ffffff'},{id:'chevron',n:'Chevron',r:'rare',p:600,a:'#ffc94a',b:'#ffc94a'},
-    {id:'tcross',n:'T-Cross',r:'epic',p:1500,a:'#ffffff',b:'#22f2ff'},{id:'prism',n:'Prism',r:'legend',p:5000,a:'#ff2bd6',b:'#22f2ff',anim:1}]},
-  fx:{n:'Shot FX',items:[
-    {id:'cyan',n:'Ion Cyan',r:'common',p:0,c:'#7ff8ff',h:'#ff2bd6'},{id:'mag',n:'Hot Pink',r:'common',p:200,c:'#ff6be3',h:'#ff2bd6'},
-    {id:'lime',n:'Toxic',r:'rare',p:450,c:'#c8ff6b',h:'#b6ff3b'},{id:'ember',n:'Ember',r:'rare',p:800,c:'#ff8a3d',h:'#ff3b1f'},
-    {id:'gold',n:'Midas',r:'epic',p:1800,c:'#ffd45a',h:'#ffc94a'},{id:'rainbow',n:'Spectrum',r:'legend',p:5000,c:'#ff2bd6',h:'#22f2ff',anim:1},
-    {id:'lv15',n:'Ultraviolet',r:'rare',p:0,lv:15,c:'#b48cff',h:'#6a3dff'}]},
-  tg:{n:'Target skin',items:[
-    {id:'neon',n:'Neon',r:'common',p:0,rings:['#ff2bd6','#ffe3f8','#22f2ff','#e3fdff','#b6ff3b'],dot:'#ffffff',a:'#22f2ff',b:'#ff2bd6'},
-    {id:'classic',n:'Range Day',r:'common',p:200,rings:['#d62828','#f4efe1','#d62828','#f4efe1','#ffd166'],dot:'#1a1a1a',a:'#ffffff',b:'#ff4d6d'},
-    {id:'toxic',n:'Biohazard',r:'rare',p:500,rings:['#0d1a05','#b6ff3b','#0d1a05','#b6ff3b','#ffe14d'],dot:'#0d1a05',a:'#b6ff3b',b:'#ffe14d'},
-    {id:'ice',n:'Cryo',r:'rare',p:900,rings:['#0a2a4a','#bff3ff','#3d9bff','#ffffff','#22f2ff'],dot:'#0a2a4a',a:'#bff3ff',b:'#3d7bff'},
-    {id:'sunset',n:'Sunset Strip',r:'epic',p:1800,rings:['#ff2d6f','#ff8a3d','#ffc94a','#fff1b8','#9d7bff'],dot:'#ffffff',a:'#ffc94a',b:'#ff2d6f'},
-    {id:'gold',n:'Bullion',r:'epic',p:3200,rings:['#7a5200','#ffd45a','#c98a06','#fff1b8','#ffffff'],dot:'#7a5200',a:'#ffd45a',b:'#ff8a3d'},
-    {id:'void',n:'Event Horizon',r:'legend',p:7000,rings:['#000000','#2a0f4a','#9d7bff','#1a0630','#ffffff'],dot:'#ff2bd6',a:'#9d7bff',b:'#ff2bd6'},
-    {id:'lv20',n:'Candy Pop',r:'epic',p:0,lv:20,rings:['#ff5fa8','#ffffff','#5fd9ff','#ffffff','#ffe14d'],dot:'#ff5fa8',a:'#ff9ccb',b:'#5fd9ff'},
-    {id:'lv75',n:'Solar Flare',r:'legend',p:0,lv:75,rings:['#5a0c00','#ff3b1f','#ff8a3d','#ffd45a','#ffffff'],dot:'#ff3b1f',a:'#ffd45a',b:'#ff3b1f'}]},
-  arena:{n:'Arena',items:[
-    {id:'neon',n:'Neon Arcade',r:'common',p:0,a:'#ff2bd6',b:'#22f2ff',bg:'#05030c',hemi:'#9a80ff',dust:'#d0a8ff'},
-    {id:'outrun',n:'Outrun',r:'common',p:300,a:'#ff5e3a',b:'#ffc94a',bg:'#120408',hemi:'#ff9a7a',dust:'#ffcf9e'},
-    {id:'toxic',n:'Toxic Lab',r:'rare',p:800,a:'#b6ff3b',b:'#22f2ff',bg:'#020a05',hemi:'#8aff9a',dust:'#c8ffb0'},
-    {id:'deep',n:'Deep Sea',r:'rare',p:1200,a:'#3d7bff',b:'#22f2ff',bg:'#01060f',hemi:'#6fb8ff',dust:'#a8e6ff'},
-    {id:'blood',n:'Blood Moon',r:'epic',p:2200,a:'#ff1f3d',b:'#ff8a3d',bg:'#0c0103',hemi:'#ff6b6b',dust:'#ffb0a0'},
-    {id:'royal',n:'Royal Vault',r:'epic',p:3500,a:'#ffc94a',b:'#9d7bff',bg:'#08050f',hemi:'#e0c080',dust:'#ffe6a8'},
-    {id:'aurora',n:'Aurora',r:'legend',p:9000,a:'#22f2ff',b:'#b6ff3b',bg:'#020810',hemi:'#9ad8ff',dust:'#d0fff0',anim:1},
-    {id:'lv30',n:'Midnight Mint',r:'epic',p:0,lv:30,a:'#3dffb0',b:'#7a8cff',bg:'#03070f',hemi:'#8affd8',dust:'#c8ffe8'}]},
-  snd:{n:'Hit sound',items:[
-    {id:'chime',n:'Chime',r:'common',p:0},{id:'click',n:'Click',r:'common',p:150},{id:'coin',n:'8-bit Coin',r:'common',p:300},
-    {id:'bass',n:'Sub Bass',r:'rare',p:500},{id:'laser',n:'Laser',r:'rare',p:800},{id:'glass',n:'Crystal',r:'epic',p:1500},{id:'jackpot',n:'Jackpot',r:'legend',p:5000}]}};
+    {id:'rail',n:'Railgun',r:'legend',p:9500,d:'Glowing coils and an electric zap.'}]}};
+/* one fixed look for the trainer: these used to be locker items */
+const LOOK={gun:{id:'stock',n:'Stock',r:'common',p:0,body:'#17151f',grip:'#221d33',m:.8,ro:.3,trim:'#22f2ff',sight:'#ff2bd6',cell:'#b6ff3b'},xh:{id:'classic',n:'Classic',r:'common',p:0,a:'#22f2ff',b:'#ff2bd6'},fx:{id:'cyan',n:'Ion Cyan',r:'common',p:0,c:'#7ff8ff',h:'#ff2bd6'},tg:{id:'neon',n:'Neon',r:'common',p:0,rings:['#ff2bd6','#ffe3f8','#22f2ff','#e3fdff','#b6ff3b'],dot:'#ffffff',a:'#22f2ff',b:'#ff2bd6'},arena:{id:'neon',n:'Neon Arcade',r:'common',p:0,a:'#ff2bd6',b:'#22f2ff',bg:'#05030c',hemi:'#9a80ff',dust:'#d0a8ff'}};
 /* rarity order for the locker: Common, Rare, Epic, Legendary; inside a rarity, cheapest first and level rewards last */
 const RAR_ORD={common:0,rare:1,epic:2,legend:3};
 const byRar=(a,b)=>RAR_ORD[a.r]-RAR_ORD[b.r]||(a.lv?1:0)-(b.lv?1:0)||(a.lv||0)-(b.lv||0)||a.p-b.p;
@@ -3967,27 +3896,23 @@ const tgSVG=s=>`<svg viewBox="0 0 48 48" aria-hidden="true">${[22,18,13.5,9,5].m
 const arPrev=a=>`<div class="arPrev${a.anim?' aur':''}" style="--a:${a.a};--b:${a.b};--bg:${a.bg}"><i></i></div>`;
 const sndPrev=s=>`<button type="button" class="play" data-play="${s.id}" aria-label="Play ${s.n}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>`;
 const xcBox=()=>`<svg viewBox="0 0 28 28" aria-hidden="true">${xcInner(S.cos.xc)}</svg>`;
-function applyCos(){const e=S.cos.eq,av=cosItem('av',e.av),ti=cosItem('title',e.title),x=cosItem('xh',e.xh),rc=RAR[av.r].c;
+function applyCos(){const e=S.cos.eq,av=cosItem('av',e.av),ti=cosItem('title',e.title),x=LOOK.xh,rc=RAR[av.r].c;
   const chip=document.querySelector('.opChip');chip.style.setProperty('--rc',rc);chip.style.setProperty('--tc',TITLE_C[ti.r]);
   const oa=$('opAv');oa.innerHTML=avHTML(av);oa.style.setProperty('--ac',av.c);oa.style.setProperty('--rc',rc);$('opName').textContent=S.cos.name||'Operator';$('opTitle').textContent=ti.n;
-  const xh=$('xh'),xc=S.cos.xc;xh.innerHTML=`<svg width="28" height="28" viewBox="0 0 28 28">${xc.on?xcInner(xc):XH_SVG[x.id]}</svg>`;xh.style.setProperty('--xc',x.a);xh.style.setProperty('--xd',x.b);xh.classList.toggle('prism',!xc.on&&!!x.anim);
+  const xh=$('xh'),xc=S.cos.xc;xh.innerHTML=`<svg width="28" height="28" viewBox="0 0 28 28">${XH_SVG[x.id]}</svg>`;xh.style.setProperty('--xc',x.a);xh.style.setProperty('--xd',x.b);
   applyArena();applyTarget();
-  if(G.gun){if(G.wpnId!==e.wpn)buildGun(e.wpn);const g=cosItem('gun',e.gun),m=G.gun;m.gm.color.set(hex(g.body));m.gm.metalness=g.m;m.gm.roughness=g.ro;m.gw.color.set(hex(g.grip));m.trim.color.set(hex(g.trim));m.sight.color.set(hex(g.sight));m.cell.color.set(hex(g.cell))}
-  if(tracer){const f=cosItem('fx',e.fx);tracer.material.color.set(hex(f.c));muzzle.material.color.set(hex(f.c));flash.color.set(hex(f.c));G.mHole.color.set(hex(f.h));G.mRed.color.set(hex(f.h));G.mIvory.color.set(hex(f.c))}}
+  if(G.gun){if(G.wpnId!==e.wpn)buildGun(e.wpn);const g=LOOK.gun,m=G.gun;m.gm.color.set(hex(g.body));m.gm.metalness=g.m;m.gm.roughness=g.ro;m.gw.color.set(hex(g.grip));m.trim.color.set(hex(g.trim));m.sight.color.set(hex(g.sight));m.cell.color.set(hex(g.cell))}
+  if(tracer){const f=LOOK.fx;tracer.material.color.set(hex(f.c));muzzle.material.color.set(hex(f.c));flash.color.set(hex(f.c));G.mHole.color.set(hex(f.h));G.mRed.color.set(hex(f.h));G.mIvory.color.set(hex(f.c))}}
 function fxRainbow(){if(!tracer)return;const c=new T.Color().setHSL(Math.random(),1,.62),h=new T.Color().setHSL(Math.random(),1,.55);
   tracer.material.color.copy(c);muzzle.material.color.copy(c);flash.color.copy(c);G.mHole.color.copy(h);G.mRed.color.copy(h);G.mIvory.color.copy(c)}
-function prismStep(t){if(!G.gun)return;if(TH().anim)applyArena(t||1);if(S.cos.eq.gun!=='prism')return;const h=t/4000%1,m=G.gun;
-  m.trim.color.setHSL(h,1,.6);m.sight.color.setHSL((h+.33)%1,1,.6);m.cell.color.setHSL((h+.66)%1,1,.6)}
+function prismStep(t){if(!G.gun)return;if(TH().anim)applyArena(t||1);}
 let lkCat='av';
 function renderLocker(){const e=S.cos.eq;
-  const av=cosItem('av',e.av),ti=cosItem('title',e.title),g=cosItem('gun',e.gun),x=cosItem('xh',e.xh),f=cosItem('fx',e.fx);
+  const av=cosItem('av',e.av),ti=cosItem('title',e.title);
   const la=$('lkAv');la.className='avBig av';la.innerHTML=avHTML(av);la.style.setProperty('--ac',av.c);la.style.setProperty('--rc',RAR[av.r].c);
   const lt=$('lkTitle');lt.textContent=ti.n;lt.style.setProperty('--tc',TITLE_C[ti.r]);if(document.activeElement!==$('opNameIn'))$('opNameIn').value=S.cos.name;
-  const wp=cosItem('wpn',e.wpn);$('lkGun').innerHTML=gunSVG(g,wp);$('lkGun').classList.toggle('prism',!!g.anim);$('lkGunN').textContent=`${wp.n} · ${g.n}`;
-  const xc=S.cos.xc;$('lkXh').innerHTML=xc.on?xcBox():xhSVG(x);$('lkXh').classList.toggle('prism',!xc.on&&!!x.anim);$('lkXhN').textContent=xc.on?'Custom':x.n;$('lkFx').innerHTML=fxBar(f);$('lkFxN').textContent=f.n;
-  const tg=cosItem('tg',e.tg),ar=cosItem('arena',e.arena),sn=cosItem('snd',e.snd);
-  $('lkTg').innerHTML=tgSVG(tg);$('lkTgN').textContent=tg.n;$('lkAr').innerHTML=arPrev(ar);$('lkArN').textContent=ar.n;$('lkSnd').innerHTML=sndPrev(sn);$('lkSndN').textContent=sn.n;
-  $('xcEd').hidden=lkCat!=='xh';if(lkCat==='xh')renderXC();
+  const wp=cosItem('wpn',e.wpn);$('lkGun').innerHTML=gunSVG(LOOK.gun,wp);$('lkGunN').textContent=wp.n;
+
   let tot=0,got=0;for(const k in COS)for(const it of COS[k].items){tot++;if(owns(k,it))got++}$('lkCount').textContent=`${got} of ${tot} cosmetics`;
   $('catTabs').innerHTML=Object.entries(COS).map(([k,c])=>{const o=c.items.filter(i=>owns(k,i)).length,n=c.items.length,all=o===n;
     return `<button role="tab" data-cat="${k}" aria-selected="${k===lkCat}" aria-label="${c.n}, ${o} of ${n} owned"${all?' class="full"':''}><svg class="ctI" viewBox="0 0 24 24" aria-hidden="true">${CAT_I[k]||''}</svg><span class="ctN">${c.n}</span><span class="ctC">${all?'&#10003; ':''}${o}/${n}</span><i style="--p:${Math.round(o/n*100)}%"></i></button>`}).join('');
@@ -3996,7 +3921,7 @@ function renderLocker(){const e=S.cos.eq;
   const list=COS[lkCat].items.filter(it=>lkFilt==='all'||(lkFilt==='own')===owns(lkCat,it)).sort(byRar);
   if(!list.length){$('items').innerHTML=`<p class="lkEmpty">${lkFilt==='own'?'Nothing owned here yet. Buy one or level up to unlock more.':'You own everything in this category.'}</p>`;return}
   $('items').innerHTML=list.map(it=>{const own=owns(lkCat,it),on=e[lkCat]===it.id,r=RAR[it.r];
-    const pv=lkCat==='av'?`<div class="av" style="--ac:${it.c};--rc:${r.c}">${avHTML(it)}</div>`:lkCat==='title'?it.n:lkCat==='wpn'?`<div class="gunPrev${cosItem('gun',e.gun).anim?' prism':''}">${gunSVG(cosItem('gun',e.gun),it)}</div>`:lkCat==='gun'?`<div class="gunPrev${it.anim?' prism':''}">${gunSVG(it)}</div>`:lkCat==='xh'?`<div class="xhPrev${it.anim?' prism':''}">${xhSVG(it)}</div>`:lkCat==='tg'?`<div class="tgPrev">${tgSVG(it)}</div>`:lkCat==='arena'?arPrev(it):lkCat==='snd'?sndPrev(it):`<div class="fxPrev">${fxBar(it)}</div>`;
+    const pv=lkCat==='av'?`<div class="av" style="--ac:${it.c};--rc:${r.c}">${avHTML(it)}</div>`:lkCat==='title'?it.n:lkCat==='wpn'?`<div class="gunPrev${LOOK.gun.anim?' prism':''}">${gunSVG(LOOK.gun,it)}</div>`:lkCat==='gun'?`<div class="gunPrev${it.anim?' prism':''}">${gunSVG(it)}</div>`:lkCat==='xh'?`<div class="xhPrev${it.anim?' prism':''}">${xhSVG(it)}</div>`:lkCat==='tg'?`<div class="tgPrev">${tgSVG(it)}</div>`:lkCat==='arena'?arPrev(it):lkCat==='snd'?sndPrev(it):`<div class="fxPrev">${fxBar(it)}</div>`;
     const btn=on&&lkCat==='xh'&&S.cos.xc.on?`<button class="own" data-eq="${it.id}">Use preset</button>`:on?`<button class="on" disabled>Equipped</button>`:own?`<button class="own" data-eq="${it.id}">Equip</button>`:it.lv?`<button class="locked" disabled>🔒 Level ${it.lv}</button>`:S.coins>=it.p?`<button class="buy" data-buy="${it.id}">Buy <i class="cnI" aria-hidden="true"></i>${fmt(it.p)}</button>`:`<button class="locked" disabled>🔒 ${fmt(it.p)}</button>`;
     const need=!own&&it.lv?`<p class="need">${fmt(lvCum(it.lv)-num(S.xp.t))} more XP</p>`:!own&&S.coins<it.p?`<p class="need">${fmt(it.p-S.coins)} more coins</p>`:'';
     const lk=!own&&(it.lv||S.coins<it.p);
@@ -4012,7 +3937,7 @@ let lkFilt='all';
 const CDESC={av:'The badge on your operator card, the leaderboard and duels.',title:'The line under your name everywhere you show up.',wpn:'The gun you hold on the range.',gun:'Paint jobs for your weapon.',xh:'What you aim with. Or build your own below.',fx:'The tracer each shot leaves.',tg:'How targets look on the range.',arena:'The room you shoot in.',snd:'What a hit and a bullseye sound like. Press play to hear one.'};
 function lkExtra(e,got,tot){const p=tot?got/tot:0,C=2*Math.PI*27;$('lkRingFg').style.strokeDasharray=C;$('lkRingFg').style.strokeDashoffset=C*(1-p);$('lkPct').textContent=Math.round(p*100)+'%';
   $('lkCount2').textContent=`${got} / ${tot}`;const v=lvOf(S.xp.t);$('lkLvl').textContent=`Level ${v.n}`;$('lkLvl').style.setProperty('--lc',lvCol(v.n));
-  const slot={lkGun:cosItem('gun',e.gun),lkXh:cosItem('xh',e.xh),lkFx:cosItem('fx',e.fx),lkTg:cosItem('tg',e.tg),lkAr:cosItem('arena',e.arena),lkSnd:cosItem('snd',e.snd)};
+  const slot={lkGun:cosItem('wpn',e.wpn)};
   for(const [id,it] of Object.entries(slot)){const lo=$(id).closest('.lo');if(lo)lo.style.setProperty('--rc',RAR[it.r].c)}
   const c=COS[lkCat],o=c.items.filter(i=>owns(lkCat,i)).length,fb=(k,l)=>`<button type="button" data-filt="${k}" aria-pressed="${lkFilt===k}">${l}</button>`;
   $('lkHead').innerHTML=`<div class="lkHT"><h3>${c.n}</h3><p>${CDESC[lkCat]||''}</p><div class="lkBar"><i style="width:${Math.round(o/c.items.length*100)}%"></i></div><small>${o} of ${c.items.length} collected</small></div><div class="lkF" role="group" aria-label="Show">${fb('all','All')}${fb('own','Owned')}${fb('not','Not owned')}</div>`}
@@ -4024,25 +3949,7 @@ const playSnd=id=>{audio();const p=HS[id];if(!p)return;p.hit();setTimeout(()=>p.
 $('items').addEventListener('click',ev=>{const pl=ev.target.closest('[data-play]');if(pl){playSnd(pl.dataset.play);return}
   const b=ev.target.closest('[data-buy],[data-eq]');if(!b)return;const k=lkCat;
   if(b.dataset.buy){const it=cosItem(k,b.dataset.buy);if(it.lv||owns(k,it)||S.coins<it.p)return;setCoins(S.coins-it.p);if(SRVW)W('spend',{amt:it.p}).then(wShow,()=>W('bal').then(wShow).catch(()=>{}));S.cos.own[k+':'+it.id]=true;S.cos.eq[k]=it.id;SFX.buy();log(`Unlocked ${it.n} (${COS[k].n.toLowerCase()})`,-it.p)}
-  else{if(!owns(k,cosItem(k,b.dataset.eq)))return;S.cos.eq[k]=b.dataset.eq}if(k==='xh')S.cos.xc.on=false;if(k==='snd')setTimeout(()=>playSnd(S.cos.eq.snd),250);save();applyCos();renderLocker()});
-$('lkSnd').addEventListener('click',ev=>{if(ev.target.closest('[data-play]'))playSnd(S.cos.eq.snd)});
-/* crosshair editor */
-const XF={len:['xcLen',v=>v+' px'],gap:['xcGap',v=>v+' px'],th:['xcTh',v=>v+' px'],dot:['xcDot',v=>v+' px'],op:['xcOp',v=>v+'%']};
-function renderXC(){const o=S.cos.xc;$('xcPv').innerHTML=`<svg viewBox="0 0 28 28" aria-hidden="true">${xcInner(o)}</svg>`;
-  $('xcOn').checked=o.on;$('xcShape').value=o.shape;$('xcC').value=o.c;$('xcD').value=o.d;$('xcOl').checked=o.ol;$('xcGlow').checked=o.glow;$('xcCdot').checked=o.cdot||o.shape==='dot';$('xcCdot').disabled=o.shape==='dot';
-  for(const k in XF){const [id,f]=XF[k],el=$(id);if(document.activeElement!==el)el.value=o[k];el.nextElementSibling.textContent=f(o[k])}
-  $('xcGap').closest('label').querySelector('span').textContent=o.shape==='circle'?'Radius':'Gap';$('xcLen').closest('label').hidden=o.shape==='dot';$('xcGap').closest('label').hidden=o.shape==='dot';
-  $('xcCode').textContent=xcCode(o)}
-function xcSet(patch){S.cos.xc=cleanXC(Object.assign({},S.cos.xc,patch));save();applyCos();renderLocker()}
-$('xcEd').addEventListener('input',ev=>{const t=ev.target,id=t.id;
-  if(id==='xcOn')return xcSet({on:t.checked});if(id==='xcCodeIn')return;
-  const p={on:true};
-  if(id==='xcShape')p.shape=t.value;else if(id==='xcC')p.c=t.value;else if(id==='xcD')p.d=t.value;else if(id==='xcOl')p.ol=t.checked;else if(id==='xcGlow')p.glow=t.checked;else if(id==='xcCdot')p.cdot=t.checked;
-  else{for(const k in XF)if(XF[k][0]===id)p[k]=+t.value}xcSet(p)});
-$('xcPre').addEventListener('click',ev=>{const b=ev.target.closest('[data-pre]');if(b)xcSet(Object.assign({},XC_PRE[b.dataset.pre],{on:true}))});
-$('xcCopy').addEventListener('click',async()=>{const code=xcCode(S.cos.xc);try{await navigator.clipboard.writeText(code);$('xcMsg').textContent='Code copied. Friends can paste it here.'}catch(e){$('xcMsg').textContent='Copy blocked here: select the code above and copy it by hand.'}});
-$('xcLoad').addEventListener('click',()=>{const o=xcParse($('xcCodeIn').value);if(!o){$('xcMsg').textContent='That isn\'t a crosshair code. Codes start with BB1;';return}xcSet(o);$('xcCodeIn').value='';$('xcMsg').textContent='Crosshair loaded.'});
-$('xcReset').addEventListener('click',()=>{xcSet(Object.assign({},XC_DEF,{on:true}));$('xcMsg').textContent='Back to the default custom crosshair.'});
+  else{if(!owns(k,cosItem(k,b.dataset.eq)))return;S.cos.eq[k]=b.dataset.eq}save();applyCos();renderLocker()});
 $('opNameIn').addEventListener('input',e=>{const v=e.target.value,msg=NF.check(v);$('opNameErr').textContent=v.length>=3||!v.trim()?msg:'';if(!msg){S.cos.name=NF.tidy(v);save();$('opName').textContent=S.cos.name}});
 $('opNameIn').addEventListener('blur',e=>{e.target.value=S.cos.name;$('opNameErr').textContent='';try{duPresence()}catch(err){}});
 
@@ -4096,7 +4003,7 @@ function myEntry(){return{name:cleanName(S.cos.name),av:S.cos.eq.av,title:S.cos.
   flick:num(S.st.bestBy.flick),track:num(S.st.bestBy.track),grid:num(S.st.bestBy.grid),car:num(S.st.bestBy.car),micro:num(S.st.bestBy.micro),multi:num(S.st.bestBy.multi),reflex:num(S.st.bestBy.reflex),earned:num(S.st.earned),
   /* public profile: what other players see when they click your name */
   pins:S.ach.pin.filter(id=>S.ach.got[id]).slice(0,3),achN:Object.keys(S.ach.got).length,hits:num(S.ach.c.hits),bulls:num(S.ach.c.bulls),rounds:num(S.st.rounds),
-  xp:num(S.xp.t),dw:num(S.du.w),dl:num(S.du.l),dcN:num(S.dc.n),gun:S.cos.eq.gun,wpn:S.cos.eq.wpn,tg:S.cos.eq.tg,arena:S.cos.eq.arena,fx:S.cos.eq.fx,ts:Date.now()}}
+  xp:num(S.xp.t),dw:num(S.du.w),dl:num(S.du.l),dcN:num(S.dc.n),wpn:S.cos.eq.wpn,ts:Date.now()}}
 const plausible=r=>r.games<1e5&&r.rr<=r.games*MAXGAIN&&r.peak>=r.rr&&r.peak<=r.games*MAXGAIN&&r.flick<1e6&&r.track<1e6&&r.grid<1e6&&r.car<1e6&&!(r.micro>=1e6)&&!(r.multi>=1e6)&&!(r.reflex>=1e6)&&r.earned<1e9&&(r.xp==null||r.xp<=r.rounds*300+50000);
 /* numbers from other players are capped so one bad row can't stretch a profile or a board; names lose invisible and control characters */
 const numC=(v,max)=>Math.min(max,num(v)),cleanName=v=>{const s=String(v||'').replace(/[\p{C}]/gu,'').trim().slice(0,16);return !s||NF.bad(s)?'Operator':s};
@@ -4105,7 +4012,7 @@ function clean(r){const o={id:String(r.id),name:cleanName(r.name),av:AV_SVG[r.av
   /* profile fields: only known ids and plain numbers survive */
   o.pins=Array.isArray(r.pins)?r.pins.filter(id=>typeof id==='string'&&ACHM[id]).slice(0,3):[];o.achN=Math.min(num(r.achN),ACH.length);
   for(const k of ['hits','bulls','rounds','dw','dl','dcN'])o[k]=numC(r[k],1e8);
-  for(const k of ['gun','wpn','tg','arena','fx'])o[k]=COS[k].items.some(i=>i.id===r[k])?r[k]:COS[k].items[0].id;
+  for(const k of ['wpn'])o[k]=COS[k].items.some(i=>i.id===r[k])?r[k]:COS[k].items[0].id;
   o.xp=r.xp==null?null:numC(r.xp,1e7);   /* entries posted before levels existed have none, so no level is shown for them */
   if(r.daily!=null)o.daily=num(r.daily);return o}
 /* Saving. The page runs in Claude's sandbox, where browser storage may not survive a refresh,
@@ -4235,8 +4142,7 @@ const ACH=[
   {id:'own_legend',g:'collect',n:'Legendary',d:'Unlock a legendary cosmetic.',r:500,p:()=>[ownedR('legend')?1:0,1]},
   {id:'arsenal',g:'collect',n:'Arsenal',d:'Unlock 4 weapons.',r:300,p:()=>[COS.wpn.items.filter(i=>owns('wpn',i)).length,4]},
   {id:'own_20',g:'collect',n:'Hoarder',d:'Unlock 20 cosmetics.',r:500,p:()=>[Object.keys(S.cos.own).length,20]},
-  {id:'designer',g:'collect',n:'Designer',d:'Use a custom crosshair from the editor.',r:50,p:()=>[ac('xc'),1]},
-  {id:'bank_10k',g:'collect',n:'Bankroll',d:'Hold 10,000 coins at once.',r:300,p:()=>[ac('peakCoins'),10000]},
+    {id:'bank_10k',g:'collect',n:'Bankroll',d:'Hold 10,000 coins at once.',r:300,p:()=>[ac('peakCoins'),10000]},
   {id:'daily_1',g:'social',n:'Challenger',d:'Finish a daily challenge.',r:100,p:()=>[S.dc.n,1]},
   {id:'daily_7',g:'social',n:'Daily grinder',d:'Finish 7 daily challenges.',r:400,p:()=>[S.dc.n,7]},
   {id:'daily_top3',g:'social',n:'Podium',d:"Be top 3 on a day's challenge board (3+ players).",r:300},
@@ -4255,7 +4161,7 @@ function achGive(id){const a=ACHM[id];if(!a||S.ach.got[id])return;S.ach.got[id]=
   setCoins(S.coins+a.r);wClaim({k:'ach',id});log(`Achievement · ${a.n}`,a.r);UIS?UIS.ach(a.r>=300):SFX.win(a.r>=300);toast(`Achievement unlocked: <b>${a.n}</b> · +${a.r}`,RAR[achTier(a)].c);if(a.g!=='casino')addXP(a.r*.4);
   $('profDot').hidden=false;if(!$('profile').hidden)renderProfile()}
 function achCheck(){if(achBusy||(DB&&!SYNCED))return;achBusy=true;
-  try{achMax('peakCoins',S.coins);if(S.cos.xc.on)S.ach.c.xc=1;for(const a of ACH)if(a.p&&!S.ach.got[a.id]){const [cur,goal]=a.p();if(num(cur)>=goal)achGive(a.id)}}finally{achBusy=false}}
+  try{achMax('peakCoins',S.coins);for(const a of ACH)if(a.p&&!S.ach.got[a.id]){const [cur,goal]=a.p();if(num(cur)>=goal)achGive(a.id)}}finally{achBusy=false}}
 function achRound(full,acc,track){if(!track)achMax('streak',R.maxC);if(full&&!track&&acc>=95&&R.hits>=30)achGive('surgical');if(full&&track&&acc>=90)achGive('glued')}
 function achBet(bet,ret){if(bet<BET_MIN)return;achInc('bets');if(ret>bet)achInc('wins');if(ret>=bet*10&&bet>0)achGive('big_win');achMax('maxBet',bet)}
 function achBJ(ret,bet,natural){if(natural)achGive('bj_natural');if(ret>bet){achInc('bjRun');achMax('bjBest',ac('bjRun'))}else if(ret<bet)S.ach.c.bjRun=0}
@@ -4303,7 +4209,7 @@ function showXP(){const v=lvOf(S.xp.t),el=$('ovX');if(!R.xpG){el.hidden=true;ret
 
 /* ================= profiles ================= */
 let achTab='range';
-function profHTML(r,mine){const av=cosItem('av',r.av),ti=cosItem('title',r.title),rk=rankOf(r.rr),g=cosItem('gun',r.gun),wp=cosItem('wpn',r.wpn),tg=cosItem('tg',r.tg),ar=cosItem('arena',r.arena);
+function profHTML(r,mine){const av=cosItem('av',r.av),ti=cosItem('title',r.title),rk=rankOf(r.rr),wp=cosItem('wpn',r.wpn);
   const pins=r.pins.map(id=>ACHM[id]).filter(Boolean);
   const best=k=>r[k]?fmt(r[k]):'–',stat=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
   return `<div class="pfTop" style="--rc:${rk.c}"><span class="av pfAv" style="--ac:${av.c};--rc:${RAR[av.r].c}">${avHTML(av)}</span>
@@ -4313,7 +4219,7 @@ function profHTML(r,mine){const av=cosItem('av',r.av),ti=cosItem('title',r.title
     <div class="pfStats">${stat('Achievements',`${r.achN}/${ACH.length}`)}${stat('Rounds',fmt(r.rounds))}${stat('Targets hit',fmt(r.hits))}${stat('Bullseyes',fmt(r.bulls))}
       ${stat('Flick best',best('flick'))}${stat('Tracking best',best('track'))}${stat('Gridshot best',best('grid'))}${stat('Precision best',best('micro'))}${stat('Cluster best',best('multi'))}${stat('Reflex best',best('reflex'))}${stat('Total earned',fmt(r.earned))}
       ${stat('Duels',`${fmt(r.dw)} W · ${fmt(r.dl)} L`)}${stat('Daily challenges',fmt(r.dcN))}</div>
-    <div class="pfLoad"><div><small>Weapon</small><div class="gunPrev">${gunSVG(g,wp)}</div><b>${esc(wp.n)}<br><small>${esc(g.n)}</small></b></div><div><small>Target</small><div class="tgPrev">${tgSVG(tg)}</div><b>${esc(tg.n)}</b></div><div><small>Arena</small><div class="arSlot">${arPrev(ar)}</div><b>${esc(ar.n)}</b></div></div>`}
+    <div class="pfLoad"><div><small>Weapon</small><div class="gunPrev">${gunSVG(LOOK.gun,wp)}</div><b>${esc(wp.n)}</b></div></div>`}
 function renderProfile(){$('profDot').hidden=true;renderLvCard();const me=clean({...myEntry(),id:UID||'me'});$('myProf').innerHTML=profHTML(me,true);
   const got=Object.keys(S.ach.got).length;$('achCount').textContent=`${got} of ${ACH.length}`;
   $('achTabs').innerHTML=ACH_G.map(([k,n])=>{const all=ACH.filter(a=>a.g===k),g=all.filter(a=>S.ach.got[a.id]).length;return `<button role="tab" data-ag="${k}" aria-selected="${k===achTab}">${n}<span>${g}/${all.length}</span></button>`}).join('');
