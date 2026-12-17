@@ -1490,7 +1490,9 @@ nav.dock a.dkOn[data-st=off]{--on:#7c86a8;border-color:rgba(124,134,168,.55);bac
   <button type="button" class="wlcSkip" id="wlcSkip">Skip intro</button>
   <p class="wlcLoad" aria-live="polite">Opening the bank…</p>
 </div>
-<script>document.documentElement.classList.add('boot');setTimeout(function(){document.documentElement.classList.remove('boot')},2500);
+<script>/* no page fade-in while the game starts up; page switches fade again from the first one the player makes
+   (taking the class off on a timer instead restarted the fade and made the home page blink out and back) */
+document.documentElement.classList.add('boot');addEventListener('hashchange',function(){document.documentElement.classList.remove('boot')},{once:true});
 /* a player who has already been welcomed on this computer never sees the cover */try{if(localStorage.getItem('bb-welcomed')==='1')document.getElementById('wlc').hidden=true}catch(e){}
 setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.contains('wait'))w.hidden=true},15000)/* never leave the cover up if something goes wrong */</script>
 
@@ -2544,6 +2546,13 @@ $('fPause').addEventListener('click',()=>{featStop=!featStop;featAuto()});
 $('feat').addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&!featStop){featStop=true;featAuto()}},{passive:true});
 $('fGo').onclick=()=>FEAT[featI].fGo();$('fAlt').onclick=()=>FEAT[featI].fAlt();
 featShow(0);featAuto();
+/* the featured slides have different amounts of text: hold the box at the tallest one so the page under it doesn't jump at each change */
+function featFit(){const el=$('feat'),t=el&&el.querySelector('.fTxt');if(!t||!el.offsetParent)return;const cur=featI;t.style.minHeight='';let h=0;
+  for(let k=0;k<FEAT.length;k++){const f=FEAT[k];$('fTag').textContent=f.tag;$('featT').textContent=f.t;$('fP').textContent=f.p();$('fGo').textContent=f.go;$('fAlt').textContent=f.alt;h=Math.max(h,Math.ceil(t.getBoundingClientRect().height))}
+  featShow(cur);t.style.minHeight=h+'px'}
+featFit();try{document.fonts.ready.then(featFit)}catch(e){}
+{let ft=0;addEventListener('resize',()=>{clearTimeout(ft);ft=setTimeout(featFit,150)})}
+addEventListener('hashchange',()=>{if(location.hash===''||location.hash==='#home')requestAnimationFrame(featFit)});
 const YOU=['profile','ranks','shop'];
 function route(nav){const arriving=$('range').hidden;const [h,sub]=location.hash.slice(1).split('/'),game=h==='casino'&&GAMES.some(g=>g.id===sub)?sub:'',t=tabs.includes(h)?h:h==='duels'?'range':'home',key=YOU.includes(t)?'you':t==='type'?'games':t;
   for(const id of tabs)$(id).hidden=id!==t;
