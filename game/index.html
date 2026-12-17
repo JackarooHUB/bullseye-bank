@@ -1439,6 +1439,28 @@ body.wlcOn{overflow:hidden}
 /* locker name box: show why a name was refused */
 .nameErr{display:block;min-height:1.2em;margin-top:4px;color:var(--lose);font-weight:700;font-size:calc(12px + var(--fz))}
 .deskF{display:inline-flex;align-items:center;gap:8px;margin-left:auto}.deskF svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.deskF[hidden]{display:none}
+/* ---------- players online badge, to the right of You ---------- */
+nav.dock a.dkOn{--on:#39ff88;width:auto;min-width:74px;margin-left:6px;padding:6px 10px 5px;color:#eafff0;border:2px solid var(--on);border-radius:14px;background:rgba(57,255,136,.09);
+  box-shadow:0 0 16px rgba(57,255,136,.4),inset 0 0 12px rgba(57,255,136,.14)}
+nav.dock a.dkOn:hover{color:#fff;background:rgba(57,255,136,.18);box-shadow:0 0 22px rgba(57,255,136,.6),inset 0 0 12px rgba(57,255,136,.2)}
+.dkOn .onTop{display:flex;align-items:center;gap:6px;height:24px;color:#fff;font:900 calc(17px + var(--fz))/1 Orbitron,sans-serif;text-shadow:0 0 10px rgba(57,255,136,.7)}
+.dkOn .onTop b{font-weight:900}
+.dkOn small{font-size:inherit;font-weight:800;color:var(--on);letter-spacing:.06em;text-transform:uppercase}
+.onDot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--on);box-shadow:0 0 0 0 rgba(57,255,136,.6),0 0 8px var(--on);animation:onPulse 1.8s ease-out infinite}
+@keyframes onPulse{0%{box-shadow:0 0 0 0 rgba(57,255,136,.6),0 0 8px var(--on)}70%,100%{box-shadow:0 0 0 7px rgba(57,255,136,0),0 0 8px var(--on)}}
+nav.dock a.dkOn[data-st=off]{--on:#7c86a8;border-color:rgba(124,134,168,.55);background:rgba(255,255,255,.03);box-shadow:none;color:var(--mute)}
+.dkOn[data-st=off] .onTop{color:var(--mute);text-shadow:none}.dkOn[data-st=off] .onDot{animation:none;box-shadow:none}
+/* in the top bar on computers: a pill in line with the tabs */
+@media(min-width:820px){.topbar nav.dock a.dkOn{flex:none;flex-direction:row;align-self:center;gap:8px;height:40px;margin:0 0 0 10px;padding:0 14px;border:2px solid var(--on);border-radius:11px;font-size:calc(13px + var(--fz))}
+.topbar nav.dock a.dkOn:hover{border-color:var(--on)}
+.topbar nav.dock a.dkOn::after{display:none}
+.topbar .dkOn .onTop{height:auto;font-size:calc(16px + var(--fz))}}
+@media(max-width:620px){nav.dock a.dkOn{flex:1;min-width:0;margin-left:2px;padding:6px 2px 4px;border-radius:12px}.dkOn .onTop{gap:4px;font-size:calc(14px + var(--fz))}.onDot{width:8px;height:8px}}
+@media(prefers-reduced-motion:reduce){.onDot{animation:none}}
+/* make room for the badge where the menu has its own row (820-1319px) and in the bottom bar on small tablets */
+@media(min-width:820px) and (max-width:1319px){.topbar nav.dock{gap:0}.topbar nav.dock a:not(.dkPlay):not(.dkOn){padding:0 clamp(7px,calc((100vw - 820px)/45 + 7px),15px)}.topbar nav.dock a.dkOn{margin-left:6px;padding:0 11px}}
+@media(min-width:820px) and (max-width:1059px){.topbar nav.dock a:not(.dkPlay):not(.dkOn) svg{display:none}}
+@media(min-width:621px) and (max-width:819px){nav.dock a{width:68px}nav.dock a.dkPlay{width:78px}nav.dock a.dkOn{min-width:68px;padding:6px 6px 5px}}
 </style>
 </head>
 <body>
@@ -1568,6 +1590,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
     <a href="#range" data-t="range" class="dkPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Play<b class="dkBadge" id="dkDuel" hidden title="Players online"></b></a>
     <a href="#locker" data-t="locker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7 12 3 4 7v10l8 4 8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>Locker</a>
     <a href="#profile" data-t="you"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>You<i class="ndot" id="profDot" hidden title="New achievement"></i></a>
+    <a href="#duels" class="dkOn" id="dkOn" data-st="off" aria-label="Players online: connecting"><span class="onTop"><i class="onDot" aria-hidden="true"></i><b id="dkOnN">…</b></span><small id="dkOnL">online</small></a>
   </nav>
   </div>
   <nav class="subnav" id="subnav" aria-label="You" hidden><a href="#profile" data-s="profile">Profile</a><a href="#ranks" data-s="ranks">Ranks</a><a href="#shop" data-s="shop">Upgrades &amp; ledger</a></nav>
@@ -3727,6 +3750,7 @@ async function liveStart(){if(ROOM)return;try{ROOM=await claude.use('room')}catc
     if(DU.state==='inviting'&&!LOBBY.some(p=>p.peer===DU.opp.peer)){duReset();toast('Your opponent left.','var(--lose)')}
     if(DU.state==='ready'&&DU.opp&&!LOBBY.some(p=>p.peer===DU.opp.peer))duLeft();
     renderDuel()},()=>{ROOM=null;renderDuel()});
+  try{if(typeof ROOM.onConnection==='function')ROOM.onConnection(()=>onUpd())}catch(e){}
   ROOM.on('duel',duMsg);duPresence();setInterval(duPresence,20000);renderDuel()}
 /* ---- the Duels page ---- */
 /* what you've picked for your next challenge; 'any' rolls a mode when the challenge is sent */
@@ -3747,7 +3771,12 @@ $('duelsBox').addEventListener('click',e=>{const b=e.target.closest('button');if
   else return;
   renderDuel()});
 /* the number on the Duels menu item, kept right on every page */
-function duCount(){const n=ROOM?LOBBY.filter(p=>!p.isMe&&p.kind==='viewer').length:0,b=$('dkDuel');ONLINE=n;b.textContent=n>9?'9+':n;b.setAttribute('aria-label',n+(n===1?' player online':' players online'));b.hidden=!n;return n}
+/* the green "online" badge beside You: everyone connected right now, you included (several tabs of one player count once) */
+function onUpd(){const b=$('dkOn');if(!b)return;let live=!!ROOM;try{if(live&&typeof ROOM.connected==='function')live=ROOM.connected()!==false}catch(e){}
+  const n=live?Math.max(1,new Set(LOBBY.filter(p=>p.kind==='viewer').map(p=>p.by)).size):0;
+  b.dataset.st=live?'on':'off';$('dkOnN').textContent=live?(n>99?'99+':String(n)):'–';$('dkOnL').textContent=live?'online':'offline';
+  const t=live?`${n} ${n===1?'player':'players'} online, you included. Open duels`:'Not connected to the live lobby right now';b.setAttribute('aria-label',t);b.title=t}
+function duCount(){onUpd();const n=ROOM?LOBBY.filter(p=>!p.isMe&&p.kind==='viewer').length:0,b=$('dkDuel');ONLINE=n;b.textContent=n>9?'9+':n;b.setAttribute('aria-label',n+(n===1?' player online':' players online'));b.hidden=!n;return n}
 const duHist=()=>Array.isArray(S.du.hist)?S.du.hist.filter(h=>h&&modeOk(h.m)):[];
 /* only touch the page when something changed, so a live update doesn't steal focus from a button */
 function duPut(id,html){const e=$(id);if(e._h!==html){e._h=html;e.innerHTML=html}}
