@@ -1776,7 +1776,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
         </div>
         <div class="gCtl">
         <div class="calls"><button id="fH" class="call h">Heads</button><button id="fT" class="call t">Tails</button></div>
-        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bF" type="number" min="1" value="10" inputmode="numeric" aria-label="Coin flip bet"></label><span data-bets="bF"></span></div>
+        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bF" type="number" min="0" value="0" inputmode="numeric" aria-label="Coin flip bet"></label><span data-bets="bF"></span></div>
         <p class="msg" id="mF" aria-live="polite"></p>
         </div>
       </div>
@@ -1788,7 +1788,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
         </div>
         <div class="gCtl">
         <div class="paytable"><span><b class="r">7 7 7</b>×25</span><span><b class="g">★ ★ ★</b>×10</span><span><b>Suit ×3</b>×5</span><span><b>Pair</b>×1.7</span></div>
-        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bS" type="number" min="1" value="10" inputmode="numeric" aria-label="Slots bet"></label><span data-bets="bS"></span><button id="spin" class="big">Spin</button></div>
+        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bS" type="number" min="0" value="0" inputmode="numeric" aria-label="Slots bet"></label><span data-bets="bS"></span><button id="spin" class="big">Spin</button></div>
         <p class="msg" id="mS" aria-live="polite"></p>
         </div>
       </div>
@@ -1799,7 +1799,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
         </div>
         <div class="gCtl">
         <div class="hist" id="cHist" aria-label="Recent rounds" data-empty="Recent crash points show here"></div>
-        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bC" type="number" min="1" value="10" inputmode="numeric" aria-label="Crash bet"></label><span data-bets="bC"></span></div>
+        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bC" type="number" min="0" value="0" inputmode="numeric" aria-label="Crash bet"></label><span data-bets="bC"></span></div>
         <label class="cAutoL"><span>Auto cash out at ×</span><input id="cAuto" type="number" min="1.01" step="0.1" placeholder="Off" inputmode="decimal" aria-label="Auto cash out multiplier, empty for off"></label>
         <div class="calls"><button id="cGo" class="big">Launch</button><button id="cOut" class="red big" disabled>Cash out</button></div>
         <p class="msg" id="mC" aria-live="polite"></p>
@@ -1812,7 +1812,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
         <div class="pSlots" id="pSlots"></div>
         </div>
         <div class="gCtl">
-        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bP" type="number" min="1" value="10" inputmode="numeric" aria-label="Plinko bet"></label><span data-bets="bP"></span><button id="pDrop" class="big">Drop</button></div>
+        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bP" type="number" min="0" value="0" inputmode="numeric" aria-label="Plinko bet"></label><span data-bets="bP"></span><button id="pDrop" class="big">Drop</button></div>
         <p class="msg" id="mP" aria-live="polite"></p>
         </div>
       </div>
@@ -1823,7 +1823,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
         </div>
         <div class="gCtl">
         <div class="mineBar"><span>Mines</span><div class="seg" id="mCount" role="group" aria-label="Number of mines"><button data-m="1">1</button><button data-m="3" aria-pressed="true">3</button><button data-m="5">5</button><button data-m="10">10</button></div><b id="mMult">×1.00</b></div>
-        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bM" type="number" min="1" value="10" inputmode="numeric" aria-label="Mines bet"></label><span data-bets="bM"></span></div>
+        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bM" type="number" min="0" value="0" inputmode="numeric" aria-label="Mines bet"></label><span data-bets="bM"></span></div>
         <div class="calls"><button id="mGo" class="big">Start</button><button id="mOut" class="red big" disabled>Cash out</button></div>
         <p class="msg" id="mMn" aria-live="polite"></p>
         </div>
@@ -1837,7 +1837,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
         <div class="hist" id="wHist" aria-label="Recent numbers" data-empty="Recent numbers show here"></div>
         <div class="rBets" id="rBets" role="group" aria-label="Roulette bet"><button data-r="red" class="rb red2" aria-pressed="true">Red ×2</button><button data-r="black" class="rb blk">Black ×2</button><button data-r="even" class="rb">Even ×2</button><button data-r="odd" class="rb">Odd ×2</button><button data-r="low" class="rb">1–18 ×2</button><button data-r="high" class="rb">19–36 ×2</button>
           <label class="rNum"><span>Number ×36</span><input id="rN" type="number" min="0" max="36" placeholder="0–36" inputmode="numeric" aria-label="Single number bet"></label></div>
-        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bR" type="number" min="1" value="10" inputmode="numeric" aria-label="Roulette bet"></label><span data-bets="bR"></span><button id="rSpin" class="big">Spin</button></div>
+        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bR" type="number" min="0" value="0" inputmode="numeric" aria-label="Roulette bet"></label><span data-bets="bR"></span><button id="rSpin" class="big">Spin</button></div>
         <p class="msg" id="mR" aria-live="polite"></p>
         </div>
       </div>
@@ -1852,7 +1852,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
         </div>
         </div>
         <div class="gCtl">
-        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bB" type="number" min="1" value="10" inputmode="numeric" aria-label="Blackjack bet"></label><span data-bets="bB"></span><button id="bjDeal" class="big">Deal</button></div>
+        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bB" type="number" min="0" value="0" inputmode="numeric" aria-label="Blackjack bet"></label><span data-bets="bB"></span><button id="bjDeal" class="big">Deal</button></div>
         <div class="bjAct"><button id="bjHit" disabled>Hit</button><button id="bjStand" class="alt" disabled>Stand</button><button id="bjDbl" class="red" disabled>Double</button></div>
         <p class="msg" id="mB" aria-live="polite"></p>
         </div>
@@ -1867,7 +1867,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
         <div class="mineBar"><span>Win if the roll is</span><div class="seg" id="dMode" role="group" aria-label="Roll under or over the target"><button type="button" data-dm="u" aria-pressed="true">Under</button><button type="button" data-dm="o" aria-pressed="false">Over</button></div></div>
         <label class="dSlide"><span>Target <b id="dTv">under 50</b></span><input id="dT" type="range" min="2" max="98" step="1" value="50" aria-label="Dice target"></label>
         <div class="dInfo"><div><small>Win chance</small><b id="dCh">50%</b></div><div><small>Pays</small><b id="dPay">×1.96</b></div></div>
-        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bD" type="number" min="1" value="10" inputmode="numeric" aria-label="Dice bet"></label><span data-bets="bD"></span><button id="dGo" class="big">Roll</button></div>
+        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bD" type="number" min="0" value="0" inputmode="numeric" aria-label="Dice bet"></label><span data-bets="bD"></span><button id="dGo" class="big">Roll</button></div>
         <p class="msg" id="mD" aria-live="polite"></p>
         </div>
       </div>
@@ -1877,7 +1877,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
         <div class="stage hlStage"><div class="hlTrail" id="hlTrail" aria-label="Cards so far"></div><div class="hlCur" id="hlCur"><div class="hlEmpty">Deal to start</div></div><div class="hlRun"><span>Payout</span><b id="hlMult">×1.00</b></div></div>
         </div>
         <div class="gCtl">
-        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bH" type="number" min="1" value="10" inputmode="numeric" aria-label="Hi-Lo bet"></label><span data-bets="bH"></span><button id="hlGo" class="big">Deal</button></div>
+        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bH" type="number" min="0" value="0" inputmode="numeric" aria-label="Hi-Lo bet"></label><span data-bets="bH"></span><button id="hlGo" class="big">Deal</button></div>
         <div class="hlAct"><button type="button" id="hlUp" disabled>Higher</button><button type="button" id="hlDn" disabled>Lower</button><button type="button" id="hlSkip" class="alt" disabled>Skip card</button><button type="button" id="hlOut" class="red" disabled>Cash out</button></div>
         <p class="msg" id="mH" aria-live="polite"></p>
         </div>
@@ -1890,7 +1890,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
         <div class="gCtl">
         <div class="kPay" id="kPay" aria-label="Payouts for your picks"></div>
         <div class="calls"><button type="button" id="kRand" class="alt">Quick pick</button><button type="button" id="kClr" class="alt">Clear picks</button></div>
-        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bK" type="number" min="1" value="10" inputmode="numeric" aria-label="Keno bet"></label><span data-bets="bK"></span><button id="kGo" class="big">Draw</button></div>
+        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bK" type="number" min="0" value="0" inputmode="numeric" aria-label="Keno bet"></label><span data-bets="bK"></span><button id="kGo" class="big">Draw</button></div>
         <p class="msg" id="mK" aria-live="polite"></p>
         </div>
       </div>
@@ -1901,7 +1901,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
         </div>
         <div class="gCtl">
         <div class="paytable" id="scPay"></div>
-        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bX" type="number" min="1" value="10" inputmode="numeric" aria-label="Scratch card price"></label><span data-bets="bX"></span><button id="scBuy" class="big">Buy card</button></div>
+        <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bX" type="number" min="0" value="0" inputmode="numeric" aria-label="Scratch card price"></label><span data-bets="bX"></span><button id="scBuy" class="big">Buy card</button></div>
         <button type="button" id="scAll" class="alt" disabled>Reveal all</button>
         <p class="msg" id="mX" aria-live="polite"></p>
         </div>
@@ -2573,6 +2573,8 @@ document.querySelectorAll('[data-bets]').forEach(s=>{const i=s.dataset.bets,b=(k
 function betTo(i,k){const v=Math.max(0,Math.floor(+$(i).value)||0),c=S.coins,n=k==='clear'?0:k==='last'?(betBtns.last[i]||0):k==='half'?Math.floor(v/2):k==='dbl'?v*2:k[0]==='+'?v+ +k:Math.max(1,Math.floor(c*k/100));return n<=c?n:0}
 function betBtns(){document.querySelectorAll('[data-bk]').forEach(b=>{const k=b.dataset.bk,i=b.dataset.bi;b.disabled=k==='clear'?!+$(i).value:!betTo(i,k)})}
 betBtns.last={};
+/* bets start at 0, so you choose every bet yourself; clicking into a box that shows 0 selects it, so typing replaces it */
+document.querySelectorAll('.betin input').forEach(i=>{i.addEventListener('focus',()=>{if(!(+i.value))setTimeout(()=>{try{i.select()}catch(e){}},0)})});
 document.querySelectorAll('[data-bk]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.bi).value=betTo(b.dataset.bi,b.dataset.bk)||'';SFX.flip();betBtns()}));
 document.querySelectorAll('.betin input').forEach(i=>i.addEventListener('input',betBtns));
 betBtns();
