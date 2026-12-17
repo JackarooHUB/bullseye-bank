@@ -23,7 +23,6 @@ body{margin:0;color:var(--ink);font:calc(16px + var(--fz))/1.5 "Chakra Petch",sy
 #floor{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;display:block}
 body.fs #floor{display:none}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;background:repeating-linear-gradient(rgba(255,255,255,.028) 0 1px,transparent 1px 3px)}
-#fx{display:none}
 .band{padding:clamp(18px,3vw,36px) max(4vw,14px);max-width:1240px;margin:0 auto}
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
 /* logo: a live neon target emblem beside a stacked wordmark */
@@ -172,8 +171,7 @@ body.fs #range .toasts{z-index:120}
 .sens{display:flex;align-items:center;gap:8px}.sens input{width:130px;accent-color:var(--cyan)}
 
 .card{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%),var(--glass);border:1px solid var(--glassB);border-radius:12px;padding:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 20px 40px -24px #000;display:flex;flex-direction:column;gap:12px;transition:border-color .2s,box-shadow .2s}
-.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),rgba(34,242,255,.18),rgba(255,43,214,.08) 45%,transparent 70%)}
-.card:hover::before{opacity:1}.card>*{position:relative}
+.card>*{position:relative}
 .card:hover{border-color:rgba(34,242,255,.5);box-shadow:0 0 24px rgba(34,242,255,.12),0 20px 40px -24px #000}
 .card h3{margin:0;font:700 calc(20px*var(--ft)) Orbitron,sans-serif;color:#fff}.card .note{margin:0;color:var(--mute);font-size:calc(14px + var(--fz))}
 .betrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -1739,7 +1737,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
     const dt=Math.min(.1,(ts-last)/1000||0);last=ts;T+=dt;draw(dt)}
   let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(size,150)});RM.addEventListener&&RM.addEventListener('change',()=>draw(0));size();requestAnimationFrame(tick)})();
 </script>
-<canvas id="fx" aria-hidden="true"></canvas>
+
 <div class="toasts" id="toasts" aria-live="polite"></div><div class="bigWin" id="bigWin" hidden><div><small id="bwK">Big win</small><b id="bwN">0</b><span id="bwS"></span></div></div>
 <div class="modalBg" id="modal" hidden><div class="modal card" role="dialog" aria-modal="true" aria-labelledby="mdT"><button type="button" class="alt mdX" id="mdX" aria-label="Close">✕</button><div id="mdBody"></div></div></div>
 <div class="invite card" id="invite" role="alertdialog" aria-live="assertive" hidden></div>
@@ -4387,21 +4385,7 @@ async function waitClaude(ms){const t0=Date.now();while(!(window.claude&&typeof 
     escCheck();payOpen();wHello();subDaily();achSoon();liveStart();if(!$('home').hidden)renderHome();
     if(!$('ranks').hidden)renderBoard()}catch(e){clearTimeout(slow);diag('Connection error · '+errTxt(e),'bad');offline()}})();
 
-/* ---------- cursor fx: a soft glow behind the glass ---------- */
-{const fx=$('fx'),c=fx.getContext('2d'),P={x:-999,y:-999,tx:-999,ty:-999,a:0,on:false};let W=1,H=1,D=1,lt=0,awake=false;const wake=()=>{if(!awake){awake=true;lt=performance.now();requestAnimationFrame(loop)}};
-  const fit=()=>{D=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;fx.width=Math.round(W*D);fx.height=Math.round(H*D)};fit();addEventListener('resize',()=>{fit();dx=-1;wake()});
-  addEventListener('pointermove',e=>{if(document.pointerLockElement)return;P.tx=e.clientX;P.ty=e.clientY;if(!P.on&&P.a<.05){P.x=P.tx;P.y=P.ty}P.on=true;wake();
-    const card=e.target.closest&&e.target.closest('.card');if(card){P.card=card;P.cx=e.clientX;P.cy=e.clientY;if(!P.cq){P.cq=1;requestAnimationFrame(()=>{P.cq=0;const c=P.card,b=c.getBoundingClientRect();c.style.setProperty('--mx',P.cx-b.left+'px');c.style.setProperty('--my',P.cy-b.top+'px')})}}},{passive:true});
-  addEventListener('mouseout',e=>{if(!e.relatedTarget){P.on=false;wake()}});addEventListener('blur',()=>{P.on=false;wake()});document.addEventListener('pointerlockchange',wake);
-  let dx=-1,dy=-1,da=-1;
-  function loop(t){const dt=Math.max(0,Math.min(.05,(t-lt)/1000));lt=t;const live=P.on&&!document.pointerLockElement&&!document.body.classList.contains('aim');
-    const to=live?1:0;P.a+=(to-P.a)*Math.min(1,dt*4);const k=Math.min(1,dt*22);P.x+=(P.tx-P.x)*k;P.y+=(P.ty-P.y)*k;
-    /* caught up with the mouse: draw once more, then sleep until it moves again */
-    const still=Math.abs(P.tx-P.x)<.4&&Math.abs(P.ty-P.y)<.4&&Math.abs(to-P.a)<.006;if(still){P.x=P.tx;P.y=P.ty;P.a=to;awake=false}else requestAnimationFrame(loop);
-    if(!still&&Math.abs(P.x-dx)<.3&&Math.abs(P.y-dy)<.3&&Math.abs(P.a-da)<.004)return;dx=P.x;dy=P.y;da=P.a;
-    if(P.a<.01){if(fx.dataset.clear!=='1'){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,fx.width,fx.height);fx.dataset.clear='1'}return}
-    fx.dataset.clear='0';c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,H);c.globalCompositeOperation='lighter';
-c.globalCompositeOperation='source-over'}}
+
 
 const ro=new ResizeObserver(()=>{resize();drawCrash()});ro.observe(fig);ro.observe(cc);
 /* the 3D range is built the first time it's needed, so the home page and casino open without compiling shaders */
