@@ -24,6 +24,7 @@
   const welcomeWait = [];
   const connWatch = new Set();
   let build = null;
+  let helloArgs = null;
 
   function connect() {
     try { ws = new WebSocket(WS_URL); } catch (e) { return retry(); }
@@ -48,6 +49,8 @@
       if (build && m.build && m.build !== build) updateReady();
       build = m.build;
       welcomeWait.splice(0).forEach(f => f());
+      // after a reconnect the server is told this page's session again, before anything else
+      if (helloArgs) raw('w', Object.assign({ op: 'hello' }, helloArgs));
       for (const [id, s] of subs) raw('sub', { sub: id, q: s.q });
       for (const [name, r] of rooms) rejoin(name, r);
       waiting.splice(0).forEach(w => sendReq(w));
@@ -55,6 +58,8 @@
       return;
     }
     if (m.t === 'banned') { up = false; return; }
+    // results the server decides on its own clock (a crash round ending, an auto cash-out)
+    if (m.t === 'push') { try { window.dispatchEvent(new CustomEvent('bb-push', { detail: m })); } catch (e) { /* page handler */ } return; }
     if (m.t === 'res') {
       const p = pending.get(m.id); if (!p) return; pending.delete(m.id);
       if (m.ok) p.resolve(m.data); else p.reject(Object.assign(new Error(String(m.err)), { code: String(m.err).startsWith('invalid') ? 'invalid' : m.err }));
@@ -226,5 +231,7 @@
   });
   Object.defineProperty(window, 'claude', { value: api, writable: false, configurable: false });
   window.BULLSEYE_STANDALONE = true;
+  // the wallet: every coin the game wins or spends goes through the server
+  Object.defineProperty(window, 'bbWallet', { value: (op, a) => { if (op === 'hello') helloArgs = { ...a }; return req('w', Object.assign({}, a, { op })); }, writable: false, configurable: false });
   connect();
 })();

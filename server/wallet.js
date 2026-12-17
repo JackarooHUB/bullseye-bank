@@ -1,0 +1,400 @@
+'use strict';
+// Server-side wallet: each player's coins live here, and every casino result, round payout, reward and
+// purchase is decided here. The game only shows what the server sends back.
+const R = require('./rules');
+
+const MAX_BET = 1e9;
+const RANGE_RATE = 15;   // most coins per second per (2 + "Heavier rounds" level) a range round can pay
+const TYPE_RATE = 12;    // same for Type Rush
+const MINE_COUNTS = new Set([1, 3, 5, 10]);
+
+function createWallets({ store, html, log, pushTo }) {
+  let T = R.load(html);
+  const LVMAX = (() => { const m = /const LVMAX=(\d+)/.exec(html); return m ? +m[1] : 100; })();
+  const levelOf = xp => Math.min(LVMAX, 1 + Math.floor((Math.sqrt(10000 + 80 * (Number(xp) || 0)) - 100) / 40));
+  const cache = new Map();   // uid -> wallet
+  const live = new Map();    // uid -> { crash, mines, bj, hl, shoe }  (hands in play; kept in memory)
+  const duels = new Map();   // duel id -> { stakes: {uid: stake}, started: {uid: true}, paid: false, ts }
+
+  const path = uid => 'data/users/' + uid + '/wallet';
+  const fail = code => { const e = new Error(code); e.code = code; throw e; };
+  const int = v => (Number.isFinite(+v) ? Math.floor(+v) : NaN);
+
+  function dayFor(tz, back = 0) {
+    const off = Math.max(-840, Math.min(840, Number(tz) || 0));
+    const d = new Date(Date.now() - off * 60000 - back * 86400000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  // ---- loading: a new wallet starts from the player's existing save (capped), so nobody loses progress
+  function get(uid) {
+    let w = cache.get(uid);
+    if (w) return w;
+    const doc = store.get(path(uid));
+    if (doc) w = doc.data;
+    else {
+      let s = {};
+      try { const sv = store.get('data/users/' + uid + '/save'); if (sv) s = JSON.parse(sv.data.json) || {}; } catch { s = {}; }
+      const clampLv = (v, max) => Math.max(0, Math.min(max, int(v) || 0));
+      const got = s.ach && s.ach.got && typeof s.ach.got === 'object' ? Object.keys(s.ach.got).filter(id => T.ACHM[id]) : [];
+      w = {
+        v: 1,
+        coins: Math.max(0, Math.min(1e6, int(s.coins) >= 0 ? int(s.coins) : 100)),
+        lv: { value: clampLv(s.lv && s.lv.value, 10), time: clampLv(s.lv && s.lv.time, 6), combo: clampLv(s.lv && s.lv.combo, 6) },
+        jp: Math.max(T.JP0, Math.min(1e6, int(s.jp) || T.JP0)),
+        bonus: { last: String(s.bonus && s.bonus.last || '').slice(0, 10), n: Math.max(0, Math.min(1e5, int(s.bonus && s.bonus.n) || 0)) },
+        ach: Object.fromEntries(got.map(id => [id, 1])),
+        lvl0: levelOf(s.xp && s.xp.t), lvl: {},
+        ct: { day: '', got: [] }, dc: '', du: { day: '', paid: 0 },
+        open: {}, runs: {}, made: Date.now(),
+      };
+      log('[wallet] new', uid, w.coins, 'coins');
+    }
+    cache.set(uid, w);
+    return w;
+  }
+  const put = (uid, w) => store.set(path(uid), w);
+  const L = uid => { if (!live.has(uid)) live.set(uid, {}); return live.get(uid); };
+
+  function take(w, bet) {
+    bet = int(bet);
+    if (!(bet >= 1) || bet > MAX_BET) fail('bad_bet');
+    if (bet > w.coins) fail('not_enough_coins');
+    w.coins -= bet;
+    return bet;
+  }
+  // every real casino bet grows this player's progressive jackpot and has a small chance to win it
+  function jackpot(w, bet, out) {
+    if (bet < T.BET_MIN) return;
+    w.jp = Math.max(T.JP0, w.jp || 0) + Math.max(1, Math.round(bet * .005));
+    if (R.rand() < Math.min(.001, bet / 1e6)) { const v = Math.floor(w.jp); w.coins += v; out.jpWon = v; w.jp = T.JP0; }
+  }
+  const res = (w, o) => Object.assign(o, { coins: w.coins, jp: Math.floor(w.jp) });
+
+  // ---- a hand left unfinished (page closed, new session) is settled at what it was worth
+  function settleAbandoned(uid, w, sess) {
+    const st = L(uid), away = [];
+    for (const g of ['mines', 'bj', 'hl']) {
+      const h = st[g];
+      if (!h || h.sess === sess) continue;
+      const worth = g === 'mines' ? (h.k ? Math.floor(h.bet * R.mMult(h.k, h.m)) : h.bet)
+        : g === 'hl' ? (h.n ? Math.floor(h.bet * h.m) : h.bet)
+        : bjStandValue(st, h);
+      w.coins += worth; away.push({ g, bet: h.bet, ret: worth }); delete st[g]; delete w.open[g];
+    }
+    // hands the server forgot (it restarted) give the stake back
+    for (const g of Object.keys(w.open || {})) if (!st[g]) { const b = int(w.open[g].bet) || 0; w.coins += b; away.push({ g, bet: b, ret: b }); delete w.open[g]; }
+    return away;
+  }
+
+  // ---------- single-shot games ----------
+  function single(w, a) {
+    const bet = take(w, a.bet), o = { g: a.g, bet };
+    switch (a.g) {
+      case 'flip': {
+        const call = a.call === 'T' ? 'T' : 'H', r = R.rand() < .5 ? 'H' : 'T';
+        o.res = r; o.ret = r === call ? Math.floor(bet * 1.96) : 0; break;
+      }
+      case 'slots': { const out = [0, 1, 2].map(() => R.SY[R.rint(6)]); o.out = out; o.ret = Math.floor(bet * R.slotPay(out)); break; }
+      case 'plinko': { const path = Array.from({ length: 12 }, () => R.rint(2)); o.path = path; o.ret = Math.floor(bet * R.PM[path.reduce((s, c) => s + c, 0)]); break; }
+      case 'roulette': {
+        const kind = R.R_KINDS.has(a.kind) ? a.kind : 'red';
+        let pick = null;
+        if (kind === 'num') { pick = int(a.pick); if (!(pick >= 0 && pick <= 36)) { w.coins += bet; fail('bad_pick'); } }
+        const idx = R.rint(37), n = R.WO[idx];
+        o.idx = idx; o.n = n; o.ret = R.rWins(kind, n, pick) ? bet * (kind === 'num' ? 36 : 2) : 0; break;
+      }
+      case 'dice': {
+        const u = a.m !== 'o', t = Math.min(98, Math.max(2, Math.round(+a.t) || 50)), ch = u ? t : 100 - t, m = Math.floor(9800 / ch) / 100;
+        const r = Math.floor(R.rand() * 10000) / 100, win = u ? r < t : r >= t;
+        o.r = r; o.win = win; o.ret = win ? Math.floor(bet * m) : 0; break;
+      }
+      case 'keno': {
+        const p = Array.isArray(a.picks) ? [...new Set(a.picks.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 40))].slice(0, 10) : [];
+        if (!p.length) { w.coins += bet; fail('bad_picks'); }
+        const d = []; while (d.length < 10) { const x = 1 + R.rint(40); if (!d.includes(x)) d.push(x); }
+        const hits = d.filter(x => p.includes(x)).length;
+        o.d = d; o.hits = hits; o.ret = Math.floor(bet * ((R.KPAY[p.length] || {})[hits] || 0)); break;
+      }
+      case 'scratch': { const s = R.scDeal(); o.w = s.w; o.cells = s.cells; o.ret = s.w ? Math.floor(bet * s.m) : 0; break; }
+      default: w.coins += bet; fail('unknown_game');
+    }
+    w.coins += o.ret;
+    jackpot(w, bet, o);
+    return o;
+  }
+
+  // ---------- crash: the crash point stays on the server; the round runs on the server's clock ----------
+  function crashEnd(uid, h, ret, why) {
+    const st = L(uid);
+    if (st.crash !== h) return;
+    clearTimeout(h.timer); clearTimeout(h.autoT);
+    delete st.crash;
+    const w = get(uid);
+    delete w.open.crash;
+    w.coins += ret; put(uid, w);
+    h.push({ t: 'push', k: 'crash', point: h.point, ret, why, m: why === 'auto' ? h.auto : why === 'out' ? h.outM : h.point, coins: w.coins, jp: Math.floor(w.jp) });
+  }
+
+  // ---------- blackjack ----------
+  const bjDraw = st => { if (!st.shoe || st.shoe.length < 60) st.shoe = R.bjShoe(); return st.shoe.pop(); };
+  function bjResult(h) {
+    const p = R.bjVal(h.p), d = R.bjVal(h.d), pn = R.bjNat(h.p), dn = R.bjNat(h.d), b = h.bet;
+    if (pn && dn) return b; if (pn) return Math.floor(b * 2.5); if (dn) return 0;
+    if (p > 21) return 0; if (d > 21) return b * 2; if (p > d) return b * 2; if (p === d) return b; return 0;
+  }
+  function bjDealer(st, h) { if (!R.bjNat(h.p) && !R.bjNat(h.d) && R.bjVal(h.p) <= 21) while (R.bjVal(h.d) < 17) h.d.push(bjDraw(st)); }
+  function bjStandValue(st, h) { bjDealer(st, h); return bjResult(h); }
+  function bjFinish(uid, w, st, h, o) { bjDealer(st, h); const ret = bjResult(h); w.coins += ret; delete st.bj; delete w.open.bj; Object.assign(o, { done: true, p: h.p, d: h.d, ret, bet: h.bet }); return o; }
+
+  // ---------- the request handler ----------
+  function handle(c, op, a) {
+    const uid = c.uid, w = get(uid), st = L(uid);
+    a = a && typeof a === 'object' ? a : {};
+    let o;
+    switch (op) {
+      case 'hello': {
+        c.sess = String(a.sess || '').slice(0, 24);
+        c.tz = Math.max(-840, Math.min(840, int(a.tz) || 0));
+        const away = settleAbandoned(uid, w, c.sess);
+        o = { away, lv: w.lv, ach: Object.keys(w.ach), bonus: w.bonus };
+        break;
+      }
+      case 'bal': o = { lv: w.lv }; break;
+      case 'bet': o = single(w, a); break;
+
+      case 'crash.go': {
+        if (st.crash) fail('in_play');
+        const bet = take(w, a.bet), auto = (() => { const v = Math.floor(+a.auto * 100) / 100; return v >= 1.01 ? v : 0; })();
+        const h = { bet, auto, point: R.crashPoint(), t0: Date.now(), push: m => pushTo(uid, m) };
+        st.crash = h; w.open.crash = { bet };
+        // the crash, or the auto cash-out, happens on the server's clock whether or not the page is still open
+        h.timer = setTimeout(() => crashEnd(uid, h, 0, 'crash'), Math.min(Math.log(h.point) / .12 * 1000, 120000));
+        if (auto && auto < h.point) h.autoT = setTimeout(() => crashEnd(uid, h, Math.floor(bet * auto), 'auto'), Math.log(auto) / .12 * 1000);
+        o = { bet }; jackpot(w, bet, o); break;
+      }
+      case 'crash.out': {
+        const h = st.crash;
+        if (!h) fail('not_in_play');
+        // you can cash out at any multiplier the round has already reached, as long as it hasn't crashed
+        const reached = R.crashAt(Date.now() - h.t0), m = Math.floor(Math.min(+a.m || 1, reached) * 100) / 100;
+        if (m >= h.point) fail('crashed');
+        h.outM = m; crashEnd(uid, h, Math.floor(h.bet * m), 'out');
+        o = { m, ret: Math.floor(h.bet * m) }; break;
+      }
+
+      case 'mines.go': {
+        if (st.mines) fail('in_play');
+        const m = MINE_COUNTS.has(int(a.m)) ? int(a.m) : 3, bet = take(w, a.bet), mines = new Set();
+        while (mines.size < m) mines.add(R.rint(25));
+        st.mines = { bet, m, mines, k: 0, picked: new Set(), sess: c.sess }; w.open.mines = { bet };
+        o = { bet, m }; jackpot(w, bet, o); break;
+      }
+      case 'mines.pick': {
+        const h = st.mines, i = int(a.i);
+        if (!h) fail('not_in_play');
+        if (!(i >= 0 && i < 25) || h.picked.has(i)) fail('bad_tile');
+        h.picked.add(i);
+        if (h.mines.has(i)) { delete st.mines; delete w.open.mines; o = { mine: true, done: true, ret: 0, mines: [...h.mines], k: h.k }; break; }
+        h.k++;
+        if (h.k === 25 - h.m) { const ret = Math.floor(h.bet * R.mMult(h.k, h.m)); w.coins += ret; delete st.mines; delete w.open.mines; o = { mine: false, done: true, ret, mines: [...h.mines], k: h.k }; break; }
+        o = { mine: false, k: h.k }; break;
+      }
+      case 'mines.out': {
+        const h = st.mines;
+        if (!h || !h.k) fail('not_in_play');
+        const ret = Math.floor(h.bet * R.mMult(h.k, h.m)); w.coins += ret; delete st.mines; delete w.open.mines;
+        o = { done: true, ret, mines: [...h.mines], k: h.k }; break;
+      }
+
+      case 'bj.deal': {
+        if (st.bj) fail('in_play');
+        const bet = take(w, a.bet), h = { bet, p: [bjDraw(st), bjDraw(st)], d: [bjDraw(st), bjDraw(st)], sess: c.sess };
+        st.bj = h; w.open.bj = { bet };
+        o = { bet }; jackpot(w, bet, o);
+        if (R.bjNat(h.p) || R.bjNat(h.d)) { bjFinish(uid, w, st, h, o); break; }
+        Object.assign(o, { p: h.p, d: [h.d[0]] }); break;
+      }
+      case 'bj.hit': {
+        const h = st.bj; if (!h) fail('not_in_play');
+        h.p.push(bjDraw(st)); const v = R.bjVal(h.p);
+        o = { card: h.p[h.p.length - 1] };
+        if (v >= 21) bjFinish(uid, w, st, h, o);
+        break;
+      }
+      case 'bj.stand': { const h = st.bj; if (!h) fail('not_in_play'); o = {}; bjFinish(uid, w, st, h, o); break; }
+      case 'bj.dbl': {
+        const h = st.bj; if (!h) fail('not_in_play');
+        if (h.p.length !== 2) fail('cant_double');
+        take(w, h.bet); h.bet *= 2; w.open.bj = { bet: h.bet };
+        h.p.push(bjDraw(st)); o = { card: h.p[2] }; bjFinish(uid, w, st, h, o); break;
+      }
+
+      case 'hl.go': {
+        if (st.hl) fail('in_play');
+        const bet = take(w, a.bet);
+        st.hl = { bet, m: 1, n: 0, cur: R.hlDraw(), sess: c.sess }; w.open.hl = { bet };
+        o = { bet, cur: st.hl.cur }; jackpot(w, bet, o); break;
+      }
+      case 'hl.guess': {
+        const h = st.hl; if (!h) fail('not_in_play');
+        const k = a.k === 'lo' ? 'lo' : 'hi', opt = R.hlOpts(h.cur.v)[k], nx = R.hlDraw(), ok = opt.ok(nx.v);
+        h.cur = nx;
+        if (ok) { h.m *= R.hlStep(opt.p); h.n++; o = { ok, nx, m: h.m, n: h.n }; }
+        else { delete st.hl; delete w.open.hl; o = { ok, nx, done: true, ret: 0, n: h.n }; }
+        break;
+      }
+      case 'hl.skip': { const h = st.hl; if (!h) fail('not_in_play'); h.cur = R.hlDraw(); o = { cur: h.cur }; break; }
+      case 'hl.out': {
+        const h = st.hl; if (!h || h.n < 1) fail('not_in_play');
+        const ret = Math.floor(h.bet * h.m); w.coins += ret; delete st.hl; delete w.open.hl;
+        o = { done: true, ret, m: h.m, n: h.n }; break;
+      }
+
+      // ---------- range and Type Rush rounds: what a round can pay depends on how long it really ran ----------
+      case 'run.start': {
+        const k = a.k === 'type' ? 'type' : 'range', len = Math.max(5, Math.min(120, int(a.len) || 30));
+        const now = Date.now();
+        for (const [id, r] of Object.entries(w.runs || {})) if (now - r.t0 > 600000) delete w.runs[id];
+        if (Object.keys(w.runs).length >= 3) { const old = Object.entries(w.runs).sort((x, y) => x[1].t0 - y[1].t0)[0]; delete w.runs[old[0]]; }
+        const tok = 'r' + R.rint(2 ** 40).toString(36);
+        w.runs[tok] = { k, len, t0: now };
+        o = { tok }; break;
+      }
+      case 'run.end': {
+        const r = w.runs && w.runs[a.tok];
+        if (!r) fail('no_round');
+        delete w.runs[a.tok];
+        const secs = Math.min(Date.now() - r.t0, (r.len + 10) * 1000) / 1000;
+        const cap = Math.floor((r.k === 'type' ? TYPE_RATE : RANGE_RATE) * (2 + w.lv.value) * secs);
+        const asked = Math.max(0, int(a.earned) || 0), paid = Math.min(asked, cap);
+        if (asked > cap) log('[capped]', uid, r.k, 'asked', asked, 'paid', paid, 'in', secs.toFixed(1), 's');
+        w.coins += paid;
+        o = { paid, capped: asked > cap }; break;
+      }
+
+      // ---------- rewards: each one can only be claimed once, at the amount in the game's own tables ----------
+      case 'claim': {
+        const k = a.k, day = dayFor(c.tz);
+        let pay = 0;
+        if (k === 'bonus') {
+          const b = w.bonus, y = dayFor(c.tz, 1);
+          if (b.last === day || b.last > day) fail('claimed');
+          const next = b.last === y ? b.n + 1 : 1;
+          pay = T.BON[(next - 1) % 7]; w.bonus = { last: day, n: next };
+          o = { bonus: w.bonus };
+        } else if (k === 'ct') {
+          if (!T.CT[a.id] || !R.dailyIds(T.CT, day).includes(a.id)) fail('not_today');
+          if (w.ct.day !== day) w.ct = { day, got: [] };
+          if (w.ct.got.includes(a.id)) fail('claimed');
+          w.ct.got.push(a.id); pay = T.CT[a.id].rw;
+        } else if (k === 'ach') {
+          const ach = T.ACHM[a.id];
+          if (!ach) fail('unknown');
+          if (w.ach[a.id]) fail('claimed');
+          w.ach[a.id] = 1; pay = ach.r;
+        } else if (k === 'lvl') {
+          const from = int(a.from), to = int(a.to);
+          if (!(from >= 2 && to >= from && to <= LVMAX && to - from < 25)) fail('bad_level');
+          for (let n = Math.max(from, w.lvl0 + 1); n <= to; n++) if (!w.lvl[n]) { w.lvl[n] = 1; pay += T.lvCoins(n); }
+        } else if (k === 'dc') {
+          if (w.dc === day) fail('claimed');
+          w.dc = day; pay = 150;
+        } else if (k === 'duelpay') {
+          const id = String(a.id || '').slice(0, 60), d = duels.get(id);
+          if (w.du.day !== day) w.du = { day, paid: 0, ids: [] };
+          if (!d || !d.started[uid] || (w.du.ids || []).includes(id)) fail('claimed');
+          const r = duelResult(id, uid);
+          w.du.ids = (w.du.ids || []).concat(id).slice(-40);
+          if (r && w.du.paid < 10) { pay = r === 'w' ? 150 : r === 'd' ? 50 : 25; w.du.paid++; }
+          o = { res: r || 'nc' };
+        } else fail('unknown');
+        w.coins += pay; o = Object.assign(o || {}, { paid: pay }); break;
+      }
+
+      // ---------- shop ----------
+      case 'buy.up': {
+        const u = T.UP.find(x => x.k === a.k);
+        if (!u) fail('unknown');
+        if ((w.lv[u.k] || 0) >= u.max) fail('maxed');
+        const price = Math.round(u.base * 2 ** (w.lv[u.k] || 0));
+        if (w.coins < price) fail('not_enough_coins');
+        w.coins -= price; w.lv[u.k] = (w.lv[u.k] || 0) + 1;
+        o = { price, lv: w.lv }; break;
+      }
+      case 'spend': {
+        const amt = int(a.amt);
+        if (!(amt >= 1) || amt > MAX_BET) fail('bad_amount');
+        if (amt > w.coins) fail('not_enough_coins');
+        w.coins -= amt; o = { spent: amt }; break;
+      }
+
+      // ---------- duel stakes: held by the server, paid to whoever the server saw win ----------
+      case 'esc.take': {
+        const id = String(a.id || '').slice(0, 60), stake = int(a.stake);
+        if (!/^[A-Za-z0-9_-]{4,60}$/.test(id) || !(stake >= 1)) fail('bad_stake');
+        if (stake > w.coins) fail('not_enough_coins');
+        let d = duels.get(id);
+        if (!d) { d = { stakes: {}, started: {}, paid: false, ts: Date.now() }; duels.set(id, d); }
+        if (d.stakes[uid]) fail('already_staked');
+        if (Object.keys(d.stakes).length >= 2) fail('duel_full');
+        w.coins -= stake; d.stakes[uid] = stake;
+        o = {}; break;
+      }
+      case 'esc.start': {
+        const d = duels.get(String(a.id || ''));
+        if (!d) { const nd = { stakes: {}, started: { [uid]: true }, paid: false, ts: Date.now() }; duels.set(String(a.id || '').slice(0, 60), nd); }
+        else d.started[uid] = true;
+        o = {}; break;
+      }
+      case 'esc.report': {
+        // each page reports its own final score once; the server compares the two
+        const id = String(a.id || ''), d = duels.get(id), sc = int(a.score);
+        if (!d || !d.started[uid]) fail('no_duel');
+        if (!(sc >= 0 && sc <= 1e7)) fail('bad_score');
+        d.rep = d.rep || {};
+        if (d.rep[uid] == null) d.rep[uid] = sc;
+        o = {}; break;
+      }
+      case 'esc.settle': {
+        // the server decides: won -> the whole pot, draw / no contest / never started -> your stake back, lost -> nothing
+        const id = String(a.id || ''), d = duels.get(id), mine = d && d.stakes[uid];
+        if (!mine) fail('no_stake');
+        const r = d.started[uid] ? duelResult(id, uid) : null;
+        let pay = 0;
+        if (!d.started[uid] || r === 'd' || r === null) pay = mine;
+        else if (r === 'w' && !d.paid) { pay = Object.values(d.stakes).reduce((s, v) => s + v, 0); d.paid = true; }
+        delete d.stakes[uid];
+        w.coins += pay; o = { paid: pay, res: r || 'nc' }; break;
+      }
+
+      default: fail('unknown');
+    }
+    put(uid, w);
+    return res(w, o);
+  }
+
+  // who won a duel, from the score each player's page reported for itself (null = not both in yet)
+  function duelResult(id, uid) {
+    const d = duels.get(id), rep = d && d.rep;
+    if (!rep || rep[uid] == null) return null;
+    const other = Object.entries(rep).find(([u]) => u !== uid);
+    if (!other) return null;
+    return rep[uid] > other[1] ? 'w' : rep[uid] === other[1] ? 'd' : 'l';
+  }
+
+  // the coins field of a save always shows the wallet, whatever the page sent
+  function patchSave(uid, json) {
+    try {
+      const s = JSON.parse(json), w = get(uid);
+      s.coins = w.coins; s.lv = Object.assign({}, s.lv || {}, w.lv); s.jp = Math.floor(w.jp);
+      return JSON.stringify(s);
+    } catch { return json; }
+  }
+
+  setInterval(() => { const now = Date.now(); for (const [id, d] of duels) if (now - d.ts > 3 * 3600000) duels.delete(id); }, 600000).unref();
+
+  return { handle, patchSave, get, reload: h => { T = R.load(h); } };
+}
+
+module.exports = { createWallets };

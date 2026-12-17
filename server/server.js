@@ -11,6 +11,7 @@ const crypto = require('node:crypto');
 const vm = require('node:vm');
 const { WebSocketServer } = require('ws');
 const { openStore } = require('./store');
+const { createWallets } = require('./wallet');
 
 const PORT = Number(process.env.PORT) || 8080;
 const GAME_FILE = path.resolve(process.env.GAME_FILE || path.join(__dirname, '..', 'game', 'index.html'));
@@ -22,6 +23,7 @@ const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 // ---------- the game page ----------
 let GAME = { html: '', etag: '', version: '' };
+let wallets = null;
 let NF = null;
 function loadGame() {
   let html = fs.readFileSync(GAME_FILE, 'utf8');
@@ -40,7 +42,8 @@ function loadGame() {
     .split('Tell Claude what this says').join('Send this to the person who runs the game server')
     .split(' (check for a permission prompt from Claude)').join('');
   const version = crypto.createHash('sha256').update(html).digest('hex').slice(0, 12);
-  GAME = { html, etag: '"' + version + '"', version };
+  GAME = { html, etag: '"' + version + '"', version, raw: fs.readFileSync(GAME_FILE, 'utf8') };
+  if (wallets) try { wallets.reload(GAME.raw); } catch (e) { log('[wallet] rules reload failed:', e.message); }
   log('[game] loaded build', version, '(' + Math.round(html.length / 1024) + ' KB)');
 }
 loadGame();
@@ -126,7 +129,7 @@ function checkSave(d, uid) {
 function access(p, uid) {
   if (typeof p !== 'string' || p.length > 200 || /\/\/|^\/|\/$/.test(p)) return null;
   const s = p.split('/');
-  if (s[0] === 'data' && s[1] === 'users' && s.length === 4) return { read: s[2] === uid, write: s[2] === uid, kind: 'save' };
+  if (s[0] === 'data' && s[1] === 'users' && s.length === 4) return { read: s[2] === uid, write: s[2] === uid && s[3] !== 'wallet', kind: 'save' };
   if ((s[0] === 'lb' || s[0] === 'dc') && s.length === 2) return { read: true, write: s[1] === uid, kind: s[0] };
   return null;
 }
@@ -223,7 +226,8 @@ function handle(c, m) {
       const d = m.t === 'update' ? { ...(prev ? prev.data : {}), ...(a.d || {}) } : a.d;
       const why = r.kind === 'lb' ? checkLB(d, prev && prev.data) : r.kind === 'dc' ? checkDC(d) : checkSave(d, c.uid);
       if (why) { log('[refused]', c.uid, a.p, why); return reply(c, id, false, 'invalid:' + why); }
-      if (r.kind === 'save') noteCoins(c.uid, prev && prev.data, d);
+      // a save's coins, upgrades and jackpot always come from the server wallet, whatever the page sent
+      if (r.kind === 'save' && a.p.endsWith('/save')) d.json = wallets.patchSave(c.uid, d.json);
       store.set(a.p, d);
       if (r.kind !== 'save') touched(r.kind);
       return reply(c, id, true);
@@ -259,6 +263,14 @@ function handle(c, m) {
       peersChanged(n);
       return reply(c, id, true, { peer: c.rooms.get(n).peer });
     }
+    case 'w': {
+      // wallet: casino bets, round payouts, rewards, purchases. Each player's requests run one at a time.
+      c.wq = (c.wq || Promise.resolve()).then(() => {
+        try { reply(c, id, true, wallets.handle(c, String(a.op || ''), a)); }
+        catch (e) { if (e.code) reply(c, id, false, e.code); else { log('[wallet error]', e.stack || e.message); reply(c, id, false, 'server_error'); } }
+      });
+      return;
+    }
     case 'leave': leaveRoom(c, a.room); return reply(c, id, true);
     case 'presence': {
       const mine = c.rooms.get(a.room);
@@ -287,21 +299,11 @@ function handle(c, m) {
   }
 }
 
-// coins can't be checked move by move yet (the games still run on the player's computer),
-// so big unexplained jumps are written to the server log for the admin to look at
-function noteCoins(uid, prev, next) {
-  try {
-    if (!prev) return;
-    const a = JSON.parse(prev.json).coins, b = JSON.parse(next.json).coins;
-    const secs = Math.max(1, (Date.now() - (Number(prev.ts) || Date.now())) / 1000);
-    if (b - a > 250000 && (b - a) / secs > 5000) log('[watch] big coin jump', uid, a, '->', b, 'in', Math.round(secs), 's');
-  } catch { /* ignore */ }
-}
-
 let store;
 (async () => {
   store = await openStore();
   log('[store]', store.kind, '-', store.count(), 'records');
+  wallets = createWallets({ store, html: GAME.raw, log, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });
   wss.on('connection', (ws, req) => {
     const c = { ws, uid: null, admin: false, subs: new Map(), rooms: new Map(), emits: [], bucket: 60, last: Date.now(), alive: true };
