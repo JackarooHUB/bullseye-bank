@@ -308,7 +308,27 @@ nav a{position:relative}.ndot{position:absolute;top:6px;right:6px;width:8px;heig
 .betGrid button,.betrow .betSet{min-width:0;min-height:44px;padding:0 4px;white-space:nowrap}.betrow>.betSet{padding:0 14px}
 .betSet{background:rgba(10,7,23,.6);color:var(--ink);border:1px solid var(--glassB);box-shadow:none;font:700 calc(14px + var(--fz)) "Chakra Petch",sans-serif}
 .betSet:hover:not(:disabled){background:color-mix(in srgb,var(--ac) 18%,rgba(10,7,23,.6));border-color:var(--ac)}
-.bjAct{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bjAct button{min-height:42px}
+/* auto bet: a fold-out panel under the bet row of the one-shot casino games */
+.auto{border:1px solid var(--glassB);border-radius:12px;background:rgba(5,3,12,.45)}
+.auto.on{border-color:color-mix(in srgb,var(--ac,#22f2ff) 70%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--ac,#22f2ff) 22%,transparent)}
+.auTog{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:0 14px;background:none;border:0;box-shadow:none;color:var(--ink);font:700 calc(15px + var(--fz)) "Chakra Petch",sans-serif;text-align:left;cursor:pointer}
+.auTog:hover{background:rgba(255,255,255,.04)}.auTog svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.auTog .auSt{margin-left:auto;color:var(--mute);font-weight:600;font-size:calc(13px + var(--fz))}.auto.on .auSt{color:var(--ac,#22f2ff)}
+.auTog::after{content:"";width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s}.auTog[aria-expanded="true"]::after{transform:rotate(-135deg) translateY(-2px)}
+.auBody{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:2px 12px 12px}.auBody[hidden]{display:none}
+.auF{display:grid;gap:4px;font-size:calc(13px + var(--fz));color:var(--mute)}.auF input,.auF select{width:100%;min-height:38px}
+.auF input{border-radius:6px;background:rgba(5,3,12,.6);color:#fff;border:1px solid var(--glassB);font:inherit;font-size:calc(15px + var(--fz));padding:0 10px}
+.auGo{grid-column:1/-1;min-height:44px}.auto.on .auGo{background:#ff4d6d;color:#fff;box-shadow:0 0 16px rgba(255,77,109,.45)}
+.auWide{grid-column:1/-1}.auInfo{grid-column:1/-1;margin:0;color:var(--mute);font-size:calc(13px + var(--fz));line-height:1.4}.auInfo:empty{display:none}
+.bjAct{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bjAct button{min-height:42px;min-width:0;padding:0 6px}.bjAct[hidden]{display:none!important}
+/* insurance: asked before you play when the dealer shows an ace */
+.bjIns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bjIns[hidden]{display:none}.bjIns button{min-height:42px}
+.bjIns p{grid-column:1/-1;margin:0 0 2px;color:var(--ink);font-size:calc(14px + var(--fz));line-height:1.4}.bjIns p b{color:#ffc94a}
+/* a split: two hands side by side, the one you're playing outlined */
+.bjHs{display:flex;justify-content:center;gap:clamp(8px,2.5vw,24px)}.bjHs.split .bjH{flex:1 1 0;min-width:0}
+.bjH{padding:3px 6px 6px;border-radius:12px;border:1px solid transparent;transition:border-color .25s,background .25s}
+.bjH.act{border-color:rgba(182,255,59,.65);background:rgba(182,255,59,.07)}
+.bjH.won2 .pcF{box-shadow:0 0 0 2px var(--lime),0 0 18px rgba(182,255,59,.55)}.bjH.lost2 .hand{opacity:.5;filter:saturate(.4);transition:opacity .3s}
 .msg.push{color:var(--ink);padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2)}
 /* ---- plinko / mines / roulette ---- */
 .plinko{height:260px}.plinko canvas{display:block;width:100%;height:100%}
@@ -2033,18 +2053,19 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
         </div>
       </div>
       <div id="g-blackjack" hidden class="card game bjCard" style="--ac:#5ff0d0;--ac2:#ffc94a">
-        <div class="gHead"><div class="ghead"><h3>Blackjack</h3><span class="badge">Pays 3:2</span></div><p class="note">Get closer to 21 than the dealer without going over. Dealer stands on 17. Double down on your first two cards.</p></div>
+        <div class="gHead"><div class="ghead"><h3>Blackjack</h3><span class="badge">Pays 3:2</span></div><p class="note">Get closer to 21 than the dealer without going over. Dealer stands on 17. Double on any two cards, split a pair once, and take insurance when the dealer shows an ace.</p></div>
         <div class="gStage">
         <div class="stage felt">
           <div class="bjShoe" id="bjShoe" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="bjRow" id="bjRowD"><small>Dealer <b id="bjDv"></b></small><div class="hand" id="bjD"></div></div>
           <div class="bjBan" id="bjBan" aria-hidden="true"></div>
-          <div class="bjRow" id="bjRowP"><small>You <b id="bjPv"></b></small><div class="hand" id="bjP"></div></div>
+          <div class="bjRow" id="bjRowP"><div class="bjHs" id="bjHs"><div class="bjH" id="bjH0"><small><span id="bjPl">You</span> <b id="bjPv"></b></small><div class="hand" id="bjP"></div></div><div class="bjH" id="bjH1" hidden><small>Hand 2 <b id="bjPv2"></b></small><div class="hand" id="bjP2"></div></div></div></div>
         </div>
         </div>
         <div class="gCtl">
         <div class="betrow"><label class="betin"><i class="mini" aria-hidden="true"></i><input id="bB" type="number" min="0" value="0" inputmode="numeric" aria-label="Blackjack bet"></label><span data-bets="bB"></span><button id="bjDeal" class="big">Deal</button></div>
-        <div class="bjAct"><button id="bjHit" disabled>Hit</button><button id="bjStand" class="alt" disabled>Stand</button><button id="bjDbl" class="red" disabled>Double</button></div>
+        <div class="bjIns" id="bjIns" hidden><p>The dealer shows an ace. Insurance costs <b id="bjInsC">0</b> and pays 2 to 1 if the dealer has blackjack.</p><button id="bjInsY" class="alt" type="button">Take insurance</button><button id="bjInsN" type="button">No thanks</button></div>
+        <div class="bjAct" id="bjAct"><button id="bjHit" disabled>Hit</button><button id="bjStand" class="alt" disabled>Stand</button><button id="bjDbl" class="red" disabled>Double</button><button id="bjSplit" class="alt" disabled>Split</button></div>
         <p class="msg" id="mB" aria-live="polite"></p>
         </div>
       </div>
@@ -2824,7 +2845,7 @@ function takeBet(inp,msg){const v=Math.floor(+$(inp).value);const m=$(msg);
   if(S.coins<1){m.className='msg lose';m.textContent='Out of coins. Head to the range to earn more.';return 0}
   if(!(v>=1)){m.className='msg lose';m.textContent='Enter a bet of at least 1 coin.';return 0}
   if(v>S.coins){m.className='msg lose';m.textContent=S.coins?`You only have ${fmt(S.coins)} coins.`:'Out of coins. Head to the range to earn more.';return 0}
-  if(!bigBetOK(inp,msg,v))return 0;betBtns.last[inp]=v;setCoins(S.coins-v);return v}
+  if(!bigBetOK(inp,msg,v))return 0;betBtns.last[inp]=v;setCoins(S.coins-v);takeBet.ok=performance.now();return v}
 function celebrate(msg,bet,ret){const card=$(msg).closest('.card');if(!card)return;card.classList.remove('won','lost');void card.offsetWidth;
   if(ret>bet){card.classList.add('won');const g=document.createElement('div');g.className='gain';g.textContent='+'+fmt(ret-bet);const at=card.querySelector('.gStage')||card;at.appendChild(g);setTimeout(()=>g.remove(),1400);
     if(!reduce){const n=ret>=bet*5?26:12;for(let i=0;i<n;i++){const s=document.createElement('i'),a=Math.random()*Math.PI*2,d=60+Math.random()*(n>12?150:90);s.className='spark';
@@ -2833,7 +2854,7 @@ function celebrate(msg,bet,ret){const card=$(msg).closest('.card');if(!card)retu
       at.appendChild(s);setTimeout(()=>s.remove(),1100)}}}
   else if(ret<=0)card.classList.add('lost')}
 function settle(bet,ret,msg,what){const m=$(msg);shutBet(msg,bet,ret);const xb=casinoExtras(bet,ret,msg);ret+=xb.add;what+=xb.txt;achBet(bet,ret);celebrate(msg,bet,ret);if(ret>bet)setTimeout(()=>SFX.win(ret>=bet*5),120);else if(ret<=0)setTimeout(SFX.lose,120);if(ret>0){if(SRVW){WS.pend=Math.max(0,WS.pend-ret);wShow()}else setCoins(S.coins+ret);if(ret===bet){m.className='msg push';m.textContent=`${what} Your ${fmt(bet)} is returned.`}else if(ret>bet){S.st.won+=ret-bet;m.className='msg win';m.textContent=`${what} You won ${fmt(ret)} coins.`}else{S.st.lost+=bet-ret;m.className='msg lose';m.textContent=`${what} You got ${fmt(ret)} of your ${fmt(bet)} back.`}log(what.replace(/[.!]$/,''),ret-bet)}
-  else{S.st.lost+=bet;m.className='msg lose';m.textContent=`${what} You lost ${fmt(bet)}.`;log(what.replace(/[.!]$/,''),-bet)}onBet(msg,bet,ret);save();
+  else{S.st.lost+=bet;m.className='msg lose';m.textContent=`${what} You lost ${fmt(bet)}.`;log(what.replace(/[.!]$/,''),-bet)}onBet(msg,bet,ret);save();autoAfter(msg,bet,ret);
   /* you left the page before the result came in: say how it went, and refresh the menu if that's where you are */
   const card=m.closest('.card');if(!card.offsetParent){toast(`<b>${card.querySelector('h3').textContent}</b> · ${m.textContent}`,ret>bet?'var(--lime)':ret===bet?'var(--mute)':'var(--lose)');if(!$('casino').hidden&&!gNow)renderGMenu()}}
 
@@ -2874,7 +2895,7 @@ function wRunEnd(o,earned){if(!SRVW)return;const tk=o.tok;o.tok=null;if(!tk){W('
 
 /* coin flip */
 let flipping=false,coinRot=0;
-function flip(call){if(flipping)return;const bet=takeBet('bF','mF');if(!bet)return;flipping=true;const c=$('coin'),tz=$('coinToss');$('mF').textContent='';$('mF').className='msg';
+function flip(call){flip.last=call;if(flipping)return;const bet=takeBet('bF','mF');if(!bet)return;flipping=true;const c=$('coin'),tz=$('coinToss');$('mF').textContent='';$('mF').className='msg';
   wBet({g:'flip',bet,call},'mF',()=>{flipping=false},r=>{
   const res=r?r.res:Math.random()<.5?'H':'T';openBet('mF','Coin flip',bet,res===call?Math.floor(bet*1.96):0);coinRot=Math.ceil((coinRot+1440)/360)*360+(res==='T'?180:0);c.style.transform=`rotateY(${coinRot}deg)`;
   tz.classList.remove('up');void tz.offsetWidth;tz.classList.add('up');SFX.flip();
@@ -3014,7 +3035,8 @@ $('rSpin').addEventListener('click',()=>{if(wSpin)return;let pick=null;
     settle(bet,ret,'mR',kind==='num'?`${label} You picked ${pick}.`:`${label} You bet ${rName[kind]}.`)},dur+80)})});
 
 /* ---------- blackjack: six-deck shoe, dealer stands on all 17s, natural pays 3:2, double on two cards ---------- */
-const BJ={on:false,bet:0,p:[],d:[],shoe:[],busy:false};
+/* BJ.hands: the hands you're playing (two after a split), each with its own bet; BJ.i is the one being played */
+const BJ={on:false,bet:0,hands:[{c:[],bet:0}],i:0,d:[],shoe:[],busy:false,ins:0,insBet:0};
 function bjShoe(){const s=[];for(let k=0;k<6;k++)for(const su of '♠♥♦♣')for(const r of ['A','2','3','4','5','6','7','8','9','10','J','Q','K'])s.push({r,su});
   for(let i=s.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]]}BJ.shoe=s}
 const bjDraw=()=>{if(BJ.shoe.length<60)bjShoe();return BJ.shoe.pop()};
@@ -3034,45 +3056,79 @@ function bjHand(id,cards,hideAt,at){const host=$(id);if(host.children.length>car
   /* the cards already down slide over to make room */
   if(!reduce)olds.forEach((e,i)=>{const d=was[i]-e.offsetLeft;if(d)e.animate([{transform:`translateX(${d}px)`},{transform:'none'}],{duration:280,easing:'ease-out'})})}
 function bjTotal(id,v,wait){const el=$(id);clearTimeout(el._t);const put=()=>{if(el.textContent===String(v))return;el.textContent=v;el.classList.remove('bump2');void el.offsetWidth;el.classList.add('bump2')};if(wait&&!reduce)el._t=setTimeout(put,wait);else put()}
-function bjRender(hide){const intro=BJ.intro;bjHand('bjP',BJ.p,-1,i=>intro?i*2*DEAL_GAP:0);bjHand('bjD',BJ.d,hide?1:-1,i=>intro?(i*2+1)*DEAL_GAP:0);
-  bjTotal('bjPv',intro||!BJ.p.length?'':bjVal(BJ.p),intro?0:300);bjTotal('bjDv',intro||!BJ.d.length?'':hide?bjVal([BJ.d[0]]):bjVal(BJ.d),intro?0:300);bjBtns()}
-function bjBtns(){const live=BJ.on&&!BJ.busy;$('bjHit').disabled=$('bjStand').disabled=!live;$('bjDbl').disabled=!live||BJ.p.length!==2||S.coins<BJ.bet;$('bjDeal').disabled=BJ.on}
+const bjSolo=()=>BJ.hands.length===1,bjCur=()=>BJ.hands[Math.min(BJ.i,BJ.hands.length-1)],bjCV=c=>bjVal([c]);
+const bjRisk=()=>BJ.hands.reduce((s,x)=>s+x.bet,0)+(BJ.insBet||0);
+function bjRender(hide){const intro=BJ.intro,split=!bjSolo();$('bjHs').classList.toggle('split',split);$('bjH1').hidden=!split;$('bjPl').textContent=split?'Hand 1':'You';
+  if(!split)$('bjP2').textContent='';
+  BJ.hands.forEach((x,k)=>{bjHand(k?'bjP2':'bjP',x.c,-1,i=>intro?i*2*DEAL_GAP:0);bjTotal(k?'bjPv2':'bjPv',intro||!x.c.length?'':bjVal(x.c),intro?0:300);$('bjH'+k).classList.toggle('act',split&&BJ.on&&k===BJ.i)});
+  bjHand('bjD',BJ.d,hide?1:-1,i=>intro?(i*2+1)*DEAL_GAP:0);
+  bjTotal('bjDv',intro||!BJ.d.length?'':hide?bjVal([BJ.d[0]]):bjVal(BJ.d),intro?0:300);bjBtns()}
+function bjBtns(){const ask=BJ.on&&BJ.ins==='ask',live=BJ.on&&!BJ.busy&&!ask,x=bjCur(),two=!!x&&x.c.length===2;
+  $('bjHit').disabled=$('bjStand').disabled=!live;$('bjDbl').disabled=!live||!two||S.coins<x.bet;
+  $('bjSplit').disabled=!live||!bjSolo()||!two||bjCV(x.c[0])!==bjCV(x.c[1])||S.coins<x.bet;$('bjDeal').disabled=BJ.on;
+  const c=Math.floor(BJ.bet/2);$('bjIns').hidden=!ask;$('bjAct').hidden=ask;$('bjInsC').textContent=fmt(c)+' coin'+(c===1?'':'s');$('bjInsY').disabled=BJ.busy||c<1||S.coins<c;$('bjInsN').disabled=BJ.busy}
+/* what every hand pays against a dealer hand d, plus insurance */
+function bjResults(d){const solo=bjSolo(),dn=bjNat(d),dv=bjVal(d);
+  const hs=BJ.hands.map(x=>{const p=bjVal(x.c),pn=solo&&bjNat(x.c),b=x.bet;return{p,pn,bet:b,ret:pn&&dn?b:pn?Math.floor(b*2.5):dn||p>21?0:dv>21||p>dv?b*2:p===dv?b:0}});
+  const insRet=BJ.insBet&&dn?BJ.insBet*3:0;return{hs,insRet,dn,dv,ret:hs.reduce((s,x)=>s+x.ret,0)+insRet}}
 /* the result, printed on the felt between the two hands; with no arguments it goes back to the house rules */
 function bjBanner(txt,amt,cls){const b=$('bjBan');b.className='bjBan'+(cls?' '+cls:'');b.innerHTML=txt?`<b>${txt}</b>${amt?`<span>${amt}</span>`:''}`:'Blackjack pays 3 to 2';
   $('bjRowP').className='bjRow'+(cls==='win'?' won2':cls==='lose'?' lost2':'');$('bjRowD').className='bjRow'+(cls==='lose'?' won2':cls==='win'?' lost2':'')}
 /* runs a step of the current hand later; does nothing if that hand is already over */
 function bjLater(fn,ms){const id=BJ.id;setTimeout(()=>{if(BJ.on&&BJ.id===id)fn()},reduce?60:ms)}
 /* what standing right now would pay: the dealer's next cards are already in the shoe */
-function bjOpen(){if(SRVW)return;const d=BJ.d.slice(),pn=bjNat(BJ.p),dn=bjNat(d),p=bjVal(BJ.p),b=BJ.bet;let i=BJ.shoe.length;if(!pn&&!dn&&p<=21)while(bjVal(d)<17&&i>0)d.push(BJ.shoe[--i]);const v=bjVal(d);
-  openBet('mB','Blackjack',b,pn&&dn?b:pn?Math.floor(b*2.5):dn||p>21?0:v>21||p>v?b*2:p===v?b:0)}
+const bjDealerDraws=d=>!(bjSolo()&&bjNat(BJ.hands[0].c))&&!bjNat(d)&&BJ.hands.some(x=>bjVal(x.c)<=21)&&bjVal(d)<17;
+function bjOpen(){if(SRVW)return;const d=BJ.d.slice();let i=BJ.shoe.length;while(bjDealerDraws(d)&&i>0)d.push(BJ.shoe[--i]);openBet('mB','Blackjack',bjRisk(),bjResults(d).ret)}
 /* each hand gets a number; a timer left over from an earlier hand does nothing, and a hand settles exactly once */
-function bjFinish(id){if(!BJ.on||id!==BJ.id)return;const p=bjVal(BJ.p),d=bjVal(BJ.d),pn=bjNat(BJ.p),dn=bjNat(BJ.d);let ret=0,w,t;
-  if(pn&&dn){ret=BJ.bet;w='Both have blackjack. Push.';t='Push'}else if(pn){ret=Math.floor(BJ.bet*2.5);w=t='Blackjack!'}else if(dn){w='Dealer has blackjack.';t='Dealer blackjack'}
-  else if(p>21){w=`Bust with ${p}.`;t='Bust'}else if(d>21){ret=BJ.bet*2;w=`Dealer busts with ${d}.`;t='Dealer busts'}else if(p>d){ret=BJ.bet*2;w=`${p} beats ${d}.`;t='You win'}else if(p===d){ret=BJ.bet;w=`${p} each. Push.`;t='Push'}else{w=`Dealer's ${d} beats ${p}.`;t='Dealer wins'}
-  if(SRVW&&BJ.fin)ret=BJ.fin.ret;BJ.on=false;BJ.busy=false;bjRender(false);const net=ret-BJ.bet;bjBanner(t,net>0?'+'+fmt(ret):net<0?'−'+fmt(-net):'Bet returned',net>0?(pn?'win nat':'win'):net<0?'lose':'push');
-  achBJ(ret,BJ.bet,pn&&!dn);settle(BJ.bet,ret,'mB',w)}
+function bjFinish(id){if(!BJ.on||id!==BJ.id)return;const r=bjResults(BJ.d),{dn,dv}=r,solo=bjSolo();let ret=r.ret;
+  const say=x=>{const p=x.p;if(x.pn&&dn)return['Both have blackjack. Push.','Push'];if(x.pn)return['Blackjack!','Blackjack!'];if(dn)return['Dealer has blackjack.','Dealer blackjack'];
+    if(p>21)return[`Bust with ${p}.`,'Bust'];if(dv>21)return[`Dealer busts with ${dv}.`,'Dealer busts'];if(p>dv)return[`${p} beats ${dv}.`,'You win'];if(p===dv)return[`${p} each. Push.`,'Push'];return[`Dealer's ${dv} beats ${p}.`,'Dealer wins']};
+  if(SRVW&&BJ.fin)ret=BJ.fin.ret;const risk=bjRisk(),net=ret-risk,pn=solo&&r.hs[0].pn;
+  let w=solo?say(r.hs[0])[0]:r.hs.map((x,k)=>`Hand ${k+1}: ${say(x)[0]}`).join(' '),t=solo?say(r.hs[0])[1]:net>0?'You win':net<0?'Dealer wins':'Push';
+  if(BJ.insBet)w+=r.insRet?` Insurance pays ${fmt(r.insRet)}.`:' Insurance lost.';
+  BJ.on=false;BJ.busy=false;bjRender(false);bjBanner(t,net>0?'+'+fmt(ret):net<0?'−'+fmt(-net):'Bet returned',net>0?(pn?'win nat':'win'):net<0?'lose':'push');
+  if(!solo){$('bjRowP').className='bjRow';r.hs.forEach((x,k)=>$('bjH'+k).className='bjH'+(x.ret>x.bet?' won2':x.ret<x.bet?' lost2':''))}else $('bjH0').className='bjH';
+  achBJ(ret,risk,pn&&!dn);settle(risk,ret,'mB',w)}
 function bjDealer(){if(BJ.busy&&BJ.dealing)return;BJ.busy=true;BJ.dealing=true;const id=BJ.id;bjRender(false);SFX.land();
-  const step=()=>{if(SRVW?!!BJ.fin&&BJ.d.length<BJ.fin.d.length:bjVal(BJ.d)<17){BJ.d.push(SRVW?BJ.fin.d[BJ.d.length]:bjDraw());bjRender(false);bjLater(step,760)}else bjLater(()=>bjFinish(id),320)};bjLater(step,640)}
+  const step=()=>{if(SRVW?!!BJ.fin&&BJ.d.length<BJ.fin.d.length:bjDealerDraws(BJ.d)){BJ.d.push(SRVW?BJ.fin.d[BJ.d.length]:bjDraw());bjRender(false);bjLater(step,760)}else bjLater(()=>bjFinish(id),320)};bjLater(step,640)}
+/* on to the next hand that needs a decision (a 21 plays itself); after the last, the dealer plays */
+function bjNext(ms){const id=BJ.id;BJ.i++;while(BJ.i<BJ.hands.length&&bjVal(BJ.hands[BJ.i].c)>=21)BJ.i++;
+  if(BJ.i<BJ.hands.length){BJ.busy=false;bjRender(true);return}
+  BJ.busy=true;bjRender(true);if(bjSolo()&&bjVal(BJ.hands[0].c)>21)bjLater(()=>bjFinish(id),ms||720);else if(ms)bjLater(bjDealer,ms);else bjDealer()}
 /* on the game server the shoe is there: the page is sent each card as it's dealt, and the dealer's hidden card only when it turns over */
 function bjFin(r){if(!r||!r.done)return;BJ.fin={d:r.d,ret:r.ret};BJ.d=r.d.slice(0,2);WS.pend+=r.ret}
 $('bjDeal').addEventListener('click',()=>{if(BJ.on||BJ.wait)return;const bet=takeBet('bB','mB');if(!bet)return;$('mB').textContent='';$('mB').className='msg';
   if(SRVW){BJ.wait=1;$('bjDeal').disabled=true;W('bj.deal',{bet}).then(r=>{BJ.wait=0;bjGo(bet,r)},e=>{BJ.wait=0;$('bjDeal').disabled=false;wFail(e,'mB',bet)});return}bjGo(bet,null)});
 function bjGo(bet,r){
-  Object.assign(BJ,{on:true,bet,busy:true,dealing:false,intro:true,id:(BJ.id||0)+1,fin:null,p:r?r.p.slice():[bjDraw(),bjDraw()],d:r?[r.d[0],{r:'2',su:'♠'}]:[bjDraw(),bjDraw()]});if(r)bjFin(r);bjOpen();bjBtns();bjBanner();bjTotal('bjPv','');bjTotal('bjDv','');const id=BJ.id;
+  const p=r?r.p.slice():[bjDraw(),bjDraw()],d=r?[r.d[0],{r:'2',su:'♠'}]:[bjDraw(),bjDraw()];
+  Object.assign(BJ,{on:true,bet,busy:true,dealing:false,intro:true,id:(BJ.id||0)+1,fin:null,ins:0,insBet:0,i:0,hands:[{c:p,bet}],d});if(r)bjFin(r);bjOpen();bjBtns();bjBanner();bjTotal('bjPv','');bjTotal('bjPv2','');bjTotal('bjDv','');const id=BJ.id;
+  $('bjH0').className=$('bjH1').className='bjH';
   /* clear the last hand off the table, then deal: you, dealer, you, dealer */
-  const old=document.querySelectorAll('#bjP .pc,#bjD .pc');old.forEach(e=>e.classList.add('out'));
-  const deal=()=>{$('bjP').textContent=$('bjD').textContent='';bjRender(true);bjLater(()=>{BJ.intro=false;
+  const old=document.querySelectorAll('#bjP .pc,#bjP2 .pc,#bjD .pc');old.forEach(e=>e.classList.add('out'));
+  const deal=()=>{$('bjP').textContent=$('bjP2').textContent=$('bjD').textContent='';bjRender(true);bjLater(()=>{BJ.intro=false;
+    /* the dealer shows an ace: insurance first, before anyone looks at the hole card */
+    if(BJ.d[0].r==='A'){BJ.ins='ask';BJ.busy=false;bjRender(true);return}
     /* a natural on either side settles on its own: the buttons stay locked so it can't also be stood or doubled */
-    if(bjNat(BJ.p)||bjNat(BJ.d)){bjRender(true);bjLater(()=>{bjRender(false);bjLater(()=>bjFinish(id),620)},350)}else{BJ.busy=false;bjRender(true)}},DEAL_GAP*3+460)};
+    if(bjNat(BJ.hands[0].c)||bjNat(BJ.d)){bjRender(true);bjLater(()=>{bjRender(false);bjLater(()=>bjFinish(id),620)},350)}else{BJ.busy=false;bjRender(true)}},DEAL_GAP*3+460)};
   if(old.length)bjLater(deal,260);else deal()}
-const bjWait=(op,go)=>{BJ.busy=true;bjBtns();W(op).then(r=>{BJ.busy=false;bjFin(r);go(r)},e=>{BJ.busy=false;bjBtns();wFail(e,'mB')})};
-function bjHitGo(card){BJ.p.push(card);bjOpen();const v=bjVal(BJ.p),id=BJ.id;if(v>=21)BJ.busy=true;bjRender(true);
-  if(v>21)bjLater(()=>bjFinish(id),720);else if(v===21)bjLater(bjDealer,620)}
-$('bjHit').addEventListener('click',()=>{if(!BJ.on||BJ.busy)return;if(SRVW)return bjWait('bj.hit',r=>bjHitGo(r.card));bjHitGo(bjDraw())});
-$('bjStand').addEventListener('click',()=>{if(!BJ.on||BJ.busy)return;if(SRVW)return bjWait('bj.stand',()=>bjDealer());bjDealer()});
-function bjDblGo(card){setCoins(S.coins-BJ.bet);BJ.bet*=2;BJ.p.push(card);bjOpen();BJ.busy=true;bjRender(true);const id=BJ.id;
-  if(bjVal(BJ.p)>21)bjLater(()=>bjFinish(id),720);else bjLater(bjDealer,620)}
-$('bjDbl').addEventListener('click',()=>{if(!BJ.on||BJ.busy||BJ.p.length!==2||S.coins<BJ.bet)return;if(SRVW)return bjWait('bj.dbl',r=>bjDblGo(r.card));bjDblGo(bjDraw())});
+const bjWait=(op,go,a)=>{BJ.busy=true;bjBtns();W(op,a).then(r=>{BJ.busy=false;bjFin(r);go(r)},e=>{BJ.busy=false;bjBtns();wFail(e,'mB')})};
+/* insurance answered: if either side has blackjack the hand ends here, otherwise play on */
+function bjInsGo(take,r){const id=BJ.id,c=Math.floor(BJ.bet/2);BJ.ins=0;if(take&&c>=1&&(!r||r.insBet)){BJ.insBet=c;setCoins(S.coins-c)}
+  if(bjNat(BJ.d)||bjNat(BJ.hands[0].c)){BJ.busy=true;bjRender(true);bjLater(()=>{bjRender(false);bjLater(()=>bjFinish(id),620)},350);return}
+  const m=$('mB');m.className='msg';m.textContent=BJ.insBet?'No dealer blackjack, so the insurance is lost. Play on.':'No dealer blackjack. Play on.';bjOpen();BJ.busy=false;bjRender(true)}
+function bjIns(take){if(!BJ.on||BJ.ins!=='ask'||BJ.busy)return;SFX.flip();if(SRVW)return bjWait('bj.ins',r=>bjInsGo(take,r),{take});bjInsGo(take,null)}
+$('bjInsY').addEventListener('click',()=>bjIns(true));$('bjInsN').addEventListener('click',()=>bjIns(false));
+function bjHitGo(card){const x=bjCur();x.c.push(card);bjOpen();if(bjVal(x.c)>=21){BJ.busy=true;bjRender(true);bjNext(620)}else bjRender(true)}
+$('bjHit').addEventListener('click',()=>{if(!BJ.on||BJ.busy||BJ.ins==='ask')return;if(SRVW)return bjWait('bj.hit',r=>bjHitGo(r.card));bjHitGo(bjDraw())});
+$('bjStand').addEventListener('click',()=>{if(!BJ.on||BJ.busy||BJ.ins==='ask')return;if(SRVW)return bjWait('bj.stand',()=>bjNext(0));bjNext(0)});
+function bjDblGo(card){const x=bjCur();setCoins(S.coins-x.bet);x.bet*=2;x.c.push(card);bjOpen();BJ.busy=true;bjRender(true);bjNext(620)}
+$('bjDbl').addEventListener('click',()=>{const x=bjCur();if(!BJ.on||BJ.busy||BJ.ins==='ask'||x.c.length!==2||S.coins<x.bet)return;if(SRVW)return bjWait('bj.dbl',r=>bjDblGo(r.card));bjDblGo(bjDraw())});
+/* split: the second card slides across to start hand 2, then each hand gets one new card. Split aces take one card each and stand. */
+function bjSplitGo(hs){const x=BJ.hands[0],id=BJ.id,[a,b]=x.c;setCoins(S.coins-x.bet);
+  const mv=$('bjP').lastElementChild;BJ.hands=[{c:[a],bet:x.bet},{c:[b],bet:x.bet}];BJ.i=0;BJ.busy=true;$('bjP2').textContent='';if(mv)$('bjP2').appendChild(mv);bjRender(true);SFX.flip();
+  bjLater(()=>{BJ.hands[0].c.push(hs[0][1]);bjRender(true);bjLater(()=>{BJ.hands[1].c.push(hs[1][1]);bjOpen();BJ.i=a.r==='A'?1:-1;bjNext(620)},DEAL_GAP*2)},320)}
+$('bjSplit').addEventListener('click',()=>{const x=bjCur();if(!BJ.on||BJ.busy||BJ.ins==='ask'||!bjSolo()||x.c.length!==2||bjCV(x.c[0])!==bjCV(x.c[1])||S.coins<x.bet)return;
+  if(SRVW)return bjWait('bj.split',r=>bjSplitGo((r.hands||[]).map(h=>h.c||h)));bjSplitGo([[x.c[0],bjDraw()],[x.c[1],bjDraw()]])});
 bjShoe();bjBanner();bjRender(true);
 
 /* ================= more casino games: dice, hi-lo, keno, scratch card ================= */
@@ -3281,10 +3337,54 @@ $('mdBody').addEventListener('click',e=>{const b=e.target.closest('[data-set]');
   const k=b.dataset.set;setDef()[k]=v;if(k==='remind')SES.nag=Math.floor((Date.now()-SES.t0)/60000/(v||1));applySet();save();$('mdBody').innerHTML=setHTML();const f=$('mdBody').querySelector(`[data-set="${k}"][data-v="${b.dataset.v}"]`);if(f)f.focus()});
 /* a second click is needed for a bet of half your coins or more (100+), when that setting is on */
 let bigArm={k:'',t:0};
-function bigBetOK(inp,msg,v){if(!setDef().confirm||v<100||v<S.coins*.5)return true;const k=inp+':'+v;if(bigArm.k===k&&Date.now()-bigArm.t<5000){bigArm.k='';return true}
+function bigBetOK(inp,msg,v){if(AUTO_CLICK||!setDef().confirm||v<100||v<S.coins*.5)return true;const k=inp+':'+v;if(bigArm.k===k&&Date.now()-bigArm.t<5000){bigArm.k='';return true}
   bigArm={k,t:Date.now()};const m=$(msg);m.className='msg push';m.textContent=`That's ${Math.round(v/S.coins*100)}% of your coins. Press again within 5 seconds to bet ${fmt(v)}.`;SFX.tick();return false}
+/* ---------- auto bet: plays the same game again and again on its own, changing the bet after wins and losses as you set,
+   until the count, a profit or loss limit, your coins, or you stop it. Each bet is still an ordinary bet the server decides. ---------- */
+var AUTO_CLICK=false;
+const AUTOG={keno:{b:'kGo',i:'bK',m:'mK'},dice:{b:'dGo',i:'bD',m:'mD'},plinko:{b:'pDrop',i:'bP',m:'mP'},'coin-flip':{b:()=>flip.last==='T'?'fT':'fH',i:'bF',m:'mF'},
+  slots:{b:'spin',i:'bS',m:'mS'},roulette:{b:'rSpin',i:'bR',m:'mR'},crash:{b:'cGo',i:'bC',m:'mC',wait:150000}};
+const AU={g:null,t:0,stall:0};
+const auSet=g=>{if(!S.auto||typeof S.auto!=='object')S.auto={};const o=S.auto[g]&&typeof S.auto[g]==='object'?S.auto[g]:{};S.auto[g]=o;return o};
+const auNum=v=>{const n=Math.floor(+v);return Number.isFinite(n)&&n>0?n:0};
+const AUSTEP=[['0','Back to base bet'],['25','Raise bet 25%'],['50','Raise bet 50%'],['100','Double the bet']];
+for(const [g,a] of Object.entries(AUTOG)){const msg=$(a.m);if(!msg)continue;const el=document.createElement('div');el.className='auto';el.id='au-'+g;const o=auSet(g);
+  const sel=k=>`<select data-k="${k}">${AUSTEP.map(([v,t])=>`<option value="${v}"${String(o[k]||'0')===v?' selected':''}>${t}</option>`).join('')}</select>`;
+  el.innerHTML=`<button type="button" class="auTog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/></svg>Auto bet<span class="auSt"></span></button>
+    <div class="auBody" hidden><label class="auF auWide"><span>Number of bets</span><input type="number" min="0" inputmode="numeric" placeholder="Until stopped" data-k="n" value="${o.n||''}"></label>
+    <label class="auF"><span>After a win</span>${sel('ow')}</label><label class="auF"><span>After a loss</span>${sel('ol')}</label>
+    <label class="auF"><span>Stop at profit</span><input type="number" min="0" inputmode="numeric" placeholder="Off" data-k="sw" value="${o.sw||''}"></label>
+    <label class="auF"><span>Stop at loss</span><input type="number" min="0" inputmode="numeric" placeholder="Off" data-k="sl" value="${o.sl||''}"></label>
+    <button type="button" class="big auGo">Start auto bet</button><p class="auInfo" aria-live="polite">${g==='coin-flip'?'Calls the side you picked last (heads to begin with).':g==='crash'?'Set an auto cash-out above to bank wins on their own.':''}</p></div>`;
+  msg.before(el);
+  el.querySelector('.auTog').addEventListener('click',e=>{const t=e.currentTarget,open=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',String(open));el.querySelector('.auBody').hidden=!open;SFX.flip()});
+  el.querySelectorAll('[data-k]').forEach(f=>f.addEventListener('change',()=>{auSet(g)[f.dataset.k]=f.tagName==='SELECT'?f.value:auNum(f.value)||'';save()}));
+  el.querySelector('.auGo').addEventListener('click',()=>AU.g===g?autoStop('Stopped.'):autoStart(g))}
+function auInfo(g,t){const el=$('au-'+g);if(el)el.querySelector('.auInfo').textContent=t}
+function auShow(){for(const g in AUTOG){const el=$('au-'+g);if(!el)continue;const on=AU.g===g;el.classList.toggle('on',on);el.querySelector('.auGo').textContent=on?'Stop auto bet':'Start auto bet';
+  el.querySelector('.auSt').textContent=on?`${AU.n}${AU.max?' / '+AU.max:''} · ${AU.net>=0?'+':'−'}${fmt(Math.abs(AU.net))}`:''}}
+function autoStart(g){if(AU.g)autoStop();const a=AUTOG[g],o=auSet(g),base=Math.floor(+$(a.i).value)||0;
+  if(base<1){auInfo(g,'Set a bet first: auto bet starts from the bet in the box above.');SFX.tick();return}
+  if(base>S.coins){auInfo(g,`You only have ${fmt(S.coins)} coins.`);return}
+  Object.assign(AU,{g,base,bet:base,n:0,net:0,max:auNum(o.n),sw:auNum(o.sw),sl:auNum(o.sl),ow:+o.ow||0,ol:+o.ol||0});auInfo(g,'');auShow();autoNext()}
+function autoStop(why){const g=AU.g;if(!g)return;clearTimeout(AU.t);clearTimeout(AU.stall);AU.g=null;auShow();
+  if(why)auInfo(g,`${why} ${AU.n} bet${AU.n===1?'':'s'}, ${AU.net>=0?'+':'−'}${fmt(Math.abs(AU.net))} coins.`)}
+/* places the next bet the way you would: the game's own button, with the bet in its box */
+function autoNext(){const g=AU.g;if(!g)return;const a=AUTOG[g],id=typeof a.b==='function'?a.b():a.b,b=$(id);
+  if(!b||!b.offsetParent||gNow!==g)return autoStop('Stopped when you left the game.');
+  if(AU.bet>S.coins)return autoStop(`Not enough coins for the next bet of ${fmt(AU.bet)}.`);
+  if(b.disabled){AU.t=setTimeout(autoNext,250);return}
+  $(a.i).value=AU.bet;betBtns();const t0=performance.now();AUTO_CLICK=true;try{b.click()}finally{AUTO_CLICK=false}
+  if(!(takeBet.ok>=t0)){const m=$(a.m).textContent;return autoStop(m?`Stopped: ${m}`:'Stopped: the bet could not be placed.')}
+  clearTimeout(AU.stall);AU.stall=setTimeout(()=>autoStop('Stopped: no result came back.'),a.wait||20000)}
+/* every settled bet comes through here; only the game being auto-bet reacts */
+function autoAfter(msg,bet,ret){const g=AU.g;if(!g||AUTOG[g].m!==msg)return;clearTimeout(AU.stall);AU.n++;AU.net+=ret-bet;
+  const step=ret>bet?AU.ow:ret<bet?AU.ol:-1;if(step===0)AU.bet=AU.base;else if(step>0)AU.bet=Math.max(AU.bet+1,Math.floor(AU.bet*(1+step/100)));auShow();
+  if(AU.max&&AU.n>=AU.max)return autoStop('Done:');if(AU.sw&&AU.net>=AU.sw)return autoStop('Profit target reached:');if(AU.sl&&-AU.net>=AU.sl)return autoStop('Loss limit reached:');
+  AU.t=setTimeout(autoNext,reduce?150:450)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&AU.g)autoStop('Paused while the game was in the background:')});
 const PRI={slots:'spin',crash:()=>!$('cOut').disabled?'cOut':'cGo',plinko:'pDrop',mines:()=>!$('mOut').disabled?'mOut':'mGo',roulette:'rSpin',blackjack:()=>!$('bjDeal').disabled?'bjDeal':'bjStand',dice:'dGo','hi-lo':()=>HL.on?(HL.n?'hlOut':null):'hlGo',keno:'kGo',scratch:()=>SC.on?'scAll':'scBuy'};
-const GKEY={'coin-flip':{h:'fH',t:'fT'},blackjack:{h:'bjHit',s:'bjStand',d:'bjDbl'},'hi-lo':{h:'hlUp',l:'hlDn',c:'hlOut',k:'hlSkip'},keno:{q:'kRand'}};
+const GKEY={'coin-flip':{h:'fH',t:'fT'},blackjack:{h:'bjHit',s:'bjStand',d:'bjDbl',p:'bjSplit',i:'bjInsY',n:'bjInsN'},'hi-lo':{h:'hlUp',l:'hlDn',c:'hlOut',k:'hlSkip'},keno:{q:'kRand'}};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,typing=t.closest&&t.closest('input,textarea,select,[contenteditable]');if(typing||R.on)return;
   if(e.key==='?'){e.preventDefault();if($('modal').hidden)openSettings();else closeModal();return}
   if(!$('modal').hidden||(!$('range').hidden&&$('rPick').hidden)||e.repeat)return;

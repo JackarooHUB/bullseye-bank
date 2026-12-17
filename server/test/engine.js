@@ -32,16 +32,26 @@ rtp('mines', () => { call('mines.go', { bet: B, m: 3 }); for (let k = 0; k < 3; 
 /* Hi-Lo: always takes the likelier side, three guesses, then cashes out */
 const R = require('../rules');
 rtp('hilo', () => { let cur = call('hl.go', { bet: B }).cur; for (let k = 0; k < 3; k++) { const o = R.hlOpts(cur.v), r = call('hl.guess', { k: o.hi.p >= o.lo.p ? 'hi' : 'lo' }); if (r.done) return B; cur = r.nx; } call('hl.out'); return B; });
-/* blackjack: a simple sensible strategy (double 10-11 against a weak dealer, hit to 17 against 7 or higher, else stand on 12+) */
-rtp('blackjack', () => {
-  let r = call('bj.deal', { bet: B }); if (r.done) return r.bet || B;
-  const p = r.p.slice(), up = R.bjVal([r.d[0]]);
-  const pv = () => R.bjVal(p);
-  if ((pv() === 10 || pv() === 11) && up < 10) { call('bj.dbl'); return 2 * B; }
-  while (!r.done && (pv() < 12 || (pv() < 17 && (up >= 7 || up === 11)))) { r = call('bj.hit'); p.push(r.card); }
-  if (!r.done) call('bj.stand');
-  return B;
-});
+/* blackjack: a simple sensible strategy (split aces and eights, double 10-11 against a weak dealer, hit to 17 against
+   7 or higher, else stand on 12+). Every hand ends in a settled answer, which says how much was staked in all. */
+function bjPlay(takeIns) {
+  let r = call('bj.deal', { bet: B }); if (r.done) return r.bet;
+  const up = R.bjVal([r.d[0]]), cv = c => R.bjVal([c]);
+  let hands = [r.p.slice()], i = 0;
+  if (r.ins != null) { r = call('bj.ins', { take: takeIns }); if (r.done) return r.bet; }
+  const p = hands[0];
+  if (cv(p[0]) === cv(p[1]) && (p[0].r === 'A' || cv(p[0]) === 8)) { r = call('bj.split'); if (r.done) return r.bet; hands = r.hands.map(h => h.slice()); i = r.i; }
+  for (;;) {
+    const h = hands[i], v = R.bjVal(h);
+    const op = h.length === 2 && (v === 10 || v === 11) && up < 10 ? 'bj.dbl' : v < 12 || (v < 17 && (up >= 7 || up === 11)) ? 'bj.hit' : 'bj.stand';
+    r = call(op);
+    if (r.done) return r.bet;
+    if (r.card) h.push(r.card);
+    if (r.i != null) i = r.i;
+  }
+}
+rtp('blackjack', () => bjPlay(false));
+rtp('bj + ins', () => bjPlay(true));
 // rules that must refuse
 const refuse = (what, f) => { try { f(); console.log('NOT REFUSED:', what); } catch (e) { console.log('refused', what.padEnd(28), e.code); } };
 const w = W.get('u_test'); w.coins = 50;

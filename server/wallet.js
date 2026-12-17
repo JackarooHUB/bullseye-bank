@@ -117,7 +117,7 @@ function createWallets({ store, html, log, pushTo }) {
       const worth = g === 'mines' ? (h.k ? Math.floor(h.bet * R.mMult(h.k, h.m)) : h.bet)
         : g === 'hl' ? (h.n ? Math.floor(h.bet * h.m) : h.bet)
         : bjStandValue(st, h);
-      w.coins += worth; away.push({ g, bet: h.bet, ret: worth }); delete st[g]; delete w.open[g];
+      w.coins += worth; away.push({ g, bet: g === 'bj' ? bjRisk(h) : h.bet, ret: worth }); delete st[g]; delete w.open[g];
     }
     // hands the server forgot (it restarted) give the stake back
     for (const g of Object.keys(w.open || {})) if (!st[g]) { const b = int(w.open[g].bet) || 0; w.coins += b; away.push({ g, bet: b, ret: b }); delete w.open[g]; }
@@ -177,14 +177,41 @@ function createWallets({ store, html, log, pushTo }) {
   // ---------- blackjack ----------
   // every hand comes from a freshly shuffled shoe, so counting the cards seen in earlier hands tells you nothing
   const bjDraw = st => { if (!st.shoe || !st.shoe.length) st.shoe = R.bjShoe(); return st.shoe.pop(); };
-  function bjResult(h) {
-    const p = R.bjVal(h.p), d = R.bjVal(h.d), pn = R.bjNat(h.p), dn = R.bjNat(h.d), b = h.bet;
+  // A hand holds one or two player hands (a split), each with its own bet. A natural only counts on an unsplit hand.
+  const bjCV = c => (c.r === 'A' ? 11 : 'JQK'.includes(c.r) || c.r === '10' ? 10 : +c.r);
+  function bjHandRet(h, x) {
+    const p = R.bjVal(x.c), d = R.bjVal(h.d), pn = h.hands.length === 1 && R.bjNat(x.c), dn = R.bjNat(h.d), b = x.bet;
     if (pn && dn) return b; if (pn) return Math.floor(b * 2.5); if (dn) return 0;
     if (p > 21) return 0; if (d > 21) return b * 2; if (p > d) return b * 2; if (p === d) return b; return 0;
   }
-  function bjDealer(st, h) { if (!R.bjNat(h.p) && !R.bjNat(h.d) && R.bjVal(h.p) <= 21) while (R.bjVal(h.d) < 17) h.d.push(bjDraw(st)); }
-  function bjStandValue(st, h) { bjDealer(st, h); return bjResult(h); }
-  function bjFinish(uid, w, st, h, o) { bjDealer(st, h); const ret = bjResult(h); w.coins += ret; won(w, h.bet, ret); delete st.bj; delete w.open.bj; Object.assign(o, { done: true, p: h.p, d: h.d, ret, bet: h.bet }); return o; }
+  // the dealer draws only if a hand is still in it: not after every hand busts, a natural, or the dealer's own blackjack
+  function bjDealer(st, h) {
+    const nat = h.hands.length === 1 && R.bjNat(h.hands[0].c);
+    if (!nat && !R.bjNat(h.d) && h.hands.some(x => R.bjVal(x.c) <= 21)) while (R.bjVal(h.d) < 17) h.d.push(bjDraw(st));
+  }
+  // insurance pays 2 to 1 (three times its stake back) when the dealer has blackjack
+  function bjSettle(st, h) {
+    bjDealer(st, h);
+    const hands = h.hands.map(x => ({ c: x.c, bet: x.bet, ret: bjHandRet(h, x) }));
+    const insRet = h.insBet && R.bjNat(h.d) ? h.insBet * 3 : 0;
+    return { hands, insRet, ret: hands.reduce((s, x) => s + x.ret, 0) + insRet, bet: hands.reduce((s, x) => s + x.bet, 0) + (h.insBet || 0) };
+  }
+  const bjRisk = h => h.hands.reduce((s, x) => s + x.bet, 0) + (h.insBet || 0);
+  function bjStandValue(st, h) { return bjSettle(st, h).ret; }
+  function bjFinish(uid, w, st, h, o) {
+    const s = bjSettle(st, h); w.coins += s.ret; won(w, s.bet, s.ret); delete st.bj; delete w.open.bj;
+    Object.assign(o, { done: true, p: h.hands[0].c, d: h.d, hands: s.hands, ret: s.ret, insRet: s.insRet, bet: s.bet }); return o;
+  }
+  // on to the next hand that still needs a decision (a 21 plays itself); past the last one, the dealer plays
+  function bjNext(uid, w, st, h, o) {
+    h.i++;
+    while (h.i < h.hands.length && R.bjVal(h.hands[h.i].c) >= 21) h.i++;
+    o.i = h.i;
+    if (h.i >= h.hands.length) bjFinish(uid, w, st, h, o);
+    return o;
+  }
+  // every action but the insurance answer waits until the insurance question is answered
+  function bjCur(st) { const h = st.bj; if (!h) fail('not_in_play'); if (h.ins === 'ask') fail('insurance_first'); return h; }
 
   // ---------- the request handler ----------
   function handle(c, op, a) {
@@ -253,25 +280,49 @@ function createWallets({ store, html, log, pushTo }) {
       case 'bj.deal': {
         if (st.bj) fail('in_play');
         st.shoe = null;
-        const bet = take(w, a.bet), h = { bet, p: [bjDraw(st), bjDraw(st)], d: [bjDraw(st), bjDraw(st)], sess: c.sess };
+        const bet = take(w, a.bet), p = [bjDraw(st), bjDraw(st)], d = [bjDraw(st), bjDraw(st)];
+        const h = { bet, hands: [{ c: p, bet }], i: 0, d, ins: 0, insBet: 0, sess: c.sess };
         st.bj = h; w.open.bj = { bet };
         played(w, 'blackjack', bet); o = { bet }; jackpot(w, bet, o, 'blackjack', c.tz);
-        if (R.bjNat(h.p) || R.bjNat(h.d)) { bjFinish(uid, w, st, h, o); break; }
-        Object.assign(o, { p: h.p, d: [h.d[0]] }); break;
+        // the dealer shows an ace: insurance is offered before anyone looks at the hole card
+        if (d[0].r === 'A') { h.ins = 'ask'; Object.assign(o, { p, d: [d[0]], ins: Math.floor(bet / 2) }); break; }
+        if (R.bjNat(p) || R.bjNat(d)) { bjFinish(uid, w, st, h, o); break; }
+        Object.assign(o, { p, d: [d[0]] }); break;
       }
-      case 'bj.hit': {
-        const h = st.bj; if (!h) fail('not_in_play');
-        h.p.push(bjDraw(st)); const v = R.bjVal(h.p);
-        o = { card: h.p[h.p.length - 1] };
-        if (v >= 21) bjFinish(uid, w, st, h, o);
+      case 'bj.ins': {
+        const h = st.bj; if (!h || h.ins !== 'ask') fail('not_in_play');
+        h.ins = 0;
+        const cost = Math.floor(h.bet / 2);
+        if (a.take && cost >= 1) { take(w, cost); h.insBet = cost; w.open.bj = { bet: bjRisk(h) }; }
+        o = { insBet: h.insBet };
+        if (R.bjNat(h.d) || R.bjNat(h.hands[0].c)) bjFinish(uid, w, st, h, o);
         break;
       }
-      case 'bj.stand': { const h = st.bj; if (!h) fail('not_in_play'); o = {}; bjFinish(uid, w, st, h, o); break; }
+      case 'bj.hit': {
+        const h = bjCur(st), x = h.hands[h.i];
+        x.c.push(bjDraw(st));
+        o = { card: x.c[x.c.length - 1], i: h.i };
+        if (R.bjVal(x.c) >= 21) bjNext(uid, w, st, h, o);
+        break;
+      }
+      case 'bj.stand': { const h = bjCur(st); o = {}; bjNext(uid, w, st, h, o); break; }
       case 'bj.dbl': {
-        const h = st.bj; if (!h) fail('not_in_play');
-        if (h.p.length !== 2) fail('cant_double');
-        take(w, h.bet); h.bet *= 2; w.open.bj = { bet: h.bet };
-        h.p.push(bjDraw(st)); o = { card: h.p[2] }; bjFinish(uid, w, st, h, o); break;
+        const h = bjCur(st), x = h.hands[h.i];
+        if (x.c.length !== 2) fail('cant_double');
+        take(w, x.bet); x.bet *= 2; w.open.bj = { bet: bjRisk(h) };
+        x.c.push(bjDraw(st)); o = { card: x.c[2] }; bjNext(uid, w, st, h, o); break;
+      }
+      case 'bj.split': {
+        // one split, on two cards of the same value; split aces get one card each
+        const h = bjCur(st), x = h.hands[0];
+        if (h.hands.length !== 1 || x.c.length !== 2 || bjCV(x.c[0]) !== bjCV(x.c[1])) fail('cant_split');
+        take(w, x.bet);
+        const [c0, c1] = x.c;
+        h.hands = [{ c: [c0, bjDraw(st)], bet: x.bet }, { c: [c1, bjDraw(st)], bet: x.bet }];
+        w.open.bj = { bet: bjRisk(h) };
+        o = { hands: h.hands.map(y => y.c) };
+        h.i = c0.r === 'A' ? h.hands.length - 1 : -1;
+        bjNext(uid, w, st, h, o); break;
       }
 
       case 'hl.go': {
