@@ -64,11 +64,15 @@ function createWallets({ store, html, log, pushTo }) {
     return bet;
   }
   // every real casino bet grows this player's progressive jackpot and has a small chance to win it
-  function jackpot(w, bet, out) {
+  // every bet of BET_MIN+ adds exactly 0.5% of itself to the pot (no rounding up: a 1-coin minimum made tiny bets pay back
+  // over 100%), and wins it with odds that grow with the bet; the day's lucky game doubles the odds, as the casino page says
+  function jackpot(w, bet, out, gid, tz) {
     if (bet < T.BET_MIN) return;
-    w.jp = Math.max(T.JP0, w.jp || 0) + Math.max(1, Math.round(bet * .005));
-    if (R.rand() < Math.min(.001, bet / 1e6)) { const v = Math.floor(w.jp); w.coins += v; out.jpWon = v; w.jp = T.JP0; }
+    w.jp = Math.max(T.JP0, w.jp || 0) + bet * .005;
+    const lucky = gid && gid === R.luckyId(T.GAME_IDS, dayFor(tz)) ? 2 : 1;
+    if (R.rand() < Math.min(.001, bet / 1e6) * lucky) { const v = Math.floor(w.jp); w.coins += v; out.jpWon = v; w.jp = T.JP0; }
   }
+  const GID = { flip: 'coin-flip', slots: 'slots', plinko: 'plinko', roulette: 'roulette', dice: 'dice', keno: 'keno', scratch: 'scratch' };
   const res = (w, o) => Object.assign(o, { coins: w.coins, jp: Math.floor(w.jp) });
 
   // ---- a hand left unfinished (page closed, new session) is settled at what it was worth
@@ -88,7 +92,7 @@ function createWallets({ store, html, log, pushTo }) {
   }
 
   // ---------- single-shot games ----------
-  function single(w, a) {
+  function single(w, a, tz) {
     const bet = take(w, a.bet), o = { g: a.g, bet };
     switch (a.g) {
       case 'flip': {
@@ -120,7 +124,7 @@ function createWallets({ store, html, log, pushTo }) {
       default: w.coins += bet; fail('unknown_game');
     }
     w.coins += o.ret;
-    jackpot(w, bet, o);
+    jackpot(w, bet, o, GID[a.g], tz);
     return o;
   }
 
@@ -161,7 +165,7 @@ function createWallets({ store, html, log, pushTo }) {
         break;
       }
       case 'bal': o = { lv: w.lv }; break;
-      case 'bet': o = single(w, a); break;
+      case 'bet': o = single(w, a, c.tz); break;
 
       case 'crash.go': {
         if (st.crash) fail('in_play');
@@ -171,7 +175,7 @@ function createWallets({ store, html, log, pushTo }) {
         // the crash, or the auto cash-out, happens on the server's clock whether or not the page is still open
         h.timer = setTimeout(() => crashEnd(uid, h, 0, 'crash'), Math.min(Math.log(h.point) / .12 * 1000, 120000));
         if (auto && auto < h.point) h.autoT = setTimeout(() => crashEnd(uid, h, Math.floor(bet * auto), 'auto'), Math.log(auto) / .12 * 1000);
-        o = { bet }; jackpot(w, bet, o); break;
+        o = { bet }; jackpot(w, bet, o, 'crash', c.tz); break;
       }
       case 'crash.out': {
         const h = st.crash;
@@ -188,7 +192,7 @@ function createWallets({ store, html, log, pushTo }) {
         const m = MINE_COUNTS.has(int(a.m)) ? int(a.m) : 3, bet = take(w, a.bet), mines = new Set();
         while (mines.size < m) mines.add(R.rint(25));
         st.mines = { bet, m, mines, k: 0, picked: new Set(), sess: c.sess }; w.open.mines = { bet };
-        o = { bet, m }; jackpot(w, bet, o); break;
+        o = { bet, m }; jackpot(w, bet, o, 'mines', c.tz); break;
       }
       case 'mines.pick': {
         const h = st.mines, i = int(a.i);
@@ -211,7 +215,7 @@ function createWallets({ store, html, log, pushTo }) {
         if (st.bj) fail('in_play');
         const bet = take(w, a.bet), h = { bet, p: [bjDraw(st), bjDraw(st)], d: [bjDraw(st), bjDraw(st)], sess: c.sess };
         st.bj = h; w.open.bj = { bet };
-        o = { bet }; jackpot(w, bet, o);
+        o = { bet }; jackpot(w, bet, o, 'blackjack', c.tz);
         if (R.bjNat(h.p) || R.bjNat(h.d)) { bjFinish(uid, w, st, h, o); break; }
         Object.assign(o, { p: h.p, d: [h.d[0]] }); break;
       }
@@ -234,13 +238,13 @@ function createWallets({ store, html, log, pushTo }) {
         if (st.hl) fail('in_play');
         const bet = take(w, a.bet);
         st.hl = { bet, m: 1, n: 0, cur: R.hlDraw(), sess: c.sess }; w.open.hl = { bet };
-        o = { bet, cur: st.hl.cur }; jackpot(w, bet, o); break;
+        o = { bet, cur: st.hl.cur }; jackpot(w, bet, o, 'hi-lo', c.tz); break;
       }
       case 'hl.guess': {
         const h = st.hl; if (!h) fail('not_in_play');
         const k = a.k === 'lo' ? 'lo' : 'hi', opt = R.hlOpts(h.cur.v)[k], nx = R.hlDraw(), ok = opt.ok(nx.v);
         h.cur = nx;
-        if (ok) { h.m *= R.hlStep(opt.p); h.n++; o = { ok, nx, m: h.m, n: h.n }; }
+        if (ok) { h.m *= R.hlStep(opt.p, h.n); h.n++; o = { ok, nx, m: h.m, n: h.n }; }
         else { delete st.hl; delete w.open.hl; o = { ok, nx, done: true, ret: 0, n: h.n }; }
         break;
       }

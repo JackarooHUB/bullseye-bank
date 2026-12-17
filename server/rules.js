@@ -39,6 +39,9 @@ function load(html) {
     JP0: ev(grab(html, 'JP0')),
   };
   T.ACHM = Object.fromEntries(T.ACH.map(a => [a.id, a]));
+  // the casino games in the game's own order, for picking the day's lucky game the same way the game does
+  const gs = html.indexOf('const GAMES=['), ge = html.indexOf('];', gs);
+  T.GAME_IDS = [...html.slice(gs, ge).matchAll(/\{id:'([a-z-]+)'/g)].map(m => m[1]);
   return T;
 }
 
@@ -48,6 +51,8 @@ function seeded(str) {
   for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
   return () => { h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
 }
+// the day's lucky casino game (double jackpot odds), picked exactly like the game's luckyId()
+function luckyId(ids, day) { return ids.length ? ids[Math.floor(seeded('lucky-' + day)() * ids.length)] : ''; }
 function dailyIds(CT, day) {
   const rnd = seeded('bb-' + day);
   const pick = (arr, n) => { const a = arr.slice(), o = []; while (o.length < n && a.length) o.push(a.splice(Math.floor(rnd() * a.length), 1)[0]); return o; };
@@ -80,27 +85,21 @@ function hlOpts(v) {
   if (v === 13) return { hi: { p: 1 / 13, ok: x => x === 13 }, lo: { p: 12 / 13, ok: x => x < 13 } };
   return { hi: { p: (14 - v) / 13, ok: x => x >= v }, lo: { p: v / 13, ok: x => x <= v } };
 }
-const hlStep = p => .97 / p;
+// the house keeps 3% once, on the first right call; later calls in a streak pay the fair odds (same as the game)
+const hlStep = (p, n) => (n ? 1 : .97) / p;
 const hlDraw = () => ({ v: 1 + rint(13), su: '♠♥♦♣'[rint(4)] });
 const Cn = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; };
 const kP = (p, h) => Cn(p, h) * Cn(40 - p, 10 - h) / Cn(40, 10);
-const KPAY = (() => {
-  const T = {}, MIN = [0, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4], CAP = 1000;
-  for (let p = 1; p <= 10; p++) {
-    const hs = []; for (let h = MIN[p]; h <= p; h++) hs.push(h);
-    const m = {}; let free = hs.slice();
-    for (let it = 0; it < 8; it++) {
-      const capped = hs.filter(h => !free.includes(h)), rest = .95 - capped.reduce((s, h) => s + kP(p, h) * CAP / 2 ** (p - h), 0), W = free.reduce((s, h) => s + kP(p, h) ** .25, 0), k = rest / W;
-      let ch = false;
-      free.forEach(h => { m[h] = k * kP(p, h) ** -.75; });
-      free = free.filter(h => { const cp = CAP / 2 ** (p - h); if (m[h] > cp) { m[h] = cp; ch = true; return false; } return true; });
-      if (!ch) break;
-    }
-    T[p] = {}; hs.forEach(h => { T[p][h] = m[h] >= 10 ? Math.floor(m[h]) : Math.floor(m[h] * 10) / 10; });
-  }
-  return T;
-})();
-const SCS = [['7', 50, .004], ['★', 15, .01], ['♦', 6, .025], ['♥', 3, .06], ['♣', 2, .09], ['♠', 1, .1]];
+const KPAY=(()=>{const T={},MIN=[0,1,2,2,2,3,3,3,4,4,4],CAP=1000,GOAL=.975;
+  /* each pick count gets the biggest table that pays back at most GOAL (97.5%) on average once prizes are rounded down */
+  const build=(p,t)=>{const hs=[];for(let h=MIN[p];h<=p;h++)hs.push(h);const m={};let free=hs.slice();
+    for(let it=0;it<8;it++){const capped=hs.filter(h=>!free.includes(h)),rest=t-capped.reduce((s,h)=>s+kP(p,h)*CAP/2**(p-h),0),W=free.reduce((s,h)=>s+kP(p,h)**.25,0),k=rest/W;let ch=false;
+      free.forEach(h=>{m[h]=k*kP(p,h)**-.75});free=free.filter(h=>{const cp=CAP/2**(p-h);if(m[h]>cp){m[h]=cp;ch=true;return false}return true});if(!ch)break}
+    const o={};hs.forEach(h=>{o[h]=m[h]>=100?Math.floor(m[h]):Math.floor(m[h]*10)/10});return o};
+  const ev=(p,o)=>Object.keys(o).reduce((s,h)=>s+kP(p,+h)*o[h],0);
+  for(let p=1;p<=10;p++){let lo=.9,hi=1.1;for(let i=0;i<40;i++){const mid=(lo+hi)/2;if(ev(p,build(p,mid))<=GOAL)lo=mid;else hi=mid}T[p]=build(p,lo)}
+  return T})();
+const SCS = [['7', 50, .004], ['★', 15, .01], ['♦', 6, .025], ['♥', 3, .06], ['♣', 2, .09], ['♠', 1, .11]];
 function scDeal() {
   let r = rand(), w = null;
   for (const s of SCS) { if (r < s[2]) { w = s; break; } r -= s[2]; }
@@ -114,6 +113,6 @@ const crashPoint = () => Math.max(1, Math.floor(97 / (1 - rand())) / 100);
 const crashAt = ms => Math.exp(.12 * ms / 1000);
 
 module.exports = {
-  load, seeded, dailyIds, rand, rint,
+  load, seeded, dailyIds, rand, rint, luckyId,
   SY, slotPay, PM, mMult, WO, REDS, rWins, R_KINDS, bjVal, bjNat, bjShoe, hlOpts, hlStep, hlDraw, KPAY, SCS, scDeal, crashPoint, crashAt,
 };

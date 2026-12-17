@@ -2903,12 +2903,13 @@ const hlDraw=()=>({v:1+Math.floor(Math.random()*13),su:SUI[Math.floor(Math.rando
 function hlOpts(v){if(v===1)return{hi:{l:'Higher',p:12/13,ok:x=>x>1},lo:{l:'Same',p:1/13,ok:x=>x===1}};
   if(v===13)return{hi:{l:'Same',p:1/13,ok:x=>x===13},lo:{l:'Lower',p:12/13,ok:x=>x<13}};
   return{hi:{l:'Higher or same',p:(14-v)/13,ok:x=>x>=v},lo:{l:'Lower or same',p:v/13,ok:x=>x<=v}}}
-const hlStep=p=>.97/p;
+/* the house keeps 3% once, on the first right call; later calls in a streak pay the fair odds, so long streaks aren't punished */
+const hlStep=(p,n)=>(n?1:.97)/p;
 function hlShow(c){const host=$('hlCur'),e=document.createElement('div');host.innerHTML='';e.className='pc down';e.setAttribute('role','img');e.setAttribute('aria-label','Face-down card');
   e.innerHTML='<div class="pcI"><div class="pcB"></div><div class="pcF"></div></div>';host.appendChild(e);setTimeout(()=>bjFace(e,{r:RKS[c.v-1],su:c.su}),reduce?0:90)}
 function hlTrail(c,k){const t=$('hlTrail'),s=document.createElement('span');s.className=(c.su==='♥'||c.su==='♦'?'r':'')+(k==='x'?' x':'');s.innerHTML=`${RKS[c.v-1]}${c.su}<i>${k==='hi'?'▲':k==='lo'?'▼':'↷'}</i>`;t.appendChild(s);while(t.children.length>9)t.firstChild.remove()}
 function hlUI(){const o=HL.cur&&HL.on?hlOpts(HL.cur.v):null,on=HL.on&&!HL.busy;$('hlMult').textContent='×'+HL.m.toFixed(2);
-  [['hi','hlUp','▲'],['lo','hlDn','▼']].forEach(([k,id,a])=>{const b=$(id);b.disabled=!on;b.innerHTML=o?`${a} ${o[k].l}<small>×${hlStep(o[k].p).toFixed(2)} · ${Math.round(o[k].p*100)}% chance</small>`:(k==='hi'?'Higher':'Lower')});
+  [['hi','hlUp','▲'],['lo','hlDn','▼']].forEach(([k,id,a])=>{const b=$(id);b.disabled=!on;b.innerHTML=o?`${a} ${o[k].l}<small>×${hlStep(o[k].p,HL.n).toFixed(2)} · ${Math.round(o[k].p*100)}% chance</small>`:(k==='hi'?'Higher':'Lower')});
   $('hlSkip').disabled=!on;$('hlOut').disabled=!on||HL.n<1;$('hlOut').textContent=HL.n?`Cash out ${fmt(Math.floor(HL.bet*HL.m))}`:'Cash out';$('hlGo').disabled=HL.on}
 $('hlGo').addEventListener('click',()=>{if(HL.on||HL.wait)return;const bet=takeBet('bH','mH');if(!bet)return;
   if(SRVW){HL.wait=1;W('hl.go',{bet}).then(r=>{HL.wait=0;hlGo(bet,r.cur)},e=>{HL.wait=0;wFail(e,'mH',bet)});return}hlGo(bet,hlDraw())});
@@ -2920,8 +2921,8 @@ function hlGuess(k){if(!HL.on||HL.busy)return;
   const nx=hlDraw();hlGuessGo(k,nx,hlOpts(HL.cur.v)[k].ok(nx.v))}
 function hlGuessGo(k,nx,ok){const o=hlOpts(HL.cur.v)[k];HL.busy=true;
   /* record the outcome before the card is shown, so reloading mid-reveal can't undo a wrong call */
-  openBet('mH','Hi-Lo',HL.bet,ok?Math.floor(HL.bet*HL.m*hlStep(o.p)):0);hlTrail(HL.cur,k);HL.cur=nx;hlShow(nx);SFX.flip();hlUI();
-  setTimeout(()=>{HL.busy=false;if(ok){HL.m*=hlStep(o.p);HL.n++;SFX.land();const st=$('hlCur').closest('.hlStage');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');
+  openBet('mH','Hi-Lo',HL.bet,ok?Math.floor(HL.bet*HL.m*hlStep(o.p,HL.n)):0);hlTrail(HL.cur,k);HL.cur=nx;hlShow(nx);SFX.flip();hlUI();
+  setTimeout(()=>{HL.busy=false;if(ok){HL.m*=hlStep(o.p,HL.n);HL.n++;SFX.land();const st=$('hlCur').closest('.hlStage');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');
       if(HL.bet>=BET_MIN){if(HL.n>=5)achGive('hilo_5');if(HL.n>=10)achGive('hilo_10')}
       openBet('mH','Hi-Lo',HL.bet,Math.floor(HL.bet*HL.m));$('mH').className='msg win';$('mH').textContent=`Right call! ${HL.n} in a row · payout ×${HL.m.toFixed(2)}.`;hlUI()}
     else{HL.on=false;hlUI();settle(HL.bet,0,'mH',`${RKS[nx.v-1]}${nx.su}. Wrong call after ${HL.n} right.`)}},reduce?60:520)}
@@ -2935,11 +2936,15 @@ $('hlOut').addEventListener('click',()=>{if(!HL.on||HL.busy||HL.n<1)return;const
 const KN={busy:false};
 const Cn=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
 const kP=(p,h)=>Cn(p,h)*Cn(40-p,10-h)/Cn(40,10);
-const KPAY=(()=>{const T={},MIN=[0,1,2,2,2,3,3,3,4,4,4],CAP=1000;
-  for(let p=1;p<=10;p++){const hs=[];for(let h=MIN[p];h<=p;h++)hs.push(h);const m={};let free=hs.slice();
-    for(let it=0;it<8;it++){const capped=hs.filter(h=>!free.includes(h)),rest=.95-capped.reduce((s,h)=>s+kP(p,h)*CAP/2**(p-h),0),W=free.reduce((s,h)=>s+kP(p,h)**.25,0),k=rest/W;let ch=false;
+const KPAY=(()=>{const T={},MIN=[0,1,2,2,2,3,3,3,4,4,4],CAP=1000,GOAL=.975;
+  /* each pick count gets the biggest table that pays back at most GOAL (97.5%) on average once prizes are rounded down */
+  const build=(p,t)=>{const hs=[];for(let h=MIN[p];h<=p;h++)hs.push(h);const m={};let free=hs.slice();
+    for(let it=0;it<8;it++){const capped=hs.filter(h=>!free.includes(h)),rest=t-capped.reduce((s,h)=>s+kP(p,h)*CAP/2**(p-h),0),W=free.reduce((s,h)=>s+kP(p,h)**.25,0),k=rest/W;let ch=false;
       free.forEach(h=>{m[h]=k*kP(p,h)**-.75});free=free.filter(h=>{const cp=CAP/2**(p-h);if(m[h]>cp){m[h]=cp;ch=true;return false}return true});if(!ch)break}
-    T[p]={};hs.forEach(h=>{T[p][h]=m[h]>=10?Math.floor(m[h]):Math.floor(m[h]*10)/10})}return T})();
+    const o={};hs.forEach(h=>{o[h]=m[h]>=100?Math.floor(m[h]):Math.floor(m[h]*10)/10});return o};
+  const ev=(p,o)=>Object.keys(o).reduce((s,h)=>s+kP(p,+h)*o[h],0);
+  for(let p=1;p<=10;p++){let lo=.9,hi=1.1;for(let i=0;i<40;i++){const mid=(lo+hi)/2;if(ev(p,build(p,mid))<=GOAL)lo=mid;else hi=mid}T[p]=build(p,lo)}
+  return T})();
 function kPicks(){if(!Array.isArray(S.keno))S.keno=[];S.keno=[...new Set(S.keno.map(Number).filter(n=>n>=1&&n<=40))].slice(0,10);return S.keno}
 $('kGrid').innerHTML=Array.from({length:40},(_,i)=>`<button type="button" data-k="${i+1}" aria-pressed="false">${i+1}</button>`).join('');
 function kenoUI(){const p=kPicks();$('kGrid').querySelectorAll('[data-k]').forEach(b=>{b.setAttribute('aria-pressed',String(p.includes(+b.dataset.k)));b.disabled=KN.busy});
@@ -2963,7 +2968,7 @@ $('kGo').addEventListener('click',()=>{if(KN.busy)return;const p=kPicks();if(!p.
   setTimeout(step,reduce?0:120)})});
 
 /* scratch card: the result is drawn when you buy. A winning card has exactly three of its symbol; no other symbol appears three times. */
-const SCS=[['7',50,.004,'r'],['★',15,.01,'g'],['♦',6,.025,'r'],['♥',3,.06,'r'],['♣',2,.09,''],['♠',1,.1,'']];
+const SCS=[['7',50,.004,'r'],['★',15,.01,'g'],['♦',6,.025,'r'],['♥',3,.06,'r'],['♣',2,.09,''],['♠',1,.11,'']];
 const SC={on:false,bet:0,ret:0,w:null,done:true};
 $('scPay').innerHTML=SCS.map(s=>`<span><b class="${s[3]==='r'?'r':s[3]==='g'?'g':''}">${s[0]} ${s[0]} ${s[0]}</b>×${s[1]}</span>`).join('');
 function scDeal(){let r=Math.random(),w=null;for(const s of SCS){if(r<s[2]){w=s;break}r-=s[2]}const cells=[],cnt={};if(w){cells.push(w[0],w[0],w[0]);cnt[w[0]]=3}
@@ -3003,12 +3008,12 @@ function casinoExtras(bet,ret,msg){const id=MSGG[msg];let add=0,txt='';
   const tot=ret+add;
   if(id){const g=S.gs[id]||(S.gs[id]={n:0,w:0,wag:0,ret:0,best:0});g.n++;if(tot>bet)g.w++;g.wag+=bet;g.ret+=tot;g.best=Math.max(num(g.best),tot-bet)}
   SES.bets++;
-  if(bet>=BET_MIN&&!SRVW){S.jp=Math.max(JP0,num(S.jp))+Math.max(1,Math.round(bet*.005));const lk=id&&id===luckyId()?2:1;if(Math.random()<Math.min(.001,bet/1e6)*lk)setTimeout(jackpotWin,1500)}
+  if(bet>=BET_MIN&&!SRVW){S.jp=Math.max(JP0,num(S.jp))+bet*.005;const lk=id&&id===luckyId()?2:1;if(Math.random()<Math.min(.001,bet/1e6)*lk)setTimeout(jackpotWin,1500)}
   if(tot>=bet*10&&tot-bet>=100)setTimeout(()=>bigWin(tot,tot>=bet*50?'Mega win':tot>=bet*25?'Huge win':'Big win',`${fmt(bet)} became ${fmt(tot)}`),450);
   setTimeout(()=>{updJP();gStatUpd()},0);return{add,txt}}
 function jackpotWin(won){const v=won||Math.floor(Math.max(JP0,num(S.jp)));S.jp=JP0;if(SRVW)wShow();else setCoins(S.coins+v);log('Progressive jackpot',v);SFX.win(true);setTimeout(()=>SFX.win(true),500);
   toast(`<b>JACKPOT!</b> You hit the progressive jackpot: +${fmt(v)} coins`,'#ffc94a');achGive('jackpot');bigWin(v,'Jackpot','The progressive jackpot is yours');updJP()}
-function updJP(){const v=fmt(Math.max(JP0,num(S.jp)));document.querySelectorAll('[data-jp]').forEach(e=>e.textContent=v);const d=$('jpDigits');if(!d||d.dataset.v===v)return;
+function updJP(){const v=fmt(Math.floor(Math.max(JP0,num(S.jp))));document.querySelectorAll('[data-jp]').forEach(e=>e.textContent=v);const d=$('jpDigits');if(!d||d.dataset.v===v)return;
   const old=d.dataset.v||'',pad=old.padStart(v.length,' ');d.dataset.v=v;d.setAttribute('aria-label','Jackpot '+v+' coins');
   d.innerHTML=[...v].map((ch,i)=>ch==='0'||+ch||ch==='0'?`<span class="${old&&pad[i]!==ch?'tick':''}">${ch}</span>`:`<em>${ch}</em>`).join('')}
 let bwT=0,bwR=0;
