@@ -1,0 +1,18 @@
+# One-click setup on Render (render.com): New > Blueprint > pick this repository.
+# Paste your database link (from neon.tech) into DATABASE_URL when Render asks for it.
+services:
+  - type: web
+    name: bullseye-bank
+    runtime: node
+    plan: free
+    buildCommand: cd server && npm ci --omit=dev
+    startCommand: node server/server.js
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_IDS
+        sync: false

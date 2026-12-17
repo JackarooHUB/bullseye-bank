@@ -1,0 +1,59 @@
+﻿{
+  "name": "bullseye-bank",
+  "productName": "Bullseye bank",
+  "version": "1.0.0",
+  "description": "Bullseye bank: aim sharp, bet bold. Play coins only.",
+  "main": "main.js",
+  "private": true,
+  "author": "Bullseye bank",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never",
+    "release": "electron-builder --win nsis --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "bank.bullseye.game",
+    "productName": "Bullseye bank",
+    "artifactName": "Bullseye-Bank-Setup-${version}.${ext}",
+    "files": [
+      "main.js",
+      "preload.js",
+      "connecting.html",
+      "config.json",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bullseye bank"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "JackarooHUB",
+        "repo": "bullseye-bank"
+      }
+    ]
+  },
+  "allowScripts": {
+    "electron@39.8.10": true
+  }
+}

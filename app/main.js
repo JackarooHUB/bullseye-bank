@@ -1,0 +1,72 @@
+'use strict';
+// Bullseye bank for Windows.
+// The game itself comes from the game server every time it opens, so players always have the newest build.
+// The program around it updates itself from GitHub Releases when a new installer is published.
+const { app, BrowserWindow, shell, Menu, ipcMain } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+
+const CONFIG = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8')); } catch { return {}; } })();
+const SERVER = (process.env.BULLSEYE_SERVER || CONFIG.server || 'http://localhost:8080').replace(/\/+$/, '');
+const ORIGIN = new URL(SERVER).origin;
+
+if (!app.requestSingleInstanceLock()) app.quit();
+let win = null;
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1440, height: 900, minWidth: 960, minHeight: 640,
+    backgroundColor: '#05030c', title: 'Bullseye bank', show: false,
+    icon: path.join(__dirname, 'build', 'icon.png'),
+    autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
+  });
+  Menu.setApplicationMenu(null);
+  win.once('ready-to-show', () => win.show());
+
+  // links to other sites open in the normal browser, never inside the game window
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => {
+    const ok = url.startsWith(ORIGIN) || url.startsWith('file://');
+    if (!ok) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); }
+  });
+  // F11 full screen, F5 / Ctrl+R reload, Ctrl+Shift+I developer tools
+  win.webContents.on('before-input-event', (e, i) => {
+    if (i.type !== 'keyDown') return;
+    if (i.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
+    else if (i.key === 'F5' || (i.control && i.key.toLowerCase() === 'r')) { win.webContents.reload(); e.preventDefault(); }
+    else if (i.control && i.shift && i.key.toLowerCase() === 'i') { win.webContents.toggleDevTools(); e.preventDefault(); }
+  });
+  // the game page failed to load (no internet, server asleep): back to the connecting screen
+  win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => {
+    if (isMain && url.startsWith(ORIGIN)) showConnecting('Could not reach the game server.');
+  });
+  showConnecting();
+}
+
+function showConnecting(msg) {
+  win.loadFile(path.join(__dirname, 'connecting.html'), { query: { server: SERVER, msg: msg || '' } });
+}
+
+// the connecting screen asks the server if it's awake (free hosts sleep and take up to a minute to wake)
+ipcMain.handle('bb:ping', async () => {
+  try {
+    const r = await fetch(SERVER + '/health', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    return r.ok;
+  } catch { return false; }
+});
+ipcMain.handle('bb:play', () => { if (win) win.loadURL(SERVER + '/'); });
+ipcMain.handle('bb:version', () => app.getVersion());
+
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.whenReady().then(() => {
+  createWindow();
+  // program updates from GitHub Releases (only in the installed program)
+  if (app.isPackaged) {
+    try {
+      const { autoUpdater } = require('electron-updater');
+      autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+    } catch { /* updater missing */ }
+  }
+});
+app.on('window-all-closed', () => app.quit());

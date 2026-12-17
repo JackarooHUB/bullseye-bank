@@ -1,0 +1,332 @@
+'use strict';
+// Bullseye bank game server.
+// - Serves the game itself at "/", so the desktop program and browsers always get the latest build.
+// - Gives the game the same database / account / live-room services it uses on claude.ai, over one WebSocket.
+// - Every write is checked here: players can only write their own records, names go through the
+//   name filter, scores must be possible, and messages are size- and rate-limited.
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const vm = require('node:vm');
+const { WebSocketServer } = require('ws');
+const { openStore } = require('./store');
+
+const PORT = Number(process.env.PORT) || 8080;
+const GAME_FILE = path.resolve(process.env.GAME_FILE || path.join(__dirname, '..', 'game', 'index.html'));
+const ADMINS = new Set((process.env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean));
+const BANNED = new Set((process.env.BANNED_IDS || '').split(',').map(s => s.trim()).filter(Boolean));
+const MAX_MSG = 600 * 1024;   // biggest single message (a full save)
+const MAX_SAVE = 500 * 1024;  // biggest save
+const log = (...a) => console.log(new Date().toISOString(), ...a);
+
+// ---------- the game page ----------
+let GAME = { html: '', etag: '', version: '' };
+let NF = null;
+function loadGame() {
+  let html = fs.readFileSync(GAME_FILE, 'utf8');
+  // the game's own name filter, so the server applies exactly the same rules
+  const a = html.indexOf('const NF=(()=>{');
+  const endMark = "tidy:v=>String(v||'').replace(/\\s+/g,' ').trim()}})();";
+  const b = html.indexOf(endMark, a);
+  if (a < 0 || b < 0) throw new Error('name filter not found in the game file');
+  NF = vm.runInNewContext(html.slice(a, b + endMark.length) + ';NF', { atob: s => Buffer.from(s, 'base64').toString('binary') });
+  // three.js from this server instead of a CDN, and the network layer before the game's own script
+  html = html.replace(/src="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js"/, 'src="/three.min.js"');
+  html = html.replace(/<head>/i, '<head>\n<script src="/net.js"></script>');
+  // wording written for claude.ai, reworded for the standalone game
+  html = html.split('your Claude account').join('your Bullseye account')
+    .split('a Claude account').join('a Bullseye account')
+    .split('Tell Claude what this says').join('Send this to the person who runs the game server')
+    .split(' (check for a permission prompt from Claude)').join('');
+  const version = crypto.createHash('sha256').update(html).digest('hex').slice(0, 12);
+  GAME = { html, etag: '"' + version + '"', version };
+  log('[game] loaded build', version, '(' + Math.round(html.length / 1024) + ' KB)');
+}
+loadGame();
+fs.watchFile(GAME_FILE, { interval: 2000 }, () => { try { loadGame(); } catch (e) { log('[game] reload failed:', e.message); } });
+
+const STATIC = {
+  '/net.js': { file: path.join(__dirname, 'public', 'net.js'), type: 'text/javascript; charset=utf-8' },
+  '/three.min.js': { file: path.join(__dirname, 'public', 'three.min.js'), type: 'text/javascript; charset=utf-8', cache: 'public, max-age=604800' },
+  '/icon.png': { file: path.join(__dirname, 'public', 'icon.png'), type: 'image/png', cache: 'public, max-age=86400' },
+};
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://x');
+  const sec = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
+  if (url.pathname === '/' || url.pathname === '/index.html') {
+    if (req.headers['if-none-match'] === GAME.etag) { res.writeHead(304, { ETag: GAME.etag, ...sec }); return res.end(); }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ETag: GAME.etag, ...sec });
+    return res.end(GAME.html);
+  }
+  if (url.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, build: GAME.version, players: conns.size })); }
+  if (url.pathname === '/version') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }); return res.end(JSON.stringify({ build: GAME.version })); }
+  const st = STATIC[url.pathname];
+  if (st && fs.existsSync(st.file)) {
+    res.writeHead(200, { 'Content-Type': st.type, 'Cache-Control': st.cache || 'no-cache', ...sec });
+    return fs.createReadStream(st.file).pipe(res);
+  }
+  res.writeHead(404, { 'Content-Type': 'text/plain' });
+  res.end('Not found');
+});
+
+// ---------- checks on what players write ----------
+const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : NaN);
+const isNum = (v, max) => { const n = num(v); return n >= 0 && n <= max; };
+const shortStr = (v, max = 40) => v == null || (typeof v === 'string' && v.length <= max);
+const jsonSize = v => Buffer.byteLength(JSON.stringify(v));
+const cleanName = v => { const s = String(v || '').replace(/[\p{C}]/gu, '').trim().slice(0, 16); return !s || NF.bad(s) ? 'Operator' : s; };
+const MAXGAIN = 35;
+
+function checkLB(d, prev) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return 'bad_record';
+  if (jsonSize(d) > 4096) return 'too_big';
+  if (typeof d.name !== 'string' || d.name.length > 16) return 'bad_name';
+  if (d.name !== 'Operator' && NF.check(d.name)) return 'name_not_allowed';
+  for (const k of ['rr', 'peak', 'games', 'flick', 'track', 'grid', 'car', 'earned', 'achN', 'hits', 'bulls', 'rounds', 'xp', 'dw', 'dl', 'dcN'])
+    if (d[k] != null && !isNum(d[k], 1e10)) return 'bad_number:' + k;
+  for (const k of ['av', 'title', 'gun', 'wpn', 'tg', 'arena', 'fx']) if (!shortStr(d[k])) return 'bad_text:' + k;
+  if (d.pins != null && (!Array.isArray(d.pins) || d.pins.length > 3 || d.pins.some(p => !shortStr(p, 30)))) return 'bad_pins';
+  const g = num(d.games) || 0, rr = num(d.rr) || 0, peak = d.peak == null ? rr : num(d.peak);
+  // the same limits the game itself uses when it reads the board
+  if (g >= 1e5 || rr > g * MAXGAIN || peak < rr || peak > g * MAXGAIN) return 'impossible_rank';
+  for (const k of ['flick', 'track', 'grid', 'car']) if ((num(d[k]) || 0) >= 1e6) return 'impossible_score';
+  if ((num(d.earned) || 0) >= 1e9) return 'impossible_earnings';
+  if (d.xp != null && d.xp > (num(d.rounds) || 0) * 300 + 50000) return 'impossible_xp';
+  if (prev) {
+    // ranked rating can only move as fast as games are played
+    const dg = g - (num(prev.games) || 0);
+    if (dg < 0) return 'games_went_down';
+    if (rr - (num(prev.rr) || 0) > dg * MAXGAIN) return 'rank_jump';
+  }
+  return '';
+}
+function checkDC(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return 'bad_record';
+  if (jsonSize(d) > 2048) return 'too_big';
+  if (typeof d.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.day)) return 'bad_day';
+  if (!isNum(d.score, 60000)) return 'impossible_score';
+  if (typeof d.name !== 'string' || (d.name !== 'Operator' && NF.check(d.name))) return 'name_not_allowed';
+  for (const k of ['av', 'title', 'mode']) if (!shortStr(d[k])) return 'bad_text:' + k;
+  return '';
+}
+function checkSave(d, uid) {
+  if (!d || typeof d !== 'object' || typeof d.json !== 'string') return 'bad_save';
+  if (Buffer.byteLength(d.json) > MAX_SAVE) return 'save_too_big';
+  let s;
+  try { s = JSON.parse(d.json); } catch { return 'bad_save'; }
+  if (!s || typeof s !== 'object') return 'bad_save';
+  if (s.coins != null && !isNum(s.coins, 1e12)) return 'impossible_coins';
+  if (s.cos && s.cos.name && s.cos.name !== 'Operator' && NF.bad(String(s.cos.name))) return 'name_not_allowed';
+  return '';
+}
+
+// paths players may read and write: their own private save, and their own row on each board
+function access(p, uid) {
+  if (typeof p !== 'string' || p.length > 200 || /\/\/|^\/|\/$/.test(p)) return null;
+  const s = p.split('/');
+  if (s[0] === 'data' && s[1] === 'users' && s.length === 4) return { read: s[2] === uid, write: s[2] === uid, kind: 'save' };
+  if ((s[0] === 'lb' || s[0] === 'dc') && s.length === 2) return { read: true, write: s[1] === uid, kind: s[0] };
+  return null;
+}
+const COLLS = new Set(['lb', 'dc']);
+
+// ---------- live subscriptions to a board ----------
+const subs = new Map(); // collection -> Set of {conn, id, q}
+function runQuery(q) {
+  let docs = store.list(q.c);
+  if (q.w) docs = docs.filter(d => d.data[q.w[0]] === q.w[1]);
+  if (q.o) { const f = q.o[0], dir = q.o[1] === 'asc' ? 1 : -1; docs.sort((a, b) => ((Number(a.data[f]) || 0) - (Number(b.data[f]) || 0)) * dir); }
+  return docs.slice(0, Math.min(500, q.l || 500));
+}
+const dirty = new Set();
+let flushT = null;
+function touched(coll) {
+  dirty.add(coll);
+  if (!flushT) flushT = setTimeout(() => {
+    flushT = null;
+    for (const c of dirty) for (const s of subs.get(c) || []) send(s.conn, { t: 'snap', sub: s.id, docs: runQuery(s.q) });
+    dirty.clear();
+  }, 250);
+}
+
+// ---------- live rooms (who's online, duel invites, duel scores) ----------
+const rooms = new Map(); // name -> Map(peerId -> conn)
+const roomOk = n => n === '' || /^duel-[A-Za-z0-9_-]{4,48}$/.test(n);
+function peersOf(name) {
+  const r = rooms.get(name);
+  return r ? [...r.entries()].map(([peer, c]) => ({ peer, by: c.uid, presence: c.rooms.get(name).presence })) : [];
+}
+const peerT = new Map();
+function peersChanged(name) {
+  if (peerT.has(name)) return;
+  peerT.set(name, setTimeout(() => {
+    peerT.delete(name);
+    const r = rooms.get(name);
+    if (!r) return;
+    const list = peersOf(name);
+    for (const [peer, c] of r) send(c, { t: 'peers', room: name, you: peer, peers: list });
+  }, 60));
+}
+function leaveRoom(c, name) {
+  const mine = c.rooms.get(name);
+  if (!mine) return;
+  c.rooms.delete(name);
+  const r = rooms.get(name);
+  if (r) { r.delete(mine.peer); if (!r.size) rooms.delete(name); else peersChanged(name); }
+}
+function cleanPresence(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p) || jsonSize(p) > 2048) return null;
+  const o = {};
+  for (const [k, v] of Object.entries(p)) {
+    if (k.length > 20) continue;
+    if (v === null || typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v))) o[k] = v;
+    else if (typeof v === 'string') o[k] = v.slice(0, 40);
+  }
+  if ('name' in o) o.name = cleanName(o.name);
+  return o;
+}
+
+// ---------- connections ----------
+const conns = new Set();
+function send(c, m) { if (c.ws.readyState === 1) c.ws.send(JSON.stringify(m)); }
+const reply = (c, id, ok, data) => send(c, ok ? { t: 'res', id, ok: true, data } : { t: 'res', id, ok: false, err: data });
+
+function handle(c, m) {
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'hello') {
+    if (c.uid) return;
+    if (typeof m.secret !== 'string' || m.secret.length < 32 || m.secret.length > 200) return c.ws.close(4001, 'bad key');
+    c.uid = 'u_' + crypto.createHash('sha256').update('bullseye:' + m.secret).digest('hex').slice(0, 24);
+    if (BANNED.has(c.uid)) { send(c, { t: 'banned' }); return c.ws.close(4003, 'banned'); }
+    c.admin = ADMINS.has(c.uid);
+    log('[join]', c.uid, c.admin ? '(admin)' : '', 'online:', conns.size);
+    return send(c, { t: 'welcome', uid: c.uid, admin: c.admin, build: GAME.version });
+  }
+  if (!c.uid) return;
+  const id = m.id;
+  const a = m.a || {};
+  switch (m.t) {
+    case 'get': {
+      const r = access(a.p, c.uid);
+      if (!r || !r.read) return reply(c, id, false, 'not_permitted');
+      const v = store.get(a.p);
+      return reply(c, id, true, v ? { exists: true, data: v.data } : { exists: false });
+    }
+    case 'set': case 'update': case 'del': {
+      const r = access(a.p, c.uid);
+      const adminDel = m.t === 'del' && c.admin && r && r.kind !== 'save';
+      if (!r || !(r.write || adminDel)) return reply(c, id, false, 'not_permitted');
+      if (m.t === 'del') { store.delete(a.p); if (r.kind !== 'save') touched(r.kind); return reply(c, id, true); }
+      const prev = store.get(a.p);
+      const d = m.t === 'update' ? { ...(prev ? prev.data : {}), ...(a.d || {}) } : a.d;
+      const why = r.kind === 'lb' ? checkLB(d, prev && prev.data) : r.kind === 'dc' ? checkDC(d) : checkSave(d, c.uid);
+      if (why) { log('[refused]', c.uid, a.p, why); return reply(c, id, false, 'invalid:' + why); }
+      if (r.kind === 'save') noteCoins(c.uid, prev && prev.data, d);
+      store.set(a.p, d);
+      if (r.kind !== 'save') touched(r.kind);
+      return reply(c, id, true);
+    }
+    case 'sub': {
+      const q = a.q || {};
+      if (!COLLS.has(q.c) || typeof a.sub !== 'string' || c.subs.size >= 20) return reply(c, id, false, 'not_permitted');
+      const qq = { c: q.c, l: Math.min(500, Math.max(1, Number(q.l) || 500)) };
+      if (Array.isArray(q.w) && typeof q.w[0] === 'string' && q.w[0].length < 30) qq.w = [q.w[0], q.w[1]];
+      if (Array.isArray(q.o) && typeof q.o[0] === 'string' && q.o[0].length < 30) qq.o = [q.o[0], q.o[1] === 'asc' ? 'asc' : 'desc'];
+      const s = { conn: c, id: a.sub, q: qq };
+      c.subs.set(a.sub, s);
+      if (!subs.has(qq.c)) subs.set(qq.c, new Set());
+      subs.get(qq.c).add(s);
+      reply(c, id, true);
+      return send(c, { t: 'snap', sub: a.sub, docs: runQuery(qq) });
+    }
+    case 'unsub': {
+      const s = c.subs.get(a.sub);
+      if (s) { c.subs.delete(a.sub); subs.get(s.q.c)?.delete(s); }
+      return reply(c, id, true);
+    }
+    case 'join': {
+      const n = a.room;
+      if (typeof n !== 'string' || !roomOk(n)) return reply(c, id, false, 'bad_room');
+      if (!c.rooms.has(n)) {
+        if (c.rooms.size >= 4) return reply(c, id, false, 'too_many_rooms');
+        const peer = 'p' + crypto.randomBytes(6).toString('hex');
+        c.rooms.set(n, { peer, presence: {} });
+        if (!rooms.has(n)) rooms.set(n, new Map());
+        rooms.get(n).set(peer, c);
+      }
+      peersChanged(n);
+      return reply(c, id, true, { peer: c.rooms.get(n).peer });
+    }
+    case 'leave': leaveRoom(c, a.room); return reply(c, id, true);
+    case 'presence': {
+      const mine = c.rooms.get(a.room);
+      const p = cleanPresence(a.patch);
+      if (!mine || !p) return reply(c, id, false, 'bad_presence');
+      for (const [k, v] of Object.entries(p)) { if (v === null) delete mine.presence[k]; else mine.presence[k] = v; }
+      peersChanged(a.room);
+      return reply(c, id, true);
+    }
+    case 'emit': {
+      const mine = c.rooms.get(a.room);
+      if (!mine || typeof a.topic !== 'string' || a.topic.length > 20) return reply(c, id, false, 'not_permitted');
+      if (jsonSize(a.data ?? null) > 2048) return reply(c, id, false, 'too_big');
+      const now = Date.now();
+      c.emits = c.emits.filter(t => now - t < 5000);
+      if (c.emits.length >= 25) return reply(c, id, false, 'slow_down');
+      c.emits.push(now);
+      const r = rooms.get(a.room);
+      const ev = { t: 'ev', room: a.room, topic: a.topic, data: a.data ?? null, peer: mine.peer, by: c.uid };
+      // a message addressed to one player goes only to them
+      const to = a.data && typeof a.data === 'object' && typeof a.data.to === 'string' ? r.get(a.data.to) : null;
+      if (to) send(to, ev); else for (const [, o] of r) if (o !== c) send(o, ev);
+      return reply(c, id, true);
+    }
+    default: return reply(c, id, false, 'unknown');
+  }
+}
+
+// coins can't be checked move by move yet (the games still run on the player's computer),
+// so big unexplained jumps are written to the server log for the admin to look at
+function noteCoins(uid, prev, next) {
+  try {
+    if (!prev) return;
+    const a = JSON.parse(prev.json).coins, b = JSON.parse(next.json).coins;
+    const secs = Math.max(1, (Date.now() - (Number(prev.ts) || Date.now())) / 1000);
+    if (b - a > 250000 && (b - a) / secs > 5000) log('[watch] big coin jump', uid, a, '->', b, 'in', Math.round(secs), 's');
+  } catch { /* ignore */ }
+}
+
+let store;
+(async () => {
+  store = await openStore();
+  log('[store]', store.kind, '-', store.count(), 'records');
+  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });
+  wss.on('connection', (ws, req) => {
+    const c = { ws, uid: null, admin: false, subs: new Map(), rooms: new Map(), emits: [], bucket: 60, last: Date.now(), alive: true };
+    conns.add(c);
+    ws.on('pong', () => { c.alive = true; });
+    ws.on('message', buf => {
+      // at most ~30 messages a second, with short bursts allowed
+      const now = Date.now();
+      c.bucket = Math.min(120, c.bucket + (now - c.last) * 0.03);
+      c.last = now;
+      if (c.bucket < 1) return;
+      c.bucket -= 1;
+      let m;
+      try { m = JSON.parse(buf); } catch { return; }
+      try { handle(c, m); } catch (e) { log('[error]', e.stack || e.message); if (m && m.id) reply(c, m.id, false, 'server_error'); }
+    });
+    ws.on('close', () => {
+      conns.delete(c);
+      for (const s of c.subs.values()) subs.get(s.q.c)?.delete(s);
+      for (const n of [...c.rooms.keys()]) leaveRoom(c, n);
+    });
+  });
+  // drop connections that stopped answering
+  setInterval(() => { for (const c of conns) { if (!c.alive) { c.ws.terminate(); continue; } c.alive = false; try { c.ws.ping(); } catch { /* closed */ } } }, 30000);
+  server.listen(PORT, () => log('[ready] http://localhost:' + PORT));
+})().catch(e => { console.error(e); process.exit(1); });
+
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { log('[stop]', sig); try { await store?.flush(); await store?.close(); } catch { /* closing */ } process.exit(0); });
