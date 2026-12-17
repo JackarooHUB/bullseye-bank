@@ -1896,6 +1896,85 @@ document.documentElement.classList.add('boot');addEventListener('hashchange',fun
 /* a player who has already been welcomed on this computer never sees the cover */try{if(localStorage.getItem('bb-welcomed')==='1')document.getElementById('wlc').hidden=true}catch(e){}
 setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.contains('wait'))w.hidden=true},15000)/* never leave the cover up if something goes wrong */</script>
 
+<style>
+/* ---------- returning-player intro: reticle, logo, a shot, the wordmark, then the screen opens from the centre ---------- */
+@property --rinR{syntax:'<length>';inherits:true;initial-value:0px}
+.rin{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;background:#05030c;--rinR:0px;
+  -webkit-mask:radial-gradient(circle at 50% 46%,transparent var(--rinR),#000 calc(var(--rinR) + 1.5px));mask:radial-gradient(circle at 50% 46%,transparent var(--rinR),#000 calc(var(--rinR) + 1.5px))}
+.rin[hidden]{display:none}
+.rinBg{position:absolute;inset:0;background:radial-gradient(45% 38% at 50% 46%,rgba(255,43,214,.22),transparent 70%),radial-gradient(35% 28% at 50% 48%,rgba(34,242,255,.16),transparent 70%);opacity:0;animation:rinFade .8s ease-out forwards}
+.rinBg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px)}
+.rinIn{position:relative;display:flex;flex-direction:column;align-items:center;transform:translateY(-4vh)}
+.rinMark{position:relative;width:150px;height:150px;display:grid;place-items:center}
+.rinRet{position:absolute;inset:-46px;width:242px;height:242px;overflow:visible;fill:none;stroke:var(--cyan);stroke-width:2.2;filter:drop-shadow(0 0 7px var(--cyan));animation:rinSpin .9s cubic-bezier(.2,.8,.2,1) both}
+.rinRet circle{stroke-dasharray:600;stroke-dashoffset:600;animation:rinDraw .75s cubic-bezier(.4,0,.2,1) .05s forwards}
+.rinRet circle.b{stroke-dasharray:5 9;stroke-dashoffset:0;opacity:0;animation:rinFade .4s .4s forwards}
+.rinRet path{stroke:#fff;stroke-linecap:round;opacity:0;animation:rinTick .45s cubic-bezier(.2,.9,.3,1.3) .3s forwards}
+.rinLogo{width:120px;height:120px;overflow:visible}
+.rinLogo circle{opacity:0;transform-origin:24px 24px;transform-box:view-box}
+.rinLogo .lmO{fill:none;stroke:var(--mag);stroke-width:2.5;stroke-dasharray:5 4}
+.rinLogo .lmM{fill:none;stroke:var(--cyan);stroke-width:3;stroke-dasharray:62 26;filter:drop-shadow(0 0 3px var(--cyan))}
+.rinLogo .lmI{fill:#0b0818;stroke:#fff;stroke-width:2}
+.rinLogo .lmD{fill:var(--lime);filter:drop-shadow(0 0 4px var(--lime))}
+.rinLogo .lmO{animation:rinPop .45s cubic-bezier(.3,1.6,.4,1) .45s forwards,spinR 14s linear 1s infinite;filter:drop-shadow(0 0 5px var(--mag))}
+.rinLogo .lmM{animation:rinPop .45s cubic-bezier(.3,1.6,.4,1) .53s forwards,spinR 5s linear 1s infinite reverse}
+.rinLogo .lmI{animation:rinPop .45s cubic-bezier(.3,1.6,.4,1) .61s forwards}
+.rinLogo .lmD{animation:rinPop .4s cubic-bezier(.3,1.8,.4,1) .78s forwards,lmPulse 2.4s ease-in-out 1.2s infinite}
+.rinShot{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 24px #fff,0 0 50px var(--cyan);opacity:0;animation:rinShock .7s cubic-bezier(.1,.7,.3,1) .82s forwards}
+.rinShot.b{border-color:var(--mag);box-shadow:0 0 24px var(--mag);animation-delay:.9s}
+.rinFlash{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(255,255,255,.35),transparent 45%);opacity:0;animation:rinBlink .5s ease-out .82s}
+.rinWord{display:flex;margin-top:30px;font:900 clamp(34px,5.2vw,64px)/1 Orbitron,sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.35)}
+.rinWord span{display:inline-block;opacity:0;transform:translateY(-26px) scale(1.25);filter:blur(6px);animation:rinLet .5s cubic-bezier(.2,1.2,.3,1) forwards;animation-delay:calc(.95s + var(--i)*.045s)}
+.rinWord .e{color:var(--mag);text-shadow:0 0 18px var(--mag)}
+.rinBank{display:flex;align-items:center;gap:14px;margin-top:12px;font:700 15px Orbitron,sans-serif;letter-spacing:.7em;color:var(--cyan);text-shadow:0 0 10px var(--cyan);padding-left:.7em;opacity:0;animation:rinFade .5s ease-out 1.3s forwards}
+.rinBank i{display:block;height:2px;width:0;background:linear-gradient(90deg,transparent,var(--cyan));animation:rinLine .55s cubic-bezier(.2,.8,.2,1) 1.3s forwards}
+.rinBank i:last-child{background:linear-gradient(270deg,transparent,var(--cyan))}
+.rinHi{margin:22px 0 0;font:600 17px "Chakra Petch",sans-serif;color:#cfc9e6;opacity:0;transform:translateY(8px);animation:rinUp .5s ease-out 1.45s forwards}
+.rinHi b{color:#fff}
+.rinRing{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 46%,#bffcff var(--rinR),rgba(34,242,255,.9) calc(var(--rinR) + 3px),rgba(255,43,214,.45) calc(var(--rinR) + 14px),transparent calc(var(--rinR) + 40px))}
+/* the reveal: the content lifts away, a glowing ring races out and the screen opens behind it */
+.rin.go{animation:rinOpen .75s cubic-bezier(.65,0,.25,1) forwards;pointer-events:none}
+.rin.go .rinIn{animation:rinAway .5s cubic-bezier(.5,0,.75,0) forwards}
+.rin.go .rinRing{opacity:1}
+@keyframes rinOpen{to{--rinR:150vmax}}
+@keyframes rinRingOut{0%{opacity:1;box-shadow:0 0 0 2px var(--cyan),0 0 30px 6px var(--cyan)}100%{opacity:1;box-shadow:0 0 0 2px var(--cyan),0 0 30px 6px var(--cyan);transform:scale(3000)}}
+@keyframes rinAway{to{opacity:0;transform:translateY(-4vh) scale(1.15);filter:blur(4px)}}
+@keyframes rinFade{to{opacity:1}}
+@keyframes rinDraw{to{stroke-dashoffset:0}}
+@keyframes rinSpin{from{transform:rotate(-140deg) scale(1.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes rinTick{from{opacity:0;transform:scale(1.6)}to{opacity:.9;transform:none}}
+@keyframes rinPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+@keyframes rinShock{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(5)}}
+@keyframes rinBlink{0%{opacity:1}100%{opacity:0}}
+@keyframes rinLet{to{opacity:1;transform:none;filter:none}}
+@keyframes rinLine{to{width:70px}}
+@keyframes rinUp{to{opacity:1;transform:none}}
+body.rinOn{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.rin{display:none}}
+</style>
+<div class="rin" id="rin" hidden aria-hidden="true">
+  <div class="rinBg"></div><div class="rinFlash"></div>
+  <div class="rinIn">
+    <div class="rinMark">
+      <svg class="rinRet" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92"/><circle class="b" cx="100" cy="100" r="72"/><path d="M100 2v30M100 168v30M2 100h30M168 100h30"/></svg>
+      <svg class="rinLogo" viewBox="0 0 48 48"><circle class="lmO" cx="24" cy="24" r="22"/><circle class="lmM" cx="24" cy="24" r="15.5"/><circle class="lmI" cx="24" cy="24" r="9.5"/><circle class="lmD" cx="24" cy="24" r="4.2"/></svg>
+      <i class="rinShot"></i><i class="rinShot b"></i>
+    </div>
+    <div class="rinWord"><span style="--i:0">B</span><span style="--i:1">U</span><span style="--i:2">L</span><span style="--i:3">L</span><span style="--i:4">S</span><span class="e" style="--i:5">E</span><span class="e" style="--i:6">Y</span><span class="e" style="--i:7">E</span></div>
+    <div class="rinBank"><i></i>BANK<i></i></div>
+    <p class="rinHi">Welcome back<span id="rinName"></span></p>
+  </div>
+  <i class="rinRing"></i>
+</div>
+<script>/* the intro for a player who has been here before; new players get the welcome cover instead. Any click or key skips it */
+(function(){var r=document.getElementById('rin');var seen=false;try{seen=localStorage.getItem('bb-welcomed')==='1'}catch(e){}
+  if(!seen||!r||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  r.hidden=false;document.body.classList.add('rinOn');var done=false,t1,t2;
+  function go(){if(done)return;done=true;clearTimeout(t1);r.classList.add('go');document.body.classList.remove('rinOn');t2=setTimeout(function(){r.remove()},800);
+    removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true)}
+  t1=setTimeout(go,2150);addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);
+  setTimeout(function(){if(r.isConnected)r.remove()},6000)/* never leave it up */})();
+</script>
 <canvas id="floor" aria-hidden="true"></canvas>
 <script>
 /* neon night city: sky, a striped neon moon, three layers of skyline drifting at different speeds (parallax),
@@ -5081,6 +5160,8 @@ function wlcUpd(show){const v=$('wlcName').value,msg=NF.check(v),m=$('wlcMsg');$
 function wlcClose(){const w=$('wlc');WLC.open=false;w.classList.add('out');document.body.classList.remove('wlcOn');wlcSeen();setTimeout(()=>{w.hidden=true;w.classList.remove('out','nofade')},reduce?0:500)}
 /* a returning player: lift the cover off the page */
 function wlcCoverOff(){const w=$('wlc');wlcSeen();if(WLC.open||w.hidden||!w.classList.contains('wait'))return;w.classList.add('out');setTimeout(()=>{w.hidden=true;w.classList.remove('out','wait')},reduce?0:400)}
+/* the returning-player intro says hello by name once the save has loaded */
+function rinName(){const e=document.getElementById('rinName'),n=S.cos&&S.cos.name;if(e&&n&&n!=='Operator'&&!e.textContent){e.textContent=', ';const b=document.createElement('b');b.textContent=n;e.appendChild(b)}}
 function wlcSeen(){if(S.welcomed)try{localStorage.setItem('bb-welcomed','1')}catch(e){}}
 $('wlcName').addEventListener('input',()=>{const i=$('wlcName');const c=i.value.replace(/[^A-Za-z0-9 _.\-]/g,'');if(c!==i.value)i.value=c;wlcUpd()});
 $('wlcForm').addEventListener('submit',e=>{e.preventDefault();const msg=wlcUpd(true);if(msg){const i=$('wlcName');i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake');try{tone(180,.14,{type:'sawtooth',vol:.05,to:110})}catch(err){}return}
@@ -5090,7 +5171,7 @@ $('wlcForm').addEventListener('submit',e=>{e.preventDefault();const msg=wlcUpd(t
 $('wlcSkip').addEventListener('click',()=>{$('wlc').classList.add('fast');clearTimeout(WLC.t);wlcReady()});
 $('wlc').addEventListener('pointerdown',e=>{if(!$('wlc').classList.contains('done')&&!e.target.closest('form,button')){$('wlc').classList.add('fast');clearTimeout(WLC.t);wlcReady()}});
 /* wait until the saved game has loaded (a returning player's cloud save says they've already picked a name), then greet new players */
-{const t0=Date.now();const tryWlc=()=>{if(S.welcomed){if(WLC.open)wlcClose();else wlcCoverOff();return}
+{const t0=Date.now();const tryWlc=()=>{if(S.welcomed){rinName();if(WLC.open)wlcClose();else wlcCoverOff();return}
     /* players from before this screen existed who already chose a clean name skip it */
     if(S.cos.name&&S.cos.name!=='Operator'&&!NF.check(S.cos.name)&&(num(S.st.rounds)>0||num(S.xp&&S.xp.t)>0)){S.welcomed=1;save();wlcCoverOff();return}
     if(SYNCED||lbState==='off'||Date.now()-t0>7000)wlcShow();else setTimeout(tryWlc,100)};tryWlc();
