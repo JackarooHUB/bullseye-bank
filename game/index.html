@@ -859,7 +859,9 @@ html.lessMotion *,html.lessMotion *::before,html.lessMotion *::after{animation-d
 .sessRow{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px;color:var(--mute)}.sessRow b{color:var(--ink)}.sessRow b.up{color:var(--lime)}.sessRow b.dn{color:var(--lose)}
 .bankSum{margin:4px 0 0;color:var(--mute)}
 /* pages fade in when you switch */
-main>section:not([hidden]){animation:secIn .26s ease-out}@keyframes secIn{from{opacity:0}}
+main>section:not([hidden]){animation:secIn .26s ease-out}
+/* the first page shown on load appears at once: while the game is still starting up the fade can stall half-way */
+html.boot main>section{animation:none!important}@keyframes secIn{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){main>section:not([hidden]),.bigWin>div,.hlCur .pc{animation:none}.bwC{display:none}}
 .thSw button[aria-pressed="true"]{background:rgba(5,3,12,.7);color:#fff}
 .scGrid span{font-family:"Chakra Petch",sans-serif;font-weight:800}
@@ -1423,6 +1425,14 @@ body.wlcOn{overflow:hidden}
 .wlcFine{margin:12px 0 0;text-align:center;color:var(--mute);font-size:calc(12px + var(--fz))}.wlcFine b{color:#ffc94a}
 .wlcSkip{position:absolute;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));min-height:38px;padding:0 14px;background:rgba(255,255,255,.06);color:var(--mute);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);opacity:0;animation:wlcFade .4s ease-out .8s forwards}
 .wlc.fast *,.wlc.fast{animation-delay:0s!important;animation-duration:.01s!important}
+/* from the first frame the intro's background covers the page, so the home page never shows underneath while the save loads.
+   The intro itself waits, paused, until we know whether this player still needs it. */
+.wlc.wait,.wlc.nofade{animation:none}
+.wlc.wait .wlcIntro *,.wlc.wait .wlcSkip{animation-play-state:paused}
+.wlc.wait .wlcSkip{visibility:hidden}
+.wlcLoad{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));margin:0;text-align:center;color:var(--mute);font:700 calc(12px + var(--fz)) Orbitron,sans-serif;letter-spacing:.3em;text-transform:uppercase;display:none}
+.wlc.wait .wlcLoad{display:block;animation:wlcLoad 1.2s ease-in-out .4s infinite alternate both}
+@keyframes wlcLoad{from{opacity:0}to{opacity:.8}}
 .wlc.fast .wlcGlow,.wlc.fast .wlcFloor{animation-duration:4s!important}
 @media(max-width:560px){.wlc{justify-content:flex-start;padding-top:max(60px,12vh)}.wlc.done{justify-content:flex-start;padding-top:20px;gap:10px}.wlc.done .wlcIntro{transform:scale(.5);margin:-40px 0 -70px}.wlcCard{padding:18px}}
 @media(prefers-reduced-motion:reduce){.wlc *,.wlc{animation:none!important;opacity:1}.wlcWord span,.wlcLogo,.wlcBank,.wlcTag,.wlcSkip{opacity:1}.wlcHit{display:none}}
@@ -1432,7 +1442,7 @@ body.wlcOn{overflow:hidden}
 </style>
 </head>
 <body>
-<div class="wlc" id="wlc" hidden role="dialog" aria-modal="true" aria-labelledby="wlcH">
+<div class="wlc wait" id="wlc" role="dialog" aria-modal="true" aria-labelledby="wlcH">
   <div class="wlcBg" aria-hidden="true"><i class="wlcFloor"></i><i class="wlcGlow"></i><i class="wlcScan"></i></div>
   <div class="wlcIntro" aria-hidden="true">
     <div class="wlcMark">
@@ -1455,7 +1465,11 @@ body.wlcOn{overflow:hidden}
     <p class="wlcFine">You start with <b>100 play coins</b>. Play coins only: they have no cash value.</p>
   </form>
   <button type="button" class="wlcSkip" id="wlcSkip">Skip intro</button>
+  <p class="wlcLoad" aria-live="polite">Opening the bank…</p>
 </div>
+<script>document.documentElement.classList.add('boot');setTimeout(function(){document.documentElement.classList.remove('boot')},2500);
+/* a player who has already been welcomed on this computer never sees the cover */try{if(localStorage.getItem('bb-welcomed')==='1')document.getElementById('wlc').hidden=true}catch(e){}
+setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.contains('wait'))w.hidden=true},15000)/* never leave the cover up if something goes wrong */</script>
 
 <canvas id="floor" aria-hidden="true"></canvas>
 <script>
@@ -4886,14 +4900,20 @@ const NF=(()=>{let L=null;const load=()=>{if(L)return L;const p=atob('ZnVjayBmY2
 if(S.cos.name&&NF.bad(S.cos.name)){S.cos.name='Operator';S.welcomed=0}
 /* ---------- first visit: welcome intro, then the player picks a clean operator name ---------- */
 const WLC={open:false};
-function wlcShow(){if(WLC.open||S.welcomed)return;WLC.open=true;const w=$('wlc');w.hidden=false;w.classList.remove('done','fast');document.body.classList.add('wlcOn');
+function wlcShow(){if(WLC.open||S.welcomed)return;WLC.open=true;const w=$('wlc');
+  /* the cover is already up: start the intro in place, without fading it in again */
+  if(w.classList.contains('wait')&&!w.hidden)w.classList.add('nofade');
+  w.hidden=false;w.classList.remove('done','fast','wait','out');document.body.classList.add('wlcOn');
   const nm=S.cos.name&&S.cos.name!=='Operator'&&!NF.check(S.cos.name)?S.cos.name:'';$('wlcName').value=nm;wlcUpd();
   try{const av=cosItem('av',S.cos.eq.av);$('wlcAv').innerHTML=avHTML(av);$('wlcAv').style.setProperty('--ac',av.c)}catch(e){}
   clearTimeout(WLC.t);WLC.t=setTimeout(wlcReady,reduce?0:3300)}
 function wlcReady(){const w=$('wlc');if(w.hidden)return;w.classList.add('done');$('wlcSkip').hidden=true;setTimeout(()=>{if(!w.hidden&&!matchMedia('(pointer:coarse)').matches)$('wlcName').focus({preventScroll:true})},reduce?0:450)}
 function wlcUpd(show){const v=$('wlcName').value,msg=NF.check(v),m=$('wlcMsg');$('wlcCnt').textContent=NF.tidy(v).length+'/16';
   const showIt=show||(v.length>=3&&msg);m.textContent=showIt?msg:'';$('wlcName').setAttribute('aria-invalid',msg&&showIt?'true':'false');$('wlcGo').disabled=!!msg;return msg}
-function wlcClose(){const w=$('wlc');WLC.open=false;w.classList.add('out');document.body.classList.remove('wlcOn');setTimeout(()=>{w.hidden=true;w.classList.remove('out')},reduce?0:500)}
+function wlcClose(){const w=$('wlc');WLC.open=false;w.classList.add('out');document.body.classList.remove('wlcOn');wlcSeen();setTimeout(()=>{w.hidden=true;w.classList.remove('out','nofade')},reduce?0:500)}
+/* a returning player: lift the cover off the page */
+function wlcCoverOff(){const w=$('wlc');wlcSeen();if(WLC.open||w.hidden||!w.classList.contains('wait'))return;w.classList.add('out');setTimeout(()=>{w.hidden=true;w.classList.remove('out','wait')},reduce?0:400)}
+function wlcSeen(){if(S.welcomed)try{localStorage.setItem('bb-welcomed','1')}catch(e){}}
 $('wlcName').addEventListener('input',()=>{const i=$('wlcName');const c=i.value.replace(/[^A-Za-z0-9 _.\-]/g,'');if(c!==i.value)i.value=c;wlcUpd()});
 $('wlcForm').addEventListener('submit',e=>{e.preventDefault();const msg=wlcUpd(true);if(msg){const i=$('wlcName');i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake');try{tone(180,.14,{type:'sawtooth',vol:.05,to:110})}catch(err){}return}
   S.cos.name=NF.tidy($('wlcName').value);S.welcomed=1;save();applyCos();try{duPresence()}catch(err){}
@@ -4902,12 +4922,12 @@ $('wlcForm').addEventListener('submit',e=>{e.preventDefault();const msg=wlcUpd(t
 $('wlcSkip').addEventListener('click',()=>{$('wlc').classList.add('fast');clearTimeout(WLC.t);wlcReady()});
 $('wlc').addEventListener('pointerdown',e=>{if(!$('wlc').classList.contains('done')&&!e.target.closest('form,button')){$('wlc').classList.add('fast');clearTimeout(WLC.t);wlcReady()}});
 /* wait until the saved game has loaded (a returning player's cloud save says they've already picked a name), then greet new players */
-{const t0=Date.now();const tryWlc=()=>{if(S.welcomed){if(WLC.open)wlcClose();return}
+{const t0=Date.now();const tryWlc=()=>{if(S.welcomed){if(WLC.open)wlcClose();else wlcCoverOff();return}
     /* players from before this screen existed who already chose a clean name skip it */
-    if(S.cos.name&&S.cos.name!=='Operator'&&!NF.check(S.cos.name)&&(num(S.st.rounds)>0||num(S.xp&&S.xp.t)>0)){S.welcomed=1;save();return}
-    if(SYNCED||lbState==='off'||Date.now()-t0>7000)wlcShow();else setTimeout(tryWlc,250)};setTimeout(tryWlc,300);
+    if(S.cos.name&&S.cos.name!=='Operator'&&!NF.check(S.cos.name)&&(num(S.st.rounds)>0||num(S.xp&&S.xp.t)>0)){S.welcomed=1;save();wlcCoverOff();return}
+    if(SYNCED||lbState==='off'||Date.now()-t0>7000)wlcShow();else setTimeout(tryWlc,100)};tryWlc();
   /* if a cloud save arrives after the screen opened and already has a name, close it */
-  setInterval(()=>{if(WLC.open&&S.welcomed)wlcClose()},1000)}
+  setInterval(()=>{if(S.welcomed){if(WLC.open)wlcClose();else wlcCoverOff()}},1000)}
 
 /* ---------- desktop app: friends with the Claude desktop app can install the game as its own app ---------- */
 let DESK=null,DESKST='';
