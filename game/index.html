@@ -999,91 +999,93 @@ header .snd button::before{content:"";position:absolute;inset:0;margin:auto;widt
 header .snd button[aria-pressed="true"]{--spk:var(--spkOff);color:var(--lose)}
 #coins{display:inline-block;min-width:3ch}/* level and XP live in the operator chip now; the Home page bar is gone */
 #lvHome{display:none!important}
-/* ---- home: daily rewards and "what to do next" up top, in the locker's card style ---- */
-#home .hmGrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px;align-items:start;margin-bottom:18px}
-#home .hmMain{display:flex;flex-direction:column;gap:18px;min-width:0}
-#home .hmToday{gap:0;padding:0;border-radius:20px;isolation:isolate;border:1px solid rgba(182,255,59,.32);
+/* ---- the Daily tab: daily rewards, "what to do next" and today's challenge, in the locker's card style ---- */
+#daily .hmGrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px;align-items:start;margin-bottom:18px}
+#daily .hmMain{display:flex;flex-direction:column;gap:18px;min-width:0}
+#daily .hmToday{gap:0;padding:0;border-radius:20px;isolation:isolate;border:1px solid rgba(182,255,59,.32);
   background:linear-gradient(160deg,rgba(182,255,59,.1),transparent 38%),linear-gradient(340deg,rgba(34,242,255,.12),transparent 42%),rgba(12,8,28,.9);
   box-shadow:0 0 0 1px rgba(34,242,255,.1) inset,0 20px 50px -24px #000,0 0 30px -14px rgba(182,255,59,.55)}
-#home .hmToday::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.06) 45%,rgba(182,255,59,.07) 50%,transparent 62%);background-size:250% 100%;animation:lkHolo 8s ease-in-out infinite;pointer-events:none}
-#home .hmLbl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px 0}
-#home .hmLblT{display:inline-flex;align-items:center;gap:8px;font:800 calc(11px + var(--fz))/1 Orbitron,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}
-#home .hmLI{width:18px;height:18px;fill:none;stroke:var(--lime);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--lime))}
-#home .hmLblT,#home .hmLbl .ctReset{white-space:nowrap}#home .hmLbl .ctReset{font-size:calc(12px + var(--fz))}
-#home .hmToday .bonus,#home .hmToday .contracts{display:flex;flex-direction:column;gap:10px;padding:12px 18px 16px;border-top:0}
-#home .hmToday .contracts{border-top:1px solid rgba(255,255,255,.08);padding-top:14px}
-#home .hmToday .ghead h3{font-size:calc(19px*var(--ft))}
-#home .hmToday .note{margin:0}
-#home .hmToday #bnClaim{min-height:46px}
-#home .hmToday .bonus.won{animation:won 1s ease-out}
-#home .hmCtN{font:700 calc(12px + var(--fz))/1 Orbitron,sans-serif;letter-spacing:.06em;color:var(--mute);white-space:nowrap}
-#home .hmCtN.all{color:var(--lime)}
-#home .hmToday .ctList li{padding:9px 12px}
+#daily .hmToday::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.06) 45%,rgba(182,255,59,.07) 50%,transparent 62%);background-size:250% 100%;animation:lkHolo 8s ease-in-out infinite;pointer-events:none}
+#daily .hmLbl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px 0}
+#daily .hmLblT{display:inline-flex;align-items:center;gap:8px;font:800 calc(11px + var(--fz))/1 Orbitron,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}
+#daily .hmLI{width:18px;height:18px;fill:none;stroke:var(--lime);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--lime))}
+#daily .hmLblT,#daily .hmLbl .ctReset{white-space:nowrap}#daily .hmLbl .ctReset{font-size:calc(12px + var(--fz))}
+#daily .hmToday .bonus,#daily .hmToday .contracts{display:flex;flex-direction:column;gap:10px;padding:12px 18px 16px;border-top:0}
+#daily .hmToday .contracts{border-top:1px solid rgba(255,255,255,.08);padding-top:14px}
+#daily .hmToday .ghead h3{font-size:calc(19px*var(--ft))}
+#daily .hmToday .note{margin:0}
+#daily .hmToday #bnClaim{min-height:46px}
+#daily .hmToday .bonus.won{animation:won 1s ease-out}
+#daily .hmCtN{font:700 calc(12px + var(--fz))/1 Orbitron,sans-serif;letter-spacing:.06em;color:var(--mute);white-space:nowrap}
+#daily .hmCtN.all{color:var(--lime)}
+#daily .hmToday .ctList li{padding:9px 12px}
 /* the "what to do next" panel: a header like the locker's, then 2-4 cards picked from your progress */
-#home .hmNextP{padding:16px 18px 18px;border-radius:20px;background:rgba(12,8,28,.82);border:1px solid rgba(255,255,255,.08);box-shadow:0 20px 50px -26px #000}
-#home .hmNH{display:flex;align-items:center;gap:14px}
-#home .hmNI{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(255,43,214,.35),#0a0619 75%);border:1px solid rgba(255,43,214,.5);box-shadow:0 0 18px -4px var(--mag)}
-#home .hmNI svg{width:24px;height:24px;fill:none;stroke:#ff8ef0;stroke-width:2;stroke-linejoin:round}
-#home .hmNT{min-width:0}
-#home .hmNH h2{margin:0;font:900 calc(20px*var(--ft))/1.15 Orbitron,sans-serif;letter-spacing:.06em;text-transform:uppercase}
-#home .hmNH small{display:block;margin-top:3px;color:var(--mute);font-size:calc(14px + var(--fz))}
-#home .hmNH small b{color:var(--lime)}
-#home .hmNext{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
-#home .nx{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px 12px;align-content:start;padding:16px 14px 14px;border-radius:16px;overflow:hidden;
+#daily .hmNextP{padding:16px 18px 18px;border-radius:20px;background:rgba(12,8,28,.82);border:1px solid rgba(255,255,255,.08);box-shadow:0 20px 50px -26px #000}
+#daily .hmNH{display:flex;align-items:center;gap:14px}
+#daily .hmNI{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(255,43,214,.35),#0a0619 75%);border:1px solid rgba(255,43,214,.5);box-shadow:0 0 18px -4px var(--mag)}
+#daily .hmNI svg{width:24px;height:24px;fill:none;stroke:#ff8ef0;stroke-width:2;stroke-linejoin:round}
+#daily .hmNT{min-width:0}
+#daily .hmNH h2{margin:0;font:900 calc(20px*var(--ft))/1.15 Orbitron,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+#daily .hmNH small{display:block;margin-top:3px;color:var(--mute);font-size:calc(14px + var(--fz))}
+#daily .hmNH small b{color:var(--lime)}
+#daily .hmNext{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+#daily .nx{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px 12px;align-content:start;padding:16px 14px 14px;border-radius:16px;overflow:hidden;
   background:linear-gradient(180deg,color-mix(in srgb,var(--c) 13%,#140c2c),#0b0718 78%);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);
   box-shadow:0 14px 30px -20px #000;transition:transform .18s,box-shadow .18s,border-color .18s;animation:nxIn .35s ease-out both}
-#home .nx:nth-child(2){animation-delay:.05s}#home .nx:nth-child(3){animation-delay:.1s}#home .nx:nth-child(4){animation-delay:.15s}
+#daily .nx:nth-child(2){animation-delay:.05s}#daily .nx:nth-child(3){animation-delay:.1s}#daily .nx:nth-child(4){animation-delay:.15s}
 @keyframes nxIn{from{opacity:0;transform:translateY(6px)}}
-#home .nx::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--c),transparent);box-shadow:0 0 12px var(--c)}
-#home .nx:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 18px 38px -16px color-mix(in srgb,var(--c) 60%,transparent)}
-#home .nx.hot{border-color:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 0 24px -10px var(--c),0 14px 30px -20px #000}
-#home .nxIco{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 32%,transparent),#0a0619 75%);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);box-shadow:0 0 16px -5px var(--c)}
-#home .nxIco svg{width:26px;height:26px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px var(--c))}
-#home .nxTxt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
-#home .nxTag{display:inline-block;padding:2px 9px;border-radius:99px;font:800 calc(10px + var(--fz))/1.5 "Chakra Petch",sans-serif;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-#home .nxTxt b{font:700 calc(16px + var(--fz))/1.25 Orbitron,sans-serif;color:#fff}
-#home .nxTxt small{color:var(--mute);font-size:calc(13px + var(--fz));line-height:1.4}
-#home .nx button{grid-column:1/-1;align-self:end;min-height:42px;border-radius:10px;font-weight:800;color:#fff;background:color-mix(in srgb,var(--c) 16%,rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent)}
-#home .nx .nxS{display:none}
-#home .nx button:hover{background:color-mix(in srgb,var(--c) 28%,transparent)}
-#home .nx.hot button{color:#0a0714;background:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 45%,transparent)}
-#home .nx.hot button:hover{filter:brightness(1.08)}
-#home .dcCard{border-radius:20px}
+#daily .nx::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--c),transparent);box-shadow:0 0 12px var(--c)}
+#daily .nx:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 18px 38px -16px color-mix(in srgb,var(--c) 60%,transparent)}
+#daily .nx.hot{border-color:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 0 24px -10px var(--c),0 14px 30px -20px #000}
+#daily .nxIco{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 32%,transparent),#0a0619 75%);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);box-shadow:0 0 16px -5px var(--c)}
+#daily .nxIco svg{width:26px;height:26px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px var(--c))}
+#daily .nxTxt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+#daily .nxTag{display:inline-block;padding:2px 9px;border-radius:99px;font:800 calc(10px + var(--fz))/1.5 "Chakra Petch",sans-serif;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#daily .nxTxt b{font:700 calc(16px + var(--fz))/1.25 Orbitron,sans-serif;color:#fff}
+#daily .nxTxt small{color:var(--mute);font-size:calc(13px + var(--fz));line-height:1.4}
+#daily .nx button{grid-column:1/-1;align-self:end;min-height:42px;border-radius:10px;font-weight:800;color:#fff;background:color-mix(in srgb,var(--c) 16%,rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent)}
+#daily .nx .nxS{display:none}
+#daily .nx button:hover{background:color-mix(in srgb,var(--c) 28%,transparent)}
+#daily .nx.hot button{color:#0a0714;background:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 45%,transparent)}
+#daily .nx.hot button:hover{filter:brightness(1.08)}
+#daily .dcCard{border-radius:20px}
 /* both columns end on the same line: the rewards panel and the right column stretch to the taller of the two */
-#home .hmGrid{align-items:stretch}
-#home .hmNextP{flex:1 1 auto;display:flex;flex-direction:column}
-#home .hmNext{flex:1 1 auto;grid-auto-rows:1fr}
+#daily .hmGrid{align-items:stretch}
+#daily .hmNextP{flex:1 1 auto;display:flex;flex-direction:column}
+#daily .hmNext{flex:1 1 auto;grid-auto-rows:1fr}
 /* an odd card out takes the whole row instead of leaving a hole */
-#home .hmNext[data-n="1"]>:last-child,#home .hmNext[data-n="3"]>:last-child{grid-column:1/-1}
+#daily .hmNext[data-n="1"]>:last-child,#daily .hmNext[data-n="3"]>:last-child{grid-column:1/-1}
 /* today's challenge as one slim bar under the cards: title and note, your numbers, the button */
 @media(min-width:981px){
-  #home .dcCard{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"h m go" "n m go" "t t t";column-gap:18px;row-gap:4px;align-items:center;padding:16px 20px}
-  #home .dcCard .ghead{grid-area:h;justify-content:flex-start;flex-wrap:nowrap;gap:12px;margin:0}
-  #home .dcCard #dcNote{grid-area:n;margin:0;font-size:calc(13px + var(--fz))}
-  #home .dcCard .dcMine{grid-area:m;margin:0;grid-template-columns:repeat(3,auto)}
-  #home .dcCard .dcMine div{min-width:84px;padding:6px 10px}
-  #home .dcCard .dcTop{grid-area:t;margin:8px 0 0}
-  #home .dcCard .dcTop:empty,#home .dcCard .dcTop:has(>.empty:only-child){display:none}
-  #home .dcCard #dcGo{grid-area:go;width:auto;margin:0;padding:12px 18px;white-space:nowrap}
-  #home .dcCard h3{white-space:nowrap}}
+  #daily .dcCard{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"h m go" "n m go" "t t t";column-gap:18px;row-gap:4px;align-items:center;padding:16px 20px}
+  #daily .dcCard .ghead{grid-area:h;justify-content:flex-start;flex-wrap:wrap;gap:2px 12px;margin:0}
+  #daily .dcCard #dcNote{grid-area:n;margin:0;font-size:calc(13px + var(--fz))}
+  #daily .dcCard .dcMine{grid-area:m;margin:0;grid-template-columns:repeat(3,auto)}
+  #daily .dcCard .dcMine div{min-width:84px;padding:6px 10px}
+  #daily .dcCard .dcTop{grid-area:t;margin:8px 0 0}
+  #daily .dcCard .dcTop:empty,#daily .dcCard .dcTop:has(>.empty:only-child){display:none}
+  #daily .dcCard #dcGo{grid-area:go;width:auto;margin:0;padding:12px 18px;white-space:nowrap}
+  #daily .dcCard h3{white-space:nowrap}}
 /* a laptop-wide screen: the button goes under the numbers, full width, so the text keeps its room */
-@media(min-width:981px) and (max-width:1500px){#home .dcCard{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h m" "n m" "t t" "go go";row-gap:6px}#home .dcCard #dcGo{width:100%;margin-top:8px}}
+@media(min-width:981px) and (max-width:1700px){#daily .dcCard{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h m" "n m" "t t" "go go";row-gap:6px}#daily .dcCard #dcGo{width:100%;margin-top:8px}}
 #home .rhI{width:20px;height:20px;margin-right:9px;vertical-align:-3px;fill:none;stroke:var(--cyan);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--cyan))}
 #home .feat{margin-top:0}
 /* narrower screens: one column, with what to do next first, then the rewards, then today's challenge */
-@media(max-width:980px){#home .hmGrid{grid-template-columns:minmax(0,1fr)}#home .hmMain{display:contents}
-  #home .hmToday{order:-1}#home .hmNextP{order:0}#home .dcCard{order:1}#home .hmNext{grid-auto-rows:auto}}
-@media(max-width:620px){#home .hmGrid{gap:14px}#home .hmNextP{padding:14px 12px 12px;border-radius:16px}#home .hmNI{width:38px;height:38px}#home .hmNH h2{font-size:calc(17px*var(--ft))}
-  #home .hmNext{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}
-  #home .nx{grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 10px 10px 12px;border-radius:14px}
-  #home .nx:nth-child(n+4){display:none}
-  #home .nxIco{width:38px;height:38px;border-radius:11px}#home .nxIco svg{width:21px;height:21px}
-  #home .nxTag{display:none}#home .nxTxt{gap:2px}#home .nxTxt b{font:700 calc(15px + var(--fz))/1.2 "Chakra Petch",sans-serif}#home .nxTxt small{font-size:calc(12px + var(--fz));line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-  #home .nx button{grid-column:3;align-self:center;min-height:40px;min-width:64px;padding:0 12px;font-size:calc(13px + var(--fz))}#home .nx .nxL{display:none}#home .nx .nxS{display:inline}
-  #home .hmLbl{padding:12px 14px 0}#home .hmToday .bonus,#home .hmToday .contracts{padding-left:14px;padding-right:14px}}
-@media(pointer:coarse){#home .nx button{min-height:44px}}
-@media(prefers-reduced-motion:reduce){#home .hmToday::before,#home .nx{animation:none}#home .nx{transition:none}}
-.boot #home .nx{animation:none}
+@media(max-width:980px){#daily .hmGrid{grid-template-columns:minmax(0,1fr)}#daily .hmMain{display:contents}
+  #daily .hmToday{order:-1}#daily .hmNextP{order:0}#daily .dcCard{order:1}#daily .hmNext{grid-auto-rows:auto}}
+@media(max-width:620px){#daily .hmGrid{gap:14px}#daily .hmNextP{padding:14px 12px 12px;border-radius:16px}#daily .hmNI{width:38px;height:38px}#daily .hmNH h2{font-size:calc(17px*var(--ft))}
+  #daily .hmNext{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}
+  #daily .nx{grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 10px 10px 12px;border-radius:14px}
+  #daily .nx:nth-child(n+4){display:none}
+  #daily .nxIco{width:38px;height:38px;border-radius:11px}#daily .nxIco svg{width:21px;height:21px}
+  #daily .nxTag{display:none}#daily .nxTxt{gap:2px}#daily .nxTxt b{font:700 calc(15px + var(--fz))/1.2 "Chakra Petch",sans-serif}#daily .nxTxt small{font-size:calc(12px + var(--fz));line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  #daily .nx button{grid-column:3;align-self:center;min-height:40px;min-width:64px;padding:0 12px;font-size:calc(13px + var(--fz))}#daily .nx .nxL{display:none}#daily .nx .nxS{display:inline}
+  #daily .hmLbl{padding:12px 14px 0}#daily .hmToday .bonus,#daily .hmToday .contracts{padding-left:14px;padding-right:14px}}
+@media(pointer:coarse){#daily .nx button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#daily .hmToday::before,#daily .nx{animation:none}#daily .nx{transition:none}}
+.boot #daily .nx{animation:none}
+#daily .dyHead{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:4px 0 16px}#daily .dyHead h2{margin:0;font:900 calc(26px*var(--ft)) Orbitron,sans-serif;letter-spacing:.04em}#daily .dyHead p{margin:0;color:var(--mute)}
+@media(max-width:620px){#daily .dyHead{margin:0 0 12px}#daily .dyHead h2{font-size:calc(21px*var(--ft))}}
 .opChip{padding-bottom:6px}
 .opChip .opXpT{left:9px;right:9px;bottom:3px;height:5px;border-radius:3px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 .opChip .opXpT i{position:relative;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 60%,#fff 0%),var(--lc));box-shadow:0 0 8px var(--lc)}
@@ -1484,11 +1486,12 @@ header .snd button[aria-pressed="true"]{--spk:var(--spkOff);color:var(--lose)}
 /* six nav tabs on one row: spacing scales with the space there is, icons drop out before anything can touch */
 @media(min-width:1320px){
   .topbar{--w:min(100vw - 48px,1680px);gap:0 14px}
-  .topbar nav.dock{flex:1 1 0;min-width:0;justify-content:center;gap:clamp(2px,.35vw,10px)}
-  .topbar nav.dock a:not(.dkPlay){padding:0 clamp(8px,.75vw,18px);gap:7px}
+  .topbar nav.dock{flex:1 1 0;min-width:0;justify-content:center;gap:clamp(2px,.3vw,6px)}
+  .topbar nav.dock a:not(.dkPlay){padding:0 clamp(6px,.5vw,12px);gap:7px}
   .topbar nav.dock a.dkPlay{padding:0 clamp(14px,1.1vw,26px);margin:0 clamp(2px,.3vw,8px)}
 }
-@media(min-width:1320px) and (max-width:1599px){.topbar nav.dock a:not(.dkPlay) svg{display:none}}
+@media(min-width:1320px) and (max-width:1799px){.topbar nav.dock a:not(.dkPlay) svg{display:none}}
+@media(min-width:1320px) and (max-width:1519px){.topbar{gap:0 10px}.topbar nav.dock{gap:1px}.topbar nav.dock a:not(.dkPlay){padding:0 6px}.topbar nav.dock a.dkPlay{padding:0 13px}}
 @media(min-width:1320px) and (max-width:1439px){.topbar .opChip>span:not([class]){display:none}}
 /* ===== first-visit welcome ===== */
 body.wlcOn{overflow:hidden}
@@ -1574,6 +1577,8 @@ nav.dock a.dkOn[data-st=off]{--on:#7c86a8;border-color:rgba(124,134,168,.55);bac
 .topbar nav.dock a.dkOn:hover{border-color:var(--on)}
 .topbar nav.dock a.dkOn::after{display:none}
 .topbar .dkOn .onTop{height:auto;font-size:calc(16px + var(--fz))}}
+/* eight menu items on a narrow phone: smaller labels, and the online pill keeps just its dot and number */
+@media(max-width:430px){.dock a{font-size:calc(9px + var(--fz));letter-spacing:-.01em}nav.dock a.dkOn small{display:none}nav.dock a.dkOn{justify-content:center}}
 @media(max-width:620px){nav.dock a.dkOn{flex:1;min-width:0;margin-left:2px;padding:6px 2px 4px;border-radius:12px}.dkOn .onTop{gap:4px;font-size:calc(14px + var(--fz))}.onDot{width:8px;height:8px}}
 @media(prefers-reduced-motion:reduce){.onDot{animation:none}}
 .oaDot{flex:none;width:9px;height:9px;border-radius:50%;background:#39ff88;box-shadow:0 0 8px #39ff88}
@@ -1761,7 +1766,8 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
     </div>
   </header>
   <nav class="dock" aria-label="Main">
-    <a href="#home" data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home<i class="ndot" id="homeDot" hidden title="Rewards ready to claim"></i></a>
+    <a href="#home" data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+    <a href="#daily" data-t="daily"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/><path d="M12 7c-1.5-3.5-5.5-3.5-5-.5.3 1.6 5 .5 5 .5s4.7 1.1 5-.5c.5-3-3.5-3-5 .5"/></svg>Daily<i class="ndot" id="homeDot" hidden title="Rewards ready to claim"></i></a>
     <a href="#casino" data-t="casino"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/></svg>Casino</a>
     <a href="#games" data-t="games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 4.9 6l-.6 3a2.4 2.4 0 0 1-4.1 1.1L15 16H9l-2.2 2.1a2.4 2.4 0 0 1-4.1-1.1l-.6-3A5 5 0 0 1 7 8z"/><path d="M8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01"/></svg>Games</a>
     <a href="#range" data-t="range" class="dkPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Play<b class="dkBadge" id="dkDuel" hidden title="Players online"></b></a>
@@ -1772,7 +1778,8 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
   </div>
   <nav class="subnav" id="subnav" aria-label="You" hidden><a href="#profile" data-s="profile">Profile</a><a href="#ranks" data-s="ranks">Ranks</a><a href="#shop" data-s="shop">Upgrades &amp; ledger</a></nav>
 
-  <section id="home">
+  <section id="daily" hidden>
+    <div class="dyHead"><h2>Daily</h2><p>Your bonus, contracts and today's challenge. They reset at midnight.</p></div>
     <div class="hmGrid">
       <div class="card hmToday" role="region" aria-labelledby="hmTodayH">
         <div class="hmLbl"><span class="hmLblT"><svg class="hmLI" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/><path d="M12 7c-1.5-3.5-5.5-3.5-5 -.5.3 1.6 5 .5 5 .5s4.7 1.1 5-.5c.5-3-3.5-3-5 .5"/></svg><span id="hmTodayH">Daily rewards</span></span><span class="ctReset" id="ctReset"></span></div>
@@ -1801,6 +1808,8 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
         </div>
       </div>
     </div>
+  </section>
+  <section id="home">
     <div class="feat" id="feat" data-s="0" aria-roledescription="carousel" aria-label="Featured">
       <div class="fTxt" aria-live="polite">
         <span class="fTag" id="fTag">Neon arena · play coins</span>
@@ -2688,7 +2697,7 @@ function hud(){const s=[Math.max(0,R.on?R.dur-R.t:30+5*S.lv.time).toFixed(1),R.c
   const k=s.join('|');if(k===lastHud)return;lastHud=k;['hT','hC','hM','hA','hE'].forEach((id,i)=>$(id).textContent=s[i]);if(R.kind)chHudUpd()}
 
 /* ---------- tabs ---------- */
-const tabs=['home','range','casino','shop','locker','ranks','profile','type','games'];
+const tabs=['home','daily','range','casino','shop','locker','ranks','profile','type','games'];
 const MODE_UI={flick:{c:'var(--cyan)',s:'Snap to targets before they shrink away.'},track:{c:'var(--lime)',s:'Hold your crosshair on a weaving target.'},grid:{c:'var(--mag)',s:'Clear a 3 × 3 grid as fast as you can.'},car:{c:'#ffc94a',s:'Hit the dummy riding in each speeding car.'}};
 /* ---- home: "what to do next". Up to four cards picked from the player's real progress: rewards ready to claim first,
    then today's challenge, the contract closest to done, live duels, the lucky casino game, a cosmetic you can afford and the next level. ---- */
@@ -2731,7 +2740,7 @@ function renderNext(){const box=$('hmNext');if(!box)return;const out=[],add=o=>{
   NX=out;box.dataset.n=out.length;if(box._h!==h){box._h=h;box.innerHTML=h}}
 $('hmNext').addEventListener('click',e=>{const b=e.target.closest('[data-nx]'),o=b&&NX[+b.dataset.nx];if(o)o.f()});
 /* players coming and going change the cards, so refresh them now and then while Home is open */
-setInterval(()=>{if(!$('home').hidden&&!document.hidden)try{renderNext()}catch(e){}},15000);
+setInterval(()=>{if(!$('daily').hidden&&!document.hidden)try{renderNext()}catch(e){}},15000);
 function renderHome(){const st=S.st,net=st.won-st.lost,sg=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n));
   const rk=rankOf(S.rk.rr);
   $('homeStats').innerHTML=[['Rank',rk.n,rk.c],['Play coins',fmt(S.coins),'var(--lime)'],['Best round',fmt(st.best),'var(--cyan)'],['Earned on the range',fmt(st.earned),'var(--cyan)'],['Rounds played',fmt(st.rounds),'var(--mag)'],['Casino net',sg(net),net<0?'var(--lose)':'var(--lime)']]
@@ -2790,9 +2799,9 @@ function route(nav){const arriving=$('range').hidden;const [h,sub]=location.hash
   /* leaving the range mid-round: a duel or daily try counts as quitting, not as a finished score */
   if(t!=='range'&&R.on)endRound(R.kind?true:undefined);
   /* leaving the Crash page mid-round cashes you out rather than losing the bet off-screen */
-  if(game!=='crash'&&C.on){gCard('crash').hidden=true;$('cOut').click()}if(t==='home')renderHome();if(t==='locker')renderLocker();if(t==='ranks')renderRanks();if(t==='profile')renderProfile();if(t==='shop')renderShop();if(t==='range'){if((arriving||h==='duels')&&nav!==false&&!R.on&&!(DU.state&&DU.state!=='done'))pickShow(true);ensure3d();resize();frameGo();if(h==='duels'&&!$('rPick').hidden&&nav!==false)setTimeout(()=>$('duelsBox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),80)}if(t==='casino')showGame(game,nav);if(t==='games'){const b=S.ty&&num(S.ty.wpm);$('mgTyB').textContent=b?b+' WPM':'\u2013'}if(typeof TY==='object'&&TY){if(t==='type')tyRender();else if(TY.on)tyEnd(true)}}
+  if(game!=='crash'&&C.on){gCard('crash').hidden=true;$('cOut').click()}if(t==='home'||t==='daily')renderHome();if(t==='locker')renderLocker();if(t==='ranks')renderRanks();if(t==='profile')renderProfile();if(t==='shop')renderShop();if(t==='range'){if((arriving||h==='duels')&&nav!==false&&!R.on&&!(DU.state&&DU.state!=='done'))pickShow(true);ensure3d();resize();frameGo();if(h==='duels'&&!$('rPick').hidden&&nav!==false)setTimeout(()=>$('duelsBox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),80)}if(t==='casino')showGame(game,nav);if(t==='games'){const b=S.ty&&num(S.ty.wpm);$('mgTyB').textContent=b?b+' WPM':'\u2013'}if(typeof TY==='object'&&TY){if(t==='type')tyRender();else if(TY.on)tyEnd(true)}}
 addEventListener('hashchange',route);
-const TTL={home:'',games:'Games',type:'Type Rush',range:'Play',casino:'Casino',locker:'Locker',profile:'Profile',ranks:'Ranks',shop:'Bankroll'};
+const TTL={home:'',daily:'Daily',games:'Games',type:'Type Rush',range:'Play',casino:'Casino',locker:'Locker',profile:'Profile',ranks:'Ranks',shop:'Bankroll'};
 function tabTitle(){const [h,sub]=location.hash.slice(1).split('/'),g=h==='casino'&&GAMES.find(x=>x.id===sub),k=h==='duels'?'Duels':g?g.n:TTL[h]||'';document.title=(k?k+' '+String.fromCharCode(183)+' ':'')+'Bullseye bank'}
 addEventListener('hashchange',tabTitle);
 /* tapping the dock item you're already on takes you back to the top of it */
