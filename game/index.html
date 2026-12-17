@@ -1049,11 +1049,30 @@ header .snd button[aria-pressed="true"]{--spk:var(--spkOff);color:var(--lose)}
 #home .nx.hot button{color:#0a0714;background:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 45%,transparent)}
 #home .nx.hot button:hover{filter:brightness(1.08)}
 #home .dcCard{border-radius:20px}
+/* both columns end on the same line: the rewards panel and the right column stretch to the taller of the two */
+#home .hmGrid{align-items:stretch}
+#home .hmNextP{flex:1 1 auto;display:flex;flex-direction:column}
+#home .hmNext{flex:1 1 auto;grid-auto-rows:1fr}
+/* an odd card out takes the whole row instead of leaving a hole */
+#home .hmNext[data-n="1"]>:last-child,#home .hmNext[data-n="3"]>:last-child{grid-column:1/-1}
+/* today's challenge as one slim bar under the cards: title and note, your numbers, the button */
+@media(min-width:981px){
+  #home .dcCard{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"h m go" "n m go" "t t t";column-gap:18px;row-gap:4px;align-items:center;padding:16px 20px}
+  #home .dcCard .ghead{grid-area:h;justify-content:flex-start;flex-wrap:nowrap;gap:12px;margin:0}
+  #home .dcCard #dcNote{grid-area:n;margin:0;font-size:calc(13px + var(--fz))}
+  #home .dcCard .dcMine{grid-area:m;margin:0;grid-template-columns:repeat(3,auto)}
+  #home .dcCard .dcMine div{min-width:84px;padding:6px 10px}
+  #home .dcCard .dcTop{grid-area:t;margin:8px 0 0}
+  #home .dcCard .dcTop:empty,#home .dcCard .dcTop:has(>.empty:only-child){display:none}
+  #home .dcCard #dcGo{grid-area:go;width:auto;margin:0;padding:12px 18px;white-space:nowrap}
+  #home .dcCard h3{white-space:nowrap}}
+/* a laptop-wide screen: the button goes under the numbers, full width, so the text keeps its room */
+@media(min-width:981px) and (max-width:1500px){#home .dcCard{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h m" "n m" "t t" "go go";row-gap:6px}#home .dcCard #dcGo{width:100%;margin-top:8px}}
 #home .rhI{width:20px;height:20px;margin-right:9px;vertical-align:-3px;fill:none;stroke:var(--cyan);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--cyan))}
 #home .feat{margin-top:0}
 /* narrower screens: one column, with what to do next first, then the rewards, then today's challenge */
 @media(max-width:980px){#home .hmGrid{grid-template-columns:minmax(0,1fr)}#home .hmMain{display:contents}
-  #home .hmNextP{order:-1}#home .hmToday{order:0}#home .dcCard{order:1}}
+  #home .hmToday{order:-1}#home .hmNextP{order:0}#home .dcCard{order:1}#home .hmNext{grid-auto-rows:auto}}
 @media(max-width:620px){#home .hmGrid{gap:14px}#home .hmNextP{padding:14px 12px 12px;border-radius:16px}#home .hmNI{width:38px;height:38px}#home .hmNH h2{font-size:calc(17px*var(--ft))}
   #home .hmNext{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}
   #home .nx{grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 10px 10px 12px;border-radius:14px}
@@ -2689,13 +2708,10 @@ const NX_RO={common:0,rare:1,epic:2,legend:3};
 let NX=[];
 function renderNext(){const box=$('hmNext');if(!box)return;const out=[],add=o=>{if(out.length<4&&!out.some(x=>x.k===o.k))out.push(o)};
   const b=bonusState(),D=S.daily&&Array.isArray(S.daily.ids)?S.daily:{ids:[],p:{},c:{}},pl=(n,a,b2)=>n===1?a:b2;
-  if(b.can)add({k:'bonus',s:'Claim',c:'var(--lime)',i:'gift',tag:'Ready',hot:1,t:`Claim your day ${b.n} bonus`,d:`+${fmt(b.rw)} coins and 30 XP. Keep the streak and tomorrow pays ${fmt(BON[b.n%7])}.`,go:`Claim +${fmt(b.rw)}`,f:()=>$('bnClaim').click()});
-  for(const id of D.ids){const c=CT[id];if(c&&(D.p[id]||0)>=c.g&&!D.c[id])add({k:'ct-'+id,s:'Claim',c:'var(--lime)',i:'done',tag:'Contract done',hot:1,t:`Claim ${c.n}`,d:`${c.d}: done and ready to collect.`,go:`Claim +${fmt(c.rw)}`,
-    f:()=>{const x=$('ctList').querySelector(`[data-ct="${id}"]`);if(x)x.click()}})}
+  /* the bonus, finished contracts and today's challenge each have their own panel right beside these cards,
+     so the cards suggest only things that aren't already on screen */
+  const claims=(b.can?1:0)+D.ids.filter(id=>CT[id]&&(D.p[id]||0)>=CT[id].g&&!D.c[id]).length;
   if(!num(S.st.rounds))add({k:'first',s:'Play',c:'var(--cyan)',i:'target',tag:'Start here',t:'Play your first round',d:'30 seconds of Flick on the range. Every hit earns play coins.',go:'Play Flick',f:()=>playMode('flick')});
-  const dc=dcState(),left=DC_MAX-num(S.dc.tries);
-  if(left>0&&MODES[dc.mode])add({k:'dc',s:'Play',c:'#9d7bff',i:'trophy',tag:"Today's challenge",t:`${MODES[dc.mode].name} challenge`,
-    d:S.dc.best?`Your best today is ${fmt(S.dc.best)}. ${left} ${pl(left,'try','tries')} left to beat it.`:`Everyone plays the same round today. ${left} ${pl(left,'try','tries')} to post a score.`,go:'Play the challenge',f:()=>$('dcGo').click()});
   const open=D.ids.filter(id=>CT[id]&&(D.p[id]||0)<CT[id].g).sort((x,y)=>(D.p[y]||0)/CT[y].g-(D.p[x]||0)/CT[x].g);
   if(open.length){const id=open[0],c=CT[id],p=D.p[id]||0,g=CT_GO[id]||['r'],gm=g[0]==='c'&&g[1]?GAMES.find(x=>x.id===g[1]):null,md=g[0]==='m'&&MODES[g[1]]?g[1]:'';
     add({k:'ct-next',s:'Go',c:'var(--cyan)',i:g[0]==='c'?'chip':'target',tag:p?`${Math.floor(p/c.g*100)}% done`:'Daily contract',t:c.n,d:`${c.d} · ${fmt(p)}/${fmt(c.g)} for +${fmt(c.rw)}.`,
@@ -2709,10 +2725,10 @@ function renderNext(){const box=$('hmNext');if(!box)return;const out=[],add=o=>{
   if(best){const r=RAR[best.it.r]||RAR.common;add({k:'cos',s:'Look',c:r.c,i:'unlock',tag:r.n,t:`Unlock ${best.it.n}`,d:`${best.cat.n} for ${fmt(best.it.p)} coins. You have ${fmt(S.coins)}.`,go:'Open the locker',f:()=>goHash('locker')})}
   const v=lvOf(S.xp.t);
   if(!v.max)add({k:'lv',s:'Play',c:lvCol(v.n+1),i:'up',tag:`Level ${v.n+1}`,t:`${fmt(Math.max(0,v.need-v.cur))} XP to level ${v.n+1}`,d:lvNext(v)+'.',raw:1,go:'Earn XP on the range',f:()=>goHash('range')});
-  const ready=out.filter(o=>o.hot).length,s=$('hmNextS'),sh=ready?`<b>${ready} ${pl(ready,'reward','rewards')}</b> ready to claim`:'Picked from your progress today';
+  const ready=claims,s=$('hmNextS'),sh=ready?`<b>${ready} ${pl(ready,'reward','rewards')}</b> ready to claim in Daily rewards`:'Picked from your progress today';
   if(s._h!==sh){s._h=sh;s.innerHTML=sh}
   const h=out.map((o,i)=>`<div class="nx${o.hot?' hot':''}" style="--c:${o.c}"><span class="nxIco" aria-hidden="true"><svg viewBox="0 0 24 24">${NX_I[o.i]||''}</svg></span><span class="nxTxt"><em class="nxTag">${esc(o.tag)}</em><b>${esc(o.t)}</b><small>${o.raw?o.d:esc(o.d)}</small></span><button type="button" data-nx="${i}" aria-label="${esc(o.go+': '+o.t)}"><span class="nxL">${esc(o.go)}</span><span class="nxS" aria-hidden="true">${esc(o.s||'Go')}</span></button></div>`).join('');
-  NX=out;if(box._h!==h){box._h=h;box.innerHTML=h}}
+  NX=out;box.dataset.n=out.length;if(box._h!==h){box._h=h;box.innerHTML=h}}
 $('hmNext').addEventListener('click',e=>{const b=e.target.closest('[data-nx]'),o=b&&NX[+b.dataset.nx];if(o)o.f()});
 /* players coming and going change the cards, so refresh them now and then while Home is open */
 setInterval(()=>{if(!$('home').hidden&&!document.hidden)try{renderNext()}catch(e){}},15000);
