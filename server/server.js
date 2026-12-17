@@ -290,9 +290,11 @@ function handle(c, m) {
       c.emits.push(now);
       const r = rooms.get(a.room);
       const ev = { t: 'ev', room: a.room, topic: a.topic, data: a.data ?? null, peer: mine.peer, by: c.uid };
-      // a message addressed to one player goes only to them
-      const to = a.data && typeof a.data === 'object' && typeof a.data.to === 'string' ? r.get(a.data.to) : null;
-      if (to) send(to, ev); else for (const [, o] of r) if (o !== c) send(o, ev);
+      // a message addressed to one player goes only to them; one addressed to a list (party chat, up to 8) only to those
+      const dto = a.data && typeof a.data === 'object' ? a.data.to : null;
+      if (typeof dto === 'string') { const to = r.get(dto); if (to) send(to, ev); }
+      else if (Array.isArray(dto)) { if (dto.length > 8) return reply(c, id, false, 'too_many'); for (const p of new Set(dto)) { const o = typeof p === 'string' && r.get(p); if (o && o !== c) send(o, ev); } }
+      else for (const [, o] of r) if (o !== c) send(o, ev);
       return reply(c, id, true);
     }
     default: return reply(c, id, false, 'unknown');

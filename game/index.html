@@ -1496,6 +1496,54 @@ nav.dock a.dkOn[data-st=off]{--on:#7c86a8;border-color:rgba(124,134,168,.55);bac
 @media(min-width:820px) and (max-width:1319px){.topbar nav.dock{gap:0}.topbar nav.dock a:not(.dkPlay):not(.dkOn){padding:0 clamp(7px,calc((100vw - 820px)/45 + 7px),15px)}.topbar nav.dock a.dkOn{margin-left:6px;padding:0 11px}}
 @media(min-width:820px) and (max-width:1059px){.topbar nav.dock a:not(.dkPlay):not(.dkOn) svg{display:none}}
 @media(min-width:621px) and (max-width:819px){nav.dock a{width:68px}nav.dock a.dkPlay{width:78px}nav.dock a.dkOn{min-width:68px;padding:6px 6px 5px}}
+/* ---- friends and party: the round button bottom right and its panel ---- */
+.soc{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:96;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;padding:0;background:rgba(12,8,26,.92);color:var(--cyan);border:1px solid rgba(34,242,255,.6);box-shadow:0 0 18px rgba(34,242,255,.3),0 8px 20px rgba(0,0,0,.5);cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.soc:hover{transform:translateY(-2px);background:rgba(20,14,40,.95);box-shadow:0 0 26px rgba(34,242,255,.55),0 8px 20px rgba(0,0,0,.5)}
+.soc[aria-expanded=true],.soc[aria-expanded=true]:hover{background:var(--cyan);color:#04121a}
+.soc svg{width:28px;height:28px}
+.soc[hidden],.socP[hidden],.socN[hidden],.socLog[hidden],.socChat[hidden]{display:none}
+.socN{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;display:grid;place-items:center;background:var(--mag);color:#fff;font:700 calc(11px + var(--fz))/1 "Chakra Petch",sans-serif;box-shadow:0 0 10px rgba(255,43,214,.7)}
+.soc.ping{animation:socPing .9s ease-out 2}
+@keyframes socPing{0%{box-shadow:0 0 0 0 rgba(255,43,214,.75)}100%{box-shadow:0 0 0 18px rgba(255,43,214,0)}}
+.socP{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:97;width:min(370px,calc(100vw - 32px));height:min(540px,calc(100vh - 120px));display:flex;flex-direction:column;padding:0;overflow:hidden;background:rgba(12,8,26,.97);border:1px solid rgba(34,242,255,.4);box-shadow:0 0 30px rgba(34,242,255,.18),0 20px 40px rgba(0,0,0,.6);animation:toastIn .2s ease-out}
+.socHd{display:flex;align-items:center;gap:8px;padding:10px 10px 4px 12px}
+.socTabs{display:flex;gap:4px;flex:1;padding:4px;border-radius:10px;background:rgba(255,255,255,.04)}
+.socTabs button{flex:1;padding:8px;border-radius:7px;background:none;border:0;color:var(--mute);font-weight:700;box-shadow:none}
+.socTabs button:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.socTabs button[aria-selected=true]{color:#fff;background:rgba(34,242,255,.16);box-shadow:inset 0 0 0 1px rgba(34,242,255,.5)}
+.socTabs em{font-style:normal;margin-left:5px;padding:1px 6px;border-radius:8px;background:var(--mag);color:#fff;font-size:calc(11px + var(--fz))}
+.socTabs em:empty{display:none}
+.socX{width:34px;height:34px;padding:0;border-radius:8px;flex:none}
+.socBody{overflow:auto;padding:0 12px 12px;flex:1 1 auto;min-height:0}
+.socP.chat .socBody{flex:0 1 auto;max-height:52%}
+.socSec h4{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font-size:calc(12px + var(--fz));letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.socSec h4 em{font-style:normal;color:var(--cyan);letter-spacing:0}
+.socSec h4 button{margin-left:auto;padding:4px 10px;font-size:calc(12px + var(--fz));letter-spacing:0;text-transform:none}
+.socL{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.socL li{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.socL li.me{border-color:rgba(34,242,255,.35)}
+.socL li.new{border-color:rgba(255,43,214,.55);background:rgba(255,43,214,.07)}
+.socL .av{width:34px;height:34px;flex:none}
+.socWho{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.socWho b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.socWho small{color:var(--mute);font-size:calc(12px + var(--fz));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.socL button{padding:6px 10px;font-size:calc(12px + var(--fz));flex:none}
+.socL button.ic{width:30px;padding:6px 0}
+.sd{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5d5a74;margin-right:5px;vertical-align:0}.sd.on{background:var(--lime);box-shadow:0 0 6px var(--lime)}.sd.busy{background:#ffc94a}
+.crown{width:13px;height:13px;color:#ffc94a;vertical-align:-2px;margin-right:3px}
+.socEmpty,.socNote{color:var(--mute);font-size:calc(13px + var(--fz));margin:12px 0;line-height:1.45}
+.socEmpty b{display:block;color:var(--ink);margin-bottom:2px}
+.socLog{flex:1 1 auto;min-height:110px;overflow:auto;padding:8px 12px;border-top:1px solid rgba(255,255,255,.08);font-size:calc(14px + var(--fz));line-height:1.4}
+.socLog p{margin:0 0 5px;overflow-wrap:anywhere}
+.socLog b{color:var(--cyan);margin-right:5px}.socLog p.me b{color:var(--mag)}
+.socLog p.sys{color:var(--mute);font-style:italic;font-size:calc(12px + var(--fz))}
+.socChat{display:flex;gap:6px;padding:10px;border-top:1px solid rgba(255,255,255,.08)}
+.socChat input{flex:1;min-width:0;width:auto;padding:9px 11px;border-radius:8px;border:1px solid var(--glassB);background:rgba(5,3,12,.6);color:var(--ink);font:inherit}
+.socChat input:focus{border-color:var(--cyan)}
+body.fs .soc,body.fs .socP{display:none}
+body:not(.fs) .toasts,body:not(.fs) .invite{margin-bottom:68px}
+@media(max-width:620px){.soc{right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:50px;height:50px}.soc svg{width:25px;height:25px}
+  .socP{left:8px;right:8px;width:auto;bottom:calc(142px + env(safe-area-inset-bottom,0px));height:calc(100vh - 230px);height:calc(100dvh - 230px)}}
 </style>
 </head>
 <body>
@@ -1605,6 +1653,13 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
 <div class="toasts" id="toasts" aria-live="polite"></div><div class="bigWin" id="bigWin" hidden><div><small id="bwK">Big win</small><b id="bwN">0</b><span id="bwS"></span></div></div>
 <div class="modalBg" id="modal" hidden><div class="modal card" role="dialog" aria-modal="true" aria-labelledby="mdT"><button type="button" class="alt mdX" id="mdX" aria-label="Close">✕</button><div id="mdBody"></div></div></div>
 <div class="invite card" id="invite" role="alertdialog" aria-live="assertive" hidden></div>
+<button type="button" class="soc" id="soc" aria-label="Friends and party" aria-expanded="false" aria-controls="socP" title="Friends and party"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19.5c.6-3.6 3.1-5.6 6.2-5.6s5.6 2 6.2 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16.6 14.1c2.6 0 4.3 1.6 4.8 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="socN" id="socN" hidden></span></button>
+<section class="socP card" id="socP" role="dialog" aria-label="Friends and party" hidden>
+  <div class="socHd"><div class="socTabs" role="tablist"><button type="button" role="tab" data-stab="party">Party<em id="socPtN"></em></button><button type="button" role="tab" data-stab="fr">Friends<em id="socFrN"></em></button></div><button type="button" class="alt socX" id="socX" aria-label="Close">✕</button></div>
+  <div class="socBody" id="socBody"></div>
+  <div class="socLog" id="socLog" role="log" aria-label="Party chat" hidden></div>
+  <form class="socChat" id="socChat" hidden><input id="socIn" maxlength="200" autocomplete="off" placeholder="Message your party" aria-label="Message your party"><button type="submit">Send</button></form>
+</section>
 <div class="noSave" id="noSave" role="alert" hidden><b>This copy can't save your progress.</b> It isn't connected to a Claude account, so a refresh starts over. Play the published game on claude.ai to keep your coins, rank and streaks: <a href="https://claude.ai/artifact/HGGn9ypXgTYxvPJHhqi6wo" target="_blank" rel="noopener">open Bullseye bank</a><button type="button" class="alt" id="noSaveX" aria-label="Dismiss">✕</button></div>
 <div class="lvUp" id="lvUp" role="status" hidden><button type="button" class="lvUpX" id="lvUpX" aria-label="Close">×</button><p class="lvT">Level up</p><b class="lvN" id="lvUpN"></b><p class="lvC" id="lvUpC"></p><p id="lvUpU"></p><button type="button" id="lvUpE"></button></div>
 <main class="band">
@@ -2057,6 +2112,8 @@ const fresh=()=>({coins:100,lv:{value:0,time:0,combo:0},st:{earned:0,won:0,lost:
 function normX(){const o=v=>v&&typeof v==='object'&&!Array.isArray(v);
   if(!o(S.ach))S.ach={};if(!o(S.ach.got))S.ach.got={};if(!o(S.ach.c))S.ach.c={};if(!Array.isArray(S.ach.pin))S.ach.pin=[];
   if(!o(S.dc))S.dc={day:'',tries:0,best:0,n:0};if(!o(S.du))S.du={w:0,l:0,d:0};
+  /* friends: account ids (from the runtime, never typed by anyone) with the last game name seen */
+  S.fr=(Array.isArray(S.fr)?S.fr:[]).filter(f=>f&&typeof f.u==='string'&&f.u&&f.u.length<=80).slice(0,100).map(f=>({u:f.u,n:String(f.n||'').replace(/[\p{C}]/gu,'').trim().slice(0,16)||'Operator'}));/* cleanName isn't defined yet when saves load */
   /* saves from before levels existed start with the XP their past rounds, achievements, challenges and duels would have earned */
   const n=v=>Number.isFinite(+v)?Math.max(0,Math.floor(+v)):0;
   if(!o(S.xp))S.xp={t:n(S.st&&S.st.rounds)*85+(Object.keys(S.ach.got).length+n(S.dc.n)+n(S.du.w))*60};S.xp.t=Math.min(1e7,n(S.xp.t));extNorm()}
@@ -3811,7 +3868,7 @@ function onlineAlerts(){if(!OA.t0){OA.t0=Date.now();setTimeout(()=>{OA.quiet=fal
     k.said=true;clearTimeout(k.wait);
     if(now-(OA.last.get(p.by)||0)<120000){OA.last.set(p.by,now);continue}OA.last.set(p.by,now);
     if(!setDef().onl||R.on)continue;
-    const nm=pName(p);toast(`<span class="oaDot" aria-hidden="true"></span>${nm==='Operator'?'A new player is online':`<b>${esc(nm)}</b> is online`}`,'#39ff88');
+    const nm=pName(p);toast(`<span class="oaDot" aria-hidden="true"></span>${isFr(p.by)?`Your friend <b>${esc(nm)}</b> is online`:nm==='Operator'?'A new player is online':`<b>${esc(nm)}</b> is online`}`,'#39ff88');
     try{tone(987.77,.09,{type:'sine',vol:.04});tone(1318.5,.14,{type:'sine',vol:.04,at:.08})}catch(e){}}
   for(const u of [...OA.known.keys()])if(!here.has(u)){clearTimeout(OA.known.get(u).wait);OA.known.delete(u)}}
 function duCan(){return !!ROOM&&CANWRITE&&!R.on&&!DU.state}
@@ -3839,7 +3896,7 @@ async function liveStart(){if(ROOM)return;try{ROOM=await claude.use('room')}catc
     if(PEND&&!LOBBY.some(p=>p.peer===PEND.from))duHideInvite();
     if(DU.state==='inviting'&&!LOBBY.some(p=>p.peer===DU.opp.peer)){duReset();toast('Your opponent left.','var(--lose)')}
     if(DU.state==='ready'&&DU.opp&&!LOBBY.some(p=>p.peer===DU.opp.peer))duLeft();
-    onlineAlerts();renderDuel()},()=>{ROOM=null;renderDuel()});
+    onlineAlerts();socPeers();renderDuel()},()=>{ROOM=null;ptEnd(SOC.pt?'You lost connection to the lobby, so you left the party.':'');renderDuel()});
   try{if(typeof ROOM.onConnection==='function')ROOM.onConnection(()=>onUpd())}catch(e){}
   ROOM.on('duel',duMsg);duPresence();setInterval(duPresence,20000);renderDuel()}
 /* ---- the Duels page ---- */
@@ -3908,7 +3965,7 @@ function duChallenge(peer,o){const p=LOBBY.find(x=>x.peer===peer&&!x.isMe);if(!p
 function duCancel(){if(DU.state==='inviting'&&ROOM)ROOM.emit('duel',{t:'cxl',to:DU.opp.peer,id:DU.id}).catch(()=>{});duReset()}
 function duReset(){clearTimeout(DU.tm);clearTimeout(DU.wt);clearTimeout(DU.rt);for(const u of duUnsub)try{u()}catch(e){}duUnsub=[];if(DU.room)DU.room.leave().catch(()=>{});
   for(const k of Object.keys(DU))delete DU[k];DU.state='';duPresence();renderDuel()}
-function duMsg(m){if(!m||m.sameTab||m.kind!=='viewer')return;const d=m.data;if(!d||typeof d!=='object'||d.to!==MYPEER||!idOk(d.id))return;
+function duMsg(m){if(!m||m.sameTab||m.kind!=='viewer')return;const d=m.data;if(d&&typeof d==='object'&&typeof d.t==='string'&&d.t[0]==='_'){socMsg(m,d);return}if(!d||typeof d!=='object'||d.to!==MYPEER||!idOk(d.id))return;
   if(d.t==='inv'){const stake=d.stake==null?0:d.stake,len=d.len==null?30:d.len;if(!modeOk(d.mode)||!stakeOk(stake)||!lenOk(len))return;const p=LOBBY.find(x=>x.peer===m.peer);
     /* one invite per player every 8 s: repeats are dropped quietly, so nobody can flood your screen or make you spam replies */
     const now=Date.now();if(now-(INVSEEN[m.peer]||0)<8000)return;INVSEEN[m.peer]=now;
@@ -3927,6 +3984,168 @@ function duMsg(m){if(!m||m.sameTab||m.kind!=='viewer')return;const d=m.data;if(!
       /* the stake was the challenger's to set: hold it now, or call the duel off if the coins went elsewhere meanwhile */
       if((d.stake==null?0:d.stake)!==DU.stake||!escTake()){ROOM.emit('duel',{t:'cxl',to:DU.opp.peer,id:DU.id}).catch(()=>{});duReset();toast('You no longer have enough coins for that stake, so the duel was called off.','var(--lose)');return}
       duReady()}}}
+/* ================= friends and parties =================
+   They live in the same lobby as duels and travel on the same "duel" topic: every message here has a type starting with "_"
+   (older pages ignore those) and is addressed to the players it's for (one peer, or a list for party chat).
+   Friends are kept in your save by account id (the runtime-verified "by"), with the last game name you saw. A friendship
+   needs a request and an accept; removing a friend removes you from their list too if they're online.
+   A party is up to 4 players for this visit. Its leader keeps the member list and sends it to everyone; if the leader
+   leaves, the next member in the list takes over. Names always come from each player's own presence, never from what
+   another page says about them, and chat is size-limited, rate-limited, run through the name filter and escaped. */
+const PT_MAX=4,SOC={open:false,tab:'party',inc:new Map(),out:new Set(),inv:new Map(),pt:null,joining:null,chat:[],unread:0,rl:{},invSeen:{},sent:[],rm:'',frDirty:0};
+const frList=()=>Array.isArray(S.fr)?S.fr:(S.fr=[]);
+const isFr=u=>!!u&&frList().some(f=>f.u===u);
+function frAdd(u,n){if(!u)return;const f=frList().find(x=>x.u===u);if(f){if(n&&n!=='Operator')f.n=n}else{if(frList().length>=100)return;frList().push({u,n:n||'Operator'})}save()}
+function frDel(u){S.fr=frList().filter(f=>f.u!==u);save()}
+const socSend=(to,o)=>{if(ROOM&&to&&(!Array.isArray(to)||to.length))ROOM.emit('duel',{...o,to}).catch(()=>{})};
+const socPeer=peer=>LOBBY.find(p=>p.peer===peer&&!p.isMe&&p.kind==='viewer')||null;
+const myNm=()=>cleanName(S.cos.name||'Operator');
+const chatClean=x=>NF.tidy(String(x||'').replace(/[\p{C}]/gu,'')).slice(0,200).split(' ').map(w=>NF.bad(w)?'✱'.repeat(Math.min(8,w.length)):w).join(' ');
+function socDing(){const b=$('soc');if(!SOC.open){b.classList.remove('ping');void b.offsetWidth;b.classList.add('ping')}try{tone(784,.07,{type:'sine',vol:.035});tone(1175,.1,{type:'sine',vol:.035,at:.07})}catch(e){}}
+/* ---- friends ---- */
+function frAsk(peer){const p=socPeer(peer);if(!p||!p.by||isFr(p.by))return;if(SOC.inc.has(p.by)){frAccept(p.by);return}
+  SOC.out.add(p.by);socSend(peer,{t:'_frq'});toast(`Friend request sent to <b>${esc(pName(p))}</b>.`,'var(--cyan)')}
+function frAccept(u){const v=SOC.inc.get(u);if(!v)return;SOC.inc.delete(u);const p=socPeer(v.peer);if(!p)return;
+  frAdd(u,pName(p));socSend(v.peer,{t:'_fra'});toast(`You and <b>${esc(pName(p))}</b> are now friends.`,'var(--lime)')}
+function frDecline(u){const v=SOC.inc.get(u);if(!v)return;SOC.inc.delete(u);socSend(v.peer,{t:'_frd'})}
+function frRemove(u){const f=frList().find(x=>x.u===u);if(!f)return;frDel(u);const q=duPeerOf(u);if(q)socSend(q.peer,{t:'_frx'});toast(`<b>${esc(f.n)}</b> is no longer on your friends list.`,'var(--mute)')}
+/* ---- party ---- */
+const ptOthers=()=>SOC.pt?SOC.pt.mem.map(x=>x.peer).filter(p=>p!==MYPEER):[];
+function ptTrim(){if(SOC.chat.length>100)SOC.chat.splice(0,SOC.chat.length-100)}
+function ptSys(x){SOC.chat.push({sys:1,x});ptTrim();socLog()}
+function ptSync(extra){const P=SOC.pt;if(!P||P.lead!==MYPEER)return;socSend(ptOthers().concat(extra||[]),{t:'_ps',id:P.id,mem:P.mem.map(x=>x.peer)})}
+function ptNew(){SOC.pt={id:newId(),lead:MYPEER,mem:[{peer:MYPEER,n:myNm()}],asked:new Map()};SOC.chat=[];ptSys('You started a party. Invite up to 3 players.')}
+function ptInvite(peer){const p=socPeer(peer);if(!p||!ROOM||!MYPEER)return;if(!SOC.pt)ptNew();const P=SOC.pt;
+  if(P.lead!==MYPEER||P.mem.length>=PT_MAX||P.mem.some(x=>x.peer===peer)||P.asked.has(peer))return;
+  const t=Date.now();P.asked.set(peer,t);socSend(peer,{t:'_pi',id:P.id});toast(`Party invite sent to <b>${esc(pName(p))}</b>.`,'var(--cyan)');
+  setTimeout(()=>{if(SOC.pt===P&&P.asked.get(peer)===t){P.asked.delete(peer);socRender()}},60000)}
+function ptJoin(id){const v=SOC.inv.get(id);if(!v)return;SOC.inv.delete(id);if(!socPeer(v.peer)){toast('That party invite has expired.','var(--mute)');return}
+  if(SOC.pt)ptLeave(true);SOC.joining={id,peer:v.peer};socSend(v.peer,{t:'_pj',id});
+  setTimeout(()=>{if(SOC.joining&&SOC.joining.id===id){SOC.joining=null;toast("Couldn't join that party. It may have ended or filled up.",'var(--lose)');socRender()}},8000)}
+function ptDecline(id){const v=SOC.inv.get(id);if(!v)return;SOC.inv.delete(id);socSend(v.peer,{t:'_pn',id})}
+function ptLeave(quiet){const P=SOC.pt;if(!P)return;socSend(ptOthers(),{t:'_pl',id:P.id});SOC.pt=null;SOC.chat=[];SOC.unread=0;if(!quiet)toast('You left the party.','var(--mute)')}
+function ptEnd(msg){if(!SOC.pt&&!SOC.joining)return;SOC.pt=null;SOC.joining=null;SOC.chat=[];SOC.unread=0;if(msg)toast(msg,'var(--mute)');socRender()}
+function ptKick(peer){const P=SOC.pt;if(!P||P.lead!==MYPEER||peer===MYPEER)return;const m=P.mem.find(x=>x.peer===peer);if(!m)return;
+  P.mem=P.mem.filter(x=>x!==m);ptSys(`You removed ${m.n} from the party.`);ptSync([peer])}
+/* members who left or went offline; the next one in the list leads if the leader went */
+function ptGone(gone,why){const P=SOC.pt;if(!P||!gone.length)return;const left=P.mem.filter(x=>gone.includes(x.peer));if(!left.length)return;
+  P.mem=P.mem.filter(x=>!gone.includes(x.peer));left.forEach(x=>ptSys(`${x.n} ${why==='left'?'left the party':'went offline'}.`));
+  if(gone.includes(P.lead)&&P.mem.length){const L=P.mem[0];P.lead=L.peer;ptSys(L.peer===MYPEER?"You're the party leader now.":`${L.n} leads the party now.`)}
+  if(P.lead===MYPEER)ptSync()}
+function ptSay(x){const P=SOC.pt;x=chatClean(x);if(!P||!x||!ptOthers().length)return false;const now=Date.now();SOC.sent=SOC.sent.filter(t=>now-t<10000);
+  if(SOC.sent.length>=8||now-(SOC.sent[SOC.sent.length-1]||0)<600){toast('Slow down a little.','var(--mute)');return false}
+  SOC.sent.push(now);socSend(ptOthers(),{t:'_pm',id:P.id,x});SOC.chat.push({n:myNm(),x,me:1});ptTrim();socLog(true);return true}
+/* ---- messages from other pages (untrusted: every field is checked, and names come from the sender's presence) ---- */
+function socMsg(m,d){const to=d.to;if(m.isMe||!MYPEER||!(to===MYPEER||Array.isArray(to)&&to.includes(MYPEER)))return;
+  const p=socPeer(m.peer);if(!p)return;const u=typeof m.by==='string'&&m.by.length<=80?m.by:'',nm=pName(p),now=Date.now();
+  const rl=SOC.rl[m.peer]=(SOC.rl[m.peer]||[]).filter(t=>now-t<5000);if(rl.length>=15)return;rl.push(now);
+  const P=SOC.pt,inP=!!P&&P.id===d.id;
+  switch(d.t){
+    case '_frq':if(!u)return;
+      if(isFr(u)||SOC.out.has(u)){const was=isFr(u);SOC.out.delete(u);frAdd(u,nm);socSend(m.peer,{t:'_fra'});if(!was){toast(`You and <b>${esc(nm)}</b> are now friends.`,'var(--lime)');socDing()}break}
+      if(SOC.inc.has(u)||SOC.inc.size>=20)return;SOC.inc.set(u,{peer:m.peer,t:now});toast(`<b>${esc(nm)}</b> sent you a friend request.`,'var(--cyan)');socDing();break;
+    case '_fra':if(!u||!SOC.out.has(u))return;SOC.out.delete(u);frAdd(u,nm);toast(`<b>${esc(nm)}</b> accepted your friend request.`,'var(--lime)');socDing();break;
+    case '_frd':SOC.out.delete(u);break;
+    case '_frx':SOC.inc.delete(u);if(isFr(u))frDel(u);break;
+    case '_pi':{const id=d.id;if(!idOk(id)||inP||SOC.inv.has(id)||SOC.inv.size>=5)return;if(now-(SOC.invSeen[m.peer]||0)<8000)return;SOC.invSeen[m.peer]=now;
+      SOC.inv.set(id,{peer:m.peer,t:now});setTimeout(()=>{const v=SOC.inv.get(id);if(v&&v.t===now){SOC.inv.delete(id);socRender()}},60000);
+      toast(`<b>${esc(nm)}</b> invited you to their party. Open <b>Friends</b>, bottom right, to join.`,'var(--mag)');socDing();break}
+    case '_pn':if(inP&&P.lead===MYPEER&&P.asked.delete(m.peer))toast(`<b>${esc(nm)}</b> declined your party invite.`,'var(--mute)');break;
+    case '_pj':if(!inP||P.lead!==MYPEER||!P.asked.has(m.peer))return;P.asked.delete(m.peer);
+      if(P.mem.length>=PT_MAX){socSend(m.peer,{t:'_pf',id:P.id});return}
+      if(!P.mem.some(x=>x.peer===m.peer))P.mem.push({peer:m.peer,u,n:nm});ptSys(`${nm} joined the party.`);ptSync();socDing();break;
+    case '_pf':if(SOC.joining&&SOC.joining.id===d.id&&SOC.joining.peer===m.peer){SOC.joining=null;toast('That party is full.','var(--lose)')}break;
+    case '_ps':{if(!idOk(d.id)||!Array.isArray(d.mem)||d.mem.length>PT_MAX)return;
+      const joining=!!SOC.joining&&SOC.joining.id===d.id&&SOC.joining.peer===m.peer;if(!joining&&!(inP&&P.lead===m.peer))return;
+      const peers=[...new Set(d.mem.filter(x=>typeof x==='string'&&x.length<=48))];
+      if(!peers.includes(MYPEER)){if(inP)ptEnd(`${nm} removed you from the party.`);return}
+      if(!peers.includes(m.peer))return;
+      const mem=peers.map(x=>{if(x===MYPEER)return{peer:x,n:myNm()};const q=socPeer(x);return q?{peer:x,u:q.by,n:pName(q)}:null}).filter(Boolean);
+      if(joining){SOC.joining=null;SOC.pt={id:d.id,lead:m.peer,mem,asked:new Map()};SOC.chat=[];SOC.tab='party';ptSys(`You joined ${nm}'s party.`);socDing()}
+      else{const old=new Set(P.mem.map(x=>x.peer));mem.forEach(x=>{if(!old.has(x.peer))ptSys(`${x.n} joined the party.`)});
+        P.mem.forEach(x=>{if(!peers.includes(x.peer))ptSys(`${x.n} left the party.`)});P.mem=mem}
+      break}
+    case '_pl':if(!inP||!P.mem.some(x=>x.peer===m.peer))return;ptGone([m.peer],'left');break;
+    case '_pm':{if(!inP||!P.mem.some(x=>x.peer===m.peer))return;const x=chatClean(d.x);if(!x)return;SOC.chat.push({n:nm,x});ptTrim();
+      if(!SOC.open||SOC.tab!=='party')SOC.unread++;socLog();try{tone(880,.05,{type:'sine',vol:.025})}catch(e){}break}
+    default:return}
+  socRender()}
+/* the lobby changed: drop requests, invites and party members whose page is gone; keep friends' names current */
+function socPeers(){const here=new Set(LOBBY.map(p=>p.peer));
+  for(const [u,v] of SOC.inc)if(!here.has(v.peer))SOC.inc.delete(u);
+  for(const [id,v] of SOC.inv)if(!here.has(v.peer))SOC.inv.delete(id);
+  if(SOC.joining&&!here.has(SOC.joining.peer))SOC.joining=null;
+  const P=SOC.pt;if(P){if(MYPEER&&!P.mem.some(x=>x.peer===MYPEER)){ptEnd('You lost connection to the lobby, so you left the party.');return}
+    ptGone(P.mem.filter(x=>x.peer!==MYPEER&&!here.has(x.peer)).map(x=>x.peer),'off');
+    for(const [pe] of P.asked)if(!here.has(pe))P.asked.delete(pe);
+    P.mem.forEach(x=>{const q=x.peer!==MYPEER&&socPeer(x.peer);if(q)x.n=pName(q)})}
+  for(const f of frList()){const q=duPeerOf(f.u);if(q){const n=pName(q);if(n!=='Operator'&&n!==f.n){f.n=n;SOC.frDirty=1}}}
+  if(SOC.frDirty){SOC.frDirty=0;save()}
+  socRender()}
+/* ---- the panel ---- */
+function socAv(pr){const av=cosItem('av',pr&&pr.av);return `<span class="av" style="--ac:${av.c};--rc:${RAR[av.r].c}">${avHTML(av)}</span>`}
+const CROWN='<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-1.6-10-4.9 4.6L12 5l-2.5 7.6L4.6 8z" fill="currentColor"/></svg>';
+function socLine(pr){pr=pr||{};const lv=pr.xp!=null?`Lv ${lvOf(numC(pr.xp,1e7)).n} · `:'';return `<span class="sd ${pr.busy?'busy':'on'}"></span>${pr.busy?'In a round':'Online'} · ${lv}${esc(rankOf(num(pr.rr)).n)}`}
+function socPut(id,html){const e=$(id);if(e._h!==html){e._h=html;e.innerHTML=html}}
+function socLog(force){const el=$('socLog');const near=el.scrollHeight-el.scrollTop-el.clientHeight<40;
+  el.innerHTML=SOC.chat.map(c=>c.sys?`<p class="sys">${esc(c.x)}</p>`:`<p${c.me?' class="me"':''}><b>${esc(c.n)}</b>${esc(c.x)}</p>`).join('');
+  if(near||force)el.scrollTop=el.scrollHeight}
+function socRender(){if(SOC.open&&SOC.tab==='party')SOC.unread=0;
+  const n=SOC.inc.size+SOC.inv.size+SOC.unread,b=$('socN');b.hidden=!n;b.textContent=n>9?'9+':String(n);
+  $('soc').setAttribute('aria-label',`Friends and party${n?`, ${n} new`:''}`);
+  if(!SOC.open)return;
+  $('socP').querySelectorAll('[data-stab]').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.stab===SOC.tab)));
+  $('socFrN').textContent=SOC.inc.size||'';$('socPtN').textContent=(SOC.inv.size+SOC.unread)||'';
+  const P=SOC.pt,live=!!ROOM&&!!MYPEER,seen=new Set(),others=[];
+  if(live)for(const p of LOBBY)if(!p.isMe&&p.kind==='viewer'&&!seen.has(p.by||p.peer)){seen.add(p.by||p.peer);others.push(p)}
+  const lead=!!P&&P.lead===MYPEER,canInv=live&&(!P||lead&&P.mem.length<PT_MAX);
+  const invBtn=p=>{if(!canInv)return '';if(P&&P.mem.some(x=>x.peer===p.peer))return '';const asked=!!P&&P.asked.has(p.peer);
+    return `<button type="button" data-pinv="${esc(p.peer)}" ${asked?'disabled':''} aria-label="${asked?'Invited':'Invite'} ${esc(pName(p))} to your party">${asked?'Invited':'Invite'}</button>`};
+  let h='';
+  if(!live)h=`<p class="socEmpty"><b>You're offline</b>${DB?'Connecting to the live lobby…':'Friends and parties need the live lobby. Open the game online to use them.'}</p>`;
+  else if(SOC.tab==='party'){
+    if(SOC.inv.size)h+=`<div class="socSec"><h4>Party invites</h4><ul class="socL">${[...SOC.inv].map(([id,v])=>{const q=socPeer(v.peer);if(!q)return '';const nm=esc(pName(q));
+      return `<li class="new">${socAv(q.presence)}<span class="socWho"><b>${nm}</b><small>Invited you to their party</small></span><button type="button" data-pj="${esc(id)}" aria-label="Join ${nm}'s party">Join</button><button type="button" class="alt ic" data-pn="${esc(id)}" aria-label="Decline ${nm}'s invite">✕</button></li>`}).join('')}</ul></div>`;
+    if(SOC.joining)h+='<p class="socNote">Joining the party…</p>';
+    if(P){h+=`<div class="socSec"><h4>Your party <em>${P.mem.length}/${PT_MAX}</em><button type="button" class="alt" data-pleave="1">Leave</button></h4><ul class="socL">${P.mem.map(x=>{const me=x.peer===MYPEER,q=me?null:socPeer(x.peer),pr=me?{av:S.cos.eq.av}:q&&q.presence,isL=x.peer===P.lead,nm=esc(me?myNm():x.n);
+        const btns=me?'':`${x.u&&!isFr(x.u)&&!SOC.out.has(x.u)?`<button type="button" class="alt ic" data-fadd="${esc(x.peer)}" aria-label="Add ${nm} as a friend" title="Add friend">+</button>`:''}<button type="button" class="alt" data-pduel="${esc(x.peer)}" ${duCan()&&q&&!(q.presence||{}).busy&&!(q.presence||{}).dnd?'':'disabled'} aria-label="Challenge ${nm} to a duel">Duel</button>${lead?`<button type="button" class="alt ic" data-pkick="${esc(x.peer)}" aria-label="Remove ${nm} from the party" title="Remove from party">✕</button>`:''}`;
+        return `<li class="${me?'me':''}">${socAv(pr)}<span class="socWho"><b>${isL?CROWN:''}${nm}${me?' (you)':''}</b><small>${isL?'Party leader':me?'Member':socLine(q&&q.presence)}</small></span>${btns}</li>`}).join('')}</ul></div>`;
+      if(P.asked.size)h+=`<p class="socNote">Waiting on ${[...P.asked.keys()].map(pe=>{const q=socPeer(pe);return q?esc(pName(q)):''}).filter(Boolean).join(', ')} to answer…</p>`}
+    if(!P||lead){const cand=others.filter(p=>!P||!P.mem.some(x=>x.peer===p.peer)).sort((a,b)=>isFr(b.by)-isFr(a.by)||pName(a).localeCompare(pName(b)));
+      h+=`<div class="socSec"><h4>${P?'Invite players':'Start a party'}</h4>${P&&P.mem.length>=PT_MAX?'<p class="socNote">Your party is full.</p>':cand.length?`<ul class="socL">${cand.map(p=>`<li>${socAv(p.presence)}<span class="socWho"><b>${esc(pName(p))}</b><small>${isFr(p.by)?'Friend · ':''}${socLine(p.presence)}</small></span>${invBtn(p)}</li>`).join('')}</ul>`
+        :'<p class="socEmpty"><b>Nobody else is online</b>Share the game with your friends. They show up here as soon as they open it.</p>'}</div>`}
+    else h+='<p class="socNote">Only the party leader can invite players.</p>';
+    if(!P&&!SOC.inv.size&&!SOC.joining)h='<p class="socNote">Invite players to a party to chat together and jump into duels with one click.</p>'+h}
+  else{
+    if(SOC.inc.size)h+=`<div class="socSec"><h4>Friend requests</h4><ul class="socL">${[...SOC.inc].map(([u,v])=>{const q=socPeer(v.peer);if(!q)return '';const nm=esc(pName(q));
+      return `<li class="new">${socAv(q.presence)}<span class="socWho"><b>${nm}</b><small>Wants to be friends</small></span><button type="button" data-facc="${esc(u)}" aria-label="Accept ${nm}'s friend request">Accept</button><button type="button" class="alt ic" data-fdec="${esc(u)}" aria-label="Decline ${nm}'s friend request">✕</button></li>`}).join('')}</ul></div>`;
+    const fr=frList().map(f=>({f,q:duPeerOf(f.u)})).sort((a,b)=>!!b.q-!!a.q||a.f.n.localeCompare(b.f.n)),on=fr.filter(x=>x.q).length;
+    h+=`<div class="socSec"><h4>Friends <em>${on} online · ${fr.length}</em></h4>${fr.length?`<ul class="socL">${fr.map(({f,q})=>{const nm=esc(q?pName(q):f.n),sure=SOC.rm===f.u;
+      return `<li>${socAv(q&&q.presence)}<span class="socWho"><b>${nm}</b><small>${q?socLine(q.presence):'<span class="sd"></span>Offline'}</small></span>${q?invBtn(q):''}<button type="button" class="alt${sure?'':' ic'}" data-frm="${esc(f.u)}" aria-label="${sure?`Confirm removing ${nm}`:`Remove ${nm} from friends`}" title="Remove friend">${sure?'Remove?':'✕'}</button></li>`}).join('')}</ul>`
+      :'<p class="socEmpty"><b>No friends yet</b>Add players who are online below. Friends stay on your list, and you see when they come online.</p>'}</div>`;
+    const add=others.filter(p=>p.by&&!isFr(p.by));
+    if(add.length)h+=`<div class="socSec"><h4>Players online</h4><ul class="socL">${add.map(p=>{const nm=esc(pName(p)),req=SOC.out.has(p.by),inc=SOC.inc.has(p.by);
+      return `<li>${socAv(p.presence)}<span class="socWho"><b>${nm}</b><small>${socLine(p.presence)}</small></span><button type="button" ${inc?`data-facc="${esc(p.by)}"`:`data-fadd="${esc(p.peer)}"`} ${req?'disabled':''} aria-label="${inc?'Accept':req?'Request sent to':'Add'} ${nm}">${inc?'Accept':req?'Requested':'Add friend'}</button></li>`}).join('')}</ul></div>`}
+  socPut('socBody',h);
+  const chat=SOC.tab==='party'&&!!P&&live;$('socP').classList.toggle('chat',chat);$('socLog').hidden=!chat;
+  const talk=chat&&P.mem.length>1;if($('socChat').hidden===talk)$('socChat').hidden=!talk}
+function socToggle(on){SOC.open=on==null?!SOC.open:!!on;$('socP').hidden=!SOC.open;$('soc').setAttribute('aria-expanded',String(SOC.open));SOC.rm='';
+  if(SOC.open){$('soc').classList.remove('ping');if(!SOC.pt&&!SOC.inv.size&&SOC.inc.size)SOC.tab='fr';socRender();socLog(true)}else socRender()}
+$('soc').addEventListener('click',()=>socToggle());
+$('socP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.type==='submit')return;const d=b.dataset;
+  if(d.stab){SOC.tab=d.stab;SOC.rm='';socRender();socLog(true);return}
+  if(b.id==='socX'){socToggle(false);$('soc').focus();return}
+  if(d.frm){if(SOC.rm===d.frm){SOC.rm='';frRemove(d.frm)}else SOC.rm=d.frm}else SOC.rm='';
+  if(d.pinv)ptInvite(d.pinv);else if(d.pj)ptJoin(d.pj);else if(d.pn)ptDecline(d.pn);else if(d.pleave)ptLeave();else if(d.pkick)ptKick(d.pkick);
+  else if(d.pduel){socToggle(false);duChallenge(d.pduel);location.hash='#duels'}
+  else if(d.fadd)frAsk(d.fadd);else if(d.facc)frAccept(d.facc);else if(d.fdec)frDecline(d.fdec);
+  socRender()});
+$('socChat').addEventListener('submit',e=>{e.preventDefault();const i=$('socIn');if(ptSay(i.value))i.value=''});
+$('socIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){socToggle(false);$('soc').focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SOC.open&&$('modal').hidden)socToggle(false)});
+document.addEventListener('pointerdown',e=>{if(SOC.open&&!$('socP').contains(e.target)&&!$('soc').contains(e.target)&&!e.target.closest('.toast'))socToggle(false)});
+/* out of the way while a round is running */
+setInterval(()=>{const off=!!R.on;if($('soc').hidden!==off){$('soc').hidden=off;if(off&&SOC.open)socToggle(false)}},400);
 function duShowInvite(){const P=PEND,el=$('invite');
   const short=P.stake>S.coins;
   el.innerHTML=`<b>${esc(P.name)}</b> challenges you to a <b>${MODES[P.mode].name}</b> duel (${P.len} seconds)${P.stake?' for play coins.':'.'}
