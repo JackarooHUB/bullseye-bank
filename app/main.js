@@ -16,9 +16,10 @@ let win = null;
 // on laptops with two graphics chips, run the game on the faster one
 app.commandLine.appendSwitch('force_high_performance_gpu');
 
-// the game needs the mouse locked for aiming, full screen and copying a link; nothing else (camera, microphone,
+// the game needs the mouse locked for aiming, full screen, the Esc key while full screen (so Esc pauses the
+// aim trainer instead of leaving full screen) and copying a link; nothing else (camera, microphone,
 // location, notifications...) is ever granted, whatever a page asks for
-const ALLOWED = new Set(['pointerLock', 'fullscreen', 'clipboard-sanitized-write']);
+const ALLOWED = new Set(['pointerLock', 'fullscreen', 'keyboardLock', 'clipboard-sanitized-write']);
 
 function createWindow() {
   win = new BrowserWindow({
