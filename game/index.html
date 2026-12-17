@@ -711,7 +711,7 @@ main>section{scroll-margin-top:100vh}
   button{min-height:46px}
 }
 .feat h2{text-wrap:balance}
-/* ---- bigger casino, games and locker on large screens: the whole page section is scaled up, and the column widens with it ----
+/* ---- bigger casino games (the game itself, not the list of games), games and locker on large screens: scaled up, and the column widens with it ----
    canvases size themselves from their on-screen box, so they stay sharp; phones and small laptops are left as they are */
 :root{--zs:1}
 @media(min-width:1200px){:root{--zs:1.08}}
@@ -719,8 +719,8 @@ main>section{scroll-margin-top:100vh}
 @media(min-width:1700px){:root{--zs:1.2}}
 @media(min-width:2100px){:root{--zs:1.28}}
 @media(min-width:1200px){
-  #casino,#games,#type,#locker{zoom:var(--zs)}
-  main.band:has(>#casino:not([hidden])),main.band:has(>#games:not([hidden])),main.band:has(>#type:not([hidden])),main.band:has(>#locker:not([hidden])){max-width:calc(1480px*var(--zs))}
+  #gPage,#games,#type,#locker{zoom:var(--zs)}
+  main.band:has(>#casino:not([hidden]) #gPage:not([hidden])),main.band:has(>#games:not([hidden])),main.band:has(>#type:not([hidden])),main.band:has(>#locker:not([hidden])){max-width:calc(1480px*var(--zs))}
   /* the tables' height follows the window: divide by the scale so a scaled table still fits on screen */
   #casino .card.game{--sh:clamp(320px,calc((100vh - 250px)/var(--zs)),560px)}
   #locker .opCard{top:calc(96px/var(--zs))}
