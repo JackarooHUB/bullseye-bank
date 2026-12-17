@@ -4412,6 +4412,12 @@ function ensure3d(){if(ensure3d.done)return;T=window.THREE;
     tag.addEventListener('load',end);tag.addEventListener('error',end);return}
   ensure3d.done=true;
   try{init3d();applyCos()}catch(e){ren=null;$('ovP').textContent='The range hit an error while starting ('+String(e&&e.message||e)+'). Reload to try again. The casino still works.';$('go').disabled=true}}
+/* warm the 3D range up while you are on the menus, so the first round or duel starts at once instead of freezing for a
+   second while the graphics card compiles its shaders. Waits for the welcome screen and a quiet moment; skipped on low-memory devices. */
+(()=>{const low=(navigator.deviceMemory&&navigator.deviceMemory<4)||(navigator.connection&&navigator.connection.saveData);if(low)return;
+  const go=()=>{if(ensure3d.done)return;const w=$('wlc');if(!window.THREE||document.hidden||(w&&!w.hidden)){setTimeout(go,3000);return}
+    (window.requestIdleCallback||(f=>setTimeout(f,50)))(()=>{if(!ensure3d.done&&window.THREE)ensure3d()},{timeout:3000})};
+  setTimeout(go,3500)})();
 try{applySet();diceUI();kenoUI();hlUI();updJP();if(!S.ch.length)chPush()}catch(e){console.error(e)}
 /* ---------- interface sounds: every tap, toggle, page change and coin gets its own small sound ---------- */
 var UIS=(()=>{

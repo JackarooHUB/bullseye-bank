@@ -48,7 +48,7 @@ const w = W.get('u_test'); w.coins = 50;
 refuse('bet more than you have', () => call('bet', { g: 'flip', bet: 51 }));
 refuse('negative bet', () => call('bet', { g: 'flip', bet: -5 }));
 refuse('cash out mines unstarted', () => call('mines.out'));
-refuse('claim same achievement twice', () => { call('claim', { k: 'ach', id: 'first_round' }); call('claim', { k: 'ach', id: 'first_round' }); });
+refuse('claim achievement not earned', () => call('claim', { k: 'ach', id: 'first_round' }));
 refuse('daily bonus twice', () => { call('claim', { k: 'bonus' }); call('claim', { k: 'bonus' }); });
 refuse('made-up contract', () => call('claim', { k: 'ct', id: 'nope' }));
 refuse('round without start', () => call('run.end', { tok: 'zz', earned: 1e6 }));

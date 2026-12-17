@@ -12,6 +12,34 @@ function createWallets({ store, html, log, pushTo }) {
   let T = R.load(html);
   const LVMAX = (() => { const m = /const LVMAX=(\d+)/.exec(html); return m ? +m[1] : 100; })();
   const levelOf = xp => Math.min(LVMAX, 1 + Math.floor((Math.sqrt(10000 + 80 * (Number(xp) || 0)) - 100) / 40));
+  const xpFor = L => (L <= 1 ? 0 : ((40 * (L - 1) + 100) ** 2 - 10000) / 80);
+  // XP the server allows a player to have earned: what a real round or reward can give, counted as it happens
+  const ROUND_XP = 130;  // most XP one 30-second round can give
+  const CLAIM_XP = { bonus: 30, ct: 50, dc: 100, duelpay: 60 };
+  const DUEL_RATE = 2500; // most duel points a second (the daily challenge caps 30 seconds at 60,000)
+  // what each achievement needs from the server's own counters before it can be paid
+  const RANK_RUNS = { rank_silver: 3, rank_gold: 8, rank_plat: 15, rank_dia: 25, rank_master: 40 };
+  const GAME_OF = { bj_natural: 'blackjack', bj_streak: 'blackjack', dice_sniper: 'dice', hilo_5: 'hi-lo', hilo_10: 'hi-lo', keno_6: 'keno', scratch_7: 'scratch' };
+  const ACH_NEEDS = {
+    first_round: c => c.runs >= 1, rounds_25: c => c.runs >= 25, rounds_100: c => c.runs >= 100,
+    first_bet: c => c.bets >= 1, wins_25: c => c.wins >= 25, wins_100: c => c.wins >= 100, bets_500: c => c.bets >= 500,
+    high_roller: c => c.maxBet >= 1000, big_win: c => c.big >= 1, jackpot: c => c.jp >= 1,
+    all_games: c => T.GAME_IDS.every(g => c.g[g]), bank_10k: c => c.peak >= 10000,
+    daily_1: c => c.dc >= 1, daily_7: c => c.dc >= 7, bonus_7: (c, w) => w.bonus.n >= 7,
+    duel_1: c => c.du >= 1, duel_win: c => c.dw >= 1, duel_10: c => c.dw >= 10, high_stakes: c => c.hs >= 1,
+  };
+  function achOk(id, w) {
+    const c = w.cnt, a = T.ACHM[id];
+    if (c.legacy) return true;
+    if (ACH_NEEDS[id]) return ACH_NEEDS[id](c, w);
+    if (GAME_OF[id]) return !!c.g[GAME_OF[id]];
+    if (RANK_RUNS[id]) return c.runs >= RANK_RUNS[id];
+    if (a && a.g === 'range') return c.runs >= 1;
+    return c.runs + c.bets >= 3;
+  }
+  const newCnt = () => ({ runs: 0, bets: 0, wins: 0, maxBet: 0, big: 0, jp: 0, peak: 0, dc: 0, du: 0, dw: 0, hs: 0, g: {} });
+  function played(w, g, bet) { const c = w.cnt; c.bets++; c.maxBet = Math.max(c.maxBet, bet); if (g) c.g[g] = 1; }
+  function won(w, bet, ret) { const c = w.cnt; if (ret > bet) c.wins++; if (ret >= bet * 10) c.big++; }
   const cache = new Map();   // uid -> wallet
   const live = new Map();    // uid -> { crash, mines, bj, hl, shoe }  (hands in play; kept in memory)
   const duels = new Map();   // duel id -> { stakes: {uid: stake}, started: {uid: true}, paid: false, ts }
@@ -47,9 +75,14 @@ function createWallets({ store, html, log, pushTo }) {
         lvl0: levelOf(s.xp && s.xp.t), lvl: {},
         ct: { day: '', got: [] }, dc: '', du: { day: '', paid: 0 },
         open: {}, runs: {}, made: Date.now(),
+        cnt: newCnt(),
       };
+      w.xb = xpFor(w.lvl0);
       log('[wallet] new', uid, w.coins, 'coins');
     }
+    // wallets made before the server kept counters: keep paying what they had, and allow the next level up
+    if (!w.cnt) { w.cnt = Object.assign(newCnt(), { legacy: 1 }); }
+    if (w.xb == null) { const top = Math.max(w.lvl0 || 1, ...Object.keys(w.lvl || {}).map(Number)); w.xb = xpFor(top + 1); }
     cache.set(uid, w);
     return w;
   }
@@ -70,10 +103,10 @@ function createWallets({ store, html, log, pushTo }) {
     if (bet < T.BET_MIN) return;
     w.jp = Math.max(T.JP0, w.jp || 0) + bet * .005;
     const lucky = gid && gid === R.luckyId(T.GAME_IDS, dayFor(tz)) ? 2 : 1;
-    if (R.rand() < Math.min(.001, bet / 1e6) * lucky) { const v = Math.floor(w.jp); w.coins += v; out.jpWon = v; w.jp = T.JP0; }
+    if (R.rand() < Math.min(.001, bet / 1e6) * lucky) { const v = Math.floor(w.jp); w.coins += v; out.jpWon = v; w.jp = T.JP0; w.cnt.jp++; }
   }
   const GID = { flip: 'coin-flip', slots: 'slots', plinko: 'plinko', roulette: 'roulette', dice: 'dice', keno: 'keno', scratch: 'scratch' };
-  const res = (w, o) => Object.assign(o, { coins: w.coins, jp: Math.floor(w.jp) });
+  const res = (w, o) => { w.cnt.peak = Math.max(w.cnt.peak, w.coins); return Object.assign(o, { coins: w.coins, jp: Math.floor(w.jp) }); };
 
   // ---- a hand left unfinished (page closed, new session) is settled at what it was worth
   function settleAbandoned(uid, w, sess) {
@@ -124,6 +157,7 @@ function createWallets({ store, html, log, pushTo }) {
       default: w.coins += bet; fail('unknown_game');
     }
     w.coins += o.ret;
+    played(w, GID[a.g], bet); won(w, bet, o.ret);
     jackpot(w, bet, o, GID[a.g], tz);
     return o;
   }
@@ -136,12 +170,13 @@ function createWallets({ store, html, log, pushTo }) {
     delete st.crash;
     const w = get(uid);
     delete w.open.crash;
-    w.coins += ret; put(uid, w);
+    w.coins += ret; won(w, h.bet, ret); put(uid, w);
     h.push({ t: 'push', k: 'crash', point: h.point, ret, why, m: why === 'auto' ? h.auto : why === 'out' ? h.outM : h.point, coins: w.coins, jp: Math.floor(w.jp) });
   }
 
   // ---------- blackjack ----------
-  const bjDraw = st => { if (!st.shoe || st.shoe.length < 60) st.shoe = R.bjShoe(); return st.shoe.pop(); };
+  // every hand comes from a freshly shuffled shoe, so counting the cards seen in earlier hands tells you nothing
+  const bjDraw = st => { if (!st.shoe || !st.shoe.length) st.shoe = R.bjShoe(); return st.shoe.pop(); };
   function bjResult(h) {
     const p = R.bjVal(h.p), d = R.bjVal(h.d), pn = R.bjNat(h.p), dn = R.bjNat(h.d), b = h.bet;
     if (pn && dn) return b; if (pn) return Math.floor(b * 2.5); if (dn) return 0;
@@ -149,7 +184,7 @@ function createWallets({ store, html, log, pushTo }) {
   }
   function bjDealer(st, h) { if (!R.bjNat(h.p) && !R.bjNat(h.d) && R.bjVal(h.p) <= 21) while (R.bjVal(h.d) < 17) h.d.push(bjDraw(st)); }
   function bjStandValue(st, h) { bjDealer(st, h); return bjResult(h); }
-  function bjFinish(uid, w, st, h, o) { bjDealer(st, h); const ret = bjResult(h); w.coins += ret; delete st.bj; delete w.open.bj; Object.assign(o, { done: true, p: h.p, d: h.d, ret, bet: h.bet }); return o; }
+  function bjFinish(uid, w, st, h, o) { bjDealer(st, h); const ret = bjResult(h); w.coins += ret; won(w, h.bet, ret); delete st.bj; delete w.open.bj; Object.assign(o, { done: true, p: h.p, d: h.d, ret, bet: h.bet }); return o; }
 
   // ---------- the request handler ----------
   function handle(c, op, a) {
@@ -159,7 +194,11 @@ function createWallets({ store, html, log, pushTo }) {
     switch (op) {
       case 'hello': {
         c.sess = String(a.sess || '').slice(0, 24);
-        c.tz = Math.max(-840, Math.min(840, int(a.tz) || 0));
+        // the day (bonus, contracts, challenge) follows the player's time zone, which can only change once a week:
+        // hopping zones would otherwise let you claim tomorrow's rewards today
+        const tz = Math.max(-840, Math.min(840, int(a.tz) || 0));
+        if (w.tz == null || (w.tz !== tz && Date.now() - (w.tzAt || 0) > 7 * 86400000)) { w.tz = tz; w.tzAt = Date.now(); }
+        c.tz = w.tz;
         const away = settleAbandoned(uid, w, c.sess);
         o = { away, lv: w.lv, ach: Object.keys(w.ach), bonus: w.bonus };
         break;
@@ -175,7 +214,7 @@ function createWallets({ store, html, log, pushTo }) {
         // the crash, or the auto cash-out, happens on the server's clock whether or not the page is still open
         h.timer = setTimeout(() => crashEnd(uid, h, 0, 'crash'), Math.min(Math.log(h.point) / .12 * 1000, 120000));
         if (auto && auto < h.point) h.autoT = setTimeout(() => crashEnd(uid, h, Math.floor(bet * auto), 'auto'), Math.log(auto) / .12 * 1000);
-        o = { bet }; jackpot(w, bet, o, 'crash', c.tz); break;
+        played(w, 'crash', bet); o = { bet }; jackpot(w, bet, o, 'crash', c.tz); break;
       }
       case 'crash.out': {
         const h = st.crash;
@@ -192,7 +231,7 @@ function createWallets({ store, html, log, pushTo }) {
         const m = MINE_COUNTS.has(int(a.m)) ? int(a.m) : 3, bet = take(w, a.bet), mines = new Set();
         while (mines.size < m) mines.add(R.rint(25));
         st.mines = { bet, m, mines, k: 0, picked: new Set(), sess: c.sess }; w.open.mines = { bet };
-        o = { bet, m }; jackpot(w, bet, o, 'mines', c.tz); break;
+        played(w, 'mines', bet); o = { bet, m }; jackpot(w, bet, o, 'mines', c.tz); break;
       }
       case 'mines.pick': {
         const h = st.mines, i = int(a.i);
@@ -201,21 +240,22 @@ function createWallets({ store, html, log, pushTo }) {
         h.picked.add(i);
         if (h.mines.has(i)) { delete st.mines; delete w.open.mines; o = { mine: true, done: true, ret: 0, mines: [...h.mines], k: h.k }; break; }
         h.k++;
-        if (h.k === 25 - h.m) { const ret = Math.floor(h.bet * R.mMult(h.k, h.m)); w.coins += ret; delete st.mines; delete w.open.mines; o = { mine: false, done: true, ret, mines: [...h.mines], k: h.k }; break; }
+        if (h.k === 25 - h.m) { const ret = Math.floor(h.bet * R.mMult(h.k, h.m)); w.coins += ret; won(w, h.bet, ret); delete st.mines; delete w.open.mines; o = { mine: false, done: true, ret, mines: [...h.mines], k: h.k }; break; }
         o = { mine: false, k: h.k }; break;
       }
       case 'mines.out': {
         const h = st.mines;
         if (!h || !h.k) fail('not_in_play');
-        const ret = Math.floor(h.bet * R.mMult(h.k, h.m)); w.coins += ret; delete st.mines; delete w.open.mines;
+        const ret = Math.floor(h.bet * R.mMult(h.k, h.m)); w.coins += ret; won(w, h.bet, ret); delete st.mines; delete w.open.mines;
         o = { done: true, ret, mines: [...h.mines], k: h.k }; break;
       }
 
       case 'bj.deal': {
         if (st.bj) fail('in_play');
+        st.shoe = null;
         const bet = take(w, a.bet), h = { bet, p: [bjDraw(st), bjDraw(st)], d: [bjDraw(st), bjDraw(st)], sess: c.sess };
         st.bj = h; w.open.bj = { bet };
-        o = { bet }; jackpot(w, bet, o, 'blackjack', c.tz);
+        played(w, 'blackjack', bet); o = { bet }; jackpot(w, bet, o, 'blackjack', c.tz);
         if (R.bjNat(h.p) || R.bjNat(h.d)) { bjFinish(uid, w, st, h, o); break; }
         Object.assign(o, { p: h.p, d: [h.d[0]] }); break;
       }
@@ -238,7 +278,7 @@ function createWallets({ store, html, log, pushTo }) {
         if (st.hl) fail('in_play');
         const bet = take(w, a.bet);
         st.hl = { bet, m: 1, n: 0, cur: R.hlDraw(), sess: c.sess }; w.open.hl = { bet };
-        o = { bet, cur: st.hl.cur }; jackpot(w, bet, o, 'hi-lo', c.tz); break;
+        played(w, 'hi-lo', bet); o = { bet, cur: st.hl.cur }; jackpot(w, bet, o, 'hi-lo', c.tz); break;
       }
       case 'hl.guess': {
         const h = st.hl; if (!h) fail('not_in_play');
@@ -251,7 +291,7 @@ function createWallets({ store, html, log, pushTo }) {
       case 'hl.skip': { const h = st.hl; if (!h) fail('not_in_play'); h.cur = R.hlDraw(); o = { cur: h.cur }; break; }
       case 'hl.out': {
         const h = st.hl; if (!h || h.n < 1) fail('not_in_play');
-        const ret = Math.floor(h.bet * h.m); w.coins += ret; delete st.hl; delete w.open.hl;
+        const ret = Math.floor(h.bet * h.m); w.coins += ret; won(w, h.bet, ret); delete st.hl; delete w.open.hl;
         o = { done: true, ret, m: h.m, n: h.n }; break;
       }
 
@@ -269,7 +309,12 @@ function createWallets({ store, html, log, pushTo }) {
         const r = w.runs && w.runs[a.tok];
         if (!r) fail('no_round');
         delete w.runs[a.tok];
-        const secs = Math.min(Date.now() - r.t0, (r.len + 10) * 1000) / 1000;
+        // only time no other round has already been paid for counts: running three rounds at once pays like one
+        const now = Date.now(), from = Math.max(r.t0, w.rc || 0);
+        const secs = Math.max(0, Math.min(now - from, (r.len + 10) * 1000)) / 1000;
+        w.rc = now;
+        w.xb = (w.xb || 0) + ROUND_XP * Math.min(1, secs / 30);
+        if (secs >= r.len * .9) w.cnt.runs++;
         const cap = Math.floor((r.k === 'type' ? TYPE_RATE : RANGE_RATE) * (2 + w.lv.value) * secs);
         const asked = Math.max(0, int(a.earned) || 0), paid = Math.min(asked, cap);
         if (asked > cap) log('[capped]', uid, r.k, 'asked', asked, 'paid', paid, 'in', secs.toFixed(1), 's');
@@ -296,14 +341,18 @@ function createWallets({ store, html, log, pushTo }) {
           const ach = T.ACHM[a.id];
           if (!ach) fail('unknown');
           if (w.ach[a.id]) fail('claimed');
-          w.ach[a.id] = 1; pay = ach.r;
+          if (!achOk(a.id, w)) fail('not_yet');
+          w.ach[a.id] = 1; pay = ach.r; w.xb += ach.r * .4;
         } else if (k === 'lvl') {
           const from = int(a.from), to = int(a.to);
-          if (!(from >= 2 && to >= from && to <= LVMAX && to - from < 25)) fail('bad_level');
-          for (let n = Math.max(from, w.lvl0 + 1); n <= to; n++) if (!w.lvl[n]) { w.lvl[n] = 1; pay += T.lvCoins(n); }
+          if (!(from >= 2 && to >= from && to <= LVMAX)) fail('bad_level');
+          // levels are paid only as far as the XP the server has seen earned, and any level held back earlier is paid
+          // as soon as the XP catches up
+          const top = Math.min(to, levelOf(w.xb * 1.1));
+          for (let n = Math.max(2, w.lvl0 + 1); n <= top; n++) if (!w.lvl[n]) { w.lvl[n] = 1; pay += T.lvCoins(n); }
         } else if (k === 'dc') {
           if (w.dc === day) fail('claimed');
-          w.dc = day; pay = 150;
+          w.dc = day; pay = 150; w.cnt.dc++;
         } else if (k === 'duelpay') {
           const id = String(a.id || '').slice(0, 60), d = duels.get(id);
           if (w.du.day !== day) w.du = { day, paid: 0, ids: [] };
@@ -311,8 +360,10 @@ function createWallets({ store, html, log, pushTo }) {
           const r = duelResult(id, uid);
           w.du.ids = (w.du.ids || []).concat(id).slice(-40);
           if (r && w.du.paid < 10) { pay = r === 'w' ? 150 : r === 'd' ? 50 : 25; w.du.paid++; }
+          if (r === 'w') w.cnt.dw++;
           o = { res: r || 'nc' };
         } else fail('unknown');
+        if (CLAIM_XP[k]) w.xb += CLAIM_XP[k];
         w.coins += pay; o = Object.assign(o || {}, { paid: pay }); break;
       }
 
@@ -346,9 +397,11 @@ function createWallets({ store, html, log, pushTo }) {
         o = {}; break;
       }
       case 'esc.start': {
-        const d = duels.get(String(a.id || ''));
-        if (!d) { const nd = { stakes: {}, started: { [uid]: true }, paid: false, ts: Date.now() }; duels.set(String(a.id || '').slice(0, 60), nd); }
-        else d.started[uid] = true;
+        const did = String(a.id || '').slice(0, 60);
+        if (!/^[A-Za-z0-9_-]{4,60}$/.test(did)) fail('bad_duel');
+        let d = duels.get(did);
+        if (!d) { d = { stakes: {}, started: {}, paid: false, ts: Date.now() }; duels.set(did, d); }
+        if (!d.started[uid]) { d.started[uid] = Date.now(); w.cnt.du++; }
         o = {}; break;
       }
       case 'esc.report': {
@@ -356,6 +409,10 @@ function createWallets({ store, html, log, pushTo }) {
         const id = String(a.id || ''), d = duels.get(id), sc = int(a.score);
         if (!d || !d.started[uid]) fail('no_duel');
         if (!(sc >= 0 && sc <= 1e7)) fail('bad_score');
+        // a score has to fit the time the round really ran: no instant finishes, no impossible totals
+        const ran = (Date.now() - (+d.started[uid] || Date.now())) / 1000;
+        if (ran < 10) fail('too_soon');
+        if (sc > ran * DUEL_RATE) { log('[duel capped]', uid, sc, 'in', ran.toFixed(1), 's'); fail('bad_score'); }
         d.rep = d.rep || {};
         if (d.rep[uid] == null) d.rep[uid] = sc;
         o = {}; break;
@@ -367,7 +424,7 @@ function createWallets({ store, html, log, pushTo }) {
         const r = d.started[uid] ? duelResult(id, uid) : null;
         let pay = 0;
         if (!d.started[uid] || r === 'd' || r === null) pay = mine;
-        else if (r === 'w' && !d.paid) { pay = Object.values(d.stakes).reduce((s, v) => s + v, 0); d.paid = true; }
+        else if (r === 'w' && !d.paid) { pay = Object.values(d.stakes).reduce((s, v) => s + v, 0); d.paid = true; if (Object.values(d.stakes).every(v => v >= 1000)) w.cnt.hs = 1; }
         delete d.stakes[uid];
         w.coins += pay; o = { paid: pay, res: r || 'nc' }; break;
       }

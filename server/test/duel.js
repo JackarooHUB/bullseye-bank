@@ -1,11 +1,13 @@
 const fs = require('fs'), path = require('path');
+// a duel has to run before scores count: each report comes 30 seconds after the last step
+let now = Date.now(); Date.now = () => now;
 const { createWallets } = require('../wallet');
 const html = fs.readFileSync(path.join(__dirname, '..', '..', 'game', 'index.html'), 'utf8');
 const mem = new Map();
 const store = { get: p => mem.has(p) ? { data: mem.get(p) } : null, set: (p, d) => mem.set(p, JSON.parse(JSON.stringify(d))), list: () => [] };
 const W = createWallets({ store, html, log: () => {}, pushTo: () => {} });
 const A = { uid: 'u_a', sess: 'a' }, B = { uid: 'u_b', sess: 'b' };
-const t = (c, op, a) => { try { return W.handle(c, op, a); } catch (e) { return 'refused ' + e.code; } };
+const t = (c, op, a) => { if (op === 'esc.report') now += 30000; try { return W.handle(c, op, a); } catch (e) { return 'refused ' + e.code; } };
 const bal = c => W.get(c.uid).coins;
 console.log('start', bal(A), bal(B));
 // 1) staked duel, A wins

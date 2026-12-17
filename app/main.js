@@ -13,21 +13,35 @@ const ORIGIN = new URL(SERVER).origin;
 if (!app.requestSingleInstanceLock()) app.quit();
 let win = null;
 
+// on laptops with two graphics chips, run the game on the faster one
+app.commandLine.appendSwitch('force_high_performance_gpu');
+
+// the game needs the mouse locked for aiming, full screen and copying a link; nothing else (camera, microphone,
+// location, notifications...) is ever granted, whatever a page asks for
+const ALLOWED = new Set(['pointerLock', 'fullscreen', 'clipboard-sanitized-write']);
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 960, minHeight: 640,
     backgroundColor: '#05030c', title: 'Bullseye bank', show: false,
     icon: path.join(__dirname, 'build', 'icon.png'),
     autoHideMenuBar: true,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false,
+      // keep compiled code for three.js between launches, so the game starts faster
+      v8CacheOptions: 'bypassHeatCheck' },
   });
+  const ses = win.webContents.session;
+  ses.setPermissionRequestHandler((wc, perm, cb) => cb(ALLOWED.has(perm)));
+  ses.setPermissionCheckHandler((wc, perm) => ALLOWED.has(perm));
+  // open the connection to the game server while the connecting screen is still up
+  try { ses.preconnect({ url: SERVER, numSockets: 2 }); } catch { /* older Electron */ }
   Menu.setApplicationMenu(null);
   win.once('ready-to-show', () => win.show());
 
   // links to other sites open in the normal browser, never inside the game window
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => {
-    const ok = url.startsWith(ORIGIN) || url.startsWith('file://');
+    const ok = url.startsWith(ORIGIN + '/') || url === ORIGIN || url.startsWith(require('node:url').pathToFileURL(path.join(__dirname, 'connecting.html')).href);
     if (!ok) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); }
   });
   // F11 full screen, F5 / Ctrl+R reload, Ctrl+Shift+I developer tools

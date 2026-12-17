@@ -129,7 +129,8 @@ function checkSave(d, uid) {
 function access(p, uid) {
   if (typeof p !== 'string' || p.length > 200 || /\/\/|^\/|\/$/.test(p)) return null;
   const s = p.split('/');
-  if (s[0] === 'data' && s[1] === 'users' && s.length === 4) return { read: s[2] === uid, write: s[2] === uid && s[3] !== 'wallet', kind: 'save' };
+  // one save per player: other names under a player's folder would let anyone fill the database
+  if (s[0] === 'data' && s[1] === 'users' && s.length === 4 && (s[3] === 'save' || s[3] === 'wallet')) return { read: s[2] === uid, write: s[2] === uid && s[3] === 'save', kind: 'save' };
   if ((s[0] === 'lb' || s[0] === 'dc') && s.length === 2) return { read: true, write: s[1] === uid, kind: s[0] };
   return null;
 }
@@ -234,7 +235,11 @@ function handle(c, m) {
     }
     case 'sub': {
       const q = a.q || {};
-      if (!COLLS.has(q.c) || typeof a.sub !== 'string' || c.subs.size >= 20) return reply(c, id, false, 'not_permitted');
+      if (!COLLS.has(q.c) || typeof a.sub !== 'string' || a.sub.length > 40) return reply(c, id, false, 'not_permitted');
+      // subscribing again under the same name replaces the old one (it used to pile up and get every update twice)
+      const old = c.subs.get(a.sub);
+      if (old) { c.subs.delete(a.sub); subs.get(old.q.c)?.delete(old); }
+      if (c.subs.size >= 20) return reply(c, id, false, 'not_permitted');
       const qq = { c: q.c, l: Math.min(500, Math.max(1, Number(q.l) || 500)) };
       if (Array.isArray(q.w) && typeof q.w[0] === 'string' && q.w[0].length < 30) qq.w = [q.w[0], q.w[1]];
       if (Array.isArray(q.o) && typeof q.o[0] === 'string' && q.o[0].length < 30) qq.o = [q.o[0], q.o[1] === 'asc' ? 'asc' : 'desc'];
