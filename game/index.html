@@ -1829,12 +1829,6 @@ body.aim .trStage,body.aim .trStage *{cursor:none!important}
 .trResCard.ana{padding-top:clamp(14px,2.2vh,24px);padding-bottom:clamp(14px,2.2vh,24px)}
 .trResCard.ana .trResBig{font-size:clamp(40px,5vw,66px);margin:2px 0 6px}
 .trResCard.ana .rStats{margin:8px 0}.trResCard.ana .ovBtns{margin-top:10px}
-/* full screen: the range stays full screen between rounds; this button (or F, or holding Esc) leaves it */
-.trFsX{display:none}
-body.fs #range{overflow:auto}
-body.fs #range:has(#rPick:not([hidden])) .trFsX,body.fs #range:has(.trRes:not([hidden])) .trFsX{display:inline-flex;position:fixed;top:14px;right:18px;z-index:30;align-items:center;gap:8px;min-height:0;padding:8px 14px;font-size:calc(13px + var(--fz))}
-.trFsX svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body.fs #range>.rPick:not([hidden]){display:block;width:100%;max-width:1500px;margin:0 auto;padding:clamp(48px,6vh,72px) clamp(24px,3vw,48px) 40px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -2047,7 +2041,6 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
   </section>
 
   <section id="range" hidden>
-    <button type="button" class="alt trFsX" id="trFsX" title="Press F, or hold Esc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Exit full screen</button>
     <div class="rPick" id="rPick" hidden>
       <div class="trHead">
         <div><span class="rpEye">Aim trainer</span><h2>Choose a drill</h2><p>Every drill pays coins and moves your rank. Set your sensitivity, crosshair and targets in Settings, or copy them from the game you play.</p></div>
@@ -2821,7 +2814,7 @@ function startRound(o){ensure3d();if(!ren)return;if(!$('rPick').hidden)pickShow(
   wRunStart(R,'range',R.dur);buildFrame();cdShow(Math.ceil(R.cd));$('chHud').hidden=!ch;$('trCustom').hidden=!R.custom;$('hAl').textContent=mode==='track'?'On target':'Accuracy';
   lastHud='';yaw=0;pitch=0;adsHeld=false;$('ov').hidden=true;$('trPause').hidden=true;fig.dataset.mode=mode;SFX.start();enterFS();lock();hud()}
 function restart(){if(!R.on||R.kind)return;endRound(true,true);startRound()}
-function endRound(quit,again){if(!R.on)return;$('trCd').hidden=true;R.cd=0;$('trPause').hidden=true;humSet(false,0);if(!again)SFX.end();R.on=false;R.paused=false;R.fire=false;adsHeld=false;document.body.classList.remove('aim');
+function endRound(quit,again){if(!R.on)return;if(!again)exitFS();$('trCd').hidden=true;R.cd=0;$('trPause').hidden=true;humSet(false,0);if(!again)SFX.end();R.on=false;R.paused=false;R.fire=false;adsHeld=false;document.body.classList.remove('aim');
   if(document.pointerLockElement&&!again)document.exitPointerLock();free=false;fig.classList.remove('free');touchOff();
   clearTargets();tracer.material.opacity=0;S.st.rounds++;S.st.earned+=R.earned;wRunEnd(R,R.earned);const track=R.mode==='track',nm=modeName(R.mode);
   const acc=track?(R.t?Math.round(R.onT/R.t*100):0):(R.shots?Math.round(R.hits/R.shots*100):0),full=R.t>=R.dur-.1&&!quit,plain=!R.kind&&!R.custom,pts=Math.round(R.pts);
@@ -2858,10 +2851,9 @@ function enterFS(){if(!fsWant())return;document.body.classList.add('fs');rangeEl
 function fsGone(){kbUnlock();document.body.classList.remove('fs');document.body.appendChild($('toasts'));requestAnimationFrame(resize)}
 function exitFS(){fsGone();if(document.fullscreenElement){try{const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){if(R.on&&!R.paused)pause();if(!R.on)fsGone()}requestAnimationFrame(resize)});
-/* leaving the range is the only thing besides F, the exit button or holding Esc that ends full screen */
-addEventListener('hashchange',()=>setTimeout(()=>{if(rangeSec.hidden&&(document.fullscreenElement||document.body.classList.contains('fs'))){if(R.on)endRound(true);exitFS()}},0));
-$('trFsX').addEventListener('click',()=>exitFS());
-function fsToggle(){const on=!!document.fullscreenElement||document.body.classList.contains('fs');S.fs=!on;save();if(on)exitFS();else if(R.on||!rangeSec.hidden)enterFS();if(!$('trSet').hidden)setRender()}
+/* full screen is for the round only: it ends with the round, and leaving the page mid-round ends both */
+addEventListener('hashchange',()=>setTimeout(()=>{if(rangeSec.hidden){if(R.on)endRound(true);if(document.fullscreenElement||document.body.classList.contains('fs'))exitFS()}},0));
+function fsToggle(){const on=!!document.fullscreenElement||document.body.classList.contains('fs');S.fs=!on;save();if(R.on){if(on)exitFS();else enterFS()}if(!$('trSet').hidden)setRender()}
 /* ---------- mouse: raw pointer lock where the browser allows it, otherwise the mouse still turns the view ---------- */
 function lock(){if(touchDev()){touchOn();return}touchOff();free=false;fig.classList.remove('free');
   const fail=()=>{if(R.on&&!R.paused&&!locked)goFree()};
@@ -2907,7 +2899,7 @@ function keyAct(c,e){if(!R.on||R.paused)return false;
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const typing=e.target.closest&&e.target.closest('input,textarea,select');
   if(!$('trSet').hidden){if(e.key==='Escape'){e.preventDefault();setClose()}return}
   if(rangeSec.hidden||typing)return;
-  if(e.key==='Escape'){if(R.on&&!R.paused){e.preventDefault();pause()}else if(R.on&&R.paused&&performance.now()-unlockAt>600){e.preventDefault();resume()}else if(!R.on)e.preventDefault();return}
+  if(e.key==='Escape'){if(R.on&&!R.paused){e.preventDefault();pause()}else if(R.on&&R.paused&&performance.now()-unlockAt>600){e.preventDefault();resume()}return}
   if(e.repeat)return;if(R.on&&!R.paused){if(e.code==='KeyP'){pause();return}if(keyAct(e.code,e))return}
   if(e.code===A.keys.fs){e.preventDefault();fsToggle()}else if(e.code===A.keys.set&&!(R.on&&!R.paused)){e.preventDefault();setOpen()}
   else if((e.key===' '||e.key==='Enter')&&!R.on&&$('rPick').hidden&&!$('ov').hidden&&!(e.target.closest&&e.target.closest('button,a'))){e.preventDefault();$('go').click()}});
