@@ -87,14 +87,14 @@ function checkLB(d, prev) {
   if (jsonSize(d) > 4096) return 'too_big';
   if (typeof d.name !== 'string' || d.name.length > 16) return 'bad_name';
   if (d.name !== 'Operator' && NF.check(d.name)) return 'name_not_allowed';
-  for (const k of ['rr', 'peak', 'games', 'flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex', 'earned', 'achN', 'hits', 'bulls', 'rounds', 'xp', 'dw', 'dl', 'dcN'])
+  for (const k of ['rr', 'peak', 'games', 'flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex', 'drift', 'orbit', 'earned', 'achN', 'hits', 'bulls', 'rounds', 'xp', 'dw', 'dl', 'dcN'])
     if (d[k] != null && !isNum(d[k], 1e10)) return 'bad_number:' + k;
   for (const k of ['av', 'title', 'gun', 'wpn', 'tg', 'arena', 'fx']) if (!shortStr(d[k])) return 'bad_text:' + k;
   if (d.pins != null && (!Array.isArray(d.pins) || d.pins.length > 3 || d.pins.some(p => !shortStr(p, 30)))) return 'bad_pins';
   const g = num(d.games) || 0, rr = num(d.rr) || 0, peak = d.peak == null ? rr : num(d.peak);
   // the same limits the game itself uses when it reads the board
   if (g >= 1e5 || rr > g * MAXGAIN || peak < rr || peak > g * MAXGAIN) return 'impossible_rank';
-  for (const k of ['flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex']) if ((num(d[k]) || 0) >= 1e6) return 'impossible_score';
+  for (const k of ['flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex', 'drift', 'orbit']) if ((num(d[k]) || 0) >= 1e6) return 'impossible_score';
   if ((num(d.earned) || 0) >= 1e9) return 'impossible_earnings';
   if (d.xp != null && d.xp > (num(d.rounds) || 0) * 300 + 50000) return 'impossible_xp';
   if (prev) {
