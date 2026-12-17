@@ -1035,15 +1035,31 @@ header .snd button[aria-pressed="true"]{--spk:var(--spkOff);color:var(--lose)}
 #locker .lo:hover,#locker .lo:focus-visible{transform:translateY(-3px);outline:none;border-color:var(--rc,#b9b2dc);box-shadow:0 10px 24px -12px var(--rc,#b9b2dc)}
 #locker .lo small{text-transform:uppercase;letter-spacing:.12em;font-size:calc(10px + var(--fz));font-weight:800}
 /* category tabs with progress */
-#locker .catTabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-bottom:16px}
-#locker .catTabs button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:54px;padding:8px 12px 12px;border-radius:12px;overflow:hidden;text-align:left;
-  background:rgba(14,9,32,.85);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
-#locker .catTabs button .ctN{font-weight:800;font-size:calc(14px + var(--fz));color:var(--ink);margin:0}
-#locker .catTabs button .ctC{font:700 calc(11px + var(--fz)) Orbitron,sans-serif;color:var(--mute);margin:0}
-#locker .catTabs button i{position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:linear-gradient(90deg,var(--mag),var(--cyan));box-shadow:0 0 8px var(--cyan)}
-#locker .catTabs button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.06);z-index:-1}
-#locker .catTabs button[aria-selected=true]{background:linear-gradient(180deg,rgba(34,242,255,.2),rgba(34,242,255,.05));box-shadow:inset 0 0 0 1px var(--cyan),0 0 18px -4px rgba(34,242,255,.55)}
-#locker .catTabs button[aria-selected=true] .ctC{color:var(--cyan)}
+/* one strip of icon tabs in a dark rail; it scrolls sideways when there isn't room, it never wraps to a second row */
+#locker .catTabs{display:flex;flex-wrap:nowrap;gap:4px;margin-bottom:16px;padding:6px;border-radius:16px;overflow-x:auto;scrollbar-width:none;
+  background:linear-gradient(180deg,rgba(10,6,24,.92),rgba(6,4,16,.92));box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 10px 28px -18px #000}
+#locker .catTabs::-webkit-scrollbar{display:none}
+#locker .catTabs.fadeR{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+#locker .catTabs.fadeL{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%)}
+#locker .catTabs.fadeL.fadeR{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+#locker .catTabs button{position:relative;flex:1 0 auto;min-width:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;padding:10px 6px 12px;border-radius:11px;overflow:hidden;text-align:center;
+  background:transparent;box-shadow:none;color:var(--mute);transition:background .18s,color .18s,transform .18s}
+#locker .catTabs button:hover{background:rgba(255,255,255,.05);color:var(--ink)}
+#locker .catTabs button:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+#locker .catTabs .ctI{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:filter .18s}
+#locker .catTabs button .ctN{font-weight:800;font-size:calc(12.5px + var(--fz));color:inherit;margin:0;white-space:nowrap;letter-spacing:.02em}
+#locker .catTabs button .ctC{font:700 calc(10px + var(--fz)) Orbitron,sans-serif;color:var(--mute);margin:0;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,.06)}
+#locker .catTabs button.full .ctC{color:#07050f;background:var(--lime)}
+#locker .catTabs button i{position:absolute;left:12px;right:12px;bottom:5px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
+#locker .catTabs button i::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:linear-gradient(90deg,var(--mag),var(--cyan));box-shadow:0 0 6px var(--cyan)}
+#locker .catTabs button[aria-selected=true]{color:#fff;background:radial-gradient(120% 90% at 50% 0%,rgba(34,242,255,.28),rgba(34,242,255,.06) 60%,rgba(255,43,214,.06));
+  box-shadow:inset 0 0 0 1px rgba(34,242,255,.75),0 0 22px -6px rgba(34,242,255,.7)}
+#locker .catTabs button[aria-selected=true] .ctI{stroke:var(--cyan);filter:drop-shadow(0 0 6px var(--cyan))}
+#locker .catTabs button[aria-selected=true] .ctC{color:#07050f;background:var(--cyan)}
+#locker .catTabs button[aria-selected=true].full .ctC{background:var(--lime)}
+/* rarity gems: one to four, so a tier reads at a glance even without colour */
+#locker .item .rar .gems{display:inline-flex;gap:2px;margin-right:6px;vertical-align:1px}
+#locker .item .rar .gems i{width:6px;height:6px;background:var(--rc);transform:rotate(45deg);box-shadow:0 0 5px var(--rc)}
 /* category header */
 .lkHead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;margin:0 0 16px;padding:16px 18px;border-radius:16px;background:rgba(12,8,28,.82);border:1px solid rgba(255,255,255,.08)}
 .lkHT{flex:1 1 280px;min-width:0}
@@ -1083,7 +1099,7 @@ header .snd button[aria-pressed="true"]{--spk:var(--spkOff);color:var(--lose)}
 #locker .item button.own{background:rgba(255,255,255,.03)}
 #locker .item button.own:hover:not(:disabled){background:color-mix(in srgb,var(--rc) 16%,transparent)}
 @media(max-width:979px){.lockerGrid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){#locker .catTabs{grid-template-columns:repeat(3,minmax(0,1fr))}#locker .catTabs button{min-height:50px;padding:6px 9px 10px}#locker .catTabs button .ctN{font-size:12px}
+@media(max-width:560px){#locker .catTabs{margin-left:-4px;margin-right:-4px}#locker .catTabs button{min-width:78px;min-height:66px;padding:8px 8px 11px}#locker .catTabs button .ctN{font-size:11.5px}
   #locker .items{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#locker .item .pv{height:100px}#locker .item>*:not(.pv):not(.eqTag){margin-left:10px;margin-right:10px}.lkF{width:100%}.lkF button{flex:1;padding:0 6px}#locker .avBig{width:84px;height:84px}}
 @media(prefers-reduced-motion:reduce){#locker .opCard::before,#locker .avBig::before,#locker .item.r-legend,#locker .item.r-legend .pv::after{animation:none}#locker .item,#locker .lo{transition:none}}
 /* mode stage packs: each mode's HUD layer sits over the 3D view, under the crosshair */
@@ -3193,7 +3209,10 @@ let armed=0;$('reset').addEventListener('click',()=>{const b=$('reset');if(Date.
   const keep={sens:S.sens,muted:S.muted,vol:S.vol,mode:S.mode,uid:S.uid,dc:S.dc,set:S.set},esc0=S.du&&S.du.esc;S=fresh();Object.assign(S,keep);S.xp={t:0};normX();if(esc0)S.du.esc=esc0;S.st.bestBy={};save();$('coins').textContent=fmt(S.coins);b.textContent='Reset progress';renderShop();hud();applyCos();applyRank();if(!$('ranks').hidden)renderRanks();if(!$('locker').hidden)renderLocker();if(!$('home').hidden)renderHome()});
 
 /* ---------- locker: cosmetics bought with coins (looks only, never payouts) ---------- */
-/* pricing: a decent round pays ~40-180 coins, so commons take a round or two, rares a handful, epics a session, legendaries a long grind */
+/* pricing: a decent round pays ~40-180 coins, so commons take a round or two, rares a handful, epics a session, legendaries a long grind.
+   Every category keeps to the same bands, so a rarity always means the same thing:
+   Common up to 400 · Rare 450-1,200 · Epic 1,500-4,000 · Legendary 5,000 and up.
+   Level rewards follow the same idea: levels 5-15 Rare, 20-40 Epic, 50 and up Legendary. */
 const RAR={common:{n:'Common',c:'#b9b2dc'},rare:{n:'Rare',c:'#22f2ff'},epic:{n:'Epic',c:'#ff2bd6'},legend:{n:'Legendary',c:'#ffc94a'}};
 const AV_SVG={
   rookie:'<polygon points="24,5 40,14 40,34 24,43 8,34 8,14"/><circle class="f" cx="24" cy="24" r="5"/>',
@@ -3213,7 +3232,7 @@ const XH_SVG={
 const COS={
   av:{n:'Avatar',items:[
     {id:'rookie',n:'Rookie',r:'common',p:0,c:'#22f2ff'},{id:'viper',n:'Viper',r:'common',p:200,c:'#b6ff3b'},{id:'ghost',n:'Ghost',r:'rare',p:450,c:'#e6f3ff'},
-    {id:'ronin',n:'Ronin',r:'rare',p:900,c:'#ff2bd6'},{id:'nova',n:'Nova',r:'epic',p:1800,c:'#ffd166'},{id:'oracle',n:'Oracle',r:'epic',p:3500,c:'#9d7bff'},{id:'crown',n:'High King',r:'legend',p:7500,c:'#ffc94a'}]},
+    {id:'ronin',n:'Ronin',r:'rare',p:900,c:'#ff4d6d'},{id:'nova',n:'Nova',r:'epic',p:1800,c:'#ff8a3d'},{id:'oracle',n:'Oracle',r:'epic',p:3500,c:'#9d7bff'},{id:'crown',n:'High King',r:'legend',p:7500,c:'#ffc94a'}]},
   title:{n:'Title',items:[
     {id:'rookie',n:'Rookie',r:'common',p:0},{id:'sharp',n:'Sharpshooter',r:'common',p:250},{id:'trigger',n:'Trigger Happy',r:'rare',p:450},
     {id:'roller',n:'High Roller',r:'rare',p:900},{id:'baron',n:'Bullseye Baron',r:'epic',p:2500},{id:'legend',n:'Neon Legend',r:'legend',p:6000},
@@ -3222,9 +3241,9 @@ const COS={
     {id:'pistol',n:'Sidearm',r:'common',p:0,d:'Balanced and reliable.'},
     {id:'smg',n:'Vector SMG',r:'common',p:400,d:'Light, snappy, barely kicks.'},
     {id:'revolver',n:'Neon Six',r:'rare',p:900,d:'Heavy hammer, loud bark.'},
-    {id:'rifle',n:'Pulse Rifle',r:'rare',p:1600,d:'Scoped, steady, punchy.'},
+    {id:'rifle',n:'Pulse Rifle',r:'rare',p:1200,d:'Scoped, steady, punchy.'},
     {id:'shotgun',n:'Scattergun',r:'epic',p:2600,d:'Big boom, big kick.'},
-    {id:'sniper',n:'Longshot',r:'epic',p:4200,d:'Long barrel, sharp crack.'},
+    {id:'sniper',n:'Longshot',r:'epic',p:4000,d:'Long barrel, sharp crack.'},
     {id:'rail',n:'Railgun',r:'legend',p:9500,d:'Glowing coils and an electric zap.'}]},
   gun:{n:'Weapon skin',items:[
     {id:'stock',n:'Stock',r:'common',p:0,body:'#17151f',grip:'#221d33',m:.8,ro:.3,trim:'#22f2ff',sight:'#ff2bd6',cell:'#b6ff3b'},
@@ -3242,8 +3261,8 @@ const COS={
     {id:'lv40',n:'Plasma Core',r:'epic',p:0,lv:40,body:'#1a0f4a',grip:'#0c0826',m:.7,ro:.2,trim:'#5f8bff',sight:'#ffffff',cell:'#ff6be3'}]},
   xh:{n:'Crosshair',items:[
     {id:'classic',n:'Classic',r:'common',p:0,a:'#22f2ff',b:'#ff2bd6'},{id:'dot',n:'Red Dot',r:'common',p:150,a:'#ff4d6d',b:'#ff4d6d'},
-    {id:'ring',n:'Halo',r:'rare',p:350,a:'#b6ff3b',b:'#ffffff'},{id:'chevron',n:'Chevron',r:'rare',p:600,a:'#ffc94a',b:'#ffc94a'},
-    {id:'tcross',n:'T-Cross',r:'epic',p:1200,a:'#ffffff',b:'#22f2ff'},{id:'prism',n:'Prism',r:'legend',p:4000,a:'#ff2bd6',b:'#22f2ff',anim:1}]},
+    {id:'ring',n:'Halo',r:'rare',p:450,a:'#b6ff3b',b:'#ffffff'},{id:'chevron',n:'Chevron',r:'rare',p:600,a:'#ffc94a',b:'#ffc94a'},
+    {id:'tcross',n:'T-Cross',r:'epic',p:1500,a:'#ffffff',b:'#22f2ff'},{id:'prism',n:'Prism',r:'legend',p:5000,a:'#ff2bd6',b:'#22f2ff',anim:1}]},
   fx:{n:'Shot FX',items:[
     {id:'cyan',n:'Ion Cyan',r:'common',p:0,c:'#7ff8ff',h:'#ff2bd6'},{id:'mag',n:'Hot Pink',r:'common',p:200,c:'#ff6be3',h:'#ff2bd6'},
     {id:'lime',n:'Toxic',r:'rare',p:450,c:'#c8ff6b',h:'#b6ff3b'},{id:'ember',n:'Ember',r:'rare',p:800,c:'#ff8a3d',h:'#ff3b1f'},
@@ -3270,7 +3289,20 @@ const COS={
     {id:'lv30',n:'Midnight Mint',r:'epic',p:0,lv:30,a:'#3dffb0',b:'#7a8cff',bg:'#03070f',hemi:'#8affd8',dust:'#c8ffe8'}]},
   snd:{n:'Hit sound',items:[
     {id:'chime',n:'Chime',r:'common',p:0},{id:'click',n:'Click',r:'common',p:150},{id:'coin',n:'8-bit Coin',r:'common',p:300},
-    {id:'bass',n:'Sub Bass',r:'rare',p:500},{id:'laser',n:'Laser',r:'rare',p:800},{id:'glass',n:'Crystal',r:'epic',p:1500},{id:'jackpot',n:'Jackpot',r:'legend',p:4000}]}};
+    {id:'bass',n:'Sub Bass',r:'rare',p:500},{id:'laser',n:'Laser',r:'rare',p:800},{id:'glass',n:'Crystal',r:'epic',p:1500},{id:'jackpot',n:'Jackpot',r:'legend',p:5000}]}};
+/* rarity order for the locker: Common, Rare, Epic, Legendary; inside a rarity, cheapest first and level rewards last */
+const RAR_ORD={common:0,rare:1,epic:2,legend:3};
+const byRar=(a,b)=>RAR_ORD[a.r]-RAR_ORD[b.r]||(a.lv?1:0)-(b.lv?1:0)||(a.lv||0)-(b.lv||0)||a.p-b.p;
+const gems=r=>`<span class="gems" aria-hidden="true">${'<i></i>'.repeat(RAR_ORD[r]+1)}</span>`;
+const CAT_I={av:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4.5 4.5-6.5 8-6.5s6.5 2 8 6.5"/>',
+  title:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.6"/>',
+  wpn:'<path d="M2 8h17l2 2v2h-8l-1.5 3H9l.8-3H2z"/><path d="M7 12l-1.5 8h3.5l1.2-5"/>',
+  gun:'<path d="M14 3l7 7-8.5 8.5H6V12z"/><path d="M3 21h6"/>',
+  xh:'<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
+  fx:'<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5L19 19M5 19l3.5-3.5M15.5 8.5L19 5"/>',
+  tg:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
+  arena:'<path d="M2 20h20M4 20l5-10 4 5 3-3 4 8"/><circle cx="17" cy="6" r="2"/>',
+  snd:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'};
 /* custom crosshair: every value is checked so a pasted code or old save can't break the page */
 const XC_DEF={on:false,shape:'cross',c:'#22f2ff',d:'#ff2bd6',len:8,gap:4,th:2.5,dot:2,op:100,ol:false,glow:true,cdot:true};
 const XC_SHAPES=['cross','t','circle','dot'],isHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
@@ -3347,16 +3379,23 @@ function renderLocker(){const e=S.cos.eq;
   $('lkTg').innerHTML=tgSVG(tg);$('lkTgN').textContent=tg.n;$('lkAr').innerHTML=arPrev(ar);$('lkArN').textContent=ar.n;$('lkSnd').innerHTML=sndPrev(sn);$('lkSndN').textContent=sn.n;
   $('xcEd').hidden=lkCat!=='xh';if(lkCat==='xh')renderXC();
   let tot=0,got=0;for(const k in COS)for(const it of COS[k].items){tot++;if(owns(k,it))got++}$('lkCount').textContent=`${got} of ${tot} cosmetics`;
-  $('catTabs').innerHTML=Object.entries(COS).map(([k,c])=>{const o=c.items.filter(i=>owns(k,i)).length;return `<button role="tab" data-cat="${k}" aria-selected="${k===lkCat}"><span class="ctN">${c.n}</span><span class="ctC">${o}/${c.items.length}</span><i style="--p:${Math.round(o/c.items.length*100)}%"></i></button>`}).join('');
+  $('catTabs').innerHTML=Object.entries(COS).map(([k,c])=>{const o=c.items.filter(i=>owns(k,i)).length,n=c.items.length,all=o===n;
+    return `<button role="tab" data-cat="${k}" aria-selected="${k===lkCat}" aria-label="${c.n}, ${o} of ${n} owned"${all?' class="full"':''}><svg class="ctI" viewBox="0 0 24 24" aria-hidden="true">${CAT_I[k]||''}</svg><span class="ctN">${c.n}</span><span class="ctC">${all?'&#10003; ':''}${o}/${n}</span><i style="--p:${Math.round(o/n*100)}%"></i></button>`}).join('');
+  lkTabsFit();
   lkExtra(e,got,tot);
-  const list=COS[lkCat].items.filter(it=>lkFilt==='all'||(lkFilt==='own')===owns(lkCat,it));
+  const list=COS[lkCat].items.filter(it=>lkFilt==='all'||(lkFilt==='own')===owns(lkCat,it)).sort(byRar);
   if(!list.length){$('items').innerHTML=`<p class="lkEmpty">${lkFilt==='own'?'Nothing owned here yet. Buy one or level up to unlock more.':'You own everything in this category.'}</p>`;return}
   $('items').innerHTML=list.map(it=>{const own=owns(lkCat,it),on=e[lkCat]===it.id,r=RAR[it.r];
     const pv=lkCat==='av'?`<div class="av" style="--ac:${it.c};--rc:${r.c}">${avHTML(it)}</div>`:lkCat==='title'?it.n:lkCat==='wpn'?`<div class="gunPrev${cosItem('gun',e.gun).anim?' prism':''}">${gunSVG(cosItem('gun',e.gun),it)}</div>`:lkCat==='gun'?`<div class="gunPrev${it.anim?' prism':''}">${gunSVG(it)}</div>`:lkCat==='xh'?`<div class="xhPrev${it.anim?' prism':''}">${xhSVG(it)}</div>`:lkCat==='tg'?`<div class="tgPrev">${tgSVG(it)}</div>`:lkCat==='arena'?arPrev(it):lkCat==='snd'?sndPrev(it):`<div class="fxPrev">${fxBar(it)}</div>`;
     const btn=on&&lkCat==='xh'&&S.cos.xc.on?`<button class="own" data-eq="${it.id}">Use preset</button>`:on?`<button class="on" disabled>Equipped</button>`:own?`<button class="own" data-eq="${it.id}">Equip</button>`:it.lv?`<button class="locked" disabled>🔒 Level ${it.lv}</button>`:S.coins>=it.p?`<button class="buy" data-buy="${it.id}">Buy <i class="cnI" aria-hidden="true"></i>${fmt(it.p)}</button>`:`<button class="locked" disabled>🔒 ${fmt(it.p)}</button>`;
     const need=!own&&it.lv?`<p class="need">${fmt(lvCum(it.lv)-num(S.xp.t))} more XP</p>`:!own&&S.coins<it.p?`<p class="need">${fmt(it.p-S.coins)} more coins</p>`:'';
     const lk=!own&&(it.lv||S.coins<it.p);
-    return `<div class="item r-${it.r}${on?' eq':''}${own?' got':''}${lk?' lock':''}" style="--rc:${r.c};--tc:${TITLE_C[it.r]}">${on?'<span class="eqTag">&#10003; Equipped</span>':''}<div class="pv${lkCat==='title'?' tt':''}">${pv}</div><div><h4>${it.n}</h4><span class="rar">${r.n}${it.lv?' · Level reward':it.p?'':' · Free'}</span>${it.d?`<p class="wd">${it.d}</p>`:''}</div>${btn}${need}</div>`}).join('')}
+    return `<div class="item r-${it.r}${on?' eq':''}${own?' got':''}${lk?' lock':''}" style="--rc:${r.c};--tc:${TITLE_C[it.r]}">${on?'<span class="eqTag">&#10003; Equipped</span>':''}<div class="pv${lkCat==='title'?' tt':''}">${pv}</div><div><h4>${it.n}</h4><span class="rar">${gems(it.r)}${r.n}${it.lv?' · Level reward':it.p?'':' · Free'}</span>${it.d?`<p class="wd">${it.d}</p>`:''}</div>${btn}${need}</div>`}).join('')}
+/* on a narrow screen the tab strip scrolls: keep the open tab in the middle, and fade whichever edge has more tabs past it */
+function lkTabsFit(){const box=$('catTabs'),sel=box.querySelector('[aria-selected=true]'),more=box.scrollWidth>box.clientWidth+2;
+  if(sel&&more){const sr=sel.getBoundingClientRect(),br=box.getBoundingClientRect();box.scrollLeft=Math.max(0,box.scrollLeft+sr.left-br.left-(box.clientWidth-sr.width)/2)}lkTabsEdge()}
+function lkTabsEdge(){const box=$('catTabs'),more=box.scrollWidth>box.clientWidth+2;box.classList.toggle('fadeL',more&&box.scrollLeft>4);box.classList.toggle('fadeR',more&&box.scrollLeft<box.scrollWidth-box.clientWidth-4)}
+$('catTabs').addEventListener('scroll',lkTabsEdge,{passive:true});addEventListener('resize',()=>{if(!$('locker').hidden)lkTabsFit()});
 $('catTabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-cat]');if(!b)return;lkCat=b.dataset.cat;renderLocker()});
 /* locker overhaul: category header with filters, collection ring, clickable loadout slots */
 let lkFilt='all';
