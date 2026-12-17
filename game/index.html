@@ -711,6 +711,20 @@ main>section{scroll-margin-top:100vh}
   button{min-height:46px}
 }
 .feat h2{text-wrap:balance}
+/* ---- bigger casino, games and locker on large screens: the whole page section is scaled up, and the column widens with it ----
+   canvases size themselves from their on-screen box, so they stay sharp; phones and small laptops are left as they are */
+:root{--zs:1}
+@media(min-width:1200px){:root{--zs:1.08}}
+@media(min-width:1440px){:root{--zs:1.14}}
+@media(min-width:1700px){:root{--zs:1.2}}
+@media(min-width:2100px){:root{--zs:1.28}}
+@media(min-width:1200px){
+  #casino,#games,#type,#locker{zoom:var(--zs)}
+  main.band:has(>#casino:not([hidden])),main.band:has(>#games:not([hidden])),main.band:has(>#type:not([hidden])),main.band:has(>#locker:not([hidden])){max-width:calc(1480px*var(--zs))}
+  /* the tables' height follows the window: divide by the scale so a scaled table still fits on screen */
+  #casino .card.game{--sh:clamp(320px,calc((100vh - 250px)/var(--zs)),560px)}
+  #locker .opCard{top:calc(96px/var(--zs))}
+}
 .ghead{flex-wrap:wrap;gap:8px 12px}.mineBar{flex-wrap:wrap}#mMult{white-space:nowrap}
 @media(max-width:620px){.pSlots span{font-size:11px;letter-spacing:-.02em}.lbList .who b{font-size:14px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}}
 /* ---- Duels page ---- */
@@ -1849,7 +1863,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
       <div id="g-roulette" hidden class="card game" style="--ac:#ff4d6d;--ac2:var(--lime)">
         <div class="gHead"><div class="ghead"><h3>Roulette</h3><span class="badge">Up to ×36</span></div><p class="note">37 pockets, one green zero. Pick a bet, then spin.</p></div>
         <div class="gStage">
-        <div class="stage wheelStage"><i class="wPtr" aria-hidden="true"></i><canvas id="wc" width="440" height="440"></canvas><b class="wRes" id="wRes">–</b></div>
+        <div class="stage wheelStage"><i class="wPtr" aria-hidden="true"></i><canvas id="wc" width="880" height="880"></canvas><b class="wRes" id="wRes">–</b></div>
         </div>
         <div class="gCtl">
         <div class="hist" id="wHist" aria-label="Recent numbers" data-empty="Recent numbers show here"></div>
@@ -2770,7 +2784,7 @@ mInfo();
 const WO=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26],
   REDS=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]),wCol=n=>n===0?'g':REDS.has(n)?'r':'k';
 let wRot=0,wSpin=false,rBet='red';
-function drawWheel(){const c=$('wc'),x=c.getContext('2d'),R=220,a=Math.PI*2/37;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,2*R,2*R);x.translate(R,R);
+function drawWheel(){const c=$('wc'),x=c.getContext('2d'),R=220,a=Math.PI*2/37;x.setTransform(2,0,0,2,0,0);/* drawn at twice its 440 size so the wheel stays sharp on big screens */x.clearRect(0,0,2*R,2*R);x.translate(R,R);
   WO.forEach((n,i)=>{const s=-Math.PI/2+i*a-a/2;x.beginPath();x.moveTo(0,0);x.arc(0,0,R-6,s,s+a);x.closePath();
     x.fillStyle=n===0?'#1f9e4a':REDS.has(n)?'#c4173f':'#14101f';x.fill();x.strokeStyle='rgba(255,215,120,.55)';x.lineWidth=1.5;x.stroke();
     x.save();x.rotate(i*a);x.fillStyle='#fff';x.font='700 17px Orbitron,sans-serif';x.textAlign='center';x.fillText(n,0,-R+30);x.restore()});
