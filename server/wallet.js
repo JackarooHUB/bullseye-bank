@@ -6,6 +6,7 @@ const R = require('./rules');
 const MAX_BET = 1e9;
 const RANGE_RATE = 15;   // most coins per second per (2 + "Heavier rounds" level) a range round can pay
 const TYPE_RATE = 12;    // same for Type Rush
+const MINI_RATE = 5;     // same for the Games tab mini games (the page itself caps them at 4)
 const MINE_COUNTS = new Set([1, 3, 5, 10]);
 
 function createWallets({ store, html, log, pushTo }) {
@@ -348,7 +349,7 @@ function createWallets({ store, html, log, pushTo }) {
 
       // ---------- range and Type Rush rounds: what a round can pay depends on how long it really ran ----------
       case 'run.start': {
-        const k = a.k === 'type' ? 'type' : 'range', len = Math.max(5, Math.min(120, int(a.len) || 30));
+        const k = a.k === 'type' ? 'type' : a.k === 'mini' ? 'mini' : 'range', len = Math.max(5, Math.min(120, int(a.len) || 30));
         const now = Date.now();
         for (const [id, r] of Object.entries(w.runs || {})) if (now - r.t0 > 600000) delete w.runs[id];
         if (Object.keys(w.runs).length >= 3) { const old = Object.entries(w.runs).sort((x, y) => x[1].t0 - y[1].t0)[0]; delete w.runs[old[0]]; }
@@ -366,7 +367,7 @@ function createWallets({ store, html, log, pushTo }) {
         w.rc = now;
         w.xb = (w.xb || 0) + ROUND_XP * Math.min(1, secs / 30);
         if (secs >= r.len * .9) w.cnt.runs++;
-        const cap = Math.floor((r.k === 'type' ? TYPE_RATE : RANGE_RATE) * (2 + w.lv.value) * secs);
+        const cap = Math.floor((r.k === 'type' ? TYPE_RATE : r.k === 'mini' ? MINI_RATE : RANGE_RATE) * (2 + w.lv.value) * secs);
         const asked = Math.max(0, int(a.earned) || 0), paid = Math.min(asked, cap);
         if (asked > cap) log('[capped]', uid, r.k, 'asked', asked, 'paid', paid, 'in', secs.toFixed(1), 's');
         w.coins += paid;
