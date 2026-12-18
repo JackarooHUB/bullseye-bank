@@ -740,7 +740,9 @@ main>section{scroll-margin-top:100vh}
   /* the casino list grows a little (--zc); an open game grows to the full --zs (zooms multiply, so it divides by --zc) */
   #casino{zoom:var(--zc)}
   #gPage{zoom:calc(var(--zs)/var(--zc))}
-  #games,#type,#locker{zoom:var(--zs)}
+  #games,#type,#locker,#daily{zoom:var(--zs)}
+  main.band:has(>#daily:not([hidden])){max-width:calc(1480px*var(--zs))}
+  main.band:has(>#mini:not([hidden])){max-width:none}
   main.band:has(>#casino:not([hidden])){max-width:calc(1480px*var(--zc))}
   main.band:has(>#casino:not([hidden]) #gPage:not([hidden])),main.band:has(>#games:not([hidden])),main.band:has(>#type:not([hidden])),main.band:has(>#locker:not([hidden])){max-width:calc(1480px*var(--zs))}
   /* the tables' height follows the window: divide by the scale so a scaled table still fits on screen */
@@ -1500,7 +1502,21 @@ header .snd button[aria-pressed="true"]{--spk:var(--spkOff);color:var(--lose)}
 .mgGo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .mnArt svg{width:min(78%,240px);height:auto;max-height:128px;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--c) 55%,transparent))}
 .mnStage{position:relative;min-height:560px;border-radius:20px;overflow:hidden;background:radial-gradient(70% 60% at 50% 0%,color-mix(in srgb,var(--c,#22f2ff) 10%,transparent),transparent 70%),rgba(10,7,24,.92);border:1px solid color-mix(in srgb,var(--c,#22f2ff) 35%,transparent);box-shadow:0 0 40px -16px color-mix(in srgb,var(--c,#22f2ff) 50%,transparent),0 24px 60px -30px #000}
-#mini{max-width:1180px;margin-inline:auto}
+#mini{max-width:1180px;margin-inline:auto;zoom:var(--mz,1)}
+/* Daily: bigger, lighter small text so it's easier to read */
+#daily{--mute:#d4cef0}
+#daily .note,#daily #bnNote{font-size:calc(15px + var(--fz));line-height:1.5}
+#daily .ctList .ctT{font-size:calc(16px + var(--fz))}
+#daily .ctList .ctT small{font-size:calc(14px + var(--fz));line-height:1.4;margin-top:2px}
+#daily .ctList li.claimed{opacity:.72}
+#daily .nxTxt small{font-size:calc(14.5px + var(--fz));line-height:1.45}
+#daily .nxTag{font-size:calc(11px + var(--fz))}
+#daily .hmLblT{font-size:calc(12.5px + var(--fz))}#daily .hmLbl .ctReset{font-size:calc(13.5px + var(--fz))}
+#daily .hmCtN{font-size:calc(13.5px + var(--fz))}
+#daily .bnDays span{font-size:calc(12.5px + var(--fz));padding:9px 0}#daily .bnDays span b{font-size:calc(14px + var(--fz))}
+#daily .dcMine small{font-size:calc(13.5px + var(--fz))}
+#daily .dcCard #dcNote{font-size:calc(14.5px + var(--fz));line-height:1.5}
+#daily .dcTop li{font-size:calc(15px + var(--fz))}
 .mnHead{margin:0 0 12px;align-items:flex-end}.mnHead .tyBack{display:inline-block;margin:0 16px 4px 0}.mnHead .rpEye{display:inline-block}
 .mnTitle{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}.mnHead h2{margin:0;font-size:calc(28px*var(--ft))}.mnHead p{max-width:none;margin:0;font-size:calc(14px + var(--fz));color:var(--mute)}
 .shelf.gShelf{grid-template-columns:repeat(8,minmax(0,1fr))}
@@ -3716,7 +3732,13 @@ function miniOpen(id){if(mnCur&&mnCur.id===id)return;miniClose();const d=MINI[id
   /* each game runs in its own shadow root, so the site's class names (.row, .box, .timer…) can't restyle it */
   st.innerHTML='';const host=document.createElement('div');host.className='mnHost';st.appendChild(host);const sh=host.attachShadow({mode:'open'}),css=document.createElement('style');
   css.textContent=MN_BASE+(d.css||'');sh.appendChild(css);const root=document.createElement('div');root.className='mn-'+id;root.style.cssText='position:relative;min-height:560px';sh.appendChild(root);mnCur={id,d};
-  try{d.mount(root,mnApi(id))}catch(e){console.error(e);root.innerHTML='<p class="note" style="padding:24px">This game failed to load. Try reloading the page.</p>'}}
+  try{d.mount(root,mnApi(id))}catch(e){console.error(e);root.innerHTML='<p class="note" style="padding:24px">This game failed to load. Try reloading the page.</p>'}
+  requestAnimationFrame(mnFit);setTimeout(mnFit,300)}
+/* make the game window as big as the screen allows: fit the width of the page and the height of the window */
+function mnFit(){const m=$('mini');if(m.hidden)return;const old=parseFloat(m.style.getPropertyValue('--mz'))||1,r=m.getBoundingClientRect(),h0=r.height/old,w0=1180;
+  const top=(document.querySelector('.topbar')?.getBoundingClientRect().bottom||72)+14,wa=Math.min(innerWidth-48,innerWidth*.96),ha=innerHeight-top-14;
+  const z=Math.max(1,Math.min(1.7,wa/w0,ha/h0));m.style.setProperty('--mz',z.toFixed(3))}
+addEventListener('resize',()=>{if(mnCur)mnFit()});
 function miniClose(){const c=mnCur;if(!c)return;mnCur=null;if(mnRun)mnEnd(mnRun.id,{full:false});try{c.d.unmount()}catch(e){console.error(e)}$('mnStage').innerHTML='';miniCards()}
 function wRunStart(o,k,len){if(!SRVW)return;o.tok=null;W('run.start',{k,len}).then(x=>{o.tok=x.tok}).catch(()=>{})}
 function wRunEnd(o,earned){if(!SRVW)return;const tk=o.tok;o.tok=null;if(!tk){W('bal').then(wShow).catch(()=>{});return}
