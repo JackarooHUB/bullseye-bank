@@ -1862,6 +1862,48 @@ body.aim .trStage,body.aim .trStage *{cursor:none!important}
 .pfGrades{grid-template-columns:repeat(3,minmax(120px,max-content));gap:10px 22px}.pfScore b{font-size:60px}
 .plSteps li.best{background:rgba(182,255,59,.12);box-shadow:inset 0 0 0 1px rgba(182,255,59,.5);color:#fff}.plSteps li small{grid-column:3;color:#8f8aa8;font-size:11px;align-self:center}
 .plAct{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}.plAct small{color:#8f8aa8;font-size:12px}
+/* ---------- free play ---------- */
+.rpFree{display:flex;align-items:center;gap:22px;width:100%;margin:0 0 16px;padding:16px 24px;min-height:0;border-radius:16px;border:1px solid rgba(61,255,200,.32);background:linear-gradient(110deg,rgba(10,42,44,.94),rgba(16,22,40,.94) 55%,rgba(30,12,40,.94));box-shadow:0 10px 30px rgba(0,0,0,.3);color:#fff;text-align:left;font:inherit;text-transform:none;letter-spacing:0;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+.rpFree:hover,.rpFree:focus-visible{border-color:#3dffc8;transform:translateY(-2px);box-shadow:0 12px 34px rgba(61,255,200,.16);outline:none}
+.rpFreeArt svg{display:block;width:64px;height:64px;transition:transform .5s}
+.rpFree:hover .rpFreeArt svg{transform:rotate(90deg)}
+.rpFreeTx{flex:1;display:grid;gap:3px;min-width:0}
+.rpFreeTx .rpEye{color:#3dffc8}
+.rpFreeTx strong{font:700 24px/1.1 "Chakra Petch",sans-serif;letter-spacing:.02em}
+.rpFreeTx>span:last-child{color:var(--mute);font-size:calc(14px + var(--fz))}
+.rpFreeKeys{color:rgba(255,255,255,.62);font-size:calc(13px + var(--fz));line-height:1.9;white-space:nowrap}
+.rpFree kbd,.trFp kbd,.fpModes kbd{display:inline-block;min-width:1.6em;padding:1px 5px;border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:4px;background:rgba(255,255,255,.06);font:700 .85em/1.3 "Chakra Petch",sans-serif;text-align:center;color:#fff}
+.rpFreeGo{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;background:#3dffc8;color:#06141a;font:700 15px/1 "Chakra Petch",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.rpFreeGo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.trStage.fp .trBox[data-h="pts"],.trStage.fp .trBox[data-h="coins"],.trStage.fp .trBar{display:none}
+.trFp{position:absolute;left:clamp(10px,1.6vw,24px);top:clamp(10px,2.2vh,22px);z-index:3;min-width:210px;padding:12px 15px 11px;background:rgba(18,19,26,.74);border:1px solid rgba(255,255,255,.14);border-top:2px solid var(--fpc,var(--cyan));border-radius:8px;backdrop-filter:blur(4px);pointer-events:none;color:#fff}
+.trFp[hidden],.trHud.off~.trFp{display:none}
+.trFp .fpH{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font:700 calc(13px + var(--fz))/1 "Chakra Petch",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.trFp .fpH small{color:rgba(255,255,255,.5);font-size:10px;letter-spacing:.12em}
+.trFp dl{display:grid;grid-template-columns:1fr auto;gap:7px 18px;margin:11px 0 10px}
+.trFp dt{color:rgba(255,255,255,.66);font-size:calc(12px + var(--fz))}
+.trFp dd{margin:0;text-align:right;font:700 18px/1 "Chakra Petch",sans-serif;font-variant-numeric:tabular-nums}
+.trFp .fpK{color:rgba(255,255,255,.5);font-size:11px}
+.trPauseIn{display:flex;align-items:center;gap:clamp(28px,5vw,90px)}
+.trFpSet{width:min(460px,42vw);max-height:86vh;overflow:auto;padding:20px 22px 18px;border-radius:14px;background:rgba(14,14,24,.9);border:1px solid rgba(255,255,255,.12);border-top:2px solid #3dffc8;box-shadow:0 20px 50px rgba(0,0,0,.45);color:#fff}
+.trFpSet[hidden]{display:none}
+.trFpSet h3{margin:0;font:700 22px/1.1 "Chakra Petch",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.fpSub{margin:5px 0 4px;color:rgba(255,255,255,.6);font-size:calc(13px + var(--fz))}
+.fpLbl{display:flex;justify-content:space-between;margin:15px 0 7px;font:700 11px/1 "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.66)}
+.fpLbl b{color:#fff;font-size:13px;letter-spacing:.04em}
+.fpModes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fpSeg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fpModes button,.fpSeg button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:0;padding:9px 6px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);box-shadow:none;color:#fff;font:600 13px/1.1 "Chakra Petch",sans-serif;text-transform:none;letter-spacing:.02em;cursor:pointer;transition:border-color .12s,background .12s}
+.fpModes button:hover,.fpSeg button:hover{border-color:rgba(255,255,255,.35)}
+.fpModes button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.fpModes kbd{font-size:10px;min-width:1.4em;padding:0 3px;opacity:.75}
+.fpSeg button.on{border-color:#3dffc8;background:rgba(61,255,200,.16)}
+.trFpSet input[type=range]{width:100%;margin:0;accent-color:#3dffc8}
+.fpFoot{display:flex;justify-content:flex-end;margin-top:16px}
+.fpFoot button{min-height:0;padding:7px 12px;font-size:13px}
+.trPause.fpOn{background:linear-gradient(90deg,rgba(8,7,14,.72),rgba(8,7,14,.25) 55%,rgba(8,7,14,.55));backdrop-filter:none}
+.fpFoot button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);box-shadow:none;color:#fff}
+.fpFoot button:hover{border-color:#3dffc8}
 </style>
 </head>
 <body>
@@ -2158,6 +2200,12 @@ body.rinOn{overflow:hidden}
         <div><span class="rpEye">Aim trainer</span><h2>Choose a drill</h2><p>Every drill pays coins and moves your rank. Set your sensitivity, crosshair and targets in Settings, or copy them from the game you play.</p></div>
         <div class="trHeadR"><span class="trChip" id="trSensChip"></span><button type="button" class="alt trSetBtn" id="trSetOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></div>
       </div>
+      <button type="button" class="rpFree" id="rpFree" aria-label="Free play. No timer and no score. Change targets, size and speed as you go.">
+        <span class="rpFreeArt" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#3dffc8" stroke-width="2" stroke-dasharray="4 5" opacity=".7"/><circle cx="32" cy="32" r="15" fill="none" stroke="#22f2ff" stroke-width="2.5"/><circle cx="32" cy="32" r="4" fill="#b6ff3b"/><path d="M32 2v12M32 50v12M2 32h12M50 32h12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="15" r="4.5" fill="#ff2bd6"/><circle cx="14" cy="47" r="3.5" fill="#ff8a3d"/></svg></span>
+        <span class="rpFreeTx"><span class="rpEye">No timer · No score</span><strong>Free play</strong><span>Warm up or just mess around. Shoot as long as you like and change the drill, targets, size and speed while you play.</span></span>
+        <span class="rpFreeKeys"><kbd>1</kbd>–<kbd>8</kbd> switch drill<br><kbd>Esc</kbd> live settings</span>
+        <span class="rpFreeGo">Play<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+      </button>
       <div class="rpGrid" id="rpGrid"></div>
       <div class="rpProf" id="rpProf"></div>
       <div class="rpDuel" id="duelsBox">
@@ -2199,6 +2247,7 @@ body.rinOn{overflow:hidden}
       </div>
       <div class="trFps" id="trFps" hidden></div>
       <div class="trCustom" id="trCustom" hidden>Custom drill settings · not ranked</div>
+      <div class="trFp" id="trFp" aria-live="off" hidden></div>
       <div class="chHud" id="chHud" hidden></div>
       <div class="trXh" id="trXh" aria-hidden="true"></div>
       <div class="xh" id="xh" hidden></div>
@@ -2208,8 +2257,8 @@ body.rinOn{overflow:hidden}
       <div class="trHint" id="trHint" aria-live="polite"></div>
       <div class="tCtl" id="tCtl"><button type="button" class="tPause" id="tPause" aria-label="Pause"><i></i></button><button type="button" class="tFire" id="tFire" aria-label="Fire">FIRE</button></div>
       <div class="trPause" id="trPause" role="dialog" aria-label="Paused" hidden>
-        <div><nav><button type="button" data-pm="resume">Resume</button><button type="button" data-pm="restart">Restart</button><button type="button" data-pm="settings">Settings</button><button type="button" data-pm="exit">Exit to menu</button></nav>
-        <p class="trPauseInfo" id="trPauseInfo"></p></div>
+        <div class="trPauseIn"><div><nav><button type="button" data-pm="resume">Resume</button><button type="button" data-pm="restart">Restart</button><button type="button" data-pm="settings">Settings</button><button type="button" data-pm="exit">Exit to menu</button></nav>
+        <p class="trPauseInfo" id="trPauseInfo"></p></div><aside class="trFpSet" id="trFpSet" aria-label="Free play settings" hidden></aside></div>
       </div>
       <div class="trRes" id="ov">
         <div class="trResCard">
@@ -2649,7 +2698,53 @@ const GPF={bb:{n:'Bullseye Bank',y:.12605,mx:5,st:.01},cs2:{n:'Counter-Strike 2'
 const gpf=()=>GPF[A.prof]||GPF.bb;
 const DRILL=['gridN','area','trkSpd','trkHold','rfxLife','tgSize','len'];
 const isCustom=()=>DRILL.some(k=>A[k]!==AD[k]);
-const GV=k=>R.kind?AD[k]:A[k];
+/* ---------- free play: an endless round with no timer, score, coins or rank. Its own drill settings change live ---------- */
+const FPD={mode:'grid',cnt:{grid:3,multi:6,drift:3},size:1,spd:1,area:'normal'},FPMAX={grid:6,multi:8,drift:6};
+const FP=(()=>{const s=S.fp&&typeof S.fp==='object'?S.fp:{},o=aclone(FPD),num=(v,a,b,d)=>{v=+v;return Number.isFinite(v)&&v>=a&&v<=b?v:d};
+  if(typeof s.mode==='string'&&Object.prototype.hasOwnProperty.call(MODES,s.mode))o.mode=s.mode;
+  if(s.cnt&&typeof s.cnt==='object')for(const k in o.cnt)o.cnt[k]=Math.round(num(s.cnt[k],1,FPMAX[k],o.cnt[k]));
+  o.size=num(s.size,.5,2,1);o.spd=num(s.spd,.5,2,1);if(['tight','normal','wide'].includes(s.area))o.area=s.area;return o})();
+const fpSave=()=>{S.fp=aclone(FP);save()};
+const GV=k=>R.fp?(k==='gridN'?FP.cnt.grid:k==='tgSize'?FP.size:k==='area'?FP.area:k==='rfxLife'?Math.max(.45,Math.min(2,1/FP.spd)):k==='trkSpd'?'normal':A[k]):R.kind?AD[k]:A[k];
+const fpSpd=()=>R.fp?FP.spd:1,fmtT=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+/* the stats panel covers the last 30 seconds, kept as one bucket per second */
+function fpB(){const s=Math.floor(R.t);let b=R.fb[R.fb.length-1];if(!b||b.s!==s){b={s,sh:0,h:0,rt:0,on:0,tt:0};R.fb.push(b);while(R.fb[0].s<s-29)R.fb.shift()}return b}
+function fpPanel(){const el=$('trFp');let sh=0,h=0,rt=0,on=0,tt=0;for(const b of R.fb){sh+=b.sh;h+=b.h;rt+=b.rt;on+=b.on;tt+=b.tt}
+  const trk=isTrk(R.mode),rows=trk?[['On target',tt>.5?Math.round(on/tt*100)+'%':'–'],['Longest lock',(R.maxC/4).toFixed(1)+' s']]:[['Hits',fmt(h)],['Accuracy',sh?Math.round(h/sh*100)+'%':'–'],['Avg time to hit',h?Math.round(rt/h*1000)+' ms':'–']];
+  const k=R.mode+'|'+A.keys.restart+'|'+rows.map(r=>r[1]).join('|');if(k===fpPanel.k)return;fpPanel.k=k;el.style.setProperty('--fpc',(MODE_UI[R.mode]||{c:'#22f2ff'}).c);
+  el.innerHTML=`<div class="fpH"><span>${esc(modeName(R.mode))}</span><small>Last 30 s</small></div><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+  <div class="fpK"><kbd>1</kbd>–<kbd>8</kbd> drill · <kbd>${esc(keyName(A.keys.restart))}</kbd> reset · <kbd>Esc</kbd> settings</div>`}
+function fpApply(){clearTargets();Object.assign(R,{fc:0,gap:.5,prev:null,lastCell:-1,trk:null,fire:false})}
+function fpReset(){fpApply();Object.assign(R,{t:0,fb:[],hits:0,shots:0,combo:0,maxC:0,onT:0,pts:0,rtSum:0,rtN:0,bulls:0,exp:0});fpPanel.k='';lastHud='';hud();popTxt('Stats reset','big')}
+function fpMode(k){if(!Object.prototype.hasOwnProperty.call(MODES,k))return;FP.mode=k;fpSave();if(!R.fp||!R.on)return;
+  if(R.mode!==k){R.mode=k;fpApply();Object.assign(R,{combo:0,maxC:0,fb:[]});fig.dataset.mode=k;$('hAl').textContent=isTrk(k)?'On target':'Accuracy';buildFrame();fpPanel.k='';lastHud='';hud();if(!R.paused)popTxt(modeName(k),'big')}
+  if(!$('trFpSet').hidden){fpSetRender();$('trPauseInfo').textContent=`Free play · ${modeName(R.mode)} · ${fmtT(R.t)} since your last reset`}}
+function fpSetRender(){const m=FP.mode,c=FP.cnt[m],sp=['drift','track','orbit','reflex'].includes(m),pc=x=>(+x).toFixed(1)+'×';
+  $('trFpSet').innerHTML=`<h3>Free play</h3><p class="fpSub">Changes apply straight away. Free play pays no coins and doesn't count for rank.</p>
+  <div class="fpLbl">Drill</div><div class="fpModes">${Object.keys(MODES).map((k,i)=>`<button type="button" data-fpm="${k}" class="${k===m?'on':''}" style="--c:${(MODE_UI[k]||{c:'#22f2ff'}).c}"><kbd>${i+1}</kbd>${esc(modeName(k))}</button>`).join('')}</div>
+  ${c!=null?`<label class="fpLbl" for="fpCnt">Targets at once <b id="fpCntV">${c}</b></label><input type="range" id="fpCnt" data-fp="cnt" min="1" max="${FPMAX[m]}" step="1" value="${c}">`:''}
+  <label class="fpLbl" for="fpSize">Target size <b>${pc(FP.size)}</b></label><input type="range" id="fpSize" data-fp="size" min=".5" max="2" step=".1" value="${FP.size}">
+  ${sp?`<label class="fpLbl" for="fpSpd">${m==='reflex'?'Shrink speed':'Target speed'} <b>${pc(FP.spd)}</b></label><input type="range" id="fpSpd" data-fp="spd" min=".5" max="2" step=".1" value="${FP.spd}">`:''}
+  <div class="fpLbl">Spread</div><div class="fpSeg">${[['tight','Tight'],['normal','Normal'],['wide','Wide']].map(([v,l])=>`<button type="button" data-fpa="${v}" class="${FP.area===v?'on':''}">${l}</button>`).join('')}</div>
+  <div class="fpFoot"><button type="button" class="ghost" data-fpdef="1">Default targets</button></div>`}
+$('trFpSet').addEventListener('input',e=>{const i=e.target.closest('[data-fp]');if(!i)return;const v=+i.value,f=i.dataset.fp;
+  if(f==='cnt'){if(FP.cnt[FP.mode]==null)return;FP.cnt[FP.mode]=Math.round(v)}else FP[f]=v;
+  const l=i.previousElementSibling&&i.previousElementSibling.querySelector('b');if(l)l.textContent=f==='cnt'?v:v.toFixed(1)+'×';if(R.fp&&R.on)fpApply()});
+$('trFpSet').addEventListener('change',e=>{if(e.target.closest('[data-fp]'))fpSave()});
+$('trFpSet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tone(880,.05,{vol:.08});
+  if(b.dataset.fpm)fpMode(b.dataset.fpm);else if(b.dataset.fpa){FP.area=b.dataset.fpa;fpSave();if(R.fp&&R.on)fpApply();fpSetRender()}
+  else if(b.dataset.fpdef){const m=FP.mode;Object.assign(FP,aclone(FPD),{mode:m});fpSave();if(R.fp&&R.on)fpApply();fpSetRender()}});
+function fpStart(){if(R.on||(DU.state&&DU.state!=='done'))return;PL=null;R.wasFp=true;pickShow(false);ensure3d();
+  $('ovE').textContent='Free play';$('ovT').textContent='Free play';$('ovP').textContent='No timer and no score. Shoot as long as you like, and change the targets as you go.';
+  ['ovS','ovR','ovX','rStats','ovD','trPl','trAna'].forEach(i=>$(i).hidden=true);$('go').textContent=ensure3d.w?'Loading the range…':'Start';$('ov').hidden=false;
+  if(ren)startRound({fp:1});else setTimeout(()=>{const g=$('go');if(g&&!$('range').hidden)g.focus({preventScroll:true})},60)}
+function fpEnd(again){exitFS();$('trCd').hidden=true;R.cd=0;$('trPause').hidden=true;humSet(false,0);SFX.end();R.on=false;R.paused=false;R.fire=false;R.fp=false;adsHeld=false;document.body.classList.remove('aim');
+  if(document.pointerLockElement)document.exitPointerLock();free=false;fig.classList.remove('free','fp');touchOff();clearTargets();tracer.material.opacity=0;$('trFp').hidden=true;
+  const acc=R.shots?Math.round(R.hits/R.shots*100):0;
+  $('ovE').textContent='Free play';$('ovT').textContent='Session over';$('ovS').hidden=true;
+  $('ovP').textContent=`${fmtT(R.t)} of practice since your last reset: ${fmt(R.hits)} hit${R.hits===1?'':'s'}${R.shots?` from ${fmt(R.shots)} shots (${acc}%)`:''}${R.onT>=1?`, ${Math.round(R.onT)} s on target`:''}. Free play pays no coins and doesn't count for rank.`;
+  ['ovR','ovX','rStats','trPl','trAna','ovD'].forEach(i=>$(i).hidden=true);$('trAna').closest('.trResCard').classList.remove('ana');$('go').textContent='Back to free play';$('ov').hidden=false;buildFrame();hud();
+  setTimeout(()=>{const g=$('go');if(!$('ov').hidden&&$('trSet').hidden)g.focus({preventScroll:true})},80)}
 const vFov=(f,t,asp)=>t==='v'?f:2*Math.atan(Math.tan(f*D2R/2)/(t==='h43'?4/3:16/9))/D2R;
 const aspNow=()=>cam&&cam.aspect||16/9;
 function aov(f){const asp=aspNow(),v=vFov(+f,A.fovT,asp),tv=Math.tan(v*D2R/2);return{v,h:2*Math.atan(tv*asp)/D2R,d:2*Math.atan(tv*Math.hypot(1,asp))/D2R}}
@@ -2816,13 +2911,13 @@ function spawnMicro(){const a=areaK(),pv=R.prev||{yd:0,pd:2},an=rnd()*Math.PI*2,
   const lim=18*a;if(Math.abs(yd)>lim)yd=Math.sign(yd)*lim-(yd-Math.sign(yd)*lim);pd=Math.max(-5,Math.min(14*a,pd));R.prev={yd,pd};spawn(dirPos(yd,pd,10),.16*sz(),{yd,pd})}
 /* Drift: targets slide across the wall at an angle and bounce off its edges */
 function spawnDrift(){const a=areaK(),w=10*a,h=4.2*a;let p;for(let i=0;i<24;i++){p=new T.Vector3((rnd()-.5)*w,Math.max(.5,2.2+(rnd()-.5)*h),WZ);if(R.tg.every(t=>t.m.position.distanceTo(p)>1.6))break}
-  const sp=(1.3+rnd()*1.3)*(.9+Math.min(.35,R.t/R.dur*.35)),an=rnd()*Math.PI*2;spawn(p,.34*sz(),{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp*.55})}
-function driftStep(dt){const a=areaK(),hw=5*a,y0=Math.max(.5,2.2-2.1*a),y1=2.2+2.1*a;while(R.tg.length<3)spawnDrift();
+  const sp=(1.3+rnd()*1.3)*(.9+Math.min(.35,R.t/R.dur*.35))*fpSpd(),an=rnd()*Math.PI*2;spawn(p,.34*sz(),{vx:Math.cos(an)*sp,vy:Math.sin(an)*sp*.55})}
+function driftStep(dt){const a=areaK(),hw=5*a,y0=Math.max(.5,2.2-2.1*a),y1=2.2+2.1*a;while(R.tg.length<(R.fp?FP.cnt.drift:3))spawnDrift();
   for(const t of R.tg){const p=t.m.position;p.x+=t.vx*dt;p.y+=t.vy*dt;if(Math.abs(p.x)>hw){p.x=Math.sign(p.x)*hw;t.vx=-t.vx}if(p.y<y0||p.y>y1){p.y=Math.max(y0,Math.min(y1,p.y));t.vy=-t.vy}}}
 function spawnReflex(){const a=areaK(),life=+GV('rfxLife')||1;spawn(dirPos((rnd()-.5)*90*a,-6+rnd()*28*a,11),.45*sz(),{life,max:life})}
 const TRK={slow:2.4,normal:3.6,fast:5};
 function spawnTrack(){R.trk={x:0,y:2.2,vx:0,vy:0,tx:0,ty:0,next:0};spawn(new T.Vector3(0,2.2,-11),.5*sz())}
-function trackStep(dt){const t=R.tg[0];if(!t)return;const k=R.trk,a=areaK(),sp=(TRK[GV('trkSpd')]||3.6)*(.85+Math.min(.3,R.t/R.dur*.3));
+function trackStep(dt){const t=R.tg[0];if(!t)return;const k=R.trk,a=areaK(),sp=(TRK[GV('trkSpd')]||3.6)*(.85+Math.min(.3,R.t/R.dur*.3))*fpSpd();
   k.next-=dt;
   if(R.mode==='orbit'){/* the target circles a slowly moving centre; the loop widens, tightens and sometimes reverses */
     if(k.th==null)Object.assign(k,{th:0,cx:0,cy:2.3,tcx:0,tcy:2.3,r:1.6,tr:1.6,dir:1});
@@ -2833,8 +2928,9 @@ function trackStep(dt){const t=R.tg[0];if(!t)return;const k=R.trk,a=areaK(),sp=(
   const e=Math.min(1,dt*5);k.vx+=(k.tx-k.vx)*e;k.vy+=(k.ty-k.vy)*e;k.x+=k.vx*dt;k.y+=k.vy*dt;
   const lim=6*a;if(Math.abs(k.x)>lim){k.x=Math.sign(k.x)*lim;k.tx=-k.tx;k.vx=-k.vx}if(k.y<.9||k.y>3.7){k.y=Math.max(.9,Math.min(3.7,k.y));k.ty=-k.ty;k.vy=-k.vy}}
   t.m.position.set(k.x,k.y,-11);aim();ray.setFromCamera({x:0,y:0},cam);const on=ray.intersectObject(t.m,false).length>0&&(!GV('trkHold')||R.fire||R.padFire);
+  if(R.fp){const b=fpB();b.tt+=dt;if(on)b.on+=dt}
   if(on){R.onT+=dt;if(R.bk)R.bk[bkI()]+=dt;R.off=0;R.tick+=dt;const lit=A.tgLit&&t.shape!=='disc';if(lit&&!t.lit){t.lit=1;t.m.material.emissive.set('#ffffff').multiplyScalar(.55)}
-    while(R.tick>=.25){R.tick-=.25;R.combo++;R.maxC=Math.max(R.maxC,R.combo);R.pts+=25+Math.min(R.combo,40)*.625;const gain=Math.max(1,Math.round((2+S.lv.value)*.5*mult()));R.earned+=gain;S.coins+=gain;$('coins').textContent=fmt(S.coins);
+    while(R.tick>=.25){R.tick-=.25;R.combo++;R.maxC=Math.max(R.maxC,R.combo);R.pts+=25+Math.min(R.combo,40)*.625;if(!R.fp){const gain=Math.max(1,Math.round((2+S.lv.value)*.5*mult()));R.earned+=gain;S.coins+=gain;$('coins').textContent=fmt(S.coins)}
       if(R.combo%2===0&&A.hitOn)sfxAt(A.hitVol*.5,()=>(TSND[A.hitSnd]||TSND.beep)[1](A.pace?1+Math.min(R.combo,40)*.012:1));if(R.combo%8===0)popTxt('+'+Math.round(25*8+Math.min(R.combo,40)*5))}
     if(A.tracer){const from=new T.Vector3();muzzle.getWorldPosition(from);setTracer(from,t.m.position);tracer.material.opacity=.35}}
   else{R.off+=dt;if(t.lit){t.lit=0;if(t.m.material.emissive)t.m.material.emissive.copy(t.base).multiplyScalar(+A.tgGlow)}if(R.off>.15&&R.combo){R.combo=0;R.tick=0}}}
@@ -2842,7 +2938,7 @@ function reflexStep(dt){const t=R.tg[0];if(t){t.life-=dt;if(t.life<=0){kill(t);R
   else{R.gap-=dt;if(R.gap<=0)spawnReflex()}}
 function step(dt){const m=R.mode;
   if(m==='grid'){const n=Math.max(1,Math.min(6,+GV('gridN')||3));while(R.tg.length<n)spawnGrid()}
-  else if(m==='multi'){while(R.tg.length<6)spawnMulti()}
+  else if(m==='multi'){while(R.tg.length<(R.fp?FP.cnt.multi:6))spawnMulti()}
   else if(m==='flick'){if(!R.tg.length)spawnFlick()}
   else if(m==='micro'){if(!R.tg.length)spawnMicro()}
   else if(m==='reflex')reflexStep(dt);
@@ -2851,8 +2947,9 @@ function step(dt){const m=R.mode;
 const maxMult=()=>2+S.lv.combo*.5,mult=()=>Math.min(1+R.combo*.1,maxMult());
 const MF={grid:.7,multi:.7,flick:1.2,micro:1.2,reflex:1.4,drift:1};
 function onHit(t,bull,point){const react=Math.max(0,R.t-t.born);R.hits++;if(R.bk)R.bk[bkI()]++;R.combo++;R.maxC=Math.max(R.maxC,R.combo);R.rtSum+=react;R.rtN++;if(bull)R.bulls++;
-  achInc('hits');if(bull)achInc('bulls');if(R.mode==='reflex')achInc('riders');ctAdd(R.mode==='grid'||R.mode==='multi'?'g_hits':'f_hits',1);if(bull)ctAdd('bulls',1);ctMax('streak',R.combo);
-  const gain=Math.max(1,Math.round((2+S.lv.value)*mult()*(MF[R.mode]||1)*(bull?1.3:1)));R.earned+=gain;S.coins+=gain;$('coins').textContent=fmt(S.coins);
+  if(R.fp){const b=fpB();b.h++;b.rt+=react}
+  else{achInc('hits');if(bull)achInc('bulls');if(R.mode==='reflex')achInc('riders');ctAdd(R.mode==='grid'||R.mode==='multi'?'g_hits':'f_hits',1);if(bull)ctAdd('bulls',1);ctMax('streak',R.combo);
+  const gain=Math.max(1,Math.round((2+S.lv.value)*mult()*(MF[R.mode]||1)*(bull?1.3:1)));R.earned+=gain;S.coins+=gain;$('coins').textContent=fmt(S.coins)}
   const pts=100+(bull?50:0)+Math.min(R.combo,20)*5+(R.mode==='flick'||R.mode==='reflex'?Math.max(0,Math.round(150-react*200)):0);R.pts+=pts;
   sndHit(bull);burst(t,bull,point);hitMark(bull);popTxt('+'+pts,bull?'bull':'');streakUp();
   if(R.mode==='grid')R.lastCell=t.cell;kill(t);if(R.mode==='grid')spawnGrid();else if(R.mode==='multi')spawnMulti();else if(R.mode==='flick')spawnFlick();else if(R.mode==='micro')spawnMicro();else if(R.mode==='reflex')R.gap=.2+rnd()*.4}
@@ -2945,7 +3042,7 @@ function anaRender(track,full,plain,pts){const el=$('trAna'),card=el.closest('.t
 function streakUp(){if(MILE.includes(R.combo))popTxt(R.combo+' streak','big')}
 function breakStreak(){R.combo=0}
 function shoot(){if(!R.on||R.paused||R.cd>0||!ren)return;if(isTrk(R.mode)){R.fire=true;return}
-  aim();sndShot();R.shots++;recoil=1;if(A.shake&&!reduce)kickV=.0045;xhKick();
+  aim();sndShot();R.shots++;if(R.fp)fpB().sh++;recoil=1;if(A.shake&&!reduce)kickV=.0045;xhKick();
   if(A.flash){flash.intensity=2.4;muzzle.visible=true;muzzle.material.rotation=Math.random()*6;muzzle.scale.setScalar((.26+Math.random()*.12)*((G.wp&&G.wp.fl)||1))}
   ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(R.tg.map(t=>t.m),false)[0];shotLog(h);const from=new T.Vector3();muzzle.getWorldPosition(from);let to;
   if(h){const t=h.object.userData.t,bull=ray.ray.distanceToPoint(t.m.position)<t.m.scale.x*.38;to=h.point.clone();onHit(t,bull,h.point)}
@@ -2981,7 +3078,7 @@ function xhMarkup(o,big){
 function renderXh(){$('trXh').innerHTML=xhMarkup(A.xh)}
 /* ---------- HUD ---------- */
 let lastHud='';
-function hud(){const left=Math.ceil(Math.max(0,R.on?R.dur-R.t:Math.min(120,(+A.len||60)+5*S.lv.time))),tr=isTrk(R.mode);
+function hud(){if(R.fp)fpPanel();const left=R.fp?Math.floor(R.t):Math.ceil(Math.max(0,R.on?R.dur-R.t:Math.min(120,(+A.len||60)+5*S.lv.time))),tr=isTrk(R.mode);
   const s=[fmt(Math.round(R.pts||0)),`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`,tr?(R.t?Math.round(R.onT/R.t*100)+'%':'–'):(R.shots?Math.round(R.hits/R.shots*100)+'%':'–'),R.combo,fmt(R.earned)];
   if(R.kind)s.push(chScore());const k=s.join('|');if(k===lastHud)return;lastHud=k;['hP','hT','hA','hC','hE'].forEach((id,i)=>$(id).textContent=s[i]);if(R.kind)chHudUpd()}
 function hudLayout(){$('trHud').querySelectorAll('[data-h]').forEach(e=>e.hidden=!A.hud[e.dataset.h]);$('trHud').classList.toggle('off',HUDOFF);$('trFps').hidden=!A.showFps}
@@ -2989,16 +3086,16 @@ function hudLayout(){$('trHud').querySelectorAll('[data-h]').forEach(e=>e.hidden
 function cdShow(n){const c=$('trCd');if(n<=0){c.hidden=true;return}c.hidden=false;c.querySelector('b').textContent=n;c.classList.remove('beat');void c.offsetWidth;c.classList.add('beat');if(A.cdSnd)sfxAt(.7,()=>tone(660,.09,{vol:.25,type:'triangle'}))}
 function cdTick(dt){const a=Math.ceil(R.cd);R.cd-=dt;const b=Math.ceil(R.cd);if(b!==a){cdShow(b);if(b<=0&&A.cdSnd)sfxAt(.7,()=>tone(990,.16,{vol:.28,type:'triangle'}))}}
 /* o = {kind:'daily'|'duel', mode, seed, len} for a challenge round: seeded targets, default drill settings, scored, never ranked */
-function startRound(o){ensure3d();if(!ren)return;if(!PL)$('trPl').hidden=true;if(!$('rPick').hidden)pickShow(false);$('ovD').hidden=true;$('trAna').hidden=true;$('trAna').closest('.trResCard').classList.remove('ana');const ch=o&&o.kind&&modeOk(o.mode)?o:null;RNG=ch?seeded(String(ch.seed)):null;
+function startRound(o){ensure3d();if(!ren)return;if(!PL)$('trPl').hidden=true;if(!$('rPick').hidden)pickShow(false);$('ovD').hidden=true;$('trAna').hidden=true;$('trAna').closest('.trResCard').classList.remove('ana');const ch=o&&o.kind&&modeOk(o.mode)?o:null,fp=!!(o&&o.fp)&&!ch;R.wasFp=fp;RNG=ch?seeded(String(ch.seed)):null;
   $('ovR').hidden=true;$('ovX').hidden=true;$('lvUp').hidden=true;R.xpG=0;$('rStats').hidden=true;clearTargets();
-  const mode=ch?ch.mode:modeOk(S.mode)?S.mode:'grid';
-  Object.assign(R,{on:true,paused:false,t:0,dur:ch?(ch.len||30):Math.min(120,(+A.len||60)+5*S.lv.time),hits:0,shots:0,combo:0,maxC:0,earned:0,pts:0,mode,onT:0,off:0,tick:0,rtSum:0,rtN:0,bulls:0,exp:0,sh:[],bk:new Array(BK).fill(0),
-    fc:0,gap:.5,prev:null,lastCell:-1,fire:false,padFire:false,kind:ch?ch.kind:'',ch,custom:!ch&&isCustom(),cd:ch?3:Math.min(+A.cdLen||0,reduce?1:5),sfBase:null});
-  if(!ch&&PL&&PL.k==='sens'&&mode==='flick'){const m=PL.mul[PL.res.length];if(m){R.sfBase=PL.base;A.sens=+sensFmt(PL.base*m);R.dur=20;R.custom=true}}
-  wRunStart(R,'range',R.dur);buildFrame();cdShow(Math.ceil(R.cd));$('chHud').hidden=!ch;$('trCustom').hidden=!R.custom;$('hAl').textContent=isTrk(mode)?'On target':'Accuracy';
+  const mode=fp?FP.mode:ch?ch.mode:modeOk(S.mode)?S.mode:'grid';
+  Object.assign(R,{on:true,paused:false,t:0,dur:fp?Infinity:ch?(ch.len||30):Math.min(120,(+A.len||60)+5*S.lv.time),fp,fb:[],hits:0,shots:0,combo:0,maxC:0,earned:0,pts:0,mode,onT:0,off:0,tick:0,rtSum:0,rtN:0,bulls:0,exp:0,sh:[],bk:new Array(BK).fill(0),
+    fc:0,gap:.5,prev:null,lastCell:-1,fire:false,padFire:false,kind:ch?ch.kind:'',ch,custom:!ch&&!fp&&isCustom(),cd:fp?0:ch?3:Math.min(+A.cdLen||0,reduce?1:5),sfBase:null,trk:null});
+  if(!ch&&!fp&&PL&&PL.k==='sens'&&mode==='flick'){const m=PL.mul[PL.res.length];if(m){R.sfBase=PL.base;A.sens=+sensFmt(PL.base*m);R.dur=20;R.custom=true}}
+  if(!fp)wRunStart(R,'range',R.dur);fig.classList.toggle('fp',fp);fpPanel.k='';$('trFp').hidden=!fp;$('trFpSet').hidden=true;buildFrame();cdShow(Math.ceil(R.cd));$('chHud').hidden=!ch;$('trCustom').hidden=!R.custom;$('hAl').textContent=isTrk(mode)?'On target':'Accuracy';
   lastHud='';yaw=0;pitch=0;adsHeld=false;$('ov').hidden=true;$('trPause').hidden=true;fig.dataset.mode=mode;SFX.start();enterFS();lock();hud()}
-function restart(){if(!R.on||R.kind)return;endRound(true,true);startRound()}
-function endRound(quit,again){if(!R.on)return;if(R.sfBase!=null){A.sens=R.sfBase;R.sfBase=null}if(!again)exitFS();$('trCd').hidden=true;R.cd=0;$('trPause').hidden=true;humSet(false,0);if(!again)SFX.end();R.on=false;R.paused=false;R.fire=false;adsHeld=false;document.body.classList.remove('aim');
+function restart(){if(!R.on||R.kind)return;if(R.fp){fpReset();if(R.paused)resume();return}endRound(true,true);startRound()}
+function endRound(quit,again){if(!R.on)return;if(R.fp){fpEnd(again);return}if(R.sfBase!=null){A.sens=R.sfBase;R.sfBase=null}if(!again)exitFS();$('trCd').hidden=true;R.cd=0;$('trPause').hidden=true;humSet(false,0);if(!again)SFX.end();R.on=false;R.paused=false;R.fire=false;adsHeld=false;document.body.classList.remove('aim');
   if(document.pointerLockElement&&!again)document.exitPointerLock();free=false;fig.classList.remove('free');touchOff();
   clearTargets();tracer.material.opacity=0;S.st.rounds++;S.st.earned+=R.earned;wRunEnd(R,R.earned);const track=isTrk(R.mode),nm=modeName(R.mode);
   const acc=track?(R.t?Math.round(R.onT/R.t*100):0):(R.shots?Math.round(R.hits/R.shots*100):0),full=R.t>=R.dur-.1&&!quit,plain=!R.kind&&!R.custom,pts=Math.round(R.pts);
@@ -3014,15 +3111,16 @@ function endRound(quit,again){if(!R.on)return;if(R.sfBase!=null){A.sens=R.sfBase
   if(kind){$('ovR').hidden=true;chEnd(kind,full,quit)}else showRR(rateRound(full&&!custom,acc,track));
   $('go').textContent='Play again';plAfter(quit,full,pts,kind,again);$('ov').hidden=false;buildFrame();hud();setTimeout(lvShow,600);if(!again)setTimeout(()=>{const g=$('go');if(!$('ov').hidden&&$('trSet').hidden)g.focus({preventScroll:true})},80)}
 function pause(){if(!R.on||R.paused)return;R.paused=true;R.fire=false;adsHeld=false;document.body.classList.remove('aim');$('trCd').hidden=true;humSet(false,0);
-  $('trPauseInfo').textContent=`${modeName(R.mode)} · ${fmt(Math.round(R.pts))} points · ${Math.max(0,Math.ceil(R.dur-R.t))} s left`;
+  $('trPauseInfo').textContent=R.fp?`Free play · ${modeName(R.mode)} · ${fmtT(R.t)} since your last reset`:`${modeName(R.mode)} · ${fmt(Math.round(R.pts))} points · ${Math.max(0,Math.ceil(R.dur-R.t))} s left`;
+  $('trPause').querySelector('[data-pm="restart"]').textContent=R.fp?'Reset stats':'Restart';$('trFpSet').hidden=!R.fp;$('trPause').classList.toggle('fpOn',!!R.fp);if(R.fp)fpSetRender();
   $('trPause').querySelector('[data-pm="restart"]').disabled=!!R.kind;$('trPause').hidden=false;if(document.pointerLockElement)document.exitPointerLock();
   setTimeout(()=>{const b=$('trPause').querySelector('[data-pm="resume"]');if(!$('trPause').hidden)b.focus({preventScroll:true})},30)}
-function resume(){if(!R.on||!R.paused)return;$('trPause').hidden=true;if(!R.kind&&isCustom()){R.custom=true;$('trCustom').hidden=false}buildFrame();R.paused=false;if(R.cd>0)cdShow(Math.ceil(R.cd));enterFS();
+function resume(){if(!R.on||!R.paused)return;$('trPause').hidden=true;if(!R.kind&&!R.fp&&isCustom()){R.custom=true;$('trCustom').hidden=false}buildFrame();R.paused=false;if(R.cd>0)cdShow(Math.ceil(R.cd));enterFS();
   /* the browser refuses to lock the mouse again for about a second after Esc */
   const w=Math.max(0,1150-(performance.now()-unlockAt));if(w)setTimeout(()=>{if(R.on&&!R.paused&&!locked)lock()},w);else lock()}
 $('trPause').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b||b.disabled)return;tone(880,.05,{vol:.08});const a=b.dataset.pm;
   if(a==='resume')resume();else if(a==='restart'){$('trPause').hidden=true;restart()}else if(a==='settings')setOpen();else if(a==='exit')endRound(true)});
-$('go').addEventListener('click',()=>{if(R.on)return;if(DU.state&&DU.state!=='ready'&&DU.state!=='done')return;startRound(duStartOpts())});
+$('go').addEventListener('click',()=>{if(R.on)return;if(DU.state&&DU.state!=='ready'&&DU.state!=='done')return;const o=duStartOpts();startRound(o||(R.wasFp?{fp:1}:undefined))});
 /* ---------- full screen while a round is on ---------- */
 const rangeEl=$('range'),fsWant=()=>S.fs!==false;
 /* Esc belongs to the trainer while it is full screen: the keyboard lock hands Esc to the page (pause menu)
@@ -3079,8 +3177,9 @@ function padPoll(dt){if(!A.pad||!navigator.getGamepads)return;let gp=null;try{gp
 /* ---------- keys ---------- */
 function keyAct(c,e){if(!R.on||R.paused)return false;
   if(c===A.keys.restart&&!R.kind){e&&e.preventDefault();restart()}else if(c===A.keys.quit){e&&e.preventDefault();endRound(true)}
-  else if(c===A.keys.hud){HUDOFF=!HUDOFF;hudLayout()}else if(c===A.keys.fire){R.fire=true;shoot()}else if(c===A.keys.ads)adsHeld=true;else return false;return true}
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const typing=e.target.closest&&e.target.closest('input,textarea,select');
+  else if(c===A.keys.hud){HUDOFF=!HUDOFF;hudLayout()}else if(c===A.keys.fire){R.fire=true;shoot()}else if(c===A.keys.ads)adsHeld=true;
+  else if(R.fp&&/^Digit[1-8]$/.test(c)){const k=Object.keys(MODES)[+c.slice(5)-1];if(!k)return false;e&&e.preventDefault();fpMode(k)}else return false;return true}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const typing=e.target.closest&&e.target.closest('input:not([type=range]),textarea,select');
   if(!$('trSet').hidden){if(e.key==='Escape'){e.preventDefault();setClose()}return}
   if(rangeSec.hidden||typing)return;
   if(e.key==='Escape'){if(R.on&&!R.paused){e.preventDefault();pause()}else if(R.on&&R.paused&&performance.now()-unlockAt>600){e.preventDefault();resume()}return}
@@ -3941,12 +4040,13 @@ $('rpProf').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('trPl').addEventListener('click',e=>{const b=e.target.closest('[data-sf-use]');if(!b)return;const v=+b.dataset.sfUse;if(!(v>0))return;
   A.sens=v;aimSave();$('trSensChip').textContent=sensSummary();b.disabled=true;b.textContent=`Now using ${sensFmt(v)}`;toast(`Sensitivity set to ${sensFmt(v)}.`)});
 function pickShow(on){$('rPick').hidden=!on;$('range').classList.toggle('picking',on);if(on){renderPick();renderDuel()}else{resize();frameGo()}}
-function pickMode(k){if(!modeOk(k))return;S.mode=k;save();pickShow(false);ensure3d();buildFrame();
+function pickMode(k){if(!modeOk(k))return;R.wasFp=false;S.mode=k;save();pickShow(false);ensure3d();buildFrame();
   $('ovE').textContent='Drill';$('ovT').textContent=modeName(k);$('ovS').hidden=true;$('ovP').textContent=MODES[k].desc;$('go').textContent=ensure3d.w?'Loading the range…':'Start';
   $('ovR').hidden=$('ovX').hidden=$('rStats').hidden=$('ovD').hidden=true;$('ov').hidden=false;
   if(ren&&!(DU.state&&DU.state!=='done'))startRound();else setTimeout(()=>{const g=$('go');if(g&&!$('range').hidden)g.focus({preventScroll:true})},60)}
 $('rpGrid').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b){PL=null;pickMode(b.dataset.rp)}});
 $('ovPick').addEventListener('click',()=>{if(R.on||(DU.state&&DU.state!=='done'))return;pickShow(true);scrollTo(0,0);const c=$('rpGrid').querySelector(`[data-rp="${S.mode}"]`);if(c)c.focus({preventScroll:true})});
+$('rpFree').addEventListener('click',()=>fpStart());
 $('trSetOpen').addEventListener('click',()=>setOpen());$('ovSet').addEventListener('click',()=>setOpen());
 $('ovT').textContent=modeName(S.mode);$('ovP').textContent=(MODES[S.mode]||MODES.grid).desc;
 /* "All drills" shows whenever the card is up between rounds, but not in a duel */
