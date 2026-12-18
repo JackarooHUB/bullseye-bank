@@ -2131,6 +2131,30 @@ body.aim .trStage,body.aim .trStage *{cursor:none!important}
 .trResCard.dash.hasPl{gap:7px 14px;padding-top:12px;padding-bottom:12px}
 .trResCard.dash.hasPl .dP{padding:9px 12px}.trResCard.dash.hasPl .dMap{width:min(100%,clamp(150px,24vh,210px))}
 </style>
+<style id="xmasCss">/* holiday theme: only switched on from 1 to 28 December (see XMAS in the script) */
+body.xmas{--mag:#ff3355;--cyan:#3dffa8;--line:#3a2246}
+body.xmas .logoMark{filter:drop-shadow(0 0 6px rgba(255,51,85,.75))}
+body.xmas .logo{position:relative}
+body.xmas .logo::before{content:"";position:absolute;left:-9px;top:-17px;width:44px;height:36px;z-index:2;pointer-events:none;transform:rotate(-20deg);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 36'%3E%3Cpath d='M6 27C9 15 17 5 29 4c7 0 10 6 11 13-4-4-8-5-11-2-4 4-5 9-6 14z' fill='%23e8183a'/%3E%3Cpath d='M29 4c7 0 10 6 11 13-4-4-8-5-11-2' fill='%23b80f2c'/%3E%3Crect x='2' y='24' width='26' height='8' rx='4' fill='%23fff'/%3E%3Ccircle cx='40' cy='18' r='4.2' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+#xLights{position:absolute;left:calc(50% - 50vw);width:100vw;bottom:-36px;height:38px;z-index:1;pointer-events:none;overflow:hidden}
+#xLights svg{display:block;width:100%;height:38px;filter:drop-shadow(0 0 4px rgba(255,255,255,.25))}
+#xLights .b{animation:xTw 2.4s ease-in-out infinite}
+#xLights .b:nth-child(3n){animation-delay:-.8s}#xLights .b:nth-child(3n+1){animation-delay:-1.6s}
+@keyframes xTw{0%,100%{opacity:1}50%{opacity:.7}}
+#xSnow{position:fixed;left:0;top:0;width:100%;height:100vh;z-index:-1;pointer-events:none;display:block}
+#xTint{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#0b2a4a,#123a5c 60%,#1b4a6a);mix-blend-mode:hue;opacity:.8}
+#xSnowF{position:fixed;inset:0;width:100%;height:100vh;z-index:60;pointer-events:none}
+.xBanner{display:flex;align-items:center;gap:14px;margin:0 0 18px;padding:14px 20px;border-radius:18px;border:1px solid rgba(255,51,85,.45);
+  background:linear-gradient(100deg,rgba(232,24,58,.28),rgba(20,90,60,.32) 60%,rgba(255,213,74,.16));box-shadow:0 0 26px -10px #ff3355}
+.xBanner svg{width:44px;height:44px;flex:none}
+.xBanner b{font-family:inherit;font-size:20px;letter-spacing:.04em;color:#fff;display:block}
+.xBanner span{color:#ffe6ea;font-size:15px}
+.xBanner .xGift{margin-left:auto;padding:9px 16px;border-radius:12px;background:#ffd54a;color:#2a1200;font-weight:800;border:0;font-size:15px}
+
+#xLights,#xSnow,#xSnowF,#xTint,.xBanner{display:none}body.xmas #xLights,body.xmas #xSnow,body.xmas #xSnowF,body.xmas #xTint{display:block}body.xmas .xBanner{display:flex}
+.xBanner .xGift:disabled{background:rgba(255,255,255,.1);color:#ffe6ea;cursor:default}.xBanner .xGift:not(:disabled):hover{filter:brightness(1.08)}
+@media(prefers-reduced-motion:reduce){#xSnow,#xSnowF{display:none!important}#xLights .b{animation:none}}html.lessMotion #xSnow,html.lessMotion #xSnowF{display:none!important}html.lessMotion #xLights .b{animation:none}</style>
 </head>
 <body>
 <div class="wlc wait" id="wlc" role="dialog" aria-modal="true" aria-labelledby="wlcH">
@@ -4640,7 +4664,7 @@ function setHTML(){const s=setDef(),seg=(k,o)=>`<div class="seg setSeg" role="gr
   <div class="setRow"><span>Text size</span>${seg('text',[['n','Normal'],['l','Large']])}</div>
   <div class="setRow"><span>Interface sounds<small>Clicks, page swooshes and coin sounds</small></span>${seg('ui',[['full','All'],['clicks','No hover'],['off','Off']])}</div>
   ${volRows()}
-<div class="setRow"><span>Big win banners</span>${seg('big',[[true,'On'],[false,'Off']])}</div>
+${xmSeason()?`<div class="setRow"><span>Holiday theme<small>Snow, lights and the daily gift, until 28 December</small></span>${seg('xmas',[[true,'On'],[false,'Off']])}</div>`:''}<div class="setRow"><span>Big win banners</span>${seg('big',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Check big bets<small>Asks for a second click before you bet half your coins or more</small></span>${seg('confirm',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Player online alerts<small>A note when another player comes online</small></span>${seg('onl',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Play-time reminder</span>${seg('remind',[[0,'Off'],[30,'Every 30 min'],[60,'Every hour']])}</div>
@@ -4656,7 +4680,7 @@ $('mdBody').addEventListener('change',e=>{const el=e.target.closest('[data-vol]'
   const k=(CATS.find(c=>c[0]===el.dataset.vol)||[])[1];if(k==='ui')UIS.tap();else if(k==='cas')sndAs('cas',()=>SFX.win());else if(k==='mini')sndAs('mini',()=>SFX.start())});
 $('setB').addEventListener('click',openSettings);
 $('mdBody').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;
-  const k=b.dataset.set;setDef()[k]=v;if(k==='remind')SES.nag=Math.floor((Date.now()-SES.t0)/60000/(v||1));applySet();save();$('mdBody').innerHTML=setHTML();const f=$('mdBody').querySelector(`[data-set="${k}"][data-v="${b.dataset.v}"]`);if(f)f.focus()});
+  const k=b.dataset.set;setDef()[k]=v;if(k==='remind')SES.nag=Math.floor((Date.now()-SES.t0)/60000/(v||1));applySet();if(k==='xmas')xmApply();save();$('mdBody').innerHTML=setHTML();const f=$('mdBody').querySelector(`[data-set="${k}"][data-v="${b.dataset.v}"]`);if(f)f.focus()});
 /* a second click is needed for a bet of half your coins or more (100+), when that setting is on */
 let bigArm={k:'',t:0};
 function bigBetOK(inp,msg,v){if(AUTO_CLICK||!setDef().confirm||v<100||v<S.coins*.5)return true;const k=inp+':'+v;if(bigArm.k===k&&Date.now()-bigArm.t<5000){bigArm.k='';return true}
@@ -4866,6 +4890,42 @@ function renderDaily(){ensureDay();const b=bonusState(),pos=(b.n-1)%7;
     return `<li class="${cl?'claimed':done?'done':''}"><span class="ctT">${c.n}<small>${c.d} · ${fmt(p)}/${fmt(c.g)}</small></span>
       ${cl?'<span class="rw">Claimed</span>':done?`<button data-ct="${id}">Claim +${c.rw}</button>`:`<span class="rw">+${c.rw}</span>`}<span class="ctBar"><i style="width:${p/c.g*100}%"></i></span></li>`}).join('');
   const ms=new Date().setHours(24,0,0,0)-Date.now();$('ctReset').textContent=`Resets in ${Math.floor(ms/36e5)}h ${Math.floor(ms%36e5/6e4)}m`;const dn=D.ids.filter(i=>D.c[i]).length,cn=$('hmCtN');if(cn){cn.textContent=`${dn} of ${D.ids.length} claimed`;cn.classList.toggle('all',!!D.ids.length&&dn===D.ids.length)}updDot();try{if(!$('home').hidden)renderNext()}catch(e){}}
+
+/* ---------- holiday theme: snow, lights and a daily gift from 1 to 28 December, then the site is back to normal on its own.
+   Nothing is built outside those dates. Players can turn it off in Settings. ---------- */
+const XMAS_GIFT=250,xmSeason=()=>{const md=dayKey().slice(5);return md>='12-01'&&md<='12-28'};
+let xmBuilt=false;
+function xmBuild(){if(xmBuilt)return;xmBuilt=true;
+
+  /* string of lights along the top edge */
+  const L=document.createElement('div');L.id='xLights';L.setAttribute('aria-hidden','true');const tb=document.querySelector('.topbar');tb.appendChild(L);const fitL=()=>{L.style.left=-tb.getBoundingClientRect().left+'px';L.style.width=document.documentElement.clientWidth+'px'};fitL();addEventListener('resize',fitL);if(window.ResizeObserver)new ResizeObserver(fitL).observe(document.body);const _=0,W=Math.max(1600,innerWidth),n=Math.round(W/56),cols=['#ff3355','#3dffa8','#ffd54a','#5fb8ff'];
+  let wire=`M0 5`,bulbs='';for(let i=0;i<=n;i++){const x=i*56,mx=x+28;wire+=` Q${mx} 18 ${x+56} 5`;const c=cols[i%4];
+    bulbs+=`<g class="b"><ellipse cx="${mx}" cy="24" rx="13" ry="13" fill="${c}" opacity=".25"/><rect x="${mx-3}" y="11" width="6" height="5" rx="1" fill="#3a4a40"/><ellipse cx="${mx}" cy="24" rx="5.6" ry="8.2" fill="${c}"/><ellipse cx="${mx-1.8}" cy="21" rx="1.6" ry="2.6" fill="#fff" opacity=".7"/></g>`}
+  L.innerHTML=`<svg viewBox="0 0 ${W} 38" preserveAspectRatio="xMinYMin slice"><path d="${wire}" fill="none" stroke="#2f5a40" stroke-width="2"/>${bulbs}</svg>`;
+  /* snow behind the page, over the city */
+  const fl=document.getElementById('floor'),cv=document.createElement('canvas');cv.id='xSnow';cv.setAttribute('aria-hidden','true');
+  const tn=document.createElement('div');tn.id='xTint';const cf=document.createElement('canvas');cf.id='xSnowF';cf.setAttribute('aria-hidden','true');fl.after(tn,cv);document.body.appendChild(cf);const gf=cf.getContext('2d');let FF=[];
+  const g=cv.getContext('2d');let w,h,F=[];
+  function size(){w=cv.width=innerWidth;h=cv.height=innerHeight;cf.width=w;cf.height=h;F=Array.from({length:Math.round(w*h/6000)},()=>({x:Math.random()*w,y:Math.random()*h,r:.8+Math.random()*2.4,v:20+Math.random()*40,p:Math.random()*6}));FF=Array.from({length:Math.round(w*h/40000)},()=>({x:Math.random()*w,y:Math.random()*h,r:1.6+Math.random()*2.2,v:45+Math.random()*50,p:Math.random()*6}))}
+  size();addEventListener('resize',size);let last=0,T=0;
+  function tick(ts){setTimeout(()=>requestAnimationFrame(tick),33);if(document.hidden||!document.body.classList.contains('xmas')){last=ts;return}const dt=Math.min(.1,(ts-last)/1000||0);last=ts;T+=dt;
+    g.clearRect(0,0,w,h);g.fillStyle='#fff';for(const f of F){f.y+=f.v*dt;f.x+=Math.sin(T*.8+f.p)*12*dt;if(f.y>h+4){f.y=-4;f.x=Math.random()*w}
+      g.globalAlpha=.5+f.r*.18;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}g.globalAlpha=1;
+    gf.clearRect(0,0,w,h);gf.fillStyle='#fff';for(const f of FF){f.y+=f.v*dt;f.x+=Math.sin(T*.7+f.p)*16*dt;if(f.y>h+6){f.y=-6;f.x=Math.random()*w}gf.globalAlpha=.55;gf.beginPath();gf.arc(f.x,f.y,f.r,0,7);gf.fill()}gf.globalAlpha=1}
+  requestAnimationFrame(tick);
+
+  const home=document.getElementById('home');if(home){const b=document.createElement('div');b.className='xBanner';b.id='xBanner';
+    b.innerHTML=`<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4l12 16h-6l9 11h-7l8 9H6l8-9H7l9-11h-6z" fill="#1fa463"/><path d="M22 4l12 16h-6l9 11h-7l8 9H6l8-9H7l9-11h-6z" fill="none" stroke="#3dffa8" stroke-width="1"/><path d="M22 1l1.6 3.2 3.4.4-2.5 2.3.7 3.4L22 8.6 18.8 10.3l.7-3.4L17 4.6l3.4-.4z" fill="#ffd54a"/><circle cx="17" cy="22" r="1.8" fill="#ff3355"/><circle cx="27" cy="27" r="1.8" fill="#ffd54a"/><circle cx="19" cy="33" r="1.8" fill="#5fb8ff"/><circle cx="29" cy="36" r="1.8" fill="#ff3355"/><rect x="19" y="40" width="6" height="4" fill="#6b3d1f"/></svg>
+      <div><b>HAPPY HOLIDAYS FROM BULLSEYE BANK</b><span id="xGiftT"></span></div><button class="xGift" id="xGift" type="button"></button>`;
+    home.prepend(b);$('xGift').addEventListener('click',xmGift)}
+  xmGiftShow()}
+function xmGiftShow(){const b=$('xGift');if(!b)return;const got=S.gift===dayKey();b.disabled=got;
+  b.textContent=got?'Opened. Back tomorrow':`Open today's gift (+${XMAS_GIFT})`;
+  $('xGiftT').textContent=got?`You got ${XMAS_GIFT} coins today. A new gift waits every day until 28 December.`:`A free gift of ${XMAS_GIFT} play coins every day until 28 December.`}
+function xmGift(){if(!xmSeason()||S.gift===dayKey())return;S.gift=dayKey();setCoins(S.coins+XMAS_GIFT);wClaim({k:'gift'});log('Holiday gift',XMAS_GIFT);try{SFX.win()}catch(e){}xmGiftShow();if(typeof toast==='function')toast(`Holiday gift: +${XMAS_GIFT} coins`)}
+function xmApply(){const on=xmSeason()&&setDef().xmas!==false;if(on)xmBuild();document.body.classList.toggle('xmas',on);
+  if(!on){for(const id of ['xSnow','xSnowF']){const c=$(id);if(c)c.getContext('2d').clearRect(0,0,c.width,c.height)}}xmGiftShow()}
+if(setDef().xmas==null)setDef().xmas=true;xmApply();addEventListener('hashchange',()=>{if(xmSeason()!==document.body.classList.contains('xmas')||$('xGift'))xmApply()});
 $('bnClaim').addEventListener('click',()=>{const b=bonusState();if(!b.can)return;S.bonus={last:dayKey(),n:b.n};setCoins(S.coins+b.rw);wClaim({k:'bonus'});log(`Daily bonus · day ${b.n}`,b.rw);
   SFX.win(b.rw>=200);toast(`Daily bonus <b>+${b.rw}</b> and 30 XP · day ${b.n} streak`,'var(--lime)');addXP(30);const c=$('bonusCard');c.classList.remove('won');void c.offsetWidth;c.classList.add('won');renderDaily();renderHome()});
 $('ctList').addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(!b)return;const id=b.dataset.ct,D=S.daily;if(D.c[id]||(D.p[id]||0)<CT[id].g)return;

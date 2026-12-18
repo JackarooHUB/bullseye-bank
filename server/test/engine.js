@@ -60,6 +60,7 @@ refuse('negative bet', () => call('bet', { g: 'flip', bet: -5 }));
 refuse('cash out mines unstarted', () => call('mines.out'));
 refuse('claim achievement not earned', () => call('claim', { k: 'ach', id: 'first_round' }));
 refuse('daily bonus twice', () => { call('claim', { k: 'bonus' }); call('claim', { k: 'bonus' }); });
+{ const md = new Date().toISOString().slice(5, 10), inSeason = md >= '12-01' && md <= '12-28'; if (inSeason) { console.log('holiday gift pays', call('claim', { k: 'gift' }).paid); refuse('holiday gift twice', () => call('claim', { k: 'gift' })); } else refuse('holiday gift out of season', () => call('claim', { k: 'gift' })); }
 refuse('made-up contract', () => call('claim', { k: 'ct', id: 'nope' }));
 refuse('round without start', () => call('run.end', { tok: 'zz', earned: 1e6 }));
 const t = call('run.start', { k: 'range', len: 30 }).tok, r = call('run.end', { tok: t, earned: 1e6 });

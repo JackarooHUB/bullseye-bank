@@ -402,6 +402,12 @@ function createWallets({ store, html, log, pushTo }) {
           // as soon as the XP catches up
           const top = Math.min(to, levelOf(w.xb * 1.1));
           for (let n = Math.max(2, w.lvl0 + 1); n <= top; n++) if (!w.lvl[n]) { w.lvl[n] = 1; pay += T.lvCoins(n); }
+        } else if (k === 'gift') {
+          // holiday gift: once a day from 1 to 28 December (the page's own window)
+          const md = day.slice(5);
+          if (md < '12-01' || md > '12-28') fail('not_today');
+          if (w.gift === day) fail('claimed');
+          w.gift = day; pay = 250;
         } else if (k === 'dc') {
           if (w.dc === day) fail('claimed');
           w.dc = day; pay = 150; w.cnt.dc++;
