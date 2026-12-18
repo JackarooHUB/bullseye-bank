@@ -3954,13 +3954,13 @@ const PLS=(()=>{
   /* hand bell: a near-harmonic twelfth over the fundamental plus fainter inharmonic partials, long ring */
   const HB=[[1,1,1.25],[1.0017,.35,1.05],[2.99,.42,.5],[5.04,.18,.2],[6.9,.08,.1],[9.3,.035,.05]],
     hbell=(c,o,f,amp,at=0,pan=0)=>{noise(c,o,{at,amp:amp*.35,hold:.002,tau:.003,f:f*4,q:1,pan});strike(c,o,f,HB,amp*.5,at,pan)};
-  const mid=()=>render(3,.34,1.9,.5,(c,o)=>{hbell(c,o,783.99,1,0,-.2);hbell(c,o,1174.66,.85,.09,.2);glk(c,o,2637,.28,.19,.1)},.85);
+  const mid=()=>render(3,.34,1.9,.5,(c,o)=>{hbell(c,o,783.99,1,0,-.2);hbell(c,o,1174.66,.85,.09,.2);glk(c,o,2637,.28,.19,.1)},.3);
   /* the big one: a cast bell (hum, prime, minor-third tierce, quint, nominal and the upper partials, each a slowly
      beating pair) struck hard, with a run of glockenspiel notes falling out of it */
   const BELL=[[.5,.55,2.8],[1,.6,1.9],[1.183,.7,1.6],[1.506,.3,.9],[2,1,1.3],[2.514,.38,.7],[2.662,.22,.55],[3.011,.3,.45],[4.166,.18,.3],[5.433,.1,.2],[6.796,.06,.14]];
   const big=()=>render(5,.42,3,.5,(c,o)=>{const p=523.25;noise(c,o,{amp:.55,hold:.003,tau:.012,f:2500,q:.7});noise(c,o,{amp:.5,hold:.004,tau:.02,type:'lowpass',f:500});
     BELL.forEach(([r,a,t],i)=>{mode(c,o,p*r,a*.4,t,0,i%2?.12:-.12);mode(c,o,p*r*(1+.0009+.0004*i),a*.16,t*.9,0,i%2?-.2:.2)});
-    [1046.5,1318.51,1567.98,2093,2637.02].forEach((f,i)=>glk(c,o,f,.32-i*.03,.16+i*.075,i%2?.35:-.35))},.9);
+    [1046.5,1318.51,1567.98,2093,2637.02].forEach((f,i)=>glk(c,o,f,.32-i*.03,.16+i*.075,i%2?.35:-.35))},.32);
   function prep(){if(state||typeof OfflineAudioContext==='undefined')return;state=1;
     const jobs=[];for(let i=0;i<6;i++)jobs.push(tick().then(b=>B.tick.push(b)));for(let i=0;i<2;i++)jobs.push(drop().then(b=>B.drop.push(b)));
     for(let i=0;i<3;i++)jobs.push(thunk().then(b=>B.thunk.push(b)));
@@ -4192,10 +4192,19 @@ const BJS=(()=>{
   /* parts shared by several sounds */
   const land=(k,t,a)=>{k.nz(t,{type:'lowpass',f:rn(950,1350),q:.7,peak:a,a:.0008,tau:.0095});k.nz(t,{f:rn(520,700),q:1.6,peak:a*.5,a:.0006,tau:.008});k.md(t,rn(120,160),a*.13,.011,rn(85,100));
     k.nz(t,{f:rn(2300,3300),q:1.2,peak:a*.3,a:.0004,tau:.0035});k.nz(t+rn(.009,.016),{type:'lowpass',f:1900,q:.7,peak:a*.22,a:.0005,tau:.005})};
-  /* one clay chip striking another: a click transient plus five inharmonic modes, then it rocks and settles in smaller, faster bounces */
-  const chip=(k,t,a,base,dull)=>{const hit=(t,a,b)=>{k.nz(t,{type:'highpass',f:dull?1200:1900,q:.5,peak:a*.5,a:.0003,tau:.0015});
-      [[1,1,.02],[1.51,.72,.014],[2.24,.5,.01],[2.93,.34,.007],[3.78,.2,.005]].forEach(([r,g,d])=>k.md(t,b*r*rn(.985,1.015),a*g*.36,d*(dull?.55:1)));k.md(t,b*.2,a*.22,.005)};
-    hit(t,a,base);let bt=rn(.008,.013),ba=a*rn(.3,.42);for(let j=ri(1,3);j>0;j--){t+=bt;hit(t,ba,base*rn(1.02,1.09));bt*=.72;ba*=.5}};
+  /* one clay chip landing on another: a dry contact click and two fast, noisy body resonances. No sine tones,
+     so it clacks instead of pinging. dull = landing on a soft stack or the felt */
+  const clack=(k,t,a,dull)=>{
+    k.nz(t,{type:'highpass',f:dull?2200:3400,q:.5,peak:a*.5,a:.0002,tau:.0008});
+    k.nz(t,{f:rn(2000,2800)*(dull?.8:1),q:rn(4.5,7),peak:a*1.2,a:.0003,tau:rn(.003,.0045)});
+    k.nz(t,{f:rn(4300,5800),q:rn(4.5,7),peak:a*(dull?.35:.75),a:.0003,tau:rn(.0018,.0028)});
+    k.nz(t,{type:'lowpass',f:1400,q:.7,peak:a*.16,a:.0004,tau:.0035})};
+  /* a chip that lands on another one rocks once or twice before it settles */
+  const chip=(k,t,a,base,dull)=>{clack(k,t,a,dull);let bt=rn(.009,.014),ba=a*rn(.25,.35);for(let j=ri(1,2);j>0;j--){t+=bt;clack(k,t,ba,true);bt*=.7;ba*=.45}};
+  /* a stack set down: the bottom chip thumps the felt, then the chips above settle in a quick, uneven clatter */
+  const stackR=k=>{let t=.006;k.nz(t,{type:'lowpass',f:rn(550,750),q:.7,peak:.4,a:.0008,tau:.011});clack(k,t+.002,1);
+    let gap=rn(.018,.026);for(let i=0,n=ri(4,7);i<n;i++){t+=gap*rn(.55,1.35);gap*=rn(.72,.86);clack(k,t,rn(.4,.75)*Math.pow(.82,i),i>3)}
+    t+=rn(.03,.05);clack(k,t,.16,true)};
   const slideFelt=(k,t,a,f,len)=>k.nz(t,{f,f2:f*.5,q:.6,peak:a,a:.035,hold:len*.35,tau:len*.22,sweep:len,grain:.5,hp:320,lp:5200});
   const bar=(k,t,f,a)=>{/* marimba bar: 1 : 3.98 : 9.1 partials, the higher ones die first; the felt mallet adds a soft knock */
     [[1,1,.5],[1.004,.35,.62],[3.98,.26,.11],[9.1,.06,.03]].forEach(([r,g,d])=>k.md(t,f*r,a*g*.38,d*Math.sqrt(700/f)));k.nz(t,{type:'lowpass',f:2400,q:.7,peak:a*.12,a:.0005,tau:.004})};
@@ -4209,7 +4218,7 @@ const BJS=(()=>{
       k.nz(s,{type:'highpass',f:2200,q:.6,peak:1,a:.0003,tau:.0022});k.md(s,rn(1500,1900),.12,.006);k.md(s,rn(2800,3300),.08,.004);land(k,s+.018,.55)}],
     gather:[2,.55,.05,.055,k=>{slideFelt(k,0,.8,rn(2200,2800),.2);slideFelt(k,.13,.55,rn(1900,2400),.15);land(k,.27,.75);
       k.nz(.31,{f:1800,q:1,peak:.35,a:.0005,tau:.004});k.md(.31,rn(380,460),.18,.01)}],
-    stack:[4,.6,.05,.075,k=>{let t=.008;const b=rn(2500,3100);for(let i=0,n=ri(3,5);i<n;i++){chip(k,t,Math.pow(.84,i)*rn(.85,1),b*rn(.96,1.04));t+=rn(.045,.075)}}],
+    stack:[4,.4,.05,.075,stackR],
     one:[4,.25,.05,.07,k=>chip(k,.006,1,rn(2500,3200))],
     push:[2,.95,.06,.065,k=>{slideFelt(k,0,.5,rn(1100,1400),.32);let t=.27;const b=rn(2700,3200);for(let i=0;i<5;i++){chip(k,t,Math.pow(.86,i)*rn(.8,1),b*rn(.96,1.04));t+=rn(.04,.07)}
       slideFelt(k,t+.1,.3,1200,.2)}],
