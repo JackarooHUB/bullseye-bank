@@ -1501,7 +1501,12 @@ header .snd button[aria-pressed="true"]{--spk:var(--spkOff);color:var(--lose)}
 .mnArt svg{width:min(78%,240px);height:auto;max-height:128px;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--c) 55%,transparent))}
 .mnStage{position:relative;min-height:560px;border-radius:20px;overflow:hidden;background:radial-gradient(70% 60% at 50% 0%,color-mix(in srgb,var(--c,#22f2ff) 10%,transparent),transparent 70%),rgba(10,7,24,.92);border:1px solid color-mix(in srgb,var(--c,#22f2ff) 35%,transparent);box-shadow:0 0 40px -16px color-mix(in srgb,var(--c,#22f2ff) 50%,transparent),0 24px 60px -30px #000}
 #mini{max-width:1180px;margin-inline:auto}
-.mnHead{margin-bottom:12px}.mnHead h2{margin:2px 0 4px}.mnHead p{max-width:760px;margin:0;font-size:calc(14px + var(--fz));color:var(--mute)}
+.mnHead{margin:0 0 12px;align-items:flex-end}.mnHead .tyBack{display:inline-block;margin:0 16px 4px 0}.mnHead .rpEye{display:inline-block}
+.mnTitle{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}.mnHead h2{margin:0;font-size:calc(28px*var(--ft))}.mnHead p{max-width:none;margin:0;font-size:calc(14px + var(--fz));color:var(--mute)}
+.shelf.gShelf{grid-template-columns:repeat(8,minmax(0,1fr))}
+.shelf a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:14px;color:var(--ink);text-decoration:none;text-align:center;background:linear-gradient(#170e30,#0b0719);border:1px solid rgba(255,255,255,.1);transition:transform .15s,border-color .15s,box-shadow .15s}
+.shelf a:hover,.shelf a:focus-visible{transform:translateY(-3px);border-color:var(--c);background:linear-gradient(#1d1240,#0b0719);box-shadow:0 0 18px color-mix(in srgb,var(--c) 28%,transparent);outline:none}
+.gShelf .gsArt{display:grid;place-items:center;height:56px;width:100%}.gShelf .gsArt svg{width:auto;height:56px;max-width:100%;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 60%,transparent))}
 .mnHead .rpEye{color:var(--c,var(--cyan))}
 .mgSoon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:240px;padding:20px;border-radius:20px;border:1px dashed rgba(255,255,255,.2);background:rgba(10,7,24,.88);color:var(--mute);text-align:center}
 .mgSoon strong{color:var(--ink);font-size:calc(16px + var(--fz))}.mgQ{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;font:900 24px Orbitron,sans-serif;color:var(--mute);border:1px solid rgba(255,255,255,.14)}
@@ -2286,6 +2291,8 @@ body.rinOn{overflow:hidden}
       <button type="button" data-g="9" style="--c:#f5f06a"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#f5f06a" stroke-width="2.5"><circle cx="12" cy="14" r="5"/><circle cx="24" cy="14" r="5"/><circle cx="36" cy="14" r="5"/><circle cx="12" cy="34" r="5"/><circle cx="36" cy="34" r="5"/></g><circle cx="24" cy="34" r="6" fill="#f5f06a"/></svg><b>Keno</b><small>Up to ×1,000</small></button>
       <button type="button" data-g="10" style="--c:#ff6f91"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="4" fill="none" stroke="#ff6f91" stroke-width="3"/><path d="M12 30c4-8 8 2 12-6s8 2 12-6" fill="none" stroke="#ff6f91" stroke-width="4" stroke-linecap="round"/></svg><b>Scratch card</b><small>Up to ×50</small></button>
     </div>
+    <div class="rowH"><h3><svg class="rhI" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg>Games</h3><span>Quick skill games that pay coins</span><a href="#games">All games &rarr;</a></div>
+    <div class="shelf gShelf" id="gShelf"></div>
   </section>
 
   <section id="range" hidden>
@@ -2396,7 +2403,7 @@ body.rinOn{overflow:hidden}
 </section>
 <section id="mini" hidden>
   <div class="tyHead mnHead">
-    <div><a class="tyBack" href="#games">&larr; All games</a><span class="rpEye" id="mnTag"></span><h2 id="mnName"></h2><p id="mnDesc"></p></div>
+    <div><a class="tyBack" href="#games">&larr; All games</a><span class="rpEye" id="mnTag"></span><div class="mnTitle"><h2 id="mnName"></h2><p id="mnDesc"></p></div></div>
     <div class="tyBests"><span><span id="mnBestL">Best</span> <b id="mnBest">&ndash;</b></span></div>
   </div>
   <div class="mnStage" id="mnStage"></div>
@@ -3690,7 +3697,9 @@ const mnBest=id=>{try{return String(MINI[id].best(mnStore(id))||'')}catch(e){ret
 function miniCards(){const el=$('mnCards');if(!el)return;el.innerHTML=MINI_ORDER.map(id=>{const d=MINI[id],b=mnBest(id);
   return `<a class="mgCard" href="#mini/${id}" style="--c:${d.color}"><span class="mgArt mnArt" aria-hidden="true">${d.art}</span>
   <span class="mgBody"><span class="mgTags">${(d.tags||[]).map(t=>`<i>${esc(t)}</i>`).join('')}</span><strong>${esc(d.name)}</strong><span class="mgDesc">${esc(d.sum)}</span><span class="mgBest">${esc(d.bestLabel||'Best')} <b>${b?esc(b):'&ndash;'}</b></span></span>
-  <span class="mgGo">Play<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></a>`}).join('')}
+  <span class="mgGo">Play<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></a>`}).join('');
+  const sh=$('gShelf');if(sh)sh.innerHTML=`<a href="#type" style="--c:#ffc94a"><span class="gsArt" aria-hidden="true"><svg viewBox="0 0 120 80"><g fill="none" stroke="#ffc94a" stroke-width="4"><rect x="8" y="10" width="30" height="26" rx="6"/><rect x="45" y="10" width="30" height="26" rx="6"/><rect x="82" y="10" width="30" height="26" rx="6"/><rect x="26" y="44" width="30" height="26" rx="6"/><rect x="64" y="44" width="30" height="26" rx="6" fill="#ffc94a"/></g></svg></span><b>Type Rush</b><small>${esc(S.ty&&+S.ty.wpm?S.ty.wpm+' WPM':'Keyboard')}</small></a>`+
+    MINI_ORDER.map(id=>{const d=MINI[id],b=mnBest(id);return `<a href="#mini/${id}" style="--c:${d.color}"><span class="gsArt" aria-hidden="true">${d.art}</span><b>${esc(d.name)}</b><small>${esc(b||(d.tags||[])[0]||'')}</small></a>`}).join('')}
 function mnHead(id){const d=MINI[id];if(!d)return;const b=mnBest(id);$('mnBestL').textContent=d.bestLabel||'Best';$('mnBest').textContent=b||'–'}
 function mnEnd(id,o){const r=mnRun;if(!r||r.id!==id)return;mnRun=null;o=o&&typeof o==='object'?o:{};const d=MINI[id];
   S.st.earned=num(S.st.earned)+r.earned;if(r.earned)log(String(o.line||d.name).slice(0,90),r.earned);
@@ -3703,7 +3712,7 @@ function mnApi(id){return {rate:2+S.lv.value,reduce,store:mnStore(id),save:()=>{
   end:o=>mnEnd(id,o),tone,toast:h=>toast(h),fmt,esc}}
 function miniOpen(id){if(mnCur&&mnCur.id===id)return;miniClose();const d=MINI[id],st=$('mnStage');
   if(!d){$('mnName').textContent='Loading…';$('mnDesc').textContent='';$('mnTag').textContent='';st.innerHTML='';return}
-  st.style.setProperty('--c',d.color);$('mini').style.setProperty('--c',d.color);$('mnTag').textContent=(d.tags||[]).join(' · ');$('mnName').textContent=d.name;$('mnDesc').textContent=d.desc;mnHead(id);
+  st.style.setProperty('--c',d.color);$('mini').style.setProperty('--c',d.color);$('mnTag').textContent=(d.tags||[]).join(' · ');$('mnName').textContent=d.name;$('mnDesc').textContent=d.sum||d.desc;mnHead(id);
   /* each game runs in its own shadow root, so the site's class names (.row, .box, .timer…) can't restyle it */
   st.innerHTML='';const host=document.createElement('div');host.className='mnHost';st.appendChild(host);const sh=host.attachShadow({mode:'open'}),css=document.createElement('style');
   css.textContent=MN_BASE+(d.css||'');sh.appendChild(css);const root=document.createElement('div');root.className='mn-'+id;root.style.cssText='position:relative;min-height:560px';sh.appendChild(root);mnCur={id,d};
@@ -5297,7 +5306,7 @@ var UIS=(()=>{
     const t=AC.currentTime+at,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noise();f.type=type;f.frequency.setValueAtTime(freq,t);
     if(to)f.frequency.exponentialRampToValueAtTime(to,t+dur);f.Q.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
     s.connect(f).connect(g).connect(bus);if(send){const w=AC.createGain();w.gain.value=send;g.connect(w).connect(wet)}s.start(t);s.stop(t+dur+.05)}
-  const NAV=[523.25,587.33,659.25,783.99,880];
+  const NAV=[523.25,587.33,659.25,783.99,880,1046.5,1174.66];
   const K={
     /* soft glassy tick when the pointer lands on something clickable */
     hover(){v(2900*r(.03),.035,{vol:.022,send:.25});n(.02,{vol:.018,freq:7000,q:3,send:0})},
@@ -5341,12 +5350,12 @@ var UIS=(()=>{
       K.tap(inGame)},0)},true);
   /* hover ticks on things you can click, computers only */
   const fine=matchMedia('(hover:hover) and (pointer:fine)');
-  document.addEventListener('pointerover',e=>{if(!fine.matches||mode()!=='full')return;const el=e.target.closest('nav.dock a,button,.rpCard,[data-g],.gTile,.gLucky,.mgCard');if(!el||el.disabled||el.contains(e.relatedTarget))return;
+  document.addEventListener('pointerover',e=>{if(!fine.matches||mode()!=='full')return;const el=e.target.closest('nav.dock a,button,.rpCard,[data-g],.gTile,.gLucky,.mgCard,.shelf a');if(!el||el.disabled||el.contains(e.relatedTarget))return;
     const t=Date.now();if(t-lastHover<70)return;lastHover=t;K.hover()},true);
   /* hook into the game's own functions */
   /* page changes and the pop-up window opening or closing */
-  const navNow=()=>{const h=location.hash.slice(1).split('/')[0]||'home';return h==='duels'?'range':h};
-  addEventListener('hashchange',()=>{const h=navNow();if(h!==lastNav&&ready){const o=['home','casino','range','locker','profile'];K.nav(Math.max(0,o.indexOf(h)))}lastNav=h});
+  const navNow=()=>{const h=location.hash.slice(1).split('/')[0]||'home';return h==='duels'?'range':h==='type'||h==='mini'?'games':h};
+  addEventListener('hashchange',()=>{const h=navNow();if(h!==lastNav&&ready){const o=['home','daily','casino','games','range','locker','profile'];K.nav(Math.max(0,o.indexOf(h)))}lastNav=h});
   new MutationObserver(()=>{if(!ready)return;$('modal').hidden?K.close():K.open()}).observe($('modal'),{attributes:true,attributeFilter:['hidden']});
   const _toast=toast;toast=function(){const r0=_toast.apply(this,arguments);if(ready&&Date.now()-lastBig>900)K.ping();return r0};
   const _coins=setCoins;setCoins=function(x){const d=Math.round(x)-S.coins,r0=_coins.apply(this,arguments);if(recent()){if(d>0)K.coins(d);else if(d<0)K.chip()}return r0};
