@@ -5341,7 +5341,7 @@ var UIS=(()=>{
       K.tap(inGame)},0)},true);
   /* hover ticks on things you can click, computers only */
   const fine=matchMedia('(hover:hover) and (pointer:fine)');
-  document.addEventListener('pointerover',e=>{if(!fine.matches||mode()!=='full')return;const el=e.target.closest('nav.dock a,button,.rpCard,[data-g]');if(!el||el.disabled||el.contains(e.relatedTarget))return;
+  document.addEventListener('pointerover',e=>{if(!fine.matches||mode()!=='full')return;const el=e.target.closest('nav.dock a,button,.rpCard,[data-g],.gTile,.gLucky,.mgCard');if(!el||el.disabled||el.contains(e.relatedTarget))return;
     const t=Date.now();if(t-lastHover<70)return;lastHover=t;K.hover()},true);
   /* hook into the game's own functions */
   /* page changes and the pop-up window opening or closing */
