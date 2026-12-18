@@ -232,6 +232,8 @@
   Object.defineProperty(window, 'claude', { value: api, writable: false, configurable: false });
   window.BULLSEYE_STANDALONE = true;
   // the wallet: every coin the game wins or spends goes through the server
+  // admin requests: the server refuses them for every account but the owner's
+  Object.defineProperty(window, 'bbAdmin', { value: (op, a) => req('adm', Object.assign({}, a, { op })), writable: false, configurable: false });
   Object.defineProperty(window, 'bbWallet', { value: (op, a) => { if (op === 'hello') helloArgs = { ...a }; return req('w', Object.assign({}, a, { op })); }, writable: false, configurable: false });
   connect();
 })();

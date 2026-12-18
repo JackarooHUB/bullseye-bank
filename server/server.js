@@ -15,7 +15,10 @@ const { createWallets } = require('./wallet');
 
 const PORT = Number(process.env.PORT) || 8080;
 const GAME_FILE = path.resolve(process.env.GAME_FILE || path.join(__dirname, '..', 'game', 'index.html'));
-const ADMINS = new Set((process.env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean));
+// The admin panel is only for the owner's own account(s). An account ID is a one-way hash of a random key that
+// never leaves the owner's device, so listing it here doesn't let anyone else sign in as it.
+const OWNER_IDS = [];
+const ADMINS = new Set([...OWNER_IDS, ...(process.env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean)]);
 const BANNED = new Set((process.env.BANNED_IDS || '').split(',').map(s => s.trim()).filter(Boolean));
 const MAX_MSG = 600 * 1024;   // biggest single message (a full save)
 const MAX_SAVE = 500 * 1024;  // biggest save
@@ -203,7 +206,7 @@ function handle(c, m) {
     if (c.uid) return;
     if (typeof m.secret !== 'string' || m.secret.length < 32 || m.secret.length > 200) return c.ws.close(4001, 'bad key');
     c.uid = 'u_' + crypto.createHash('sha256').update('bullseye:' + m.secret).digest('hex').slice(0, 24);
-    if (BANNED.has(c.uid)) { send(c, { t: 'banned' }); return c.ws.close(4003, 'banned'); }
+    if (BANNED.has(c.uid) || bans().includes(c.uid)) { send(c, { t: 'banned' }); return c.ws.close(4003, 'banned'); }
     c.admin = ADMINS.has(c.uid);
     log('[join]', c.uid, c.admin ? '(admin)' : '', 'online:', conns.size);
     return send(c, { t: 'welcome', uid: c.uid, admin: c.admin, build: GAME.version });
@@ -302,7 +305,70 @@ function handle(c, m) {
       else for (const [, o] of r) if (o !== c) send(o, ev);
       return reply(c, id, true);
     }
+    case 'adm': {
+      // every admin request is checked here against the owner list, whatever the page shows
+      if (!c.admin) { log('[admin refused]', c.uid, String(a.op || '').slice(0, 20)); return reply(c, id, false, 'not_permitted'); }
+      try { const r = admin(c, String(a.op || ''), a); log('[admin]', c.uid, a.op, a.uid || ''); return reply(c, id, true, r); }
+      catch (e) { return reply(c, id, false, e.code || 'server_error'); }
+    }
     default: return reply(c, id, false, 'unknown');
+  }
+}
+
+// ---------- admin (owner only) ----------
+const STARTED = Date.now();
+const UIDRE = /^u_[0-9a-f]{24}$/;
+const bans = () => { const d = store && store.get('sys/bans'); return d && Array.isArray(d.data.ids) ? d.data.ids : []; };
+function admin(c, op, a) {
+  const bad = code => { const e = new Error(code); e.code = code; throw e; };
+  const who = () => { const u = String(a.uid || ''); if (!UIDRE.test(u)) bad('bad_id'); return u; };
+  // the leaderboard name, or else the name in the player's save (shown escaped in the panel)
+  const name = u => {
+    const d = store.get('lb/' + u); if (d && typeof d.data.name === 'string') return d.data.name;
+    try { const sv = store.get('data/users/' + u + '/save'), n = sv && JSON.parse(sv.data.json).cos.name; if (typeof n === 'string') return n.replace(/[\p{C}]/gu, '').slice(0, 16); } catch { /* no save yet */ }
+    return '';
+  };
+  const online = new Set([...conns].map(x => x.uid).filter(Boolean));
+  const kick = (u, code, why) => { for (const x of conns) if (x.uid === u) { try { x.ws.close(code, why); } catch { /* closed */ } } };
+  switch (op) {
+    case 'overview': {
+      const ids = store.paths('data/users/').filter(p => p.endsWith('/wallet'));
+      return { online: online.size, players: ids.length, bans: bans().length, up: Date.now() - STARTED, build: GAME.version, store: store.kind };
+    }
+    case 'players': {
+      const q = String(a.q || '').toLowerCase().slice(0, 40), bl = new Set(bans());
+      const out = [];
+      for (const p of store.paths('data/users/')) {
+        if (!p.endsWith('/wallet')) continue;
+        const u = p.split('/')[2], w = store.get(p).data, n = name(u);
+        if (q && !u.includes(q) && !n.toLowerCase().includes(q)) continue;
+        out.push({ uid: u, name: n, coins: w.coins, made: w.made || 0, on: online.has(u), ban: bl.has(u), me: u === c.uid });
+      }
+      out.sort((x, y) => (y.on - x.on) || (y.coins - x.coins));
+      return { list: out.slice(0, 300), total: out.length };
+    }
+    case 'player': { const u = who(), v = wallets.adminView(u); if (!v) bad('no_player'); return Object.assign(v, { uid: u, name: name(u), on: online.has(u), ban: bans().includes(u), admin: ADMINS.has(u) }); }
+    case 'coins': {
+      const u = who(), add = Math.trunc(Number(a.add));
+      if (!Number.isFinite(add) || add === 0 || Math.abs(add) > 1e6) bad('bad_amount');
+      return { coins: wallets.adminCoins(u, add) };
+    }
+    case 'ban': {
+      const u = who();
+      if (ADMINS.has(u)) bad('cannot_ban_admin');
+      const ids = bans(); if (!ids.includes(u)) store.set('sys/bans', { ids: ids.concat(u).slice(-5000) });
+      kick(u, 4003, 'banned'); return { ok: 1 };
+    }
+    case 'unban': { const u = who(); store.set('sys/bans', { ids: bans().filter(x => x !== u) }); return { ok: 1 }; }
+    case 'kick': { const u = who(); if (u === c.uid) bad('cannot_kick_self'); kick(u, 4004, 'kicked'); return { ok: 1 }; }
+    case 'lbdel': { const u = who(); for (const k of ['lb', 'dc']) if (store.get(k + '/' + u)) { store.delete(k + '/' + u); touched(k); } return { ok: 1 }; }
+    case 'announce': {
+      const text = String(a.text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      if (!text) bad('empty');
+      for (const x of conns) if (x.uid) send(x, { t: 'push', k: 'ann', text });
+      return { sent: [...conns].filter(x => x.uid).length };
+    }
+    default: bad('unknown');
   }
 }
 

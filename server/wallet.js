@@ -513,7 +513,21 @@ function createWallets({ store, html, log, pushTo }) {
 
   setInterval(() => { const now = Date.now(); for (const [id, d] of duels) if (now - d.ts > 3 * 3600000) duels.delete(id); }, 600000).unref();
 
-  return { handle, patchSave, get, reload: h => { T = R.load(h); } };
+  // ---- admin only (server.js checks the caller): a player's wallet, and coins added or taken by the owner
+  const exists = uid => cache.has(uid) || !!store.get(path(uid));
+  function adminView(uid) {
+    if (!exists(uid)) return null;
+    const w = get(uid);
+    return { coins: w.coins, lv: w.lv, made: w.made || 0, bonus: w.bonus, gift: w.gift || '', cnt: w.cnt, level: levelOf(w.xb) };
+  }
+  function adminCoins(uid, add) {
+    if (!exists(uid)) fail('no_player');
+    const w = get(uid);
+    w.coins = Math.max(0, Math.min(1e7, w.coins + add)); put(uid, w);
+    pushTo(uid, { t: 'push', k: 'bal', coins: w.coins });
+    return w.coins;
+  }
+  return { handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins };
 }
 
 module.exports = { createWallets };

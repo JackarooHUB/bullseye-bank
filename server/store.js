@@ -68,6 +68,8 @@ async function openStore() {
       return out;
     },
     count: () => docs.size,
+    // every stored path that starts with a prefix (admin player list)
+    paths: pre => [...docs.keys()].filter(p => p.startsWith(pre)),
     async flush() { await Promise.all([...chains.values()]); },
     close,
   };

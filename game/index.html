@@ -2155,6 +2155,37 @@ body.xmas .logo::before{content:"";position:absolute;left:-9px;top:-17px;width:4
 #xLights,#xSnow,#xSnowF,#xTint,.xBanner{display:none}body.xmas #xLights,body.xmas #xSnow,body.xmas #xSnowF,body.xmas #xTint{display:block}body.xmas .xBanner{display:flex}
 .xBanner .xGift:disabled{background:rgba(255,255,255,.1);color:#ffe6ea;cursor:default}.xBanner .xGift:not(:disabled):hover{filter:brightness(1.08)}
 @media(prefers-reduced-motion:reduce){#xSnow,#xSnowF{display:none!important}#xLights .b{animation:none}}html.lessMotion #xSnow,html.lessMotion #xSnowF{display:none!important}html.lessMotion #xLights .b{animation:none}</style>
+<style id="admCss">
+#admB{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 14px;border-radius:12px;font-weight:800;letter-spacing:.06em;text-decoration:none;color:#ffd54a!important;background:rgba(255,213,74,.1)!important;border:1px solid rgba(255,213,74,.5)!important;box-shadow:none!important}#admB:hover{background:rgba(255,213,74,.2)!important}#admB[aria-current]{background:rgba(255,213,74,.22)!important}.toast .annB{flex:none}
+#admB svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+#admin{max-width:1180px;margin:0 auto}
+#admin .admTop{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
+#admin .admTop h2{margin:0}#admin .admTop p{margin:4px 0 0;color:var(--mute)}
+#admin .admTiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+#admin .admTile{padding:14px 16px;border-radius:16px;background:var(--glass);border:1px solid var(--glassB)}
+#admin .admTile small{display:block;color:var(--mute);font-size:13px}#admin .admTile b{font-size:24px}
+#admin .admGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+#admin .admBox{padding:18px;border-radius:18px;background:var(--glass);border:1px solid var(--glassB)}
+#admin .admBox h3{margin:0 0 12px;font-size:18px}
+#admin .admSearch{display:flex;gap:8px;margin-bottom:10px}#admin .admSearch input{flex:1}
+#admin input[type=text],#admin input[type=number],#admin textarea{background:rgba(0,0,0,.35);border:1px solid var(--glassB);border-radius:10px;color:var(--ink);padding:9px 12px;font:inherit;font-size:15px}
+#admin textarea{width:100%;min-height:64px;resize:vertical;box-sizing:border-box}
+#admin table{width:100%;border-collapse:collapse;font-size:14px}
+#admin th{text-align:left;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--glassB)}
+#admin td{padding:8px;border-bottom:1px solid rgba(255,255,255,.05)}
+#admin tbody tr{cursor:pointer}#admin tbody tr:hover,#admin tbody tr[aria-selected=true]{background:rgba(255,255,255,.06)}
+#admin .admList{max-height:520px;overflow:auto}
+#admin .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700}
+#admin .pOn{background:rgba(57,255,136,.18);color:#5dff9c}#admin .pBan{background:rgba(255,77,109,.2);color:#ff7a90}#admin .pMe{background:rgba(255,213,74,.2);color:#ffd54a}
+#admin code{font-size:12px;color:var(--mute)}
+#admin .admRow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#admin .admRow button{padding:8px 12px}
+#admin .admStats{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:14px;margin:8px 0 4px}
+#admin .admStats span{color:var(--mute)}
+#admin .admMsg{min-height:20px;margin:8px 0 0;font-size:14px;color:var(--mute)}
+#admin .admEmpty{color:var(--mute);padding:20px 0;text-align:center}
+.setRow .acId{display:flex;align-items:center;gap:8px}.setRow .acId code{font-size:13px;user-select:all}
+</style>
 </head>
 <body>
 <div class="wlc wait" id="wlc" role="dialog" aria-modal="true" aria-labelledby="wlcH">
@@ -2363,7 +2394,7 @@ body.rinOn{overflow:hidden}
       <svg class="logoMark" viewBox="0 0 48 48" aria-hidden="true"><circle class="lmO" cx="24" cy="24" r="22"/><circle class="lmM" cx="24" cy="24" r="15.5"/><circle class="lmI" cx="24" cy="24" r="9.5"/><circle class="lmD" cx="24" cy="24" r="4.2"/><path class="lmT" d="M24 -1v7M24 42v7M-1 24h7M42 24h7"/></svg>
       <span class="logoTxt" aria-hidden="true"><span class="lw1">Bulls<b>eye</b></span><span class="lw2">Bank</span></span></a></h1>
     <div class="right">
-      <button type="button" class="alt setB" id="setB" aria-label="Settings and shortcuts" title="Settings and shortcuts (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button><div class="snd"><button class="alt" id="mute" aria-pressed="false">Sound on</button><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Volume"></div>
+      <a href="#admin" class="btn alt" id="admB" hidden title="Admin panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Admin</a><button type="button" class="alt setB" id="setB" aria-label="Settings and shortcuts" title="Settings and shortcuts (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button><div class="snd"><button class="alt" id="mute" aria-pressed="false">Sound on</button><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Volume"></div>
       <a class="opChip" href="#locker" title="Open your locker"><span class="av" id="opAv"></span><span><b id="opName"></b><small id="opTitle"></small></span><span class="rkMini" id="opRank" title="Your rank"></span><span class="opLv" id="opLv" role="img"></span><span class="opXpT" aria-hidden="true"><i id="opXp"></i></span></a>
       <div class="wallet"><div class="chip"></div><div><small>Play coins</small><b id="coins">0</b><button type="button" class="saveSt" id="saveSt" aria-live="polite" aria-expanded="false" aria-controls="saveDiag"></button></div>
         <div class="saveDiag" id="saveDiag" hidden><b>Save details</b><ol id="diagList"></ol><small>Tell Claude what this says if saving isn't working.</small></div></div>
@@ -2556,6 +2587,28 @@ body.rinOn{overflow:hidden}
       <span class="mgGo">Play<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
     </a>
     <div id="mnCards" style="display:contents"></div>
+  </div>
+</section>
+<section id="admin" hidden aria-labelledby="admH">
+  <div class="admTop"><div><h2 id="admH">Admin</h2><p>Only your account can open this page. The server checks every action.</p></div><button type="button" class="alt" id="admRefresh">Refresh</button></div>
+  <div class="admTiles">
+    <div class="admTile"><small>Online now</small><b id="admOn">–</b></div>
+    <div class="admTile"><small>Players</small><b id="admPl">–</b></div>
+    <div class="admTile"><small>Banned</small><b id="admBn">–</b></div>
+    <div class="admTile"><small>Server up for</small><b id="admUp">–</b></div>
+    <div class="admTile"><small>Build</small><b id="admBd" style="font-size:16px">–</b></div>
+  </div>
+  <div class="admGrid">
+    <div class="admBox"><h3>Players</h3>
+      <form class="admSearch" id="admFind"><input type="text" id="admQ" maxlength="40" placeholder="Search by name or ID" aria-label="Search players"><button type="submit" class="alt">Search</button></form>
+      <div class="admList"><table><thead><tr><th>Name</th><th>Coins</th><th>Status</th><th>ID</th></tr></thead><tbody id="admRows"></tbody></table></div>
+      <p class="admMsg" id="admCount"></p></div>
+    <div>
+      <div class="admBox" id="admP"><h3>Player</h3><p class="admEmpty">Pick a player from the list.</p></div>
+      <div class="admBox" style="margin-top:16px"><h3>Announcement</h3>
+        <textarea id="admAnn" maxlength="200" placeholder="Shown to everyone online right now"></textarea>
+        <div class="admRow"><button type="button" id="admSend">Send to everyone online</button></div><p class="admMsg" id="admAnnMsg"></p></div>
+    </div>
   </div>
 </section>
 <section id="mini" hidden>
@@ -3685,7 +3738,7 @@ $('trImpGo').addEventListener('click',()=>{const v=$('trImpIn').value.trim();let
 addEventListener('resize',()=>{if(!$('trSet').hidden&&ST.tab==='sens')setPrev()});
 
 /* ---------- tabs ---------- */
-const tabs=['home','daily','range','casino','shop','locker','ranks','profile','type','games','mini'];
+const tabs=['home','daily','range','casino','shop','locker','ranks','profile','type','games','mini','admin'];
 const MODE_UI={grid:{c:'var(--mag)',s:'Clear a wall grid as fast as you can.'},flick:{c:'var(--cyan)',s:'Flick out to a target and back to the middle.'},micro:{c:'#ffc94a',s:'Tiny targets that punish sloppy clicks.'},multi:{c:'#9d7bff',s:'Six small targets at once.'},track:{c:'var(--lime)',s:'Stay locked on a strafing target.'},reflex:{c:'#ff4d6d',s:'Hit targets before they vanish.'},drift:{c:'#ff8a3d',s:'Click targets that slide across the wall.'},orbit:{c:'#3dffc8',s:'Track a target that circles and swerves.'}};
 /* ---- home: "what to do next". Up to four cards picked from the player's real progress: rewards ready to claim first,
    then today's challenge, the contract closest to done, live duels, the lucky casino game, a cosmetic you can afford and the next level. ---- */
@@ -3801,7 +3854,7 @@ featFit();try{document.fonts.ready.then(featFit)}catch(e){}
 {let ft=0;addEventListener('resize',()=>{clearTimeout(ft);ft=setTimeout(featFit,150)})}
 addEventListener('hashchange',()=>{if(location.hash===''||location.hash==='#home')requestAnimationFrame(featFit)});
 const YOU=['profile','ranks','shop'];
-function route(nav){const arriving=$('range').hidden;const [h,sub]=location.hash.slice(1).split('/'),game=h==='casino'&&GAMES.some(g=>g.id===sub)?sub:'',t=tabs.includes(h)?h:h==='duels'?'range':'home',key=YOU.includes(t)?'you':t==='type'||t==='mini'?'games':t;if(t==='mini')miniOpen(sub);else miniClose();
+function route(nav){if(location.hash.slice(1).split('/')[0]==='admin'&&!(OWNER&&SRVW))history.replaceState(null,'','#home');const arriving=$('range').hidden;const [h,sub]=location.hash.slice(1).split('/'),game=h==='casino'&&GAMES.some(g=>g.id===sub)?sub:'',t=tabs.includes(h)?h:h==='duels'?'range':'home',key=YOU.includes(t)?'you':t==='type'||t==='mini'?'games':t;if(t==='mini')miniOpen(sub);else miniClose();if(t==='admin')admOpen();
   for(const id of tabs)$(id).hidden=id!==t;
   document.querySelectorAll('nav.dock a').forEach(a=>a.dataset.t===key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('subnav').hidden=key!=='you';document.querySelectorAll('#subnav a').forEach(a=>a.dataset.s===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -4664,7 +4717,7 @@ function setHTML(){const s=setDef(),seg=(k,o)=>`<div class="seg setSeg" role="gr
   <div class="setRow"><span>Text size</span>${seg('text',[['n','Normal'],['l','Large']])}</div>
   <div class="setRow"><span>Interface sounds<small>Clicks, page swooshes and coin sounds</small></span>${seg('ui',[['full','All'],['clicks','No hover'],['off','Off']])}</div>
   ${volRows()}
-${xmSeason()?`<div class="setRow"><span>Holiday theme<small>Snow, lights and the daily gift, until 28 December</small></span>${seg('xmas',[[true,'On'],[false,'Off']])}</div>`:''}<div class="setRow"><span>Big win banners</span>${seg('big',[[true,'On'],[false,'Off']])}</div>
+${xmSeason()?`<div class="setRow"><span>Holiday theme<small>Snow, lights and the daily gift, until 28 December</small></span>${seg('xmas',[[true,'On'],[false,'Off']])}</div>`:''}${SRVW&&UID?`<div class="setRow"><span>Account ID<small>Your player ID on this server. It cannot be used to sign in as you.</small></span><span class="acId"><code>${esc(UID)}</code><button type="button" class="alt" data-copyid>Copy</button></span></div>`:''}<div class="setRow"><span>Big win banners</span>${seg('big',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Check big bets<small>Asks for a second click before you bet half your coins or more</small></span>${seg('confirm',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Player online alerts<small>A note when another player comes online</small></span>${seg('onl',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Play-time reminder</span>${seg('remind',[[0,'Off'],[30,'Every 30 min'],[60,'Every hour']])}</div>
@@ -4679,6 +4732,7 @@ $('mdBody').addEventListener('input',e=>{const el=e.target.closest('[data-vol]')
 $('mdBody').addEventListener('change',e=>{const el=e.target.closest('[data-vol]');if(!el)return;save();if(!audio())return;
   const k=(CATS.find(c=>c[0]===el.dataset.vol)||[])[1];if(k==='ui')UIS.tap();else if(k==='cas')sndAs('cas',()=>SFX.win());else if(k==='mini')sndAs('mini',()=>SFX.start())});
 $('setB').addEventListener('click',openSettings);
+$('mdBody').addEventListener('click',e=>{const b=e.target.closest('[data-copyid]');if(!b||!UID)return;(navigator.clipboard?navigator.clipboard.writeText(UID):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Select it'})});
 $('mdBody').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;
   const k=b.dataset.set;setDef()[k]=v;if(k==='remind')SES.nag=Math.floor((Date.now()-SES.t0)/60000/(v||1));applySet();if(k==='xmas')xmApply();save();$('mdBody').innerHTML=setHTML();const f=$('mdBody').querySelector(`[data-set="${k}"][data-v="${b.dataset.v}"]`);if(f)f.focus()});
 /* a second click is needed for a bet of half your coins or more (100+), when that setting is on */
@@ -4926,6 +4980,43 @@ function xmGift(){if(!xmSeason()||S.gift===dayKey())return;S.gift=dayKey();setCo
 function xmApply(){const on=xmSeason()&&setDef().xmas!==false;if(on)xmBuild();document.body.classList.toggle('xmas',on);
   if(!on){for(const id of ['xSnow','xSnowF']){const c=$(id);if(c)c.getContext('2d').clearRect(0,0,c.width,c.height)}}xmGiftShow()}
 if(setDef().xmas==null)setDef().xmas=true;xmApply();addEventListener('hashchange',()=>{if(xmSeason()!==document.body.classList.contains('xmas')||$('xGift'))xmApply()});
+
+/* ---------- admin panel: only shown when the server says this account is the owner, and every action is
+   checked again on the server (case 'adm' in server.js), so opening it by hand gets nothing ---------- */
+const ADM={sel:null,list:[]};
+const admCall=(op,a)=>window.bbAdmin?window.bbAdmin(op,a||{}):Promise.reject(new Error('offline'));
+const admErr=e=>({not_permitted:'Not allowed.',no_player:'That player has no wallet yet.',bad_amount:'Enter a whole number up to 1,000,000.',cannot_ban_admin:'Admin accounts can\'t be banned.',cannot_kick_self:'That\'s you.',empty:'Write a message first.'}[String(e&&e.message||e)]||'Something went wrong: '+String(e&&e.message||e));
+const admAgo=t=>{if(!t)return '–';const m=Math.floor((Date.now()-t)/60000);return m<60?m+' min':m<2880?Math.floor(m/60)+' h':Math.floor(m/1440)+' days'};
+const admUp=ms=>{const m=Math.floor(ms/60000);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
+function admOpen(){if(!(OWNER&&SRVW))return;admOverview();admFind()}
+function admOverview(){admCall('overview').then(o=>{$('admOn').textContent=fmt(o.online);$('admPl').textContent=fmt(o.players);$('admBn').textContent=fmt(o.bans);$('admUp').textContent=admUp(o.up);$('admBd').textContent=o.build}).catch(()=>{})}
+function admFind(){admCall('players',{q:$('admQ').value.trim()}).then(r=>{ADM.list=r.list;
+  $('admRows').innerHTML=r.list.map(p=>`<tr data-uid="${esc(p.uid)}" aria-selected="${p.uid===ADM.sel}"><td>${p.name?esc(p.name):'<i style="color:var(--mute)">No name</i>'}${p.me?' <span class="pill pMe">You</span>':''}</td><td>${fmt(p.coins)}</td><td>${p.ban?'<span class="pill pBan">Banned</span>':p.on?'<span class="pill pOn">Online</span>':''}</td><td><code>${esc(p.uid.slice(2,10))}</code></td></tr>`).join('')||'<tr><td colspan="4" class="admEmpty">No players found.</td></tr>';
+  $('admCount').textContent=r.total>r.list.length?`Showing ${r.list.length} of ${fmt(r.total)}`:`${fmt(r.total)} player${r.total===1?'':'s'}`}).catch(e=>{$('admCount').textContent=admErr(e)})}
+function admShow(uid,note){ADM.sel=uid;document.querySelectorAll('#admRows tr[data-uid]').forEach(r=>r.setAttribute('aria-selected',r.dataset.uid===uid));
+  const box=$('admP');box.innerHTML='<h3>Player</h3><p class="admEmpty">Loading…</p>';
+  admCall('player',{uid}).then(p=>{const c=p.cnt||{};
+    box.innerHTML=`<h3>${p.name?esc(p.name):'No name'} ${p.on?'<span class="pill pOn">Online</span>':''}${p.ban?' <span class="pill pBan">Banned</span>':''}${p.admin?' <span class="pill pMe">Admin</span>':''}</h3>
+      <code>${esc(p.uid)}</code>
+      <div class="admStats"><span>Coins</span><b id="admPc">${fmt(p.coins)}</b><span>Level</span><b>${fmt(p.level||1)}</b><span>Bets placed</span><b>${fmt(c.bets||0)}</b><span>Rounds played</span><b>${fmt(c.runs||0)}</b><span>Biggest bet</span><b>${fmt(c.maxBet||0)}</b><span>Joined</span><b>${p.made?admAgo(p.made)+' ago':'–'}</b></div>
+      <div class="admRow"><input type="number" id="admAmt" min="1" max="1000000" step="1" placeholder="Amount" style="width:130px" aria-label="Coins amount"><button type="button" data-adm="give">Give coins</button><button type="button" class="red" data-adm="take">Take coins</button></div>
+      <div class="admRow">${p.on?'<button type="button" class="alt" data-adm="kick">Kick</button>':''}${p.admin?'':p.ban?'<button type="button" class="alt" data-adm="unban">Unban</button>':'<button type="button" class="red" data-adm="ban">Ban</button>'}<button type="button" class="alt" data-adm="lbdel">Remove from leaderboards</button></div>
+      <p class="admMsg" id="admPMsg">${note?esc(note):''}</p>`}).catch(e=>{box.innerHTML='<h3>Player</h3><p class="admEmpty">'+esc(admErr(e))+'</p>'})}
+$('admRows').addEventListener('click',e=>{const r=e.target.closest('tr[data-uid]');if(r)admShow(r.dataset.uid)});
+$('admFind').addEventListener('submit',e=>{e.preventDefault();admFind()});
+$('admRefresh').addEventListener('click',()=>{admOverview();admFind();if(ADM.sel)admShow(ADM.sel)});
+$('admP').addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(!b||!ADM.sel)return;const act=b.dataset.adm,uid=ADM.sel,msg=t=>{const m=$('admPMsg');if(m)m.textContent=t};
+  if(act==='give'||act==='take'){const n=Math.floor(+$('admAmt').value);if(!(n>=1&&n<=1e6))return msg(admErr({message:'bad_amount'}));
+    admCall('coins',{uid,add:act==='give'?n:-n}).then(r=>{$('admPc').textContent=fmt(r.coins);msg((act==='give'?'Gave ':'Took ')+fmt(n)+' coins. Balance now '+fmt(r.coins)+'.');admFind()}).catch(e=>msg(admErr(e)));return}
+  const sure={ban:'Ban this player? They are disconnected and can\'t come back on this account until you unban them.',lbdel:'Remove this player\'s leaderboard and daily challenge entries?'}[act];
+  if(sure&&!confirm(sure))return;
+  admCall(act,{uid}).then(()=>{const note={kick:'Disconnected.',ban:'Banned.',unban:'Unbanned.',lbdel:'Removed from the leaderboards.'}[act];msg(note);setTimeout(()=>{admShow(uid,note);admFind();admOverview()},400)}).catch(e=>msg(admErr(e)))});
+$('admSend').addEventListener('click',()=>{const t=$('admAnn').value.trim(),m=$('admAnnMsg');if(!t){m.textContent=admErr({message:'empty'});return}
+  admCall('announce',{text:t}).then(r=>{m.textContent='Sent to '+fmt(r.sent)+' player'+(r.sent===1?'':'s')+' online.';$('admAnn').value=''}).catch(e=>{m.textContent=admErr(e)})});
+/* what the owner's actions look like to everyone else: an announcement, or a balance change */
+addEventListener('bb-push',e=>{const m=e.detail;if(!m)return;
+  if(m.k==='ann'&&typeof m.text==='string')toast('<b class="annB">Announcement</b><span>'+esc(m.text.slice(0,200))+'</span>','#ffd54a');
+  else if(m.k==='bal'&&Number.isFinite(+m.coins)){WS.srv=+m.coins;wShow()}});
 $('bnClaim').addEventListener('click',()=>{const b=bonusState();if(!b.can)return;S.bonus={last:dayKey(),n:b.n};setCoins(S.coins+b.rw);wClaim({k:'bonus'});log(`Daily bonus · day ${b.n}`,b.rw);
   SFX.win(b.rw>=200);toast(`Daily bonus <b>+${b.rw}</b> and 30 XP · day ${b.n} streak`,'var(--lime)');addXP(30);const c=$('bonusCard');c.classList.remove('won');void c.offsetWidth;c.classList.add('won');renderDaily();renderHome()});
 $('ctList').addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(!b)return;const id=b.dataset.ct,D=S.daily;if(D.c[id]||(D.p[id]||0)<CT[id].g)return;
@@ -5855,6 +5946,7 @@ async function waitClaude(ms){const t0=Date.now();while(!(window.claude&&typeof 
     let id=null;if(user){try{id=await user.id();diag(id?'Account id: found':'Account id: empty',id?'ok':'bad')}catch(e){diag('Account id: error · '+errTxt(e),'bad')}}
     if(!db||!id){clearTimeout(slow);offline();return}DB=db;UID=id;
     try{OWNER=!!(await user.isOwner())}catch(e){}
+    if(OWNER&&SRVW){$('admB').hidden=false;if(location.hash.startsWith('#admin'))route(false)}
     try{const w=await user.can('data.write');diag('Can write shared data: '+(w===false?'no':w===true?'yes':'not told'));if(w===false)CANWRITE=false}catch(e){}
     clearTimeout(slow);set('on');subTab(lbTab);
     for(let i=0;!SYNCED;i++){try{await syncAccount(user)}catch(e){diag('Loading your save failed · '+errTxt(e)+(String(e&&e.message)==='timeout'?' (check for a permission prompt from Claude)':''),'bad');saveUI('error');await sleep(Math.min(30000,2000*(i+1)))}}
