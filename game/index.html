@@ -30,7 +30,7 @@ h1{margin:0;line-height:1}
 .logo{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}
 .logoMark{width:52px;height:52px;flex:none;overflow:visible;filter:drop-shadow(0 0 6px rgba(255,43,214,.7))}
 .logoMark .lmO{fill:none;stroke:var(--mag);stroke-width:2.5;stroke-dasharray:5 4;transform-origin:24px 24px;animation:spinR 14s linear infinite}
-.logoMark .lmM{fill:none;stroke:var(--cyan);stroke-width:3;stroke-dasharray:62 26;transform-origin:24px 24px;animation:spinR 5s linear infinite reverse;filter:drop-shadow(0 0 3px var(--cyan))}
+.logoMark .lmM{fill:none;stroke:var(--cyan);stroke-width:3;stroke-dasharray:62 26;transform-origin:24px 24px;animation:spinR 5s linear infinite reverse}
 .logoMark .lmI{fill:#0b0818;stroke:#fff;stroke-width:2}
 .logoMark .lmD{fill:var(--lime);transform-origin:24px 24px;animation:lmPulse 2.4s ease-in-out infinite}
 .logoMark .lmT{stroke:#fff;stroke-width:2.2;stroke-linecap:round;opacity:.9}
@@ -621,7 +621,7 @@ nav a{position:relative}.ndot{position:absolute;top:6px;right:6px;width:8px;heig
 .fArt svg.big{width:min(86%,320px);filter:drop-shadow(0 0 12px var(--fc))}
 .fRoad{position:absolute;left:-10%;right:-10%;bottom:40px;height:52px;background:#0a0812;border-top:2px solid var(--cyan);border-bottom:2px solid var(--cyan);box-shadow:0 0 14px rgba(34,242,255,.4)}
 .fRoad::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:repeating-linear-gradient(90deg,#ffc94a 0 26px,transparent 26px 52px);animation:fdash .5s linear infinite}
-@keyframes fdash{to{background-position:-52px 0}}
+@keyframes fdash{to{transform:translateX(-52px)}}.fRoad::after{right:-52px}
 .fCar{position:absolute;bottom:68px;left:16%;width:min(66%,260px);animation:fbob .35s ease-in-out infinite alternate}@keyframes fbob{to{transform:translateY(-2px)}}
 .fDots{position:absolute;left:36px;bottom:6px;display:flex;gap:0;z-index:3}
 .fDots button{width:34px;height:32px;min-height:0;padding:0;border-radius:3px;box-shadow:none;background:none;position:relative}.fDots button::before{content:"";position:absolute;left:4px;right:4px;top:13px;height:6px;border-radius:3px;background:rgba(255,255,255,.45)}
@@ -1237,13 +1237,14 @@ header .snd button[aria-pressed="true"]{--spk:var(--spkOff);color:var(--lose)}
   background:linear-gradient(160deg,rgba(34,242,255,.12),transparent 38%),linear-gradient(340deg,rgba(255,43,214,.14),transparent 42%),rgba(12,8,28,.9);
   box-shadow:0 0 0 1px rgba(255,43,214,.12) inset,0 20px 50px -24px #000,0 0 30px -12px rgba(34,242,255,.5)}
 #locker .opCard::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.07) 45%,rgba(34,242,255,.08) 50%,transparent 62%);background-size:250% 100%;animation:lkHolo 7s ease-in-out infinite;pointer-events:none}
-@keyframes lkHolo{0%,100%{background-position:120% 0}50%{background-position:-20% 0}}
+@keyframes lkHolo{0%,100%{transform:translateX(30%)}50%{transform:translateX(-30%)}}
+#daily .hmToday{overflow:clip}#daily .hmToday::before,#locker .opCard::before{left:-75%;right:-75%;background-size:100% 100%}#locker .item.r-legend .pv::after{left:-80%;right:-80%;background-size:100% 100%}
 #locker .opCard::after{content:"OPERATOR ID";position:absolute;top:14px;right:16px;font:800 10px/1 Orbitron,sans-serif;letter-spacing:.22em;color:rgba(34,242,255,.55)}
 #locker .opBig{gap:18px;margin-top:6px}
 #locker .avBig{position:relative;width:104px;height:104px;border-radius:22px;cursor:pointer;transition:transform .18s}
 #locker .avBig::before{content:"";position:absolute;inset:-5px;z-index:-1;border-radius:26px;background:conic-gradient(from var(--ang,0deg),var(--rc),transparent 30%,var(--rc) 55%,transparent 80%,var(--rc));animation:lkSpin 6s linear infinite;filter:blur(.5px);opacity:.9}
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
-@keyframes lkSpin{to{--ang:360deg}}
+@keyframes lkSpin{to{--ang:360deg}}#locker .avBig::before{animation-play-state:paused}#locker .opCard:hover .avBig::before{animation-play-state:running}
 #locker .avBig:hover,#locker .avBig:focus-visible{transform:scale(1.04);outline:none}
 #locker .opTitleBig{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;cursor:pointer;color:var(--tc);border:1px solid color-mix(in srgb,var(--tc) 45%,transparent);background:color-mix(in srgb,var(--tc) 10%,transparent);text-shadow:0 0 10px var(--tc);font-size:calc(12px + var(--fz));letter-spacing:.12em}
 #locker .opTitleBig:hover,#locker .opTitleBig:focus-visible{outline:none;background:color-mix(in srgb,var(--tc) 20%,transparent)}
@@ -1320,6 +1321,7 @@ header .snd button[aria-pressed="true"]{--spk:var(--spkOff);color:var(--lose)}
 #locker .item .rar{display:inline-block;margin-top:5px;padding:2px 9px;border-radius:99px;font-size:calc(10px + var(--fz));font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--rc);background:color-mix(in srgb,var(--rc) 12%,transparent);border:1px solid color-mix(in srgb,var(--rc) 40%,transparent)}
 #locker .item.r-epic{box-shadow:0 0 22px -10px var(--rc),0 14px 30px -20px #000}
 #locker .item.r-legend{border-color:color-mix(in srgb,var(--rc) 60%,transparent);animation:lkLeg 2.8s ease-in-out infinite}
+#locker .item.r-legend{animation:none;box-shadow:0 0 24px -7px var(--rc),0 14px 30px -20px #000}
 @keyframes lkLeg{0%,100%{box-shadow:0 0 16px -8px var(--rc),0 14px 30px -20px #000}50%{box-shadow:0 0 30px -6px var(--rc),0 14px 30px -20px #000}}
 #locker .item.r-legend .pv::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,236,170,.22) 50%,transparent 65%);background-size:260% 100%;animation:lkHolo 3.6s ease-in-out infinite;pointer-events:none}
 #locker .item.eq{border-color:var(--rc);box-shadow:0 0 0 1px var(--rc),0 0 26px -8px var(--rc)}
@@ -1720,7 +1722,8 @@ nav.dock a.dkOn:hover{color:#fff;background:rgba(57,255,136,.18);box-shadow:0 0 
 .dkOn .onTop{display:flex;align-items:center;gap:6px;height:24px;color:#fff;font:900 calc(17px + var(--fz))/1 Orbitron,sans-serif;text-shadow:0 0 10px rgba(57,255,136,.7)}
 .dkOn .onTop b{font-weight:900}
 .dkOn small{font-size:inherit;font-weight:800;color:var(--on);letter-spacing:.06em;text-transform:uppercase}
-.onDot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--on);box-shadow:0 0 0 0 rgba(57,255,136,.6),0 0 8px var(--on);animation:onPulse 1.8s ease-out infinite}
+.onDot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--on);box-shadow:0 0 0 0 rgba(57,255,136,.6),0 0 8px var(--on);position:relative}
+.onDot::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px rgba(57,255,136,.55);animation:onRing 1.8s ease-out infinite;pointer-events:none}@keyframes onRing{from{transform:scale(1);opacity:1}70%,to{transform:scale(2.1);opacity:0}}
 @keyframes onPulse{0%{box-shadow:0 0 0 0 rgba(57,255,136,.6),0 0 8px var(--on)}70%,100%{box-shadow:0 0 0 7px rgba(57,255,136,0),0 0 8px var(--on)}}
 nav.dock a.dkOn[data-st=off]{--on:#7c86a8;border-color:rgba(124,134,168,.55);background:rgba(255,255,255,.03);box-shadow:none;color:var(--mute)}
 .dkOn[data-st=off] .onTop{color:var(--mute);text-shadow:none}.dkOn[data-st=off] .onDot{animation:none;box-shadow:none}
@@ -2275,17 +2278,21 @@ body.rinOn{overflow:hidden}
     cars=Array.from({length:14},()=>({x:Math.random()*w,lane:Math.random()<.5?0:1,v:rnd(40,110),len:rnd(18,46)}));
     flyers=Array.from({length:4},()=>({x:Math.random()*w,y:rnd(.12,.42)*h,v:rnd(14,34)*(Math.random()<.5?1:-1),p:Math.random()*6}));
     rain=Array.from({length:Math.round(w/14)},()=>({x:Math.random()*w,y:Math.random()*h,v:rnd(500,800),l:rnd(8,18)}))}
-  function size(){dpr=Math.min(1.25,window.devicePixelRatio||1);w=cv.clientWidth;h=cv.clientHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);build();draw(0)}
-  function draw(dt){if(!w||!h)return;const g=cx;g.setTransform(dpr,0,0,dpr,0,0);
+  function size(){bgS=null;dpr=Math.min(1.25,window.devicePixelRatio||1);w=cv.clientWidth;h=cv.clientHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);build();draw(0)}
+  /* sky, moon and haze never move: drawn once per size and copied each frame (the moon's 60px glow was the costliest thing on screen) */
+  let bgS=null;function bakeSky(){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
     /* sky */
     const sk=g.createLinearGradient(0,0,0,h);sk.addColorStop(0,'#05030c');sk.addColorStop(.45,'#120828');sk.addColorStop(.78,'#2a0b3d');sk.addColorStop(1,'#12061f');g.fillStyle=sk;g.fillRect(0,0,w,h);
-    for(const s of stars){g.globalAlpha=.35+.35*Math.sin(T*s.s+s.p);g.fillStyle='#fff';g.fillRect(s.x,s.y,s.r,s.r)}g.globalAlpha=1;
     /* striped neon moon behind the city */
     const mr=Math.min(w,h)*.17,mx=w*.72,my=h*.42,mg=g.createLinearGradient(0,my-mr,0,my+mr);mg.addColorStop(0,'#ffc94a');mg.addColorStop(.55,'#ff2bd6');mg.addColorStop(1,'#7a1fff');
     g.save();g.globalAlpha=.75;g.shadowColor='#ff2bd6';g.shadowBlur=60;g.fillStyle=mg;g.beginPath();g.arc(mx,my,mr,0,7);g.fill();g.shadowBlur=0;g.beginPath();g.arc(mx,my,mr+1,0,7);g.clip();g.globalAlpha=1;g.fillStyle=sk;
     for(let i=0;i<7;i++){const yy=my+mr*(.1+i*.13),hh=1.5+i*1.3;g.fillRect(mx-mr-2,yy,mr*2+4,hh)}g.restore();
     /* haze over the horizon */
     const hz=g.createLinearGradient(0,h*.45,0,h);hz.addColorStop(0,'rgba(255,43,214,0)');hz.addColorStop(.5,'rgba(255,43,214,.10)');hz.addColorStop(1,'rgba(120,30,200,.05)');g.fillStyle=hz;g.fillRect(0,h*.45,w,h*.55);
+    bgS=c}
+  function draw(dt){if(!w||!h)return;const g=cx;g.setTransform(dpr,0,0,dpr,0,0);
+    if(!bgS)bakeSky();g.drawImage(bgS,0,0,w,h);
+    {const mr=Math.min(w,h)*.17,mx=w*.72,my=h*.42;for(const s of stars){if((s.x-mx)**2+(s.y-my)**2<(mr+3)**2)continue;g.globalAlpha=.35+.35*Math.sin(T*s.s+s.p);g.fillStyle='#fff';g.fillRect(s.x,s.y,s.r,s.r)}g.globalAlpha=1}
     /* flying cars */
     for(const f of flyers){f.x+=f.v*dt;if(f.x>w+40)f.x=-40;if(f.x<-40)f.x=w+40;const y=f.y+Math.sin(T*.6+f.p)*6;g.fillStyle=f.v>0?'#ff4d6d':'#e8f6ff';g.globalAlpha=.85;g.fillRect(f.x,y,3,1.6);g.fillRect(f.x+7,y,3,1.6);
       g.globalAlpha=.15;g.fillRect(f.x-(f.v>0?30:-10),y,30,1.5);if(Math.sin(T*4+f.p)>.6){g.globalAlpha=.9;g.fillStyle='#22f2ff';g.fillRect(f.x+4,y-2,2,2)}}g.globalAlpha=1;
@@ -2293,9 +2300,9 @@ body.rinOn{overflow:hidden}
     L.forEach((l,i)=>{l.x=(l.x+l.speed*dt)%l.TW;const y=h-l.H-(i===2?0:h*.035),ox=-l.x;
       g.drawImage(l.c,ox,y,l.TW,l.H);g.drawImage(l.c,ox+l.TW,y,l.TW,l.H);
       const at=(bx)=>{let X=bx-l.x;if(X<-20)X+=l.TW;return X};
-      for(const b of l.blink){const on=Math.sin(T*2.2+b.p)>.55;if(!on)continue;for(const k of [0,l.TW]){const X=at(b.x)+k-(k?l.TW:0);if(X<-5||X>w+5)continue;g.fillStyle='#ff3b3b';g.shadowColor='#ff3b3b';g.shadowBlur=8;g.fillRect(X-1.5,y+b.y-1.5,3,3);g.shadowBlur=0}}
+      for(const b of l.blink){const on=Math.sin(T*2.2+b.p)>.55;if(!on)continue;for(const k of [0,l.TW]){const X=at(b.x)+k-(k?l.TW:0);if(X<-5||X>w+5)continue;g.fillStyle='#ff3b3b';g.globalAlpha=.22;g.fillRect(X-4,y+b.y-4,8,8);g.globalAlpha=1;g.fillRect(X-1.5,y+b.y-1.5,3,3)}}
       for(const s of l.signs){let a=.85;if(s.fl){const q=Math.sin(T*9+s.p)+Math.sin(T*23+s.p*2);if(q>1.5)a=.15}for(const k of [0,l.TW]){const X=at(s.x)+k-(k?l.TW:0);if(X+s.w<-10||X>w+10)continue;
-        g.globalAlpha=a;g.fillStyle=s.col;g.shadowColor=s.col;g.shadowBlur=14;g.fillRect(X,y+s.y,s.w,s.h);g.shadowBlur=0;g.globalAlpha=a*.25;g.fillRect(X-3,y+s.y-3,s.w+6,s.h+6)}}g.globalAlpha=1;
+        g.fillStyle=s.col;g.globalAlpha=a*.1;g.fillRect(X-8,y+s.y-8,s.w+16,s.h+16);g.globalAlpha=a*.22;g.fillRect(X-3,y+s.y-3,s.w+6,s.h+6);g.globalAlpha=a;g.fillRect(X,y+s.y,s.w,s.h)}}g.globalAlpha=1;
       if(i<2){const fg=g.createLinearGradient(0,h-l.H*.5,0,h);fg.addColorStop(0,'rgba(40,10,70,0)');fg.addColorStop(1,'rgba(40,10,70,.35)');g.fillStyle=fg;g.fillRect(0,h-l.H*.5,w,l.H*.5)}});
     /* flicker: every so often a window switches on or off */
     rt+=dt;if(rt>.12){rt=0;const l=L[1];if(l.wins.length){const wo=pick(l.wins);wo.on=!wo.on;l.g.setTransform(dpr,0,0,dpr,0,0);paint(l.g,wo,l,l.TW)}}
@@ -2307,7 +2314,8 @@ body.rinOn{overflow:hidden}
     g.strokeStyle='rgba(180,200,255,.10)';g.lineWidth=1;g.beginPath();for(const r of rain){r.y+=r.v*dt;r.x-=r.v*.12*dt;if(r.y>h){r.y=-20;r.x=Math.random()*w*1.1}g.moveTo(r.x,r.y);g.lineTo(r.x+r.l*.12,r.y-r.l)}g.stroke();
     /* darken behind the page so text stays easy to read */
     const dk=g.createLinearGradient(0,0,0,h);dk.addColorStop(0,'rgba(5,3,12,.35)');dk.addColorStop(.5,'rgba(5,3,12,.15)');dk.addColorStop(1,'rgba(5,3,12,.1)');g.fillStyle=dk;g.fillRect(0,0,w,h)}
-  function tick(ts){setTimeout(()=>requestAnimationFrame(tick),33);if(document.hidden||document.body.classList.contains('fs')||RM.matches){last=ts;return}
+  let bgHold=0;addEventListener('hashchange',()=>{bgHold=performance.now()+450});
+  function tick(ts){setTimeout(()=>requestAnimationFrame(tick),33);if(performance.now()<bgHold||document.hidden||document.body.classList.contains('fs')||RM.matches){last=ts;return}
     const dt=Math.min(.1,(ts-last)/1000||0);last=ts;T+=dt;draw(dt)}
   let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(size,150)});RM.addEventListener&&RM.addEventListener('change',()=>draw(0));size();requestAnimationFrame(tick)})();
 </script>
@@ -4038,6 +4046,8 @@ const PLS=(()=>{
     land(m,pan){if(state!==2)return;pan*=.55;play(pick(B.thunk),{rate:(m<1?.88:1)*R(.97,1.03),gain:m<1?.34:.44,pan});
       if(m>=10)play(B.big,{gain:.62,at:.02});else if(m>=3)play(B.mid,{gain:.5,at:.02,pan:pan*.5});
       else if(m>1)play(m>=1.5?B.g2:m>=1.3?B.g1:B.g0,{gain:m>=1.5?.36:m>=1.3?.3:.24,rate:R(.997,1.003),at:.015,pan})}}})();
+/* build the sound buffers while the page is idle, so opening Plinko or Blackjack doesn't stall */
+{const ric=window.requestIdleCallback||(f=>setTimeout(f,1));setTimeout(()=>ric(()=>{try{PLS.prep()}catch(e){}}),2500);let bj=0;const bjp=()=>{if(bj||!AC)return;bj=1;setTimeout(()=>ric(()=>{try{BJS.prep()}catch(e){}}),400)};addEventListener('pointerdown',bjp,true);addEventListener('keydown',bjp,true)}
 /* the plinko bells replace the shared win and lose jingles for plinko results */
 let pHush=0;for(const k of['win','lose']){const f=SFX[k];SFX[k]=function(){if(performance.now()-pHush<400)return;return f.apply(this,arguments)}}
 
