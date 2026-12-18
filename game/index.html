@@ -1904,6 +1904,95 @@ body.aim .trStage,body.aim .trStage *{cursor:none!important}
 .trPause.fpOn{background:linear-gradient(90deg,rgba(8,7,14,.72),rgba(8,7,14,.25) 55%,rgba(8,7,14,.55));backdrop-filter:none}
 .fpFoot button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);box-shadow:none;color:#fff}
 .fpFoot button:hover{border-color:#3dffc8}
+/* ---------- results dashboard ---------- */
+.trResCard.dash{width:min(1480px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);
+  grid-template-areas:"eb eb rk" "tt tt rk" "sc pc mp" "hi pc mp" "hi st mp" "rw st mp" "pl pl pl" "bt bt kh";gap:10px 14px;align-items:start;text-align:left;
+  padding:clamp(12px,2vh,20px) clamp(14px,1.5vw,22px);background:rgba(11,10,20,.93);border-top:2px solid color-mix(in srgb,var(--mc,var(--cyan)) 70%,transparent)}
+.trResCard.dash>#ovS,.trResCard.dash>#ovP,.trResCard.dash>#trAna,.trResCard.dash>#modes{display:none!important}
+.trResCard:not(.dash)>.dP{display:none}
+.trResCard.dash>#ovE{grid-area:eb;margin:0;color:var(--mc,var(--cyan))}
+.trResCard.dash>h2{grid-area:tt;margin:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:700 clamp(24px,2.4vw,34px)/1 "Chakra Petch",sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.dChips{display:inline-flex;gap:6px}.dChips i{font:600 12px/1 "Chakra Petch",sans-serif;font-style:normal;letter-spacing:.04em;text-transform:none;padding:5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.75)}
+.dChips i.cu{color:#ffc94a;border-color:rgba(255,201,74,.45)}
+.trResCard.dash>#ovR{grid-area:rk;align-self:center;justify-self:end;margin:0;max-width:44ch;text-align:right}
+.trResCard.dash>.dSc{grid-area:sc}.trResCard.dash>.dHi{grid-area:hi}.trResCard.dash>.dPc{grid-area:pc;align-self:stretch}.trResCard.dash>.dMp{grid-area:mp;align-self:stretch}
+.trResCard.dash>#rStats{grid-area:st;margin:0}.trResCard.dash>#ovX{grid-area:rw;margin:0}.trResCard.dash>#trPl{grid-area:pl;margin:0}
+.trResCard.dash>.ovBtns{grid-area:bt;justify-content:flex-start;margin:4px 0 0}.trResCard.dash>.keyHint{grid-area:kh;align-self:center;text-align:right;margin:4px 0 0}
+.dP{min-width:0;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);animation:dIn .45s both}
+.dP[hidden]{display:none}
+.dSc{animation-delay:.02s}.dPc{animation-delay:.08s}.dMp{animation-delay:.14s}.dHi{animation-delay:.2s}
+@keyframes dIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dH{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.dH small,.dScN small{font:700 calc(11px + var(--fz))/1 "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.dH>span{font-size:calc(12px + var(--fz));color:var(--mute);white-space:nowrap}.dH b{color:#fff}
+.up{color:#b6ff3b!important}.dn{color:#ff5d7a!important}
+.dEmpty,.dNote{margin:0;font-size:calc(13px + var(--fz));color:var(--mute);line-height:1.4;max-width:none}.dEmpty b,.dNote b{color:#fff}
+.dScTop{display:flex;align-items:center;gap:16px}
+.dBadge{width:clamp(74px,6.2vw,96px);flex:none;overflow:visible;animation:dStamp .5s cubic-bezier(.2,1.6,.4,1) .95s both}
+.dBadge .o{fill:color-mix(in srgb,var(--gc) 18%,#0b0a14);stroke:var(--gc);stroke-width:3;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--gc) 60%,transparent))}
+.dBadge .i{fill:none;stroke:color-mix(in srgb,var(--gc) 45%,transparent);stroke-width:1.5}
+.dBadge text{fill:var(--gc);font-family:"Chakra Petch",sans-serif;font-weight:700;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--gc) 70%,transparent))}
+@keyframes dStamp{0%{opacity:0;transform:scale(2.2)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
+.dScN{display:grid;gap:4px;min-width:0}
+.dScN>b{font:800 clamp(38px,3.6vw,58px)/1 Orbitron,"Chakra Petch",sans-serif;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 22px color-mix(in srgb,var(--mc,var(--cyan)) 45%,transparent)}
+.dNew{justify-self:start;padding:4px 10px;border-radius:6px;background:#ffc94a;color:#1d1300;font:700 12px/1 "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 0 16px rgba(255,201,74,.45);animation:dStamp .4s cubic-bezier(.2,1.6,.4,1) 1.15s both}
+.dVs{font-size:calc(13px + var(--fz));color:var(--mute)}.dVs b{font-weight:700}
+.dLad{margin-top:12px;display:grid;gap:5px}
+.dLadBar{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;height:7px}
+.dLadBar i{border-radius:3px;background:color-mix(in srgb,var(--gc) 22%,transparent)}.dLadBar i.on{background:var(--gc);box-shadow:0 0 8px color-mix(in srgb,var(--gc) 50%,transparent)}
+.dLadBar b{position:absolute;top:-4px;width:3px;height:15px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 8px #fff}
+.dLadL{display:grid;grid-template-columns:repeat(7,1fr);font:700 11px/1 "Chakra Petch",sans-serif;color:rgba(255,255,255,.4)}.dLadL span.me{color:var(--gc)}
+.dLad small{font-size:calc(12px + var(--fz));color:var(--mute)}.dLad small b{color:#fff}
+.dHist{width:100%;height:clamp(60px,9vh,92px);display:block;overflow:visible}
+.dHist rect{fill:rgba(255,255,255,.16);transform-box:fill-box;transform-origin:bottom;animation:dGrow .5s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(.3s + var(--d))}
+.dHist rect.cur{fill:var(--cyan);filter:drop-shadow(0 0 6px rgba(34,242,255,.7))}.dHist rect.best{fill:#ffc94a}
+.dHist .avg{stroke:rgba(255,255,255,.5);stroke-width:1;stroke-dasharray:4 4}
+@keyframes dGrow{from{transform:scaleY(0)}to{transform:none}}
+.dHk,.dMk,.dLeg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:calc(11px + var(--fz));color:var(--mute)}
+.dHk i,.dMk i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
+.dHk i.cur{background:var(--cyan)}.dHk i.best{background:#ffc94a}.dHk i.avg{height:0;border-top:1px dashed rgba(255,255,255,.6);width:12px;border-radius:0;vertical-align:3px}
+.dLeg{margin:0;align-items:center}.dLeg i{display:inline-block;width:14px;height:2px;margin:0 5px 0 6px;background:var(--mc,var(--cyan))}.dLeg i.pb{background:none;border-top:2px dashed #ffc94a;height:0}
+.dPc .dNote{margin-bottom:6px}
+.dPace{width:100%;height:auto;display:block;color:var(--mc,var(--cyan));overflow:visible}
+.dPace .gl{stroke:rgba(255,255,255,.07)}.dPace .yl,.dPace .xl{fill:rgba(255,255,255,.4);font:600 10px "Chakra Petch",sans-serif}.dPace .yl{text-anchor:end}
+.dPace .ln{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 5px currentColor);stroke-dasharray:1400;stroke-dashoffset:1400;animation:dDraw 1.1s ease-out .25s forwards}
+.dPace .ar{animation:dFade .8s ease .5s both}.dPace .pb{fill:none;stroke:#ffc94a;stroke-width:1.6;stroke-dasharray:5 5;opacity:.8}
+.dPace .pk{fill:#fff;stroke:currentColor;stroke-width:2;animation:dFade .3s 1.2s both}.dPace .pkl{fill:#fff;font:700 11px "Chakra Petch",sans-serif;letter-spacing:.06em;animation:dFade .3s 1.2s both}
+@keyframes dDraw{to{stroke-dashoffset:0}}@keyframes dFade{from{opacity:0}to{opacity:1}}
+.dMap{display:block;width:min(100%,clamp(170px,30vh,250px));margin:0 auto;overflow:visible}
+.dMap line{stroke:rgba(255,255,255,.1)}.dMap .mr3,.dMap .mr2{fill:none;stroke:rgba(255,255,255,.07)}
+.dMap .mr1{fill:rgba(34,242,255,.06);stroke:rgba(34,242,255,.5);stroke-width:1.4}.dMap .mr0{fill:rgba(182,255,59,.08);stroke:rgba(182,255,59,.55);stroke-width:1.2}
+.dMap circle.b,.dMap circle.h,.dMap path.m{animation:dPop .3s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(.35s + var(--d));transform-box:fill-box;transform-origin:center}
+.dMap circle.b{fill:#b6ff3b}.dMap circle.h{fill:var(--cyan)}.dMap path.m{stroke:#ff2bd6;stroke-width:2.2;stroke-linecap:round}
+.dMap .gc{fill:rgba(255,201,74,.08);stroke:#ffc94a;stroke-width:1.4;stroke-dasharray:4 3;animation:dFade .4s 1.3s both}.dMap .gd{fill:#ffc94a;animation:dFade .4s 1.3s both}
+@keyframes dPop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+.dMk{justify-content:center}.dMk i{border-radius:50%}.dMk i.b{background:#b6ff3b}.dMk i.h{background:var(--cyan)}.dMk i.m{background:#ff2bd6;border-radius:1px;transform:rotate(45deg)}.dMk i.gc{border:1.5px dashed #ffc94a;background:none}
+.dMp .dNote{margin:8px 0;text-align:center}
+.dMini{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px}
+.dMini div{padding:7px 9px;border-radius:8px;background:rgba(255,255,255,.04);display:grid;gap:3px}
+.dMini b{font:700 18px/1 "Chakra Petch",sans-serif}.dMini small{font-size:11px;color:var(--mute);line-height:1.2}
+.dGauge{display:block;width:clamp(120px,20vh,170px);margin:6px auto 8px}
+.dGauge .bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:9}.dGauge .fg{fill:none;stroke:var(--mc,var(--lime));stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px;filter:drop-shadow(0 0 6px var(--mc,var(--lime)))}
+.dGauge text{fill:#fff;font:700 22px "Chakra Petch",sans-serif}
+.trResCard.dash>#rStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trResCard.dash>#rStats[hidden]{display:none}
+.trResCard.dash>#rStats>div{position:relative;margin:0;padding:10px 12px;border-radius:10px;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-left:3px solid var(--sc,var(--cyan));border-radius:0 10px 10px 0;animation:dIn .4s both}
+.trResCard.dash>#rStats>div:nth-child(1){--sc:#22f2ff}.trResCard.dash>#rStats>div:nth-child(2){--sc:#b6ff3b;animation-delay:.05s}.trResCard.dash>#rStats>div:nth-child(3){--sc:#ff8a3d;animation-delay:.1s}
+.trResCard.dash>#rStats>div:nth-child(4){--sc:#9d7bff;animation-delay:.15s}.trResCard.dash>#rStats>div:nth-child(5){--sc:#ff2bd6;animation-delay:.2s}.trResCard.dash>#rStats>div:nth-child(6){--sc:#ffc94a;animation-delay:.25s}
+.trResCard.dash>#rStats small{display:block;font:700 10px/1 "Chakra Petch",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.trResCard.dash>#rStats b{display:block;margin-top:6px;font:700 clamp(18px,1.6vw,24px)/1 "Chakra Petch",sans-serif;color:#fff}
+.trResCard.dash>#rStats>div.pb::after{content:"Best";position:absolute;top:8px;right:8px;padding:2px 6px;border-radius:4px;background:#ffc94a;color:#1d1300;font:700 9px/1.2 "Chakra Petch",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){.dP,.dBadge,.dNew,.dHist rect,.dPace *,.dMap *,.trResCard.dash>#rStats>div{animation:none!important;stroke-dashoffset:0!important}}
+.trResCard.dash>.keyHint{white-space:nowrap;font-size:calc(11px + var(--fz))}
+.trResCard.dash>#trPl{display:flex;align-items:center;gap:16px;padding:8px 12px}
+.trResCard.dash>#trPl[hidden]{display:none}
+.trResCard.dash>#trPl .plHead{flex:none;display:grid;gap:2px;width:clamp(170px,16vw,250px)}
+.trResCard.dash>#trPl .plSteps{flex:1;margin:0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.trResCard.dash>#trPl .plSteps li{grid-template-columns:auto 1fr auto auto;grid-template-rows:auto;padding:6px 9px}
+.trResCard.dash>#trPl .plSteps li::before{grid-row:auto}.trResCard.dash>#trPl .plSteps li>span:first-child,.trResCard.dash>#trPl .plSteps li>b,.trResCard.dash>#trPl .plSteps li .grChip,.trResCard.dash>#trPl .plSteps li small{grid-column:auto}
+.trResCard.dash>#trPl .plAct{flex:none;margin:0;max-width:260px}
+.trResCard.dash.hasPl{gap:7px 14px;padding-top:12px;padding-bottom:12px}
+.trResCard.dash.hasPl .dP{padding:9px 12px}.trResCard.dash.hasPl .dMap{width:min(100%,clamp(150px,24vh,210px))}
 </style>
 </head>
 <body>
@@ -2271,7 +2360,8 @@ body.rinOn{overflow:hidden}
           <div class="rStats" id="rStats" hidden></div>
           <div class="trPl" id="trPl" hidden></div>
           <div class="trAna" id="trAna" hidden></div>
-          <div class="ovBtns"><button id="go" type="button">Start</button><button type="button" id="ovSet" class="alt">Settings</button><button type="button" id="ovPick" class="alt">All drills</button><a class="btn ghost" id="ovD" href="#duels" hidden>Back to duels</a></div>
+          <div class="dP dSc" id="dSc" hidden></div><div class="dP dHi" id="dHi" hidden></div><div class="dP dPc" id="dPc" hidden></div><div class="dP dMp" id="dMp" hidden></div>
+          <div class="ovBtns"><button id="go" type="button">Start</button><button type="button" id="ovNext" class="alt" hidden>Next drill</button><button type="button" id="ovSet" class="alt">Settings</button><button type="button" id="ovPick" class="alt">All drills</button><a class="btn ghost" id="ovD" href="#duels" hidden>Back to duels</a></div>
           <p class="keyHint">Space to start · Esc pauses · R restarts · O settings · F full screen</p>
           <div id="modes" hidden></div>
         </div>
@@ -2736,14 +2826,14 @@ $('trFpSet').addEventListener('click',e=>{const b=e.target.closest('button');if(
   else if(b.dataset.fpdef){const m=FP.mode;Object.assign(FP,aclone(FPD),{mode:m});fpSave();if(R.fp&&R.on)fpApply();fpSetRender()}});
 function fpStart(){if(R.on||(DU.state&&DU.state!=='done'))return;PL=null;R.wasFp=true;pickShow(false);ensure3d();
   $('ovE').textContent='Free play';$('ovT').textContent='Free play';$('ovP').textContent='No timer and no score. Shoot as long as you like, and change the targets as you go.';
-  ['ovS','ovR','ovX','rStats','ovD','trPl','trAna'].forEach(i=>$(i).hidden=true);$('go').textContent=ensure3d.w?'Loading the range…':'Start';$('ov').hidden=false;
+  ['ovS','ovR','ovX','rStats','ovD','trPl','trAna'].forEach(i=>$(i).hidden=true);dashOff();$('go').textContent=ensure3d.w?'Loading the range…':'Start';$('ov').hidden=false;
   if(ren)startRound({fp:1});else setTimeout(()=>{const g=$('go');if(g&&!$('range').hidden)g.focus({preventScroll:true})},60)}
 function fpEnd(again){exitFS();$('trCd').hidden=true;R.cd=0;$('trPause').hidden=true;humSet(false,0);SFX.end();R.on=false;R.paused=false;R.fire=false;R.fp=false;adsHeld=false;document.body.classList.remove('aim');
   if(document.pointerLockElement)document.exitPointerLock();free=false;fig.classList.remove('free','fp');touchOff();clearTargets();tracer.material.opacity=0;$('trFp').hidden=true;
   const acc=R.shots?Math.round(R.hits/R.shots*100):0;
   $('ovE').textContent='Free play';$('ovT').textContent='Session over';$('ovS').hidden=true;
   $('ovP').textContent=`${fmtT(R.t)} of practice since your last reset: ${fmt(R.hits)} hit${R.hits===1?'':'s'}${R.shots?` from ${fmt(R.shots)} shots (${acc}%)`:''}${R.onT>=1?`, ${Math.round(R.onT)} s on target`:''}. Free play pays no coins and doesn't count for rank.`;
-  ['ovR','ovX','rStats','trPl','trAna','ovD'].forEach(i=>$(i).hidden=true);$('trAna').closest('.trResCard').classList.remove('ana');$('go').textContent='Back to free play';$('ov').hidden=false;buildFrame();hud();
+  ['ovR','ovX','rStats','trPl','trAna','ovD'].forEach(i=>$(i).hidden=true);$('trAna').closest('.trResCard').classList.remove('ana');dashOff();$('go').textContent='Back to free play';$('ov').hidden=false;buildFrame();hud();
   setTimeout(()=>{const g=$('go');if(!$('ov').hidden&&$('trSet').hidden)g.focus({preventScroll:true})},80)}
 const vFov=(f,t,asp)=>t==='v'?f:2*Math.atan(Math.tan(f*D2R/2)/(t==='h43'?4/3:16/9))/D2R;
 const aspNow=()=>cam&&cam.aspect||16/9;
@@ -3039,6 +3129,66 @@ function anaRender(track,full,plain,pts){const el=$('trAna'),card=el.closest('.t
   if(plain){const avg=hist.length?Math.round(hist.slice(-5).reduce((s,v)=>s+v,0)/Math.min(5,hist.length)):0;
     out.push(`<div class="anaC"><small>Your ${esc(modeName(R.mode))} history</small>${hist.length>=2?sparkSVG(hist,220,64,pb)+`<span class="anaNote">Last ${Math.min(5,hist.length)} average <b>${fmt(avg)}</b> · Best <b>${fmt(pb)}</b></span>`:`<p class="anaEmpty">${hist.length?`First full round saved: <b>${fmt(hist[0])}</b>. Play another to see your trend.`:'Play a full round to start your history.'}${!full?' Rounds you leave early aren\'t saved.':''}</p>`}</div>`)}
   el.innerHTML=out.join('');el.hidden=!out.length;card.classList.toggle('ana',!!out.length)}
+/* ---------- results dashboard: score and grade, last 10 runs, pace against your best round, shot map, stats ---------- */
+const bkRate=()=>{const seg=R.dur/BK;return (R.bk||[]).map(v=>isTrk(R.mode)?Math.round(Math.min(1,v/seg)*100):Math.round(v/seg*5*10)/10)};
+function pbBkSave(){if(!S.st.pbBk||typeof S.st.pbBk!=='object'||Array.isArray(S.st.pbBk))S.st.pbBk={};S.st.pbBk[R.mode]=bkRate()}
+const pbBkOf=m=>{const a=S.st.pbBk&&S.st.pbBk[m];return Array.isArray(a)&&a.length===BK&&a.every(v=>Number.isFinite(v)&&v>=0)?a:null};
+const DSEL=['dSc','dHi','dPc','dMp'];
+function dashOff(){const c=$('trAna').closest('.trResCard');c.classList.remove('dash');DSEL.forEach(i=>$(i).hidden=true);$('ovNext').hidden=true}
+function dashCount(el,to){if(reduce||!(to>0)){el.textContent=fmt(to);return}const t0=performance.now(),D=950;el.textContent='0';
+  const f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(to*e));if(k<1&&el.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function paceSVG(a,pb,track){const W=520,H=176,L=34,B=22,T=14,n=BK,mx=Math.max(1,...a,...(pb||[0]))*1.14,x=i=>L+(i+.5)/n*(W-L-8),y=v=>T+(1-v/mx)*(H-T-B),base=H-B;
+  const grid=[0,.5,1].map(f=>{const v=mx/1.14*f,yy=y(v).toFixed(1);return `<line x1="${L}" x2="${W-6}" y1="${yy}" y2="${yy}" class="gl"/><text x="${L-6}" y="${(+yy+4).toFixed(1)}" class="yl">${track?Math.round(v)+'%':Math.round(v*10)/10}</text>`}).join('');
+  const pts=a.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`),area=a.length?`M${x(0).toFixed(1)},${base} L${pts.join(' L')} L${x(a.length-1).toFixed(1)},${base} Z`:'';
+  let pk=0;a.forEach((v,i)=>{if(v>a[pk])pk=i});
+  const tl=[0,.5,1].map(f=>`<text x="${(L+f*(W-L-8)).toFixed(1)}" y="${H-5}" class="xl" text-anchor="${f?f===1?'end':'middle':'start'}">${fmtT(R.dur*f)}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="dPace" aria-hidden="true"><defs><linearGradient id="dPg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".42"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>${grid}
+  ${pb?`<polyline points="${pb.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" class="pb"/>`:''}
+  ${area?`<path d="${area}" fill="url(#dPg)" class="ar"/><polyline points="${pts.join(' ')}" class="ln"/>`:''}
+  ${a.length?`<circle cx="${x(pk).toFixed(1)}" cy="${y(a[pk]).toFixed(1)}" r="4.5" class="pk"/><text x="${Math.min(W-40,Math.max(L+30,x(pk))).toFixed(1)}" y="${Math.max(11,y(a[pk])-9).toFixed(1)}" class="pkl" text-anchor="middle">Peak ${track?a[pk]+'%':a[pk]}</text>`:''}${tl}</svg>`}
+function mapSVG(sh){const c=120,k=46,cl=v=>Math.max(-2.3,Math.min(2.3,v)),P=s=>[c+cl(s[0])*k,c-cl(s[1])*k];let i=0;
+  const dots=sh.map(s=>{const[px,py]=P(s),d=`style="--d:${Math.min(900,(i++)*14)}ms"`;if(s[2])return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.6" class="${Math.hypot(s[0],s[1])<.38?'b':'h'}" ${d}/>`;
+    return `<path d="M${(px-3.6).toFixed(1)} ${(py-3.6).toFixed(1)}l7.2 7.2M${(px+3.6).toFixed(1)} ${(py-3.6).toFixed(1)}l-7.2 7.2" class="m" ${d}/>`}).join('');
+  const mx=sh.reduce((a,s)=>a+cl(s[0]),0)/sh.length,my=sh.reduce((a,s)=>a+cl(s[1]),0)/sh.length,sp=sh.reduce((a,s)=>a+Math.hypot(cl(s[0])-mx,cl(s[1])-my),0)/sh.length;
+  return {mx,my,sp,svg:`<svg viewBox="0 0 240 240" class="dMap" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${k*2.2}" class="mr3"/><circle cx="${c}" cy="${c}" r="${k*1.5}" class="mr2"/><line x1="${c}" x2="${c}" y1="8" y2="232"/><line y1="${c}" y2="${c}" x1="8" x2="232"/>
+  <circle cx="${c}" cy="${c}" r="${k}" class="mr1"/><circle cx="${c}" cy="${c}" r="${(k*.38).toFixed(1)}" class="mr0"/>${dots}
+  <circle cx="${(c+mx*k).toFixed(1)}" cy="${(c-my*k).toFixed(1)}" r="${Math.max(4,sp*k).toFixed(1)}" class="gc"/><circle cx="${(c+mx*k).toFixed(1)}" cy="${(c-my*k).toFixed(1)}" r="3" class="gd"/></svg>`}}
+function dashRender(track,full,plain,pts,oldBest,isPb){const card=$('trAna').closest('.trResCard'),m=R.mode,nm=modeName(m),saved=plain&&full,gr=saved?gradeOf(m,pts,R.dur):null;
+  card.classList.remove('ana');card.classList.add('dash');$('trAna').hidden=true;card.style.setProperty('--mc',(MODE_UI[m]||{c:'#22f2ff'}).c);
+  $('ovE').textContent=isPb?'New personal best':full?'Round complete':'Round ended early';
+  $('ovT').innerHTML=`${esc(nm)}<span class="dChips"><i>${Math.round(R.dur)} s</i>${R.custom?'<i class="cu">Custom settings</i>':''}${R.sfBase!=null||(PL&&PL.k==='sens')?'<i>Sensitivity finder</i>':''}</span>`;
+  /* score and grade */
+  const vs=!plain?'Custom settings: not saved to your records.':!full?'Left early: not saved to your records.':isPb?(oldBest?`<b class="up">+${fmt(pts-oldBest)}</b> vs your old best ${fmt(oldBest)}`:'Your first full round of this drill.'):`<b class="dn">−${fmt(oldBest-pts)}</b> vs your best ${fmt(oldBest)}`;
+  let lad='';if(gr){const pos=gr.i<0?0:Math.min(1,(gr.i+Math.min(1,gr.frac))/GR.length);
+    lad=`<div class="dLad"><div class="dLadBar">${GR.map((g,j)=>`<i style="--gc:${GRC[j]}" class="${j<=gr.i?'on':''}"></i>`).join('')}<b style="left:${(pos*100).toFixed(1)}%"></b></div><div class="dLadL">${GR.map((g,j)=>`<span class="${j===gr.i?'me':''}" style="--gc:${GRC[j]}">${g}</span>`).join('')}</div>
+    <small>${gr.ng?`<b>${fmt(gr.need)}</b> points to <b style="color:${GRC[gr.i+1]}">${gr.ng}</b>`:'Top grade. Untouchable.'}</small></div>`}
+  $('dSc').innerHTML=`<div class="dScTop">${gr?`<svg viewBox="0 0 100 112" class="dBadge" style="--gc:${gr.c}" aria-label="Grade ${gr.g}"><polygon points="50,4 95,30 95,82 50,108 5,82 5,30" class="o"/><polygon points="50,14 86,35 86,77 50,98 14,77 14,35" class="i"/><text x="50" y="${gr.g.length>1?70:73}" text-anchor="middle" style="font-size:${gr.g.length>1?34:44}px">${gr.g}</text></svg>`:''}
+    <div class="dScN"><small>Score</small><b id="dScore">0</b>${isPb?'<span class="dNew">New best</span>':''}<span class="dVs">${vs}</span></div></div>${lad}`;
+  dashCount($('dScore'),pts);
+  /* last 10 runs of this drill */
+  const h=histOf(m).slice(-10);if(h.length>=2){const W=300,H=92,mxv=Math.max(...h,oldBest)*1.08||1,bw=(W-8)/10,avg=h.reduce((a,v)=>a+v,0)/h.length,cur=saved?h.length-1:-1;
+    let bi=-1;h.forEach((v,i)=>{if(i!==cur&&v===oldBest)bi=i});const yA=(H-(avg/mxv)*(H-6)).toFixed(1);
+    $('dHi').innerHTML=`<div class="dH"><small>Last ${h.length} runs</small><span>Avg <b>${fmt(Math.round(avg))}</b>${cur>=0?` · this run <b class="${pts>=avg?'up':'dn'}">${pts>=avg?'+':'−'}${Math.abs(Math.round((pts/avg-1)*100))}%</b>`:''}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" class="dHist" aria-hidden="true">${h.map((v,i)=>{const bh=Math.max(3,v/mxv*(H-6));return `<rect x="${(4+(10-h.length+i)*bw+bw*.16).toFixed(1)}" y="${(H-bh).toFixed(1)}" width="${(bw*.68).toFixed(1)}" height="${bh.toFixed(1)}" rx="3" class="${i===cur?'cur':i===bi?'best':''}" style="--d:${i*45}ms"/>`}).join('')}
+    <line x1="0" x2="${W}" y1="${yA}" y2="${yA}" class="avg"/></svg><div class="dHk"><span><i class="cur"></i>This run</span><span><i class="best"></i>Best</span><span><i class="avg"></i>Average</span></div>`}
+  else $('dHi').innerHTML=`<div class="dH"><small>Last 10 runs</small></div><p class="dEmpty">${h.length?`First full round saved: <b>${fmt(h[0])}</b>. Play another to see your trend.`:'Finish a full round with default drill settings to start your history.'}</p>`;
+  /* pace across the round, against your best round */
+  const segs=Math.max(1,Math.min(BK,Math.ceil(R.t/R.dur*BK-.01))),a=bkRate().slice(0,segs),pbA=pbBkOf(m),cmp=isPb?null:pbA;let note='';
+  if(segs>=6){const hf=Math.floor(segs/2),av=x=>x.reduce((s,v)=>s+v,0)/x.length,f=av(a.slice(0,hf)),l=av(a.slice(segs-hf,full?segs:Math.max(hf+1,segs-1)));note=f>0&&l<f*.82?'You slowed down towards the end.':f>0&&l>f*1.18?'You got faster as the round went on.':'Steady pace all round.'}
+  if(cmp){const ah=a.filter((v,i)=>v>=cmp[i]).length;note+=` Ahead of your best round's pace in <b>${ah} of ${a.length}</b> parts.`}else if(isPb)note+=' This is now the pace to beat.';
+  $('dPc').innerHTML=`<div class="dH"><small>${track?'Time on target':'Hits per 5 seconds'} across the round</small><span class="dLeg"><i class="ln"></i>This run${cmp?'<i class="pb"></i>Best round':''}</span></div><p class="dNote">${note||'Play a longer round to see your pace.'}</p>${paceSVG(a,cmp,track)}`;
+  /* where the shots went */
+  const sh=R.sh||[];
+  if(track){const r=34,cf=2*Math.PI*r;$('dMp').innerHTML=`<div class="dH"><small>Tracking</small></div><svg viewBox="0 0 120 120" class="dGauge" aria-hidden="true"><circle cx="60" cy="60" r="${r}" class="bg"/><circle cx="60" cy="60" r="${r}" class="fg" style="stroke-dasharray:${(cf*Math.min(1,R.t?R.onT/R.t:0)).toFixed(1)} ${cf.toFixed(1)}"/><text x="60" y="66" text-anchor="middle">${R.t?Math.round(R.onT/R.t*100):0}%</text></svg>
+    <p class="dNote">of the round with your crosshair on the target. Longest lock: <b>${(R.maxC/4).toFixed(2)} s</b>.</p>`}
+  else if(sh.length>=3){const g=mapSVG(sh),t=.12,dir=[g.my<-t?'low':g.my>t?'high':'',g.mx<-t?'left':g.mx>t?'right':''].filter(Boolean).join('-'),strong=Math.hypot(g.mx,g.my)>.35;
+    const ms=sh.filter(s=>!s[2]);let mn='';if(ms.length>=3){const ax=ms.reduce((s,v)=>s+v[0],0)/ms.length,ay=ms.reduce((s,v)=>s+v[1],0)/ms.length,v=ay>.45?'high':ay<-.45?'low':'',hz=ax>.45?'right':ax<-.45?'left':'';mn=v||hz?`mostly ${[v,hz].filter(Boolean).join('-')}`:'spread evenly'}
+    $('dMp').innerHTML=`<div class="dH"><small>Shot map · ${sh.length} shot${sh.length>1?'s':''}</small><span>against the nearest target</span></div>${g.svg}
+    <div class="dMk"><span><i class="b"></i>Bullseye</span><span><i class="h"></i>Hit</span><span><i class="m"></i>Miss</span><span><i class="gc"></i>Group centre</span></div>
+    <p class="dNote">${dir?`You tend to shoot <b>${strong?'':'slightly '}${dir}</b> of centre.`:'Your shots are centred, with no pull to one side.'}</p>
+    <div class="dMini"><div><b>${fmt(R.bulls)}</b><small>Bullseyes</small></div><div><b>${Math.round(g.sp*100)}%</b><small>Group spread</small></div><div><b>${fmt(ms.length)}</b><small>${ms.length&&mn?'Misses, '+mn:'Misses'}</small></div>${m==='reflex'?`<div><b>${fmt(R.exp)}</b><small>Got away</small></div>`:''}</div>`}
+  else $('dMp').innerHTML=`<div class="dH"><small>Shot map</small></div><p class="dEmpty">Take at least three shots to see where they land.</p>`;
+  DSEL.forEach(i=>$(i).hidden=false)}
 function streakUp(){if(MILE.includes(R.combo))popTxt(R.combo+' streak','big')}
 function breakStreak(){R.combo=0}
 function shoot(){if(!R.on||R.paused||R.cd>0||!ren)return;if(isTrk(R.mode)){R.fire=true;return}
@@ -3086,7 +3236,7 @@ function hudLayout(){$('trHud').querySelectorAll('[data-h]').forEach(e=>e.hidden
 function cdShow(n){const c=$('trCd');if(n<=0){c.hidden=true;return}c.hidden=false;c.querySelector('b').textContent=n;c.classList.remove('beat');void c.offsetWidth;c.classList.add('beat');if(A.cdSnd)sfxAt(.7,()=>tone(660,.09,{vol:.25,type:'triangle'}))}
 function cdTick(dt){const a=Math.ceil(R.cd);R.cd-=dt;const b=Math.ceil(R.cd);if(b!==a){cdShow(b);if(b<=0&&A.cdSnd)sfxAt(.7,()=>tone(990,.16,{vol:.28,type:'triangle'}))}}
 /* o = {kind:'daily'|'duel', mode, seed, len} for a challenge round: seeded targets, default drill settings, scored, never ranked */
-function startRound(o){ensure3d();if(!ren)return;if(!PL)$('trPl').hidden=true;if(!$('rPick').hidden)pickShow(false);$('ovD').hidden=true;$('trAna').hidden=true;$('trAna').closest('.trResCard').classList.remove('ana');const ch=o&&o.kind&&modeOk(o.mode)?o:null,fp=!!(o&&o.fp)&&!ch;R.wasFp=fp;RNG=ch?seeded(String(ch.seed)):null;
+function startRound(o){ensure3d();if(!ren)return;if(!PL)$('trPl').hidden=true;if(!$('rPick').hidden)pickShow(false);$('ovD').hidden=true;$('trAna').hidden=true;$('trAna').closest('.trResCard').classList.remove('ana');dashOff();const ch=o&&o.kind&&modeOk(o.mode)?o:null,fp=!!(o&&o.fp)&&!ch;R.wasFp=fp;RNG=ch?seeded(String(ch.seed)):null;
   $('ovR').hidden=true;$('ovX').hidden=true;$('lvUp').hidden=true;R.xpG=0;$('rStats').hidden=true;clearTargets();
   const mode=fp?FP.mode:ch?ch.mode:modeOk(S.mode)?S.mode:'grid';
   Object.assign(R,{on:true,paused:false,t:0,dur:fp?Infinity:ch?(ch.len||30):Math.min(120,(+A.len||60)+5*S.lv.time),fp,fb:[],hits:0,shots:0,combo:0,maxC:0,earned:0,pts:0,mode,onT:0,off:0,tick:0,rtSum:0,rtN:0,bulls:0,exp:0,sh:[],bk:new Array(BK).fill(0),
@@ -3097,19 +3247,20 @@ function startRound(o){ensure3d();if(!ren)return;if(!PL)$('trPl').hidden=true;if
 function restart(){if(!R.on||R.kind)return;if(R.fp){fpReset();if(R.paused)resume();return}endRound(true,true);startRound()}
 function endRound(quit,again){if(!R.on)return;if(R.fp){fpEnd(again);return}if(R.sfBase!=null){A.sens=R.sfBase;R.sfBase=null}if(!again)exitFS();$('trCd').hidden=true;R.cd=0;$('trPause').hidden=true;humSet(false,0);if(!again)SFX.end();R.on=false;R.paused=false;R.fire=false;adsHeld=false;document.body.classList.remove('aim');
   if(document.pointerLockElement&&!again)document.exitPointerLock();free=false;fig.classList.remove('free');touchOff();
-  clearTargets();tracer.material.opacity=0;S.st.rounds++;S.st.earned+=R.earned;wRunEnd(R,R.earned);const track=isTrk(R.mode),nm=modeName(R.mode);
+  clearTargets();tracer.material.opacity=0;if(!S.st.ptsBy||typeof S.st.ptsBy!=='object')S.st.ptsBy={};if(!S.st.bestBy||typeof S.st.bestBy!=='object')S.st.bestBy={};S.st.rounds++;S.st.earned+=R.earned;wRunEnd(R,R.earned);const track=isTrk(R.mode),nm=modeName(R.mode);
   const acc=track?(R.t?Math.round(R.onT/R.t*100):0):(R.shots?Math.round(R.hits/R.shots*100):0),full=R.t>=R.dur-.1&&!quit,plain=!R.kind&&!R.custom,pts=Math.round(R.pts);
   if(plain&&R.earned>(S.st.bestBy[R.mode]||0))S.st.bestBy[R.mode]=R.earned;if(plain&&R.earned>S.st.best)S.st.best=R.earned;
-  const pb=plain&&full&&pts>(S.st.ptsBy[R.mode]||0);if(pb)S.st.ptsBy[R.mode]=pts;if(plain&&full)histPush(R.mode,pts);
+  const oldBest=S.st.ptsBy[R.mode]||0,pb=plain&&full&&pts>oldBest;if(pb){S.st.ptsBy[R.mode]=pts;pbBkSave()}if(plain&&full)histPush(R.mode,pts);
   const line=track?`${acc}% of the time on target, longest lock ${(R.maxC/4).toFixed(2)} s`:`${R.hits} hits from ${R.shots} shots, ${acc}% accuracy${R.exp?`, ${R.exp} got away`:''}`;
   if(R.earned)log(`${nm} round · ${line}`,R.earned);save();
   $('ovE').textContent=nm;$('ovT').textContent=pb?'New personal best!':quit?'Round ended early':'Round complete';$('ovS').hidden=false;$('ovS').innerHTML=`${fmt(pts)}<small>points</small>`;
   $('ovP').textContent=`${line}. You earned ${fmt(R.earned)} coins.${R.custom?' Custom drill settings: this round doesn\'t count for rank or records.':''}`;
-  try{anaRender(track,full,plain,pts)}catch(e){$('trAna').hidden=true}
+  try{if(R.kind){dashOff();anaRender(track,full,plain,pts)}else dashRender(track,full,plain,pts,oldBest,pb)}catch(e){console.error(e);dashOff();$('trAna').hidden=true}
   roundReport(full,acc,track);achRound(full,acc,track);roundXP(full,acc,track);
   const kind=R.kind,custom=R.custom;R.kind='';RNG=null;$('chHud').hidden=true;$('trCustom').hidden=true;
   if(kind){$('ovR').hidden=true;chEnd(kind,full,quit)}else showRR(rateRound(full&&!custom,acc,track));
-  $('go').textContent='Play again';plAfter(quit,full,pts,kind,again);$('ov').hidden=false;buildFrame();hud();setTimeout(lvShow,600);if(!again)setTimeout(()=>{const g=$('go');if(!$('ov').hidden&&$('trSet').hidden)g.focus({preventScroll:true})},80)}
+  $('go').textContent='Play again';plAfter(quit,full,pts,kind,again);
+  {const ks=Object.keys(MODES),nx=ks[(ks.indexOf(R.mode)+1)%ks.length];$('ovNext').hidden=!!PL||!!kind;$('trAna').closest('.trResCard').classList.toggle('hasPl',!$('trPl').hidden);$('ovNext').dataset.next=nx;$('ovNext').textContent=`Next: ${modeName(nx)}`}$('ov').hidden=false;buildFrame();hud();setTimeout(lvShow,600);if(!again)setTimeout(()=>{const g=$('go');if(!$('ov').hidden&&$('trSet').hidden)g.focus({preventScroll:true})},80)}
 function pause(){if(!R.on||R.paused)return;R.paused=true;R.fire=false;adsHeld=false;document.body.classList.remove('aim');$('trCd').hidden=true;humSet(false,0);
   $('trPauseInfo').textContent=R.fp?`Free play · ${modeName(R.mode)} · ${fmtT(R.t)} since your last reset`:`${modeName(R.mode)} · ${fmt(Math.round(R.pts))} points · ${Math.max(0,Math.ceil(R.dur-R.t))} s left`;
   $('trPause').querySelector('[data-pm="restart"]').textContent=R.fp?'Reset stats':'Restart';$('trFpSet').hidden=!R.fp;$('trPause').classList.toggle('fpOn',!!R.fp);if(R.fp)fpSetRender();
@@ -4040,13 +4191,14 @@ $('rpProf').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('trPl').addEventListener('click',e=>{const b=e.target.closest('[data-sf-use]');if(!b)return;const v=+b.dataset.sfUse;if(!(v>0))return;
   A.sens=v;aimSave();$('trSensChip').textContent=sensSummary();b.disabled=true;b.textContent=`Now using ${sensFmt(v)}`;toast(`Sensitivity set to ${sensFmt(v)}.`)});
 function pickShow(on){$('rPick').hidden=!on;$('range').classList.toggle('picking',on);if(on){renderPick();renderDuel()}else{resize();frameGo()}}
-function pickMode(k){if(!modeOk(k))return;R.wasFp=false;S.mode=k;save();pickShow(false);ensure3d();buildFrame();
+function pickMode(k){if(!modeOk(k))return;R.wasFp=false;S.mode=k;save();pickShow(false);dashOff();ensure3d();buildFrame();
   $('ovE').textContent='Drill';$('ovT').textContent=modeName(k);$('ovS').hidden=true;$('ovP').textContent=MODES[k].desc;$('go').textContent=ensure3d.w?'Loading the range…':'Start';
   $('ovR').hidden=$('ovX').hidden=$('rStats').hidden=$('ovD').hidden=true;$('ov').hidden=false;
   if(ren&&!(DU.state&&DU.state!=='done'))startRound();else setTimeout(()=>{const g=$('go');if(g&&!$('range').hidden)g.focus({preventScroll:true})},60)}
 $('rpGrid').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b){PL=null;pickMode(b.dataset.rp)}});
 $('ovPick').addEventListener('click',()=>{if(R.on||(DU.state&&DU.state!=='done'))return;pickShow(true);scrollTo(0,0);const c=$('rpGrid').querySelector(`[data-rp="${S.mode}"]`);if(c)c.focus({preventScroll:true})});
 $('rpFree').addEventListener('click',()=>fpStart());
+$('ovNext').addEventListener('click',()=>{const k=$('ovNext').dataset.next;if(R.on||(DU.state&&DU.state!=='done')||!modeOk(k))return;PL=null;pickMode(k)});
 $('trSetOpen').addEventListener('click',()=>setOpen());$('ovSet').addEventListener('click',()=>setOpen());
 $('ovT').textContent=modeName(S.mode);$('ovP').textContent=(MODES[S.mode]||MODES.grid).desc;
 /* "All drills" shows whenever the card is up between rounds, but not in a duel */
