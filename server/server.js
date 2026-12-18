@@ -17,7 +17,7 @@ const PORT = Number(process.env.PORT) || 8080;
 const GAME_FILE = path.resolve(process.env.GAME_FILE || path.join(__dirname, '..', 'game', 'index.html'));
 // The admin panel is only for the owner's own account(s). An account ID is a one-way hash of a random key that
 // never leaves the owner's device, so listing it here doesn't let anyone else sign in as it.
-const OWNER_IDS = [];
+const OWNER_IDS = ['u_09ef90b20cc39746dd8790b1'];
 const ADMINS = new Set([...OWNER_IDS, ...(process.env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean)]);
 const BANNED = new Set((process.env.BANNED_IDS || '').split(',').map(s => s.trim()).filter(Boolean));
 const MAX_MSG = 600 * 1024;   // biggest single message (a full save)
