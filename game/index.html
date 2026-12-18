@@ -5109,8 +5109,8 @@ var UIS=(()=>{
     tap(soft){const k=soft?.6:1;v(1250*r(),.045,{vol:.11*k,to:620,send:.15});v(240*r(),.06,{type:'triangle',vol:.09*k,to:150,send:0});n(.018,{vol:.12*k,freq:5200,q:.9,send:0})},
     /* choosing a mode or a game: a firm press that blooms into a chord */
     select(){K.tap();[659.25,987.77,1318.5].forEach((f,i)=>v(f,.42,{type:'triangle',vol:.06,at:.04+i*.035,lp:4200,send:.9}));n(.35,{vol:.045,freq:900,q:.6,to:5200,at:.02,send:.6})},
-    /* switching pages: a quick air swoosh and a pluck tuned to the page */
-    nav(i){const f=NAV[(i|0)%NAV.length];n(.22,{vol:.07,freq:500,q:.7,to:3800,send:.5});v(f,.32,{type:'triangle',vol:.075,at:.035,lp:3600,send:.8});v(f*1.5,.38,{vol:.04,at:.07,send:.9})},
+    /* switching pages: a pluck tuned to the page, with a soft shimmer a fifth above */
+    nav(i){const f=NAV[(i|0)%NAV.length];v(f,.32,{type:'triangle',vol:.075,at:.035,lp:3600,send:.8});v(f*1.5,.38,{vol:.04,at:.07,send:.9})},
     on(){v(740,.07,{type:'triangle',vol:.08,send:.3});v(1108.7,.16,{type:'triangle',vol:.08,at:.055,send:.6});n(.02,{vol:.08,freq:5000,send:0})},
     off(){v(1108.7,.07,{type:'triangle',vol:.07,send:.3});v(659.25,.15,{type:'triangle',vol:.07,at:.055,lp:2400,send:.4});n(.02,{vol:.07,freq:3500,send:0})},
     open(){n(.28,{vol:.075,freq:400,q:.8,to:4200,send:.6});v(880,.3,{vol:.05,at:.08,send:1});v(1318.5,.36,{vol:.035,at:.12,send:1})},
