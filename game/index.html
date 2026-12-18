@@ -2156,7 +2156,7 @@ body.xmas .logo::before{content:"";position:absolute;left:-9px;top:-17px;width:4
 .xBanner .xGift:disabled{background:rgba(255,255,255,.1);color:#ffe6ea;cursor:default}.xBanner .xGift:not(:disabled):hover{filter:brightness(1.08)}
 @media(prefers-reduced-motion:reduce){#xSnow,#xSnowF{display:none!important}#xLights .b{animation:none}}html.lessMotion #xSnow,html.lessMotion #xSnowF{display:none!important}html.lessMotion #xLights .b{animation:none}</style>
 <style id="admCss">
-#admB{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 14px;border-radius:12px;font-weight:800;letter-spacing:.06em;text-decoration:none;color:#ffd54a!important;background:rgba(255,213,74,.1)!important;border:1px solid rgba(255,213,74,.5)!important;box-shadow:none!important}#admB:hover{background:rgba(255,213,74,.2)!important}#admB[aria-current]{background:rgba(255,213,74,.22)!important}.toast .annB{flex:none}
+#admB{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#ffd54a!important;background:rgba(255,213,74,.1)!important;border:1px solid rgba(255,213,74,.5)!important;box-shadow:none!important}#admB:hover{background:rgba(255,213,74,.2)!important}#admB[aria-current]{background:rgba(255,213,74,.22)!important}.toast .annB{flex:none}
 #admB svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
 #admin{max-width:1180px;margin:0 auto}
 #admin .admTop{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
@@ -2394,7 +2394,7 @@ body.rinOn{overflow:hidden}
       <svg class="logoMark" viewBox="0 0 48 48" aria-hidden="true"><circle class="lmO" cx="24" cy="24" r="22"/><circle class="lmM" cx="24" cy="24" r="15.5"/><circle class="lmI" cx="24" cy="24" r="9.5"/><circle class="lmD" cx="24" cy="24" r="4.2"/><path class="lmT" d="M24 -1v7M24 42v7M-1 24h7M42 24h7"/></svg>
       <span class="logoTxt" aria-hidden="true"><span class="lw1">Bulls<b>eye</b></span><span class="lw2">Bank</span></span></a></h1>
     <div class="right">
-      <a href="#admin" class="btn alt" id="admB" hidden title="Admin panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Admin</a><button type="button" class="alt setB" id="setB" aria-label="Settings and shortcuts" title="Settings and shortcuts (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button><div class="snd"><button class="alt" id="mute" aria-pressed="false">Sound on</button><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Volume"></div>
+      <button type="button" class="alt setB" id="setB" aria-label="Settings and shortcuts" title="Settings and shortcuts (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button><div class="snd"><button class="alt" id="mute" aria-pressed="false">Sound on</button><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Volume"></div>
       <a class="opChip" href="#locker" title="Open your locker"><span class="av" id="opAv"></span><span><b id="opName"></b><small id="opTitle"></small></span><span class="rkMini" id="opRank" title="Your rank"></span><span class="opLv" id="opLv" role="img"></span><span class="opXpT" aria-hidden="true"><i id="opXp"></i></span></a>
       <div class="wallet"><div class="chip"></div><div><small>Play coins</small><b id="coins">0</b><button type="button" class="saveSt" id="saveSt" aria-live="polite" aria-expanded="false" aria-controls="saveDiag"></button></div>
         <div class="saveDiag" id="saveDiag" hidden><b>Save details</b><ol id="diagList"></ol><small>Tell Claude what this says if saving isn't working.</small></div></div>
@@ -5946,7 +5946,8 @@ async function waitClaude(ms){const t0=Date.now();while(!(window.claude&&typeof 
     let id=null;if(user){try{id=await user.id();diag(id?'Account id: found':'Account id: empty',id?'ok':'bad')}catch(e){diag('Account id: error · '+errTxt(e),'bad')}}
     if(!db||!id){clearTimeout(slow);offline();return}DB=db;UID=id;
     try{OWNER=!!(await user.isOwner())}catch(e){}
-    if(OWNER&&SRVW){$('admB').hidden=false;if(location.hash.startsWith('#admin'))route(false)}
+    /* the Admin button only exists on the page once the server has said this account is the owner */
+    if(OWNER&&SRVW&&!$('admB')){const a=document.createElement('a');a.href='#admin';a.id='admB';a.className='alt setB';a.title='Admin panel';a.setAttribute('aria-label','Admin panel');a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>';$('setB').before(a);if(location.hash.startsWith('#admin'))route(false)}
     try{const w=await user.can('data.write');diag('Can write shared data: '+(w===false?'no':w===true?'yes':'not told'));if(w===false)CANWRITE=false}catch(e){}
     clearTimeout(slow);set('on');subTab(lbTab);
     for(let i=0;!SYNCED;i++){try{await syncAccount(user)}catch(e){diag('Loading your save failed · '+errTxt(e)+(String(e&&e.message)==='timeout'?' (check for a permission prompt from Claude)':''),'bad');saveUI('error');await sleep(Math.min(30000,2000*(i+1)))}}
