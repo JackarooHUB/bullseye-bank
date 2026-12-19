@@ -2152,6 +2152,12 @@ body.xmas .logo::before{content:"";position:absolute;left:-9px;top:-17px;width:4
 .xBanner span{color:#ffe6ea;font-size:15px}
 .xBanner .xGift{margin-left:auto;padding:9px 16px;border-radius:12px;background:#ffd54a;color:#2a1200;font-weight:800;border:0;font-size:15px}
 
+#nyFw{position:fixed;left:0;top:0;width:100%;height:100vh;z-index:-1;pointer-events:none;display:none}body.nyear #nyFw{display:block}#nyFw.front{z-index:60}
+@media(prefers-reduced-motion:reduce){#nyFw{display:none!important}}html.lessMotion #nyFw{display:none!important}
+.nyBanner{display:none;align-items:center;gap:14px;margin:0 0 18px;padding:14px 20px;border-radius:18px;border:1px solid rgba(255,213,74,.5);background:linear-gradient(100deg,rgba(255,213,74,.16),rgba(255,43,214,.12) 55%,rgba(34,242,255,.12))}
+body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none}
+.nyBanner b{font-size:20px;letter-spacing:.04em;color:#fff;display:block}.nyBanner span{color:#fff3c9;font-size:15px}
+.nyBanner .nyCd{margin-left:auto;font-variant-numeric:tabular-nums;font-size:22px;font-weight:800;color:#ffd54a;letter-spacing:.04em;white-space:nowrap}
 #xLights,#xSnow,#xSnowF,#xTint,.xBanner{display:none}body.xmas #xLights,body.xmas #xSnow,body.xmas #xSnowF,body.xmas #xTint{display:block}body.xmas .xBanner{display:flex}
 .xBanner .xGift:disabled{background:rgba(255,255,255,.1);color:#ffe6ea;cursor:default}.xBanner .xGift:not(:disabled):hover{filter:brightness(1.08)}
 @media(prefers-reduced-motion:reduce){#xSnow,#xSnowF{display:none!important}#xLights .b{animation:none}}html.lessMotion #xSnow,html.lessMotion #xSnowF{display:none!important}html.lessMotion #xLights .b{animation:none}</style>
@@ -4717,7 +4723,7 @@ function setHTML(){const s=setDef(),seg=(k,o)=>`<div class="seg setSeg" role="gr
   <div class="setRow"><span>Text size</span>${seg('text',[['n','Normal'],['l','Large']])}</div>
   <div class="setRow"><span>Interface sounds<small>Clicks, page swooshes and coin sounds</small></span>${seg('ui',[['full','All'],['clicks','No hover'],['off','Off']])}</div>
   ${volRows()}
-${xmSeason()?`<div class="setRow"><span>Holiday theme<small>Snow, lights and the daily gift, until 28 December</small></span>${seg('xmas',[[true,'On'],[false,'Off']])}</div>`:''}${SRVW&&UID?`<div class="setRow"><span>Account ID<small>Your player ID on this server. It cannot be used to sign in as you.</small></span><span class="acId"><code>${esc(UID)}</code><button type="button" class="alt" data-copyid>Copy</button></span></div>`:''}<div class="setRow"><span>Big win banners</span>${seg('big',[[true,'On'],[false,'Off']])}</div>
+${xmSeason()||nySeason()?`<div class="setRow"><span>Holiday theme<small>${xmSeason()?'Snow, lights and the daily gift, until 28 December':'Fireworks and the countdown, until 2 January'}</small></span>${seg('xmas',[[true,'On'],[false,'Off']])}</div>`:''}${SRVW&&UID?`<div class="setRow"><span>Account ID<small>Your player ID on this server. It cannot be used to sign in as you.</small></span><span class="acId"><code>${esc(UID)}</code><button type="button" class="alt" data-copyid>Copy</button></span></div>`:''}<div class="setRow"><span>Big win banners</span>${seg('big',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Check big bets<small>Asks for a second click before you bet half your coins or more</small></span>${seg('confirm',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Player online alerts<small>A note when another player comes online</small></span>${seg('onl',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Play-time reminder</span>${seg('remind',[[0,'Off'],[30,'Every 30 min'],[60,'Every hour']])}</div>
@@ -4734,7 +4740,7 @@ $('mdBody').addEventListener('change',e=>{const el=e.target.closest('[data-vol]'
 $('setB').addEventListener('click',openSettings);
 $('mdBody').addEventListener('click',e=>{const b=e.target.closest('[data-copyid]');if(!b||!UID)return;(navigator.clipboard?navigator.clipboard.writeText(UID):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Select it'})});
 $('mdBody').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;
-  const k=b.dataset.set;setDef()[k]=v;if(k==='remind')SES.nag=Math.floor((Date.now()-SES.t0)/60000/(v||1));applySet();if(k==='xmas')xmApply();save();$('mdBody').innerHTML=setHTML();const f=$('mdBody').querySelector(`[data-set="${k}"][data-v="${b.dataset.v}"]`);if(f)f.focus()});
+  const k=b.dataset.set;setDef()[k]=v;if(k==='remind')SES.nag=Math.floor((Date.now()-SES.t0)/60000/(v||1));applySet();if(k==='xmas'){xmApply();nyApply()}save();$('mdBody').innerHTML=setHTML();const f=$('mdBody').querySelector(`[data-set="${k}"][data-v="${b.dataset.v}"]`);if(f)f.focus()});
 /* a second click is needed for a bet of half your coins or more (100+), when that setting is on */
 let bigArm={k:'',t:0};
 function bigBetOK(inp,msg,v){if(AUTO_CLICK||!setDef().confirm||v<100||v<S.coins*.5)return true;const k=inp+':'+v;if(bigArm.k===k&&Date.now()-bigArm.t<5000){bigArm.k='';return true}
@@ -4979,7 +4985,40 @@ function xmGiftShow(){const b=$('xGift');if(!b)return;const got=S.gift===dayKey(
 function xmGift(){if(!xmSeason()||S.gift===dayKey())return;S.gift=dayKey();setCoins(S.coins+XMAS_GIFT);wClaim({k:'gift'});log('Holiday gift',XMAS_GIFT);try{SFX.win()}catch(e){}xmGiftShow();if(typeof toast==='function')toast(`Holiday gift: +${XMAS_GIFT} coins`)}
 function xmApply(){const on=xmSeason()&&setDef().xmas!==false;if(on)xmBuild();document.body.classList.toggle('xmas',on);
   if(!on){for(const id of ['xSnow','xSnowF']){const c=$(id);if(c)c.getContext('2d').clearRect(0,0,c.width,c.height)}}xmGiftShow()}
-if(setDef().xmas==null)setDef().xmas=true;xmApply();addEventListener('hashchange',()=>{if(xmSeason()!==document.body.classList.contains('xmas')||$('xGift'))xmApply()});
+if(setDef().xmas==null)setDef().xmas=true;xmApply();
+/* ---------- New Year: fireworks behind the page and a countdown, 31 December to 2 January (player's local date) ---------- */
+function nySeason(){const md=dayKey().slice(5);return md==='12-31'||md==='01-01'||md==='01-02'}
+let nyBuilt=false;
+function nyBuild(){if(nyBuilt)return;nyBuilt=true;
+  const cv=document.createElement('canvas');cv.id='nyFw';cv.setAttribute('aria-hidden','true');document.getElementById('floor').after(cv);const g=cv.getContext('2d');let w,h,P=[],next=0,T=0,last=0;
+  const size=()=>{w=cv.width=innerWidth;h=cv.height=innerHeight};size();addEventListener('resize',size);
+  const cols=['#ffd54a','#ff2bd6','#22f2ff','#3dffa8','#ff8a3d','#ffffff'];
+  function burst(){const x=w*(.12+Math.random()*.76),y=h*(.1+Math.random()*.35),c=cols[Math.random()*cols.length|0],c2=cols[Math.random()*cols.length|0],n=60+(Math.random()*40|0),sp=170+Math.random()*130;
+    for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.2,v=sp*(.55+Math.random()*.45);P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.55+Math.random()*.35,c:i%3?c:c2})}
+    if(P.length>900)P.splice(0,P.length-900)}
+  function tick(ts){setTimeout(()=>requestAnimationFrame(tick),33);if(document.hidden||!document.body.classList.contains('nyear')){last=ts;return}const dt=Math.min(.1,(ts-last)/1000||0);last=ts;T+=dt;
+    const left=nyLeft(),aft=nyAfter(),party=(left>0&&left<11000)||(aft>=0&&aft<90000),rate=party?.22:left>0&&left<60000?.45:1.1;cv.classList.toggle('front',party);if(T>next){burst();next=T+rate*(.6+Math.random()*.8)}
+    g.clearRect(0,0,w,h);g.globalCompositeOperation='lighter';
+    for(let i=P.length-1;i>=0;i--){const p=P[i];p.vx*=1-1.6*dt;p.vy=p.vy*(1-1.6*dt)+70*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt/(p.d*2.2);if(p.l<=0){P.splice(i,1);continue}
+      g.globalAlpha=p.l;g.fillStyle=p.c;g.fillRect(p.x-2,p.y-2,4,4);g.globalAlpha=p.l*.22;g.fillRect(p.x-6,p.y-6,12,12)}
+    g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+  requestAnimationFrame(tick);
+  const home=document.getElementById('home');if(home){const b=document.createElement('div');b.className='nyBanner';b.id='nyBanner';
+    b.innerHTML='<svg viewBox="0 0 44 44" aria-hidden="true"><g stroke-width="2.2" stroke-linecap="round"><path d="M22 22V5M22 22l12-12M22 22h17M22 22l12 12M22 22v17M22 22L10 34M22 22H5M22 22L10 10" stroke="#ffd54a"/><path d="M22 13v-3M28 16l2-2M31 22h3M28 28l2 2M22 31v3M16 28l-2 2M13 22h-3M16 16l-2-2" stroke="#ff2bd6"/></g><circle cx="22" cy="22" r="3" fill="#fff"/></svg><div><b id="nyT"></b><span id="nyS"></span></div><div class="nyCd" id="nyCd" aria-live="off"></div>';
+    home.prepend(b)}
+  setInterval(nyText,1000)}
+function nyAfter(){const d=new Date();return d.getMonth()===0&&d.getDate()===1?d-new Date(d.getFullYear(),0,1):-1}
+function nyLeft(){const d=new Date();if(d.getMonth()!==11)return 0;return new Date(d.getFullYear()+1,0,1)-d}
+function nyText(){const t=$('nyT');if(!t||!document.body.classList.contains('nyear'))return;const d=new Date(),ms=nyLeft();
+  if(ms>0){const y=d.getFullYear()+1,sec=Math.ceil(ms/1000),hh=sec/3600|0,mm=(sec%3600)/60|0,ss=sec%60,p=n=>String(n).padStart(2,'0');
+    t.textContent='COUNTDOWN TO '+y;$('nyS').textContent='Fireworks over the city until 2 January. Watch them go off at midnight.';$('nyCd').textContent=(hh?hh+':':'')+p(mm)+':'+p(ss)}
+  else{t.textContent='HAPPY NEW YEAR '+d.getFullYear();$('nyS').textContent='Thanks for playing Bullseye bank. Here\'s to sharper aim and bolder bets.';$('nyCd').textContent=''}}
+function nyApply(){const on=nySeason()&&setDef().xmas!==false;if(on)nyBuild();document.body.classList.toggle('nyear',on);if(!on){const c=$('nyFw');if(c)c.getContext('2d').clearRect(0,0,c.width,c.height)}nyText()}
+nyApply();addEventListener('hashchange',()=>{if(nySeason()!==document.body.classList.contains('nyear'))nyApply()});
+/* ---------- tooltips: icon-only buttons and links without a tooltip use their accessible label ---------- */
+document.addEventListener('pointerover',e=>{const el=e.target.closest&&e.target.closest('button,a,[role=button]');if(!el||el.title||el.dataset.tt)return;el.dataset.tt='1';
+  let t=el.getAttribute('aria-label')||'';if(!t&&el.closest('.item.lock')){const n=el.closest('.item').querySelector('h4');t=(n?n.textContent+': ':'')+'locked. Unlock it for the price shown'}
+  if(t&&t.trim()!==el.textContent.trim())el.title=t},{passive:true});addEventListener('hashchange',()=>{if(xmSeason()!==document.body.classList.contains('xmas')||$('xGift'))xmApply()});
 
 /* ---------- admin panel: only shown when the server says this account is the owner, and every action is
    checked again on the server (case 'adm' in server.js), so opening it by hand gets nothing ---------- */
