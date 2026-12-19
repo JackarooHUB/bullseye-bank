@@ -2177,57 +2177,93 @@ body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none
 .tbCard .tbLim{color:var(--mute);font-size:calc(15px + var(--fz))}
 .tbDots{display:flex;gap:6px}.tbDots i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}.tbDots i.on{background:#3dffa8;border-color:#3dffa8}
 .tbCard button{margin-top:auto}
-.tbBtn{min-height:44px;padding:0 20px;border-radius:12px;border:0;background:#3dffa8;color:#03140c;font:800 calc(15px + var(--fz)) inherit;cursor:pointer}
+.tbBtn{min-height:46px;padding:0 22px;border-radius:12px;border:0;background:#3dffa8;color:#03140c;font:800 calc(16px + var(--fz)) inherit;cursor:pointer}
 .tbBtn.alt{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid rgba(255,255,255,.16)}
+.tbBtn.red{background:#ff3b6b;color:#fff}
 .tbBtn:disabled{opacity:.4;cursor:default}
 .tbBtn:not(:disabled):hover{filter:brightness(1.1)}
 .tbTop{display:flex;align-items:center;gap:14px;margin:0 0 10px}
 .tbTop h2{margin:0}
-.tbTop .tbLim{color:var(--mute)}
+.tbTop .tbLim{color:var(--mute);font:600 calc(15px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif}
 .tbTop .tbBtn{margin-left:auto}
-.felt{position:relative;height:clamp(520px,calc(100vh - 335px),820px);border-radius:0 0 46% 46%/0 0 28% 28%;background:radial-gradient(ellipse at 50% 0%,#127a50 0%,#0b4e35 55%,#073224 100%);border:10px solid #2a1a10;box-shadow:inset 0 0 0 2px rgba(255,213,74,.35),inset 0 0 80px rgba(0,0,0,.5),0 20px 50px rgba(0,0,0,.5);overflow:hidden}
-.felt::before{content:'BLACKJACK PAYS 3 TO 2 · DEALER STANDS ON 17';position:absolute;left:0;right:0;top:max(31%,200px);text-align:center;font:800 16px Orbitron,sans-serif;letter-spacing:.14em;color:rgba(255,213,74,.55)}
-.felt::after{content:'';position:absolute;left:10%;right:10%;top:27%;height:22%;border:2px solid rgba(255,213,74,.25);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none}
-.tbDealer{position:absolute;left:50%;top:2.5%;transform:translateX(-50%);text-align:center}
-.tbDealer .tbNm{font:700 13px Orbitron,sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.7);margin-bottom:6px}
-.tbCards{display:flex;justify-content:center;min-height:120px}
-.pc{width:84px;height:118px;border-radius:9px;background:#fdfdfb;color:#14121c;display:flex;flex-direction:column;justify-content:space-between;padding:7px 8px;font:800 26px/1 Orbitron,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5);margin-left:-30px;position:relative}
-.pc:first-child{margin-left:0}
-.pc.red{color:#d8203f}
-.pc span{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.pc span::after{content:attr(data-s);font-size:.8em}.pc i{font-style:normal;font-size:38px;align-self:flex-end;line-height:1}
-.pc.back{background:repeating-linear-gradient(45deg,#ff2bd6 0 6px,#8a1677 6px 12px);border:3px solid #fff}
-.pc.back *{display:none}
-.pc.nw{animation:pcIn .35s ease-out}
-@keyframes pcIn{from{transform:translate(0,-60px) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
-.tbVal{display:inline-block;margin-top:7px;min-width:40px;padding:3px 11px;border-radius:12px;background:rgba(0,0,0,.6);font:800 17px Orbitron,sans-serif;color:#fff}
-.tbSeat{position:absolute;width:240px;margin-left:-120px;text-align:center}
-.tbSeat:nth-child(1){left:11%;top:37%}.tbSeat:nth-child(2){left:30%;top:47%}.tbSeat:nth-child(3){left:50%;top:51%}.tbSeat:nth-child(4){left:70%;top:47%}.tbSeat:nth-child(5){left:89%;top:37%}
+/* the table: a padded rail with a neon trim, then the cloth */
+.tbRail{--kw:88px;--kw2:74px;position:relative;height:clamp(540px,calc(100vh - 335px),820px);padding:16px;border-radius:30px 30px 50% 50%/30px 30px 30% 30%;
+  background:linear-gradient(180deg,#3b2618,#22150c 60%,#170d07);box-shadow:0 0 0 2px rgba(255,43,214,.75),0 0 26px rgba(255,43,214,.35),0 26px 60px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.12),inset 0 -3px 8px rgba(0,0,0,.5)}
+.tbCloth{position:relative;height:100%;border-radius:18px 18px 50% 50%/18px 18px 29% 29%;overflow:hidden;
+  background:radial-gradient(ellipse 70% 60% at 50% 18%,#1aa06a 0%,#0f6d48 45%,#0a4d33 75%,#073a27 100%);
+  box-shadow:inset 0 0 0 2px rgba(34,242,255,.55),inset 0 0 0 7px rgba(0,0,0,.18),inset 0 0 110px rgba(0,0,0,.5)}
+.tbCloth::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 2px,transparent 2px 5px);pointer-events:none}
+.tbPrint{position:absolute;left:8%;right:8%;top:29%;height:30%;width:84%;pointer-events:none;overflow:visible}
+.tbPrint text{font-family:Orbitron,sans-serif;font-weight:800;text-anchor:middle}
+.tbPrint .p1{font-size:34px;letter-spacing:4px;fill:#ffd36b;filter:drop-shadow(0 0 6px rgba(255,201,74,.5))}
+.tbPrint .p2{font-size:18px;letter-spacing:4px;fill:rgba(226,255,244,.75)}
+.tbPrint .p3{font-size:18px;letter-spacing:5px;fill:#ffc94a}
+.tbPrint path.ln{fill:none;stroke:rgba(255,213,74,.55);stroke-width:2}
+/* dealer side: chip rack, shoe, discard tray */
+.tbRack{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;gap:4px;padding:6px 10px 8px;border-radius:0 0 14px 14px;background:linear-gradient(#141019,#25202e);box-shadow:0 4px 12px rgba(0,0,0,.5),inset 0 -2px 0 rgba(255,255,255,.06)}
+.tbRack i{width:26px;height:18px;border-radius:4px;background:repeating-linear-gradient(180deg,var(--c) 0 3px,rgba(0,0,0,.35) 3px 4px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.tbShoe{position:absolute;right:5%;top:5%;width:96px;height:66px;transform:rotate(8deg);border-radius:10px;background:linear-gradient(135deg,#2a2236,#120e1a);box-shadow:0 0 0 2px rgba(255,43,214,.6),0 8px 18px rgba(0,0,0,.5)}
+.tbShoe::before{content:'';position:absolute;left:10px;right:10px;top:10px;bottom:10px;border-radius:4px;background:repeating-linear-gradient(90deg,#f4f1ea 0 2px,#cfc9bd 2px 3px)}
+.tbShoe::after{content:'';position:absolute;left:-14px;bottom:-12px;width:50px;height:70px;border-radius:6px;transform:rotate(-18deg);background:radial-gradient(circle,#22f2ff 0 3px,transparent 4px 7px,#ff2bd6 8px 10px,transparent 11px 14px,#22f2ff 15px 16px,transparent 17px),#3a1a5c;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.tbTray{position:absolute;left:5%;top:5%;width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,#2a2236,#120e1a);box-shadow:0 0 0 2px rgba(34,242,255,.5),0 8px 18px rgba(0,0,0,.5)}
+.tbTray::after{content:'';position:absolute;inset:12px 16px;border-radius:5px;background:radial-gradient(circle,#22f2ff 0 3px,transparent 4px 7px,#ff2bd6 8px 10px,transparent 11px 14px,#22f2ff 15px 16px,transparent 17px),#3a1a5c;border:2px solid #fff;transform:rotate(-6deg)}
+.tbDealer{position:absolute;left:50%;top:44px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px}
+.tbDHead{display:flex;align-items:center;gap:10px}
+.tbDHead span{font:800 14px Orbitron,sans-serif;letter-spacing:.18em;color:rgba(255,255,255,.8)}
+/* numbers: plain bold sans so every digit reads clearly */
+.tbNum{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:32px;padding:0 12px;border-radius:16px;background:rgba(3,10,8,.82);border:2px solid rgba(34,242,255,.6);color:#fff;font:800 19px/1 'Segoe UI',Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.tbNum[hidden]{display:none}.tbNum.bust{border-color:var(--lose);color:#ffb3c2}.tbNum.t21{border-color:#ffd54a;color:#ffd54a}
+.tbRow{display:flex;justify-content:center;min-height:var(--kh,calc(var(--kw)*1.4))}
+/* cards */
+.tbk{position:relative;flex:none;width:var(--kw);height:calc(var(--kw)*1.4);margin-left:calc(var(--kw)*-.34);border-radius:calc(var(--kw)*.11);background:linear-gradient(160deg,#ffffff,#f1eee6);color:#17151f;box-shadow:0 5px 14px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.12);font-family:'Segoe UI',Roboto,Arial,sans-serif}
+.tbk:first-child{margin-left:0}
+.tbk.red{color:#d4183d}
+.tbk .c{position:absolute;left:6%;top:4%;display:flex;flex-direction:column;align-items:center;line-height:.95;font-weight:900;font-size:calc(var(--kw)*.3)}
+.tbk .c i{font-style:normal;font-size:.78em}
+.tbk .c.b{left:auto;top:auto;right:6%;bottom:4%;transform:rotate(180deg)}
+.tbk .m{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:calc(var(--kw)*.5);line-height:1}
+.tbk .f{position:absolute;left:24%;right:24%;top:24%;bottom:24%;display:grid;place-items:center;border-radius:6px;background:linear-gradient(160deg,#2a1748,#140b26);border:2px solid #ffd54a;color:#ffd54a;font:900 calc(var(--kw)*.36)/1 Orbitron,sans-serif;box-shadow:0 0 10px rgba(255,213,74,.35)}
+.tbk.red .f{color:#ff6b8a;border-color:#ff6b8a;box-shadow:0 0 10px rgba(255,107,138,.35)}
+.tbk.back{background:radial-gradient(circle at 50% 50%,#22f2ff 0 5%,transparent 6% 13%,#ff2bd6 14% 18%,transparent 19% 26%,#22f2ff 27% 29%,transparent 30%),repeating-linear-gradient(45deg,#3a1a5c 0 6px,#2a1146 6px 12px);border:4px solid #fff}
+.tbk.nw{animation:tbkIn .38s ease-out}
+@keyframes tbkIn{from{transform:translate(0,-70px) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
+/* seats */
 .tbSeats{position:absolute;inset:0}
-.tbSeat .tbHands{display:flex;justify-content:center;gap:12px;min-height:110px;align-items:flex-end}
-.tbHand{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:2px}
-.tbHand.cur{box-shadow:0 0 0 2px #ffd54a,0 0 18px rgba(255,213,74,.6)}
-.tbHand .pc{width:68px;height:96px;font-size:21px;margin-left:-26px;padding:6px 7px}.tbHand .pc:first-child{margin-left:0}.tbHand .pc i{font-size:30px}
-.tbPl{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(4,10,8,.72);border:1px solid rgba(255,255,255,.14)}
-.tbSeat.turn .tbPl{border-color:#ffd54a;box-shadow:0 0 16px rgba(255,213,74,.5)}
+.tbSeat{position:absolute;width:250px;margin-left:-125px;display:flex;flex-direction:column;align-items:center;gap:7px;--kw:var(--kw2)}
+.tbSeat:nth-child(1){left:11%;top:34%}.tbSeat:nth-child(2){left:30%;top:44%}.tbSeat:nth-child(3){left:50%;top:48%}.tbSeat:nth-child(4){left:70%;top:44%}.tbSeat:nth-child(5){left:89%;top:34%}
+.tbHands{display:flex;justify-content:center;gap:14px;align-items:flex-end;min-height:calc(var(--kw)*1.4)}
+.tbHand{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px;border-radius:12px}
+.tbHand.cur{box-shadow:0 0 0 3px #ffd54a,0 0 22px rgba(255,213,74,.55)}
+.tbTags{display:flex;gap:6px;align-items:center}
+.tbRes{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:14px;font:800 14px/1 'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.04em}
+.tbRes.win,.tbRes.bj{background:#3dffa8;color:#03140c}.tbRes.lose,.tbRes.bust{background:#ff3b6b;color:#fff}.tbRes.push{background:rgba(255,255,255,.85);color:#111}
+/* the printed bet box on the cloth, with a chip and the amount */
+.tbSpot{display:flex;align-items:center;justify-content:center;gap:8px;min-width:120px;height:40px;padding:0 12px;border-radius:20px;border:2px solid rgba(255,213,74,.55);background:rgba(0,0,0,.18)}
+.tbSpot.empty{border-style:dashed;color:rgba(255,236,170,.6);font:700 13px 'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tbChip{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle,var(--c) 0 36%,#fff 37% 44%,var(--c) 45% 62%,transparent 63%),repeating-conic-gradient(#fff 0 20deg,var(--c) 20deg 45deg);box-shadow:0 2px 0 rgba(0,0,0,.45),0 0 0 2px rgba(0,0,0,.25)}
+.tbAmt{font:800 18px/1 'Segoe UI',Roboto,Arial,sans-serif;color:#ffe28a;font-variant-numeric:tabular-nums}
+.tbPl{display:flex;align-items:center;gap:10px;min-width:190px;max-width:250px;padding:8px 12px;border-radius:14px;background:rgba(6,9,16,.86);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 16px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.tbAv{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font:900 16px/1 'Segoe UI',Roboto,Arial,sans-serif;color:#071018;background:var(--ac)}
+.tbPl div{min-width:0;text-align:left}
+.tbPl b{display:block;font:700 16px/1.2 'Segoe UI',Roboto,Arial,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbPl small{display:block;font:600 13px/1.3 'Segoe UI',Roboto,Arial,sans-serif;color:var(--mute)}
+.tbPl .tbPT{position:absolute;left:0;bottom:0;height:3px;background:#ffd54a;width:0}
+.tbSeat.turn .tbPl{border-color:#ffd54a;box-shadow:0 0 0 1px #ffd54a,0 0 22px rgba(255,213,74,.45)}
 .tbSeat.mine .tbPl{border-color:#3dffa8}
-.tbPl b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbPl small{color:var(--mute);font-size:13px}
-.tbBet{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-weight:800;color:#ffd54a;font-size:14px}
-.tbBet::before{content:'';width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#ffd54a 40%,#b8860b 42%,#ffd54a 70%);box-shadow:0 0 0 2px #7a5a0b}
-.tbRes{display:inline-block;margin-top:5px;padding:3px 10px;border-radius:8px;font:800 14px Orbitron,sans-serif;letter-spacing:.06em}
-.tbRes.win,.tbRes.bj{background:#3dffa8;color:#03140c}.tbRes.lose,.tbRes.bust{background:var(--lose);color:#fff}.tbRes.push{background:rgba(255,255,255,.2);color:#fff}
-.tbSit{margin-top:90px;font-size:16px;min-height:40px;padding:0 16px;border-radius:20px;border:2px dashed rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font-weight:700;cursor:pointer}
-.tbSit:not(:disabled):hover{border-color:#3dffa8;color:#3dffa8}
-.tbSit:disabled{opacity:.45;cursor:default}
-.tbBar{margin-top:14px;padding:16px 20px;border-radius:18px;background:var(--panel);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:76px}
-.tbStat{font-weight:700;font-size:calc(16px + var(--fz))}
-.tbTime{margin-left:auto;font:800 calc(18px + var(--fz)) Orbitron,sans-serif;color:#ffd54a;font-variant-numeric:tabular-nums}
+.tbSit{margin-top:calc(var(--kw)*1.4 - 30px);min-height:44px;padding:0 20px;border-radius:22px;border:2px dashed rgba(255,236,170,.55);background:rgba(0,0,0,.25);color:#fff;font:700 16px 'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer}
+.tbSit:not(:disabled):hover{border-color:#3dffa8;color:#3dffa8;background:rgba(61,255,168,.08)}
+.tbSit:disabled{opacity:.5;cursor:default}
+/* the action bar */
+.tbBar{margin-top:14px;padding:16px 20px;border-radius:18px;background:var(--panel);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:78px}
+.tbStat{font:700 calc(17px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif}
+.tbTime{margin-left:auto;font:800 calc(22px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif;color:#ffd54a;font-variant-numeric:tabular-nums}
 .tbAct{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.tbAct input{width:130px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:var(--ink);font:700 16px inherit}
-.tbChip{min-height:44px;min-width:58px;padding:0 10px;border-radius:22px;border:2px solid #ffd54a;background:rgba(255,213,74,.1);color:#ffd54a;font-weight:800;cursor:pointer}
-.tbChip:hover{background:rgba(255,213,74,.22)}
+.tbAct input{width:140px;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:var(--ink);font:700 18px 'Segoe UI',Roboto,Arial,sans-serif}
+.tbCh{min-height:46px;min-width:64px;padding:0 12px;border-radius:23px;border:2px solid #ffd54a;background:rgba(255,213,74,.1);color:#ffd54a;font:800 16px 'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer}
+.tbCh:hover{background:rgba(255,213,74,.22)}
 .tbBarT{height:4px;border-radius:2px;background:rgba(255,255,255,.08);flex-basis:100%;overflow:hidden}.tbBarT i{display:block;height:100%;background:#ffd54a;transition:width .25s linear}
-@media(max-height:900px){.felt{height:clamp(440px,calc(100vh - 312px),820px)}.tbCards{min-height:100px}.pc{width:70px;height:98px;font-size:22px;margin-left:-26px}.pc i{font-size:30px}.tbHand .pc{width:58px;height:82px;font-size:18px;margin-left:-22px}.tbHand .pc i{font-size:24px}.tbSeat .tbHands{min-height:90px}.felt::before{display:none}.tbSit{margin-top:70px}.tbSeat:nth-child(1),.tbSeat:nth-child(5){top:35%}.tbSeat:nth-child(2),.tbSeat:nth-child(4){top:42%}.tbSeat:nth-child(3){top:46%}}
+@media(max-height:900px){.tbRail{--kw:70px;--kw2:60px;height:clamp(440px,calc(100vh - 312px),820px);padding:12px}.tbPrint{top:34%}.tbSeat{width:230px;margin-left:-115px}.tbPrint .p2,.tbPrint .p3{display:none}.tbDealer{top:36px}
+  .tbShoe,.tbTray{transform:scale(.8)}.tbSeat:nth-child(1),.tbSeat:nth-child(5){top:33%}.tbSeat:nth-child(2),.tbSeat:nth-child(4){top:40%}.tbSeat:nth-child(3){top:43%}.tbSeat{gap:5px}.tbPl{padding:6px 10px}.tbAv{width:28px;height:28px}}
 @media(max-width:1700px){.tbBar{padding-right:86px}}
 .tbNote{color:var(--mute);font-size:calc(14px + var(--fz));margin-top:14px;padding:12px 16px;border-radius:14px;background:rgba(10,7,22,.82);border:1px solid rgba(255,255,255,.08)}
 #xLights,#xSnow,#xSnowF,#xTint,.xBanner{display:none}body.xmas #xLights,body.xmas #xSnow,body.xmas #xSnowF,body.xmas #xTint{display:block}body.xmas .xBanner{display:flex}
@@ -2732,10 +2768,17 @@ body.rinOn{overflow:hidden}
   </div>
   <div id="tbRoom" hidden>
     <div class="tbTop"><h2 id="tbName"></h2><span class="tbLim" id="tbLim"></span><button type="button" class="tbBtn alt" id="tbBack">All tables</button></div>
-    <div class="felt" id="tbFelt">
-      <div class="tbDealer"><div class="tbNm">DEALER</div><div class="tbCards" id="tbD"></div><span class="tbVal" id="tbDV" hidden></span></div>
+    <div class="tbRail" id="tbFelt"><div class="tbCloth">
+      <svg class="tbPrint" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><path id="tbA1" d="M140 70Q500 170 860 70"/><path id="tbA2" d="M190 112Q500 205 810 112"/><path id="tbA3" d="M150 168Q500 268 850 168"/></defs>
+        <path class="ln" d="M120 128Q500 238 880 128"/><path class="ln" d="M110 186Q500 300 890 186"/>
+        <text class="p1"><textPath href="#tbA1" startOffset="50%">BLACKJACK PAYS 3 TO 2</textPath></text>
+        <text class="p2"><textPath href="#tbA2" startOffset="50%">DEALER STANDS ON ALL 17s</textPath></text>
+        <text class="p3"><textPath href="#tbA3" startOffset="50%">DOUBLE ON ANY TWO · SPLIT ONCE</textPath></text></svg>
+      <div class="tbRack" aria-hidden="true"><i style="--c:#22f2ff"></i><i style="--c:#ff2bd6"></i><i style="--c:#b6ff3b"></i><i style="--c:#ffd54a"></i><i style="--c:#ff8a3d"></i><i style="--c:#ffd54a"></i><i style="--c:#b6ff3b"></i><i style="--c:#ff2bd6"></i><i style="--c:#22f2ff"></i></div>
+      <div class="tbTray" aria-hidden="true"></div><div class="tbShoe" aria-hidden="true"></div>
+      <div class="tbDealer"><div class="tbDHead"><span>DEALER</span><b class="tbNum" id="tbDV" hidden></b></div><div class="tbRow" id="tbD"></div></div>
       <div class="tbSeats" id="tbSeats"></div>
-    </div>
+    </div></div>
     <div class="tbBar" id="tbBar" aria-live="polite"><span class="tbStat" id="tbStat"></span><div class="tbAct" id="tbAct"></div><span class="tbTime" id="tbTime"></span><div class="tbBarT"><i id="tbTB"></i></div></div>
     <p class="tbNote">Keys on your turn: H hit · S stand · D double · P split. Other players' names are shown as they chose them.</p>
   </div>
@@ -3951,7 +3994,7 @@ featFit();try{document.fonts.ready.then(featFit)}catch(e){}
 {let ft=0;addEventListener('resize',()=>{clearTimeout(ft);ft=setTimeout(featFit,150)})}
 addEventListener('hashchange',()=>{if(location.hash===''||location.hash==='#home')requestAnimationFrame(featFit)});
 const YOU=['profile','ranks','shop'];
-function route(nav){if(location.hash.slice(1).split('/')[0]==='admin'&&!(OWNER&&SRVW))history.replaceState(null,'','#home');const arriving=$('range').hidden;const [h,sub]=location.hash.slice(1).split('/'),game=h==='casino'&&GAMES.some(g=>g.id===sub)?sub:'',t=tabs.includes(h)?h:h==='duels'?'range':'home',key=YOU.includes(t)?'you':t==='type'||t==='mini'?'games':t==='tables'?'casino':t;if(t==='mini')miniOpen(sub);else miniClose();if(t==='admin')admOpen();if(t==='tables')tbOpen(sub);else tbClose();
+function route(nav){if(location.hash.slice(1).split('/')[0]==='admin'&&!(OWNER&&SRVW))history.replaceState(null,'','#home');const arriving=$('range').hidden;const [h,sub]=location.hash.slice(1).split('/'),game=h==='casino'&&GAMES.some(g=>g.id===sub)?sub:'',t=tabs.includes(h)?h:h==='duels'?'range':'home',key=YOU.includes(t)?'you':t==='type'||t==='mini'?'games':t==='tables'?'casino':t;if(t==='mini')miniOpen(sub);else miniClose();if(t==='admin')admOpen();if(t==='tables')tbOpen(sub);else tbClose();tbShowPromo();
   for(const id of tabs)$(id).hidden=id!==t;
   document.querySelectorAll('nav.dock a').forEach(a=>a.dataset.t===key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('subnav').hidden=key!=='you';document.querySelectorAll('#subnav a').forEach(a=>a.dataset.s===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -5152,10 +5195,15 @@ addEventListener('bb-push',e=>{const m=e.detail;if(!m)return;
 var TB={id:null,s:null,end:0,span:1,rw:0,seen:{},n:-1,last:0,lobbyT:0,busy:false};
 const tbCall=(op,a)=>window.bbTable(op,a);
 const TBRES={win:'WIN',bj:'BLACKJACK',push:'PUSH',lose:'LOSE',bust:'BUST'};
-function tbCard(c,nw){if(!c||c.r==='?')return '<div class="pc back"></div>';const red=c.su==='♥'||c.su==='♦';return `<div class="pc${red?' red':''}${nw?' nw':''}" aria-label="${esc(c.r+c.su)}"><span data-s="${esc(c.su)}">${esc(c.r)}</span><i>${esc(c.su)}</i></div>`}
+/* a card: rank and suit in two corners, a big suit in the middle, or a framed letter on a face card */
+function tbCard(c,nw){if(!c||c.r==='?')return `<div class="tbk back${nw?' nw':''}" aria-label="Face-down card"></div>`;const red=c.su==='♥'||c.su==='♦',r=esc(c.r),su=esc(c.su),cor=`<i>${su}</i>`;
+  return `<div class="tbk${red?' red':''}${nw?' nw':''}" role="img" aria-label="${r}${su}"><span class="c">${r}${cor}</span>${'JQK'.includes(c.r)?`<b class="f">${r}</b>`:`<b class="m">${su}</b>`}<span class="c b">${r}${cor}</span></div>`}
+const TBCOL=['#22f2ff','#ff2bd6','#b6ff3b','#ffd54a','#ff8a3d'];
+const tbChipC=v=>v>=5000?'#ffd54a':v>=500?'#b6ff3b':v>=50?'#ff2bd6':'#22f2ff';
+const tbNumCls=v=>v>21?' bust':v===21?' t21':'';
 /* cards dealt since the last update slide in; the rest stay put */
 function tbCards(key,cards){const had=TB.seen[key]||0;TB.seen[key]=cards.length;return cards.map((c,i)=>tbCard(c,i>=had)).join('')}
-function tbShowPromo(){const p=$('tbPromo');if(p)p.hidden=!SRVW}
+function tbShowPromo(){const p=$('tbPromo');if(p)p.hidden=!SRVW||!!location.hash.slice(1).split('/')[1]}
 async function tbLobby(){if(!SRVW)return;try{const r=await tbCall('list');const L=$('tbList');if(!L)return;
   L.innerHTML=r.tables.map(t=>`<div class="tbCard"><h3>${esc(t.name)}</h3><span class="tbLim">Bets ${fmt(t.min)} to ${fmt(t.max)}</span>
     <div class="tbDots" aria-label="${t.seated} of ${t.seats} seats taken">${Array.from({length:t.seats},(_,i)=>`<i class="${i<t.seated?'on':''}"></i>`).join('')}</div>
@@ -5177,13 +5225,15 @@ function tbState(s){const old=TB.s;TB.s=s;
   TB.end=performance.now()+s.left;TB.span=s.phase==='bet'?15000:s.phase==='play'?(s.seats[s.turn]&&(s.seats[s.turn].away||s.seats[s.turn].leaving)?4000:20000):s.phase==='done'?6000:1;
   $('tbName').textContent=s.name;$('tbLim').textContent=`Bets ${fmt(s.min)} to ${fmt(s.max)}`;
   const hid=s.phase==='play'||s.phase==='deal';
-  $('tbD').innerHTML=tbCards('d',s.d);const dv=$('tbDV');dv.hidden=!s.d.length;dv.textContent=s.dv!=null?String(s.dv):tbVal1(s.d[0]);
+  $('tbD').innerHTML=tbCards('d',s.d);const dv=$('tbDV'),dvv=s.dv!=null?s.dv:+tbVal1(s.d[0]);dv.hidden=!s.d.length;dv.textContent=dvv?String(dvv):'';dv.className='tbNum'+tbNumCls(s.dv||0);
   const meSeated=s.me>=0;
   $('tbSeats').innerHTML=s.seats.map((x,i)=>{
     if(!x)return `<div class="tbSeat"><button type="button" class="tbSit" data-tbs="${i}" ${meSeated?'disabled':''}>${meSeated?'Empty seat':'Sit here'}</button></div>`;
-    const hands=x.hands.map((h,k)=>`<div class="tbHand${s.phase==='play'&&s.turn===i&&x.i===k?' cur':''}"><div class="tbCards">${tbCards(i+'-'+k,h.c)}</div><span class="tbVal">${h.v}</span>${h.res?`<span class="tbRes ${h.res}">${TBRES[h.res]}${h.ret>h.bet?' +'+fmt(h.ret-h.bet):''}</span>`:''}</div>`).join('');
-    const tot=x.hands.length?x.hands.reduce((a,h)=>a+h.bet,0):x.bet;
-    return `<div class="tbSeat${s.phase==='play'&&s.turn===i?' turn':''}${i===s.me?' mine':''}"><div class="tbHands">${hands}</div><div class="tbPl"><b>${esc(x.name)}${i===s.me?' (you)':''}</b><small>Level ${fmt(x.lvl||1)}${x.away?' · away':x.leaving?' · leaving':''}</small><br>${tot?`<span class="tbBet">${fmt(tot)}</span>`:'<small>No bet yet</small>'}</div></div>`}).join('');
+    const hands=x.hands.map((h,k)=>`<div class="tbHand${s.phase==='play'&&s.turn===i&&x.i===k?' cur':''}"><div class="tbRow">${tbCards(i+'-'+k,h.c)}</div><div class="tbTags"><b class="tbNum${tbNumCls(h.v)}">${h.v}</b>${h.res?`<span class="tbRes ${h.res}">${TBRES[h.res]}${h.ret>h.bet?' +'+fmt(h.ret-h.bet):''}</span>`:''}</div></div>`).join('');
+    const tot=x.hands.length?x.hands.reduce((a,h)=>a+h.bet,0):x.bet,nm=String(x.name||'?');
+    return `<div class="tbSeat${s.phase==='play'&&s.turn===i?' turn':''}${i===s.me?' mine':''}"><div class="tbHands">${hands}</div>
+      ${tot?`<div class="tbSpot"><i class="tbChip" style="--c:${tbChipC(tot)}"></i><span class="tbAmt">${fmt(tot)}</span></div>`:`<div class="tbSpot empty">${s.phase==='bet'?'Betting…':'No bet'}</div>`}
+      <div class="tbPl"><span class="tbAv" style="--ac:${TBCOL[i]}">${esc(nm.slice(0,1).toUpperCase())}</span><div><b>${esc(nm)}${i===s.me?' (you)':''}</b><small>Level ${fmt(x.lvl||1)}${x.away?' · away':x.leaving?' · leaving':''}</small></div>${s.phase==='play'&&s.turn===i?'<i class="tbPT" id="tbPT"></i>':''}</div></div>`}).join('');
   /* sounds: your turn, and how your hand ended */
   const mine=s.seats[s.me];
   if(s.phase==='play'&&s.turn===s.me&&!(old&&old.phase==='play'&&old.turn===s.me))try{SFX.start()}catch(e){}
@@ -5195,7 +5245,7 @@ function tbBar(){const s=TB.s;if(!s)return;const mine=s.seats[s.me],A=$('tbAct')
   if(s.phase==='wait')st='Nobody is playing yet. Take a seat to start a round.';
   else if(s.phase==='bet'){if(!mine)st=s.me>=0?'':'Bets are open. Take an empty seat to join this round.';
     else if(!mine.bet){st='Place your bet';const m=s.min,pick=Math.min(s.max,Math.max(m,TB.last||m));
-      act=`${[m,m*5,m*10,m*50].filter(v=>v<=s.max).map(v=>`<button type="button" class="tbChip" data-tbc="${v}">${fmt(v)}</button>`).join('')}<input type="number" id="tbIn" min="${m}" max="${s.max}" step="1" value="${pick}" aria-label="Bet amount"><button type="button" class="tbBtn" id="tbBetB">Place bet</button>`}
+      act=`${[m,m*5,m*10,m*50].filter(v=>v<=s.max).map(v=>`<button type="button" class="tbCh" data-tbc="${v}">${fmt(v)}</button>`).join('')}<input type="number" id="tbIn" min="${m}" max="${s.max}" step="1" value="${pick}" aria-label="Bet amount"><button type="button" class="tbBtn" id="tbBetB">Place bet</button>`}
     else st=`Your bet of ${fmt(mine.bet)} is in. Waiting for the others.`}
   else if(s.phase==='play'){if(s.turn===s.me&&cur){const two=cur.c.length===2,pair=mine.hands.length===1&&two&&tbCV(cur.c[0])===tbCV(cur.c[1]);st=`Your turn: ${cur.v}`;
       act=`<button type="button" class="tbBtn" data-tba="hit">Hit</button><button type="button" class="tbBtn" data-tba="stand">Stand</button><button type="button" class="tbBtn alt" data-tba="dbl" ${two?'':'disabled'}>Double</button><button type="button" class="tbBtn alt" data-tba="split" ${pair?'':'disabled'}>Split</button>`}
@@ -5207,7 +5257,7 @@ function tbBar(){const s=TB.s;if(!s)return;const mine=s.seats[s.me],A=$('tbAct')
   tbTick()}
 const tbCV=c=>c.r==='A'?11:'JQK'.includes(c.r)||c.r==='10'?10:+c.r;
 function tbTick(){const s=TB.s;if(!s||!TB.id)return;const left=Math.max(0,TB.end-performance.now()),timed=s.phase==='bet'||s.phase==='play'||s.phase==='done';
-  $('tbTime').textContent=timed&&left>0?Math.ceil(left/1000)+'s':'';$('tbTB').style.width=timed?Math.min(100,left/TB.span*100)+'%':'0%'}
+  $('tbTime').textContent=timed&&left>0?Math.ceil(left/1000)+'s':'';const pt=$('tbPT');if(pt)pt.style.width=Math.min(100,left/TB.span*100)+'%';$('tbTB').style.width=timed?Math.min(100,left/TB.span*100)+'%':'0%'}
 setInterval(()=>{if(TB.id&&!$('tables').hidden)tbTick()},250);
 async function tbDo(op,a){if(TB.busy)return;TB.busy=true;try{await tbCall(op,Object.assign({id:TB.id},a))}catch(e){const c=e&&e.code;toast(c==='not_enough_coins'?'Not enough coins for that.':c==='seat_taken'?'Someone just took that seat.':c==='seated_elsewhere'?'You already have a seat at another table.':c==='bad_bet'?`Bets here are ${fmt(TB.s.min)} to ${fmt(TB.s.max)}.`:c==='not_betting'?'Bets for this round are closed.':c==='not_your_turn'?'It is not your turn.':'That did not go through. Try again.','var(--lose)')}finally{TB.busy=false}}
 $('tables').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
