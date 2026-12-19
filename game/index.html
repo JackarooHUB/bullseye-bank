@@ -4812,13 +4812,13 @@ function bmFill(id){const c=gCard(id),k=c&&c.querySelector('[data-bi]'),i=k&&$(k
 const HIS={};
 function hisArr(g){if(!S.hist||typeof S.hist!=='object'||Array.isArray(S.hist))S.hist={};let a=S.hist[g];if(!Array.isArray(a))a=S.hist[g]=[];if(a.length>20)a.length=20;return a}
 function hisAdd(msg,bet,ret){const g=MSGG[msg];if(!g)return;const b=num(bet),r=num(ret),a=hisArr(g);a.unshift([Date.now(),b,r]);if(a.length>20)a.length=20;
-  const s=HIS[g]||(HIS[g]={n:0,bet:0,net:0});s.n++;s.bet+=b;s.net+=r-b;hisDraw(g)}
+  const s=HIS[g]||(HIS[g]={n:0,bet:0,net:0,w:0,best:0});s.n++;s.bet+=b;s.net+=r-b;if(r>b){s.w++;s.best=Math.max(s.best,r-b)}hisDraw(g)}
 function hisDraw(g){const p=$('hi-'+g);if(!p||p.hidden)return;const sg=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n)),cl=n=>n>0?'up':n<0?'dn':'',today=new Date().toDateString();
   const rows=hisArr(g).filter(r=>Array.isArray(r)&&Number.isFinite(+r[0])).map(r=>{const d=new Date(+r[0]),b=num(r[1]),x=num(r[2]),net=x-b,c=cl(net),
     t=(d.toDateString()===today?'':d.toLocaleDateString([],{month:'short',day:'numeric'})+' ')+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     return `<tr><td>${esc(t)}</td><td>${fmt(b)}</td><td class="${c}">${b?'×'+(x/b).toFixed(2):'–'}</td><td class="${c}">${fmt(x)}</td><td class="${c}">${sg(net)}</td></tr>`});
   p.querySelector('.hiList').innerHTML=rows.length?`<table><thead><tr><th>Time</th><th>Bet</th><th>Result</th><th>Payout</th><th>Net</th></tr></thead><tbody>${rows.join('')}</tbody></table>`:'<p>No bets yet. Every bet you settle here shows up in this list.</p>';
-  const s=HIS[g];p.querySelector('.hiTot').innerHTML=s&&s.n?`This session: <b>${fmt(s.n)}</b> bet${s.n===1?'':'s'} · wagered <b>${fmt(s.bet)}</b> · net <b class="${cl(s.net)}">${sg(s.net)}</b>`:'This session: no bets on this game yet.'}
+  const s=HIS[g];p.querySelector('.hiTot').innerHTML=s&&s.n?`This session: <b>${fmt(s.n)}</b> bet${s.n===1?'':'s'} · wagered <b>${fmt(s.bet)}</b> · net <b class="${cl(s.net)}">${sg(s.net)}</b> · won <b>${fmt(s.w)}</b> (${Math.round(s.w/s.n*100)}%)${s.best?` · best win <b class="up">+${fmt(s.best)}</b>`:''}`:'This session: no bets on this game yet.'}
 if(S.hist&&typeof S.hist==='object')for(const k of Object.keys(S.hist))if(!Object.values(MSGG).includes(k))delete S.hist[k];
 document.querySelectorAll('.card.game').forEach(c=>{const g=c.id.slice(2),h=c.querySelector('.ghead'),st=c.querySelector('.gStage');if(!h||!st||!Object.values(MSGG).includes(g))return;
   const b=document.createElement('button');b.type='button';b.className='hiTog';b.textContent='History';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','hi-'+g);
