@@ -121,17 +121,19 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, nameOf = (
     const lucky = gid && gid === R.luckyId(T.GAME_IDS, dayFor(tz)) ? 2 : 1;
     if (R.rand() < Math.min(.001, bet / 1e6) * lucky) { const v = Math.floor(w.jp); w.coins += v; out.jpWon = v; w.jp = T.JP0; w.cnt.jp++; bigWin(CUR, w, gid, bet, v, true); }
   }
-  const GID = { flip: 'coin-flip', slots: 'slots', plinko: 'plinko', roulette: 'roulette', dice: 'dice', keno: 'keno', scratch: 'scratch' };
+  const GID = { flip: 'coin-flip', slots: 'slots', plinko: 'plinko', roulette: 'roulette', dice: 'dice', keno: 'keno', scratch: 'scratch', nine: 'nine', wheel: 'wheel', limbo: 'limbo' };
   const res = (w, o) => { w.cnt.peak = Math.max(w.cnt.peak, w.coins); return Object.assign(o, { coins: w.coins, jp: Math.floor(w.jp) }); };
 
   // ---- a hand left unfinished (page closed, new session) is settled at what it was worth
   function settleAbandoned(uid, w, sess) {
     const st = L(uid), away = [];
-    for (const g of ['mines', 'bj', 'hl']) {
+    for (const g of ['mines', 'bj', 'hl', 'vp', 'tower']) {
       const h = st[g];
       if (!h || h.sess === sess) continue;
       const worth = g === 'mines' ? (h.k ? R.pay(h.bet * R.mMult(h.k, h.m)) : h.bet)
         : g === 'hl' ? (h.n ? R.pay(h.bet * h.m) : h.bet)
+        : g === 'vp' ? h.bet * (R.VP_PAY[R.vpRank(h.hand)] || 0)
+        : g === 'tower' ? (h.k ? R.pay(h.bet * R.towerMult(h.mode, h.k)) : h.bet)
         : bjStandValue(st, h);
       w.coins += worth; away.push({ g, bet: g === 'bj' ? bjRisk(h) : h.bet, ret: worth }); delete st[g]; delete w.open[g];
     }
@@ -169,6 +171,12 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, nameOf = (
         const hits = d.filter(x => p.includes(x)).length;
         o.d = d; o.hits = hits; o.ret = R.pay(bet * ((R.KPAY[p.length] || {})[hits] || 0)); break;
       }
+      case 'nine': {
+        const side = ['p', 'b', 't'].includes(a.side) ? a.side : 'p', sh = R.deck(8), d = R.nineDeal(() => sh.pop());
+        Object.assign(o, { side, p: d.p, b: d.b, pv: d.pv, bv: d.bv, w: d.w }); o.ret = R.pay(bet * R.nineRet(side, d.w)); break;
+      }
+      case 'wheel': { const r = R.wheelSpin(); o.u = r.u; o.i = r.i; o.m = r.m; o.ret = R.pay(bet * r.m); break; }
+      case 'limbo': { const t = R.limboTarget(a.t), r = R.crashPoint(); o.t = t; o.r = r; o.win = r >= t; o.ret = o.win ? R.pay(bet * t) : 0; break; }
       case 'scratch': { const s = R.scDeal(); o.w = s.w; o.cells = s.cells; o.ret = s.w ? R.pay(bet * s.m) : 0; break; }
       default: w.coins += bet; fail('unknown_game');
     }
@@ -244,10 +252,58 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, nameOf = (
         if (w.tz == null || (w.tz !== tz && Date.now() - (w.tzAt || 0) > 7 * 86400000)) { w.tz = tz; w.tzAt = Date.now(); }
         c.tz = w.tz;
         const away = settleAbandoned(uid, w, c.sess);
-        o = { away, lv: w.lv, ach: Object.keys(w.ach), bonus: w.bonus };
+        o = { away, lv: w.lv, ach: Object.keys(w.ach), bonus: w.bonus, fs: w.fs || '', today: dayFor(c.tz) };
         break;
       }
       case 'bal': o = { lv: w.lv }; break;
+
+      // ---------- the daily free spin: one a day (in the player's own day), always a small prize ----------
+      case 'freespin': {
+        const day = dayFor(c.tz);
+        if (w.fs === day) fail('already_spun');
+        const f = R.freeSpin(); w.fs = day; w.coins += f.prize; w.cnt.fs = (w.cnt.fs || 0) + 1;
+        o = { prize: f.prize, sym: f.sym, day }; break;
+      }
+
+      // ---------- video poker: deal five, hold any, draw once ----------
+      case 'vp.deal': {
+        if (st.vp) fail('in_play');
+        const bet = take(w, a.bet), dk = R.deck(1), hand = [dk.pop(), dk.pop(), dk.pop(), dk.pop(), dk.pop()];
+        st.vp = { bet, dk, hand, sess: c.sess }; w.open.vp = { bet };
+        played(w, 'poker', bet); o = { bet, hand, rank: R.vpRank(hand) }; jackpot(w, bet, o, 'poker', c.tz); break;
+      }
+      case 'vp.draw': {
+        const h = st.vp; if (!h) fail('not_in_play');
+        const hold = Array.isArray(a.hold) ? a.hold.slice(0, 5).map(Boolean) : [];
+        for (let i = 0; i < 5; i++) if (!hold[i]) h.hand[i] = h.dk.pop();
+        const rank = R.vpRank(h.hand), ret = h.bet * (R.VP_PAY[rank] || 0);
+        w.coins += ret; won(w, h.bet, ret, 'poker'); delete st.vp; delete w.open.vp;
+        o = { done: true, hand: h.hand, rank, ret }; break;
+      }
+
+      // ---------- tower climb: one of three doors a floor; cash out any time after the first ----------
+      case 'tower.go': {
+        if (st.tower) fail('in_play');
+        const mode = a.mode === 'hard' ? 'hard' : 'easy', bet = take(w, a.bet);
+        st.tower = { bet, mode, k: 0, traps: R.towerTraps(mode), sess: c.sess }; w.open.tower = { bet };
+        played(w, 'tower', bet); o = { bet, mode }; jackpot(w, bet, o, 'tower', c.tz); break;
+      }
+      case 'tower.pick': {
+        const h = st.tower, d = int(a.door);
+        if (!h) fail('not_in_play');
+        if (!(d >= 0 && d <= 2)) fail('bad_door');
+        const traps = h.traps[h.k];
+        if (traps.includes(d)) { delete st.tower; delete w.open.tower; o = { trap: true, done: true, ret: 0, k: h.k, traps: h.traps }; break; }
+        h.k++;
+        if (h.k === R.TOWER_FLOORS) { const ret = R.pay(h.bet * R.towerMult(h.mode, h.k)); w.coins += ret; won(w, h.bet, ret, 'tower'); delete st.tower; delete w.open.tower; o = { trap: false, done: true, ret, k: h.k, traps: h.traps }; break; }
+        o = { trap: false, k: h.k, safe: d }; break;
+      }
+      case 'tower.out': {
+        const h = st.tower;
+        if (!h || !h.k) fail('not_in_play');
+        const ret = R.pay(h.bet * R.towerMult(h.mode, h.k)); w.coins += ret; won(w, h.bet, ret, 'tower'); delete st.tower; delete w.open.tower;
+        o = { done: true, ret, k: h.k, traps: h.traps }; break;
+      }
 
       // ---------- friends: gifts, the inbox, and whether your big wins show in the activity feed ----------
       case 'prefs': { w.pf = Object.assign({}, w.pf, { hideFeed: !!a.hideFeed }); o = { pf: w.pf }; break; }
@@ -579,17 +635,23 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, nameOf = (
   }
   // ---- public blackjack tables (table.js deals and decides; this only moves coins)
   // a bet on a table is held in w.open.tbl while the round runs, so a server restart mid-round gives it back
-  function tableTake(uid, bet, more) {
+  function tableTake(uid, bet, more, k = 'tbl', g = 'blackjack') {
     const w = get(uid), st = L(uid), b = take(w, bet);
-    if (!more) played(w, 'blackjack', b);
-    st.tbl = (st.tbl || 0) + b; w.open.tbl = { bet: st.tbl };
+    if (!more) played(w, g, b);
+    st[k] = (st[k] || 0) + b; w.open[k] = { bet: st[k] };
     put(uid, w); pushTo(uid, { t: 'push', k: 'bal', coins: w.coins });
     return b;
   }
-  function tablePay(uid, ret, bet) {
+  function tablePay(uid, ret, bet, k = 'tbl', g = 'tables') {
     const w = get(uid), st = L(uid);
-    w.coins += Math.max(0, Math.floor(ret)); won(w, bet, ret, 'tables', uid); delete st.tbl; delete w.open.tbl;
+    w.coins += Math.max(0, Math.floor(ret)); won(w, bet, ret, g, uid); delete st[k]; delete w.open[k];
     w.cnt.peak = Math.max(w.cnt.peak, w.coins);
+    put(uid, w); pushTo(uid, { t: 'push', k: 'bal', coins: w.coins });
+  }
+  // bets taken back before a shared round starts: the coins return and nothing counts as won or lost
+  function tableBack(uid, amt, k) {
+    const w = get(uid), st = L(uid);
+    w.coins += Math.max(0, Math.floor(amt)); delete st[k]; delete w.open[k];
     put(uid, w); pushTo(uid, { t: 'push', k: 'bal', coins: w.coins });
   }
   const levelOfUid = uid => { try { return levelOf(get(uid).xb); } catch { return 1; } };
@@ -600,7 +662,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, nameOf = (
     return { lvl: levelOf(w.xb), made: w.made || 0, fav: Object.entries(gn).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([g, n]) => ({ g, n })),
       big: Array.isArray(w.bw) ? w.bw : [], bets: w.cnt ? w.cnt.bets : 0, wins: w.cnt ? w.cnt.wins : 0 };
   }
-  return { handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, levelOf: levelOfUid, publicOf };
+  return { handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, tableBack, levelOf: levelOfUid, publicOf };
 }
 
 module.exports = { createWallets };

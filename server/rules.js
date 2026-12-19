@@ -115,7 +115,77 @@ const crashPoint = () => Math.max(1, Math.floor(97 / (1 - rand())) / 100);
 const pay = x => { x = Math.round(x * 1e6) / 1e6; const f = Math.floor(x); return f + (rand() < x - f ? 1 : 0); };
 const crashAt = ms => Math.exp(.12 * ms / 1000);
 
+// ---------- the newer games ----------
+// a deck of n shuffled 52-card packs
+function deck(n = 1) {
+  const s = [];
+  for (let k = 0; k < n; k++) for (const su of '♠♥♦♣') for (const r of ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']) s.push({ r, su });
+  for (let i = s.length - 1; i > 0; i--) { const j = rint(i + 1); [s[i], s[j]] = [s[j], s[i]]; }
+  return s;
+}
+// Neon Nine (baccarat-style): two hands, the one closest to 9 wins. Player pays 1:1, Banker 0.95:1, Tie 8:1;
+// on a tie, Player and Banker bets are returned. Third cards follow the standard fixed drawing rules.
+const NINE_PAY = { p: 2, b: 1.95, t: 9 };
+const nineCV = c => (c.r === 'A' ? 1 : c.r === '10' || 'JQK'.includes(c.r) ? 0 : +c.r);
+const ninePt = h => h.reduce((s, c) => s + nineCV(c), 0) % 10;
+function nineDeal(draw) {
+  const p = [draw()], b = [draw()]; p.push(draw()); b.push(draw());
+  let pv = ninePt(p), bv = ninePt(b);
+  if (pv < 8 && bv < 8) {
+    let p3 = null;
+    if (pv <= 5) { p3 = draw(); p.push(p3); }
+    if (!p3) { if (bv <= 5) b.push(draw()); }
+    else {
+      const x = nineCV(p3);
+      if (bv <= 2 || (bv === 3 && x !== 8) || (bv === 4 && x >= 2 && x <= 7) || (bv === 5 && x >= 4 && x <= 7) || (bv === 6 && (x === 6 || x === 7))) b.push(draw());
+    }
+  }
+  pv = ninePt(p); bv = ninePt(b);
+  return { p, b, pv, bv, w: pv > bv ? 'p' : bv > pv ? 'b' : 't' };
+}
+// what a Neon Nine bet returns, as a multiple of the bet
+const nineRet = (side, w) => (side === w ? NINE_PAY[side] : w === 't' ? 1 : 0);
+
+// video poker, jacks or better, paid per coin bet (the 9/6 table, royal flush 250)
+const VP_PAY = { royal: 250, sf: 50, four: 25, full: 9, flush: 6, str: 4, three: 3, two: 2, jacks: 1 };
+const VPV = { A: 14, K: 13, Q: 12, J: 11 };
+function vpRank(h) {
+  const v = h.map(c => VPV[c.r] || +c.r).sort((a, b) => a - b), flush = h.every(c => c.su === h[0].su);
+  const cnt = {}; for (const x of v) cnt[x] = (cnt[x] || 0) + 1;
+  const g = Object.entries(cnt).map(([x, n]) => [n, +x]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  const str = g.length === 5 && (v[4] - v[0] === 4 || v.join() === '2,3,4,5,14');
+  if (str && flush) return v[0] === 10 ? 'royal' : 'sf';
+  if (g[0][0] === 4) return 'four';
+  if (g[0][0] === 3 && g[1][0] === 2) return 'full';
+  if (flush) return 'flush';
+  if (str) return 'str';
+  if (g[0][0] === 3) return 'three';
+  if (g[0][0] === 2 && g[1][0] === 2) return 'two';
+  if (g[0][0] === 2 && g[0][1] >= 11) return 'jacks';
+  return '';
+}
+
+// the prize wheel: 34 segments sized by chance (200 slices in all); pays back 97%
+const WHEEL = (() => { const W = [1.5, 2, 1.5, 3, 1.5, 5, 1.5, 2, 1.5, 10, 1.5, 2, 1.5, 3, 1.5, 50, 2];
+  return W.flatMap((m, i) => [[0, i === 15 ? 9 : 8], [m, m === 50 ? 1 : m === 10 ? 2 : 4]]); })();
+const WHEEL_N = WHEEL.reduce((s, x) => s + x[1], 0);
+function wheelSpin() { const u = rand() * WHEEL_N; let a = 0; for (let i = 0; i < WHEEL.length; i++) { a += WHEEL[i][1]; if (u < a) return { u, i, m: WHEEL[i][0] }; } return { u: 0, i: 0, m: WHEEL[0][0] }; }
+
+// tower climb: eight floors of three doors; easy hides one trap per floor, hard hides two
+const TOWER_FLOORS = 8, TOWER_TRAPS = { easy: 1, hard: 2 };
+// the house keeps 3% once; each floor after that pays its fair odds
+const towerMult = (mode, k) => (k ? .97 * (3 / (3 - TOWER_TRAPS[mode])) ** k : 1);
+function towerTraps(mode) { return Array.from({ length: TOWER_FLOORS }, () => { const d = [0, 1, 2]; for (let i = 2; i > 0; i--) { const j = rint(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d.slice(0, TOWER_TRAPS[mode]); }); }
+
+// limbo: the roll is the crash curve's point (chance of reaching x is 0.97 / x), and a target of x pays x
+const limboTarget = t => Math.min(1000, Math.max(1.01, Math.round((+t || 2) * 100) / 100));
+
+// the daily free spin: always a prize, small most days (about 42 coins on average)
+const FREE_SPIN = [[10, 400, '♠'], [25, 300, '♣'], [50, 180, '♥'], [100, 80, '♦'], [250, 35, '★'], [1000, 5, '7']];
+function freeSpin() { let r = rint(1000); for (const f of FREE_SPIN) { if (r < f[1]) return { prize: f[0], sym: f[2] }; r -= f[1]; } return { prize: 10, sym: '♠' }; }
+
 module.exports = {
   load, seeded, dailyIds, rand, rint, luckyId,
   SY, slotPay, PM, mMult, WO, REDS, rWins, R_KINDS, bjVal, bjNat, bjShoe, hlOpts, hlStep, hlDraw, KPAY, SCS, scDeal, crashPoint, crashAt, pay,
+  deck, NINE_PAY, nineCV, ninePt, nineDeal, nineRet, VP_PAY, vpRank, WHEEL, WHEEL_N, wheelSpin, TOWER_FLOORS, TOWER_TRAPS, towerMult, towerTraps, limboTarget, FREE_SPIN, freeSpin,
 };

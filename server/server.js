@@ -13,6 +13,7 @@ const { WebSocketServer } = require('ws');
 const { openStore } = require('./store');
 const { createWallets } = require('./wallet');
 const { createTables } = require('./table');
+const { createWheel } = require('./wheel');
 
 const PORT = Number(process.env.PORT) || 8080;
 const GAME_FILE = path.resolve(process.env.GAME_FILE || path.join(__dirname, '..', 'game', 'index.html'));
@@ -319,7 +320,11 @@ function handle(c, m) {
     }
     case 'tbl': {
       // public blackjack tables: the server deals, the page only sends choices
-      try { return reply(c, id, true, tables.handle(c, a)); }
+      // live roulette shares the tables channel under the id 'wheel'; the lobby lists both
+      try {
+        if (a.op === 'list') return reply(c, id, true, Object.assign(tables.handle(c, a), { wheel: wheel.lobby() }));
+        return reply(c, id, true, (a.id === 'wheel' ? wheel : tables).handle(c, a));
+      }
       catch (e) { if (e.code) return reply(c, id, false, e.code); log('[table error]', e.stack || e.message); return reply(c, id, false, 'server_error'); }
     }
     case 'adm': {
@@ -422,7 +427,7 @@ function admin(c, op, a) {
   }
 }
 
-let store, tables;
+let store, tables, wheel;
 // ---------- chat: one public room for everyone online, and a room at each live table ----------
 // Messages go through the same word filter as player names. Everyone gets 1 message every 1.5 s and 6 every 20 s;
 // public chat needs level 2 (so a brand-new account can't spam it). The owner can delete a message or mute a player.
@@ -463,6 +468,7 @@ function chatPublic(c, a) {
   log('[store]', store.kind, '-', store.count(), 'records');
   wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
   tables = createTables({ wallets, send, conns, nameOf, log, chat });
+  wheel = createWheel({ wallets, send, conns, nameOf, log, chat });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });
   wss.on('connection', (ws, req) => {
     const c = { ws, uid: null, admin: false, subs: new Map(), rooms: new Map(), emits: [], bucket: 60, last: Date.now(), alive: true };
@@ -484,6 +490,7 @@ function chatPublic(c, a) {
       for (const s of c.subs.values()) subs.get(s.q.c)?.delete(s);
       for (const n of [...c.rooms.keys()]) leaveRoom(c, n);
       if (tables) tables.drop(c);
+      if (wheel) wheel.drop(c);
     });
   });
   // drop connections that stopped answering

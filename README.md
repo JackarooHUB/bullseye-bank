@@ -14,11 +14,18 @@ and routines like a quick warm-up, a full benchmark and a sensitivity finder. Co
 from the game you play, build your own crosshair and pick target colours and hit sounds. Every drill grades eight
 skills into an Aim Score out of 1,000 and moves your rank, from Bronze up.
 
-**Casino.** Eleven play-coin games: Blackjack, Roulette, Slots, Plinko, Crash, Mines, Dice, Hi-Lo, Keno, Coin flip
-and Scratch card. Each has quick bet chips, bet memory, auto-bet with stop rules, and a History panel with your
+**Casino.** Sixteen play-coin games: Blackjack, Roulette, Slots, Plinko, Crash, Mines, Dice, Hi-Lo, Keno, Coin flip,
+Scratch card, Neon Nine (a baccarat-style card game: back Player, Banker or a Tie), Video poker (jacks or better, with
+the pay table beside your cards), Neon Wheel (a big wheel from ×0 to ×50, each segment sized by its real chance),
+Tower climb (pick one of three doors per floor and cash out any time) and Limbo (pick a target, one roll). There's also
+a **daily free spin** on the casino page: one a day, and every spin wins 10 to 1,000 coins. Each has quick bet chips, bet memory, auto-bet with stop rules, and a History panel with your
 last 20 bets plus this session's wins, win rate and best win.
 
-**Fair odds.** The server deals every result with a secure random generator. Every casino game returns 96–98% of what is bet on average (a small house edge, like a real casino), and payouts are rounded fairly to whole coins, so small bets get the same odds as big ones.
+**Fair odds.** The server deals every result with a secure random generator. Casino games return 96–99% of what is bet on average (a small house edge, like a real casino; video poker needs good holds to reach about 98%, and the Neon Nine tie bet returns about 86%, as in the real card game), and payouts are rounded fairly to whole coins, so small bets get the same odds as big ones.
+
+**Live roulette.** One shared wheel for everyone: bets are open for 20 seconds, then a single spin settles every bet.
+Bet on numbers, colours, odd or even and high or low, see who else is betting, repeat your last bets in one click, and
+big wins pop up as speech bubbles and in the table chat.
 
 **Live blackjack tables.** Three public tables (Neon Lounge, High Voltage and Midnight, with bets from 10 up to
 500,000) where up to five players sit with one dealer run by the server. Pick a seat, bet, then hit, stand, double or
