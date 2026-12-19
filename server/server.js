@@ -263,7 +263,8 @@ function handle(c, m) {
       if (typeof n !== 'string' || !roomOk(n)) return reply(c, id, false, 'bad_room');
       if (!c.rooms.has(n)) {
         if (c.rooms.size >= 4) return reply(c, id, false, 'too_many_rooms');
-        const peer = 'p' + crypto.randomBytes(6).toString('hex');
+        // one tag per connection in every room, so a player who invites you from the lobby is the same player in the duel room
+        const peer = c.peer || (c.peer = 'p' + crypto.randomBytes(6).toString('hex'));
         c.rooms.set(n, { peer, presence: {} });
         if (!rooms.has(n)) rooms.set(n, new Map());
         rooms.get(n).set(peer, c);

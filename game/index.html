@@ -5914,7 +5914,8 @@ async function duReady(){DU.state='ready';DU.oppScore=0;DU.oppDone=false;DU.seen
   DU.room=room;
   /* the opponent never turned up in the duel room: call it off rather than wait forever with coins held */
   clearTimeout(DU.rt);DU.rt=setTimeout(()=>{if(DU.id===id&&DU.state==='ready'&&!DU.seen)duLeft()},20000);
-  duUnsub.push(DU.room.onPeers(ch=>{if(!DU.opp)return;const o=ch.peers.find(p=>p.peer===DU.opp.peer);
+  duUnsub.push(DU.room.onPeers(ch=>{if(!DU.opp)return;/* match by tag, or by account if their tag changed (an older server gave each room its own tag, and a reconnect gives a new one) */
+    const o=ch.peers.find(p=>p.peer===DU.opp.peer)||(DU.opp.uid?ch.peers.find(p=>!p.isMe&&p.by===DU.opp.uid):null);
     if(o){DU.seen=true;const pr=o.presence||{},sc=num(pr.score),now=Date.now();
       /* their page called the duel a no contest (it timed out waiting for us) */
       if(pr.void===true){duVoid();return}
