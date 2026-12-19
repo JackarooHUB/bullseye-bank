@@ -115,8 +115,8 @@ function createWallets({ store, html, log, pushTo }) {
     for (const g of ['mines', 'bj', 'hl']) {
       const h = st[g];
       if (!h || h.sess === sess) continue;
-      const worth = g === 'mines' ? (h.k ? Math.floor(h.bet * R.mMult(h.k, h.m)) : h.bet)
-        : g === 'hl' ? (h.n ? Math.floor(h.bet * h.m) : h.bet)
+      const worth = g === 'mines' ? (h.k ? R.pay(h.bet * R.mMult(h.k, h.m)) : h.bet)
+        : g === 'hl' ? (h.n ? R.pay(h.bet * h.m) : h.bet)
         : bjStandValue(st, h);
       w.coins += worth; away.push({ g, bet: g === 'bj' ? bjRisk(h) : h.bet, ret: worth }); delete st[g]; delete w.open[g];
     }
@@ -131,10 +131,10 @@ function createWallets({ store, html, log, pushTo }) {
     switch (a.g) {
       case 'flip': {
         const call = a.call === 'T' ? 'T' : 'H', r = R.rand() < .5 ? 'H' : 'T';
-        o.res = r; o.ret = r === call ? Math.floor(bet * 1.96) : 0; break;
+        o.res = r; o.ret = r === call ? R.pay(bet * 1.96) : 0; break;
       }
-      case 'slots': { const out = [0, 1, 2].map(() => R.SY[R.rint(6)]); o.out = out; o.ret = Math.floor(bet * R.slotPay(out)); break; }
-      case 'plinko': { const path = Array.from({ length: 12 }, () => R.rint(2)); o.path = path; o.ret = Math.floor(bet * R.PM[path.reduce((s, c) => s + c, 0)]); break; }
+      case 'slots': { const out = [0, 1, 2].map(() => R.SY[R.rint(6)]); o.out = out; o.ret = R.pay(bet * R.slotPay(out)); break; }
+      case 'plinko': { const path = Array.from({ length: 12 }, () => R.rint(2)); o.path = path; o.ret = R.pay(bet * R.PM[path.reduce((s, c) => s + c, 0)]); break; }
       case 'roulette': {
         const kind = R.R_KINDS.has(a.kind) ? a.kind : 'red';
         let pick = null;
@@ -145,16 +145,16 @@ function createWallets({ store, html, log, pushTo }) {
       case 'dice': {
         const u = a.m !== 'o', t = Math.min(98, Math.max(2, Math.round(+a.t) || 50)), ch = u ? t : 100 - t, m = Math.floor(9800 / ch) / 100;
         const r = Math.floor(R.rand() * 10000) / 100, win = u ? r < t : r >= t;
-        o.r = r; o.win = win; o.ret = win ? Math.floor(bet * m) : 0; break;
+        o.r = r; o.win = win; o.ret = win ? R.pay(bet * m) : 0; break;
       }
       case 'keno': {
         const p = Array.isArray(a.picks) ? [...new Set(a.picks.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 40))].slice(0, 10) : [];
         if (!p.length) { w.coins += bet; fail('bad_picks'); }
         const d = []; while (d.length < 10) { const x = 1 + R.rint(40); if (!d.includes(x)) d.push(x); }
         const hits = d.filter(x => p.includes(x)).length;
-        o.d = d; o.hits = hits; o.ret = Math.floor(bet * ((R.KPAY[p.length] || {})[hits] || 0)); break;
+        o.d = d; o.hits = hits; o.ret = R.pay(bet * ((R.KPAY[p.length] || {})[hits] || 0)); break;
       }
-      case 'scratch': { const s = R.scDeal(); o.w = s.w; o.cells = s.cells; o.ret = s.w ? Math.floor(bet * s.m) : 0; break; }
+      case 'scratch': { const s = R.scDeal(); o.w = s.w; o.cells = s.cells; o.ret = s.w ? R.pay(bet * s.m) : 0; break; }
       default: w.coins += bet; fail('unknown_game');
     }
     w.coins += o.ret;
@@ -182,7 +182,7 @@ function createWallets({ store, html, log, pushTo }) {
   const bjCV = c => (c.r === 'A' ? 11 : 'JQK'.includes(c.r) || c.r === '10' ? 10 : +c.r);
   function bjHandRet(h, x) {
     const p = R.bjVal(x.c), d = R.bjVal(h.d), pn = h.hands.length === 1 && R.bjNat(x.c), dn = R.bjNat(h.d), b = x.bet;
-    if (pn && dn) return b; if (pn) return Math.floor(b * 2.5); if (dn) return 0;
+    if (pn && dn) return b; if (pn) return R.pay(b * 2.5); if (dn) return 0;
     if (p > 21) return 0; if (d > 21) return b * 2; if (p > d) return b * 2; if (p === d) return b; return 0;
   }
   // the dealer draws only if a hand is still in it: not after every hand busts, a natural, or the dealer's own blackjack
@@ -241,7 +241,7 @@ function createWallets({ store, html, log, pushTo }) {
         st.crash = h; w.open.crash = { bet };
         // the crash, or the auto cash-out, happens on the server's clock whether or not the page is still open
         h.timer = setTimeout(() => crashEnd(uid, h, 0, 'crash'), Math.min(Math.log(h.point) / .12 * 1000, 120000));
-        if (auto && auto < h.point) h.autoT = setTimeout(() => crashEnd(uid, h, Math.floor(bet * auto), 'auto'), Math.log(auto) / .12 * 1000);
+        if (auto && auto < h.point) h.autoT = setTimeout(() => crashEnd(uid, h, R.pay(bet * auto), 'auto'), Math.log(auto) / .12 * 1000);
         played(w, 'crash', bet); o = { bet }; jackpot(w, bet, o, 'crash', c.tz); break;
       }
       case 'crash.out': {
@@ -250,9 +250,10 @@ function createWallets({ store, html, log, pushTo }) {
         // you can cash out at any multiplier the round has already reached, as long as it hasn't crashed
         const reached = R.crashAt(Date.now() - h.t0), m = Math.floor(Math.min(+a.m || 1, reached) * 100) / 100;
         if (m >= h.point) fail('crashed');
-        h.outM = m; crashEnd(uid, h, Math.floor(h.bet * m), 'out');
+        const ret = R.pay(h.bet * m);
+        h.outM = m; crashEnd(uid, h, ret, 'out');
         // the round is paid and over, so its crash point can be shown: the page keeps the curve flying up to it
-        o = { m, ret: Math.floor(h.bet * m), point: h.point }; break;
+        o = { m, ret, point: h.point }; break;
       }
 
       case 'mines.go': {
@@ -269,13 +270,13 @@ function createWallets({ store, html, log, pushTo }) {
         h.picked.add(i);
         if (h.mines.has(i)) { delete st.mines; delete w.open.mines; o = { mine: true, done: true, ret: 0, mines: [...h.mines], k: h.k }; break; }
         h.k++;
-        if (h.k === 25 - h.m) { const ret = Math.floor(h.bet * R.mMult(h.k, h.m)); w.coins += ret; won(w, h.bet, ret); delete st.mines; delete w.open.mines; o = { mine: false, done: true, ret, mines: [...h.mines], k: h.k }; break; }
+        if (h.k === 25 - h.m) { const ret = R.pay(h.bet * R.mMult(h.k, h.m)); w.coins += ret; won(w, h.bet, ret); delete st.mines; delete w.open.mines; o = { mine: false, done: true, ret, mines: [...h.mines], k: h.k }; break; }
         o = { mine: false, k: h.k }; break;
       }
       case 'mines.out': {
         const h = st.mines;
         if (!h || !h.k) fail('not_in_play');
-        const ret = Math.floor(h.bet * R.mMult(h.k, h.m)); w.coins += ret; won(w, h.bet, ret); delete st.mines; delete w.open.mines;
+        const ret = R.pay(h.bet * R.mMult(h.k, h.m)); w.coins += ret; won(w, h.bet, ret); delete st.mines; delete w.open.mines;
         o = { done: true, ret, mines: [...h.mines], k: h.k }; break;
       }
 
@@ -344,7 +345,7 @@ function createWallets({ store, html, log, pushTo }) {
       case 'hl.skip': { const h = st.hl; if (!h) fail('not_in_play'); h.cur = R.hlDraw(); o = { cur: h.cur }; break; }
       case 'hl.out': {
         const h = st.hl; if (!h || h.n < 1) fail('not_in_play');
-        const ret = Math.floor(h.bet * h.m); w.coins += ret; won(w, h.bet, ret); delete st.hl; delete w.open.hl;
+        const ret = R.pay(h.bet * h.m); w.coins += ret; won(w, h.bet, ret); delete st.hl; delete w.open.hl;
         o = { done: true, ret, m: h.m, n: h.n }; break;
       }
 
@@ -530,9 +531,9 @@ function createWallets({ store, html, log, pushTo }) {
   }
   // ---- public blackjack tables (table.js deals and decides; this only moves coins)
   // a bet on a table is held in w.open.tbl while the round runs, so a server restart mid-round gives it back
-  function tableTake(uid, bet) {
+  function tableTake(uid, bet, more) {
     const w = get(uid), st = L(uid), b = take(w, bet);
-    played(w, 'blackjack', b);
+    if (!more) played(w, 'blackjack', b);
     st.tbl = (st.tbl || 0) + b; w.open.tbl = { bet: st.tbl };
     put(uid, w); pushTo(uid, { t: 'push', k: 'bal', coins: w.coins });
     return b;

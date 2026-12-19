@@ -4123,13 +4123,15 @@ function wRunStart(o,k,len){if(!SRVW)return;o.tok=null;W('run.start',{k,len}).th
 function wRunEnd(o,earned){if(!SRVW)return;const tk=o.tok;o.tok=null;if(!tk){W('bal').then(wShow).catch(()=>{});return}
   W('run.end',{tok:tk,earned}).then(x=>{wShow();if(x.capped)toast('The server capped this round at what a round that long can pay.','var(--lose)')},()=>W('bal').then(wShow).catch(()=>{}))}
 
+/* a payout in whole coins that is right on average: 19.6 pays 20 six times in ten and 19 the rest (the server does the same) */
+const coinPay=x=>{x=Math.round(x*1e6)/1e6;const f=Math.floor(x);return f+(Math.random()<x-f?1:0)};
 /* coin flip */
 let flipping=false,coinRot=0;
 function flip(call){flip.last=call;if(flipping)return;const bet=takeBet('bF','mF');if(!bet)return;flipping=true;const c=$('coin'),tz=$('coinToss');$('mF').textContent='';$('mF').className='msg';
   wBet({g:'flip',bet,call},'mF',()=>{flipping=false},r=>{
-  const res=r?r.res:Math.random()<.5?'H':'T';openBet('mF','Coin flip',bet,res===call?Math.floor(bet*1.96):0);coinRot=Math.ceil((coinRot+1440)/360)*360+(res==='T'?180:0);c.style.transform=`rotateY(${coinRot}deg)`;
+  const res=r?r.res:Math.random()<.5?'H':'T',fret=r?r.ret:res===call?coinPay(bet*1.96):0;openBet('mF','Coin flip',bet,fret);coinRot=Math.ceil((coinRot+1440)/360)*360+(res==='T'?180:0);c.style.transform=`rotateY(${coinRot}deg)`;
   tz.classList.remove('up');void tz.offsetWidth;tz.classList.add('up');SFX.flip();
-  setTimeout(()=>{flipping=false;SFX.land();settle(bet,res===call?Math.floor(bet*1.96):0,'mF',`${res==='H'?'Heads':'Tails'}.`)},reduce?100:920)})}
+  setTimeout(()=>{flipping=false;SFX.land();settle(bet,fret,'mF',`${res==='H'?'Heads':'Tails'}.`)},reduce?100:920)})}
 $('fH').addEventListener('click',()=>flip('H'));$('fT').addEventListener('click',()=>flip('T'));
 
 /* slots */
@@ -4139,11 +4141,11 @@ function slotPay([a,b,c]){if(a===b&&b===c)return{m:a==='7'?25:a==='★'?10:5,w:a
   return a===b||b===c||a===c?{m:1.7,w:'A pair.',hit:a===b?[0,1]:b===c?[1,2]:[0,2]}:{m:0,w:'No match.',hit:[]}}
 $('spin').addEventListener('click',()=>{if(spinning)return;const bet=takeBet('bS','mS');if(!bet)return;spinning=true;$('mS').textContent='';$('mS').className='msg';$('spin').disabled=true;
   wBet({g:'slots',bet},'mS',()=>{spinning=false;$('spin').disabled=false},r=>{
-  const out=r?r.out:[0,1,2].map(()=>SY[Math.floor(Math.random()*6)]),stopAt=[600,850,1100].map(x=>reduce?100:x),t0=performance.now(),done=[0,0,0],{m,w,hit}=slotPay(out);openBet('mS','Slots',bet,Math.floor(bet*m));
+  const out=r?r.out:[0,1,2].map(()=>SY[Math.floor(Math.random()*6)]),stopAt=[600,850,1100].map(x=>reduce?100:x),t0=performance.now(),done=[0,0,0],{m,w,hit}=slotPay(out),sret=r?r.ret:coinPay(bet*m);openBet('mS','Slots',bet,sret);
   const iv=setInterval(()=>{const el=performance.now()-t0;if(el<stopAt[2])SFX.reel();stopAt.forEach((s,i)=>{if(el>=s&&!done[i]){done[i]=1;SFX.stop()}});[0,1,2].forEach(i=>{const r=$('r'+i),st=el>=stopAt[i],s=st?out[i]:SY[Math.floor(Math.random()*6)];r.textContent=s;r.className=cls(s)+(st?'':' blur')});
     if(el>=stopAt[2]){clearInterval(iv);spinning=false;$('spin').disabled=false;
       hit.forEach(i=>$('r'+i).classList.add('hit'));
-      settle(bet,Math.floor(bet*m),'mS',w)}},70)})});
+      settle(bet,sret,'mS',w)}},70)})});
 
 /* crash */
 const cc=$('cc'),ccx=cc.getContext('2d');const C={on:false,bet:0,t:0,point:1,m:1,pts:[],last:0,end:''};
@@ -4181,7 +4183,7 @@ $('cGo').addEventListener('click',()=>{if(C.on||C.wait)return;if(C.fly)crashLand
   C.wait=1;$('cGo').disabled=true;W('crash.go',{bet,auto:autoAt()}).then(()=>start(Infinity),e=>{C.wait=0;$('cGo').disabled=false;wFail(e,'mC',bet)})});
 addEventListener('bb-push',e=>{const m=e.detail;if(!m||m.k!=='crash')return;wTake(m);if(!C.on){crashPointIn(+m.point);wShow();return}
   if(m.why==='crash')C.point=m.point;
-  else if(m.why==='auto'){WS.pend+=m.ret;C.m=m.m;C.t=Math.log(m.m)/.12;$('cm').textContent='×'+C.m.toFixed(2);cashOut();crashPointIn(+m.point)}});
+  else if(m.why==='auto'){WS.pend+=m.ret;C.m=m.m;C.t=Math.log(m.m)/.12;$('cm').textContent='×'+C.m.toFixed(2);cashOut(m.ret);crashPointIn(+m.point)}});
 
 /* plinko: 12 rows, 13 slots; each peg is a fair 50/50 left or right (return about 97.7%) */
 const PM=[12,3,1.5,1.3,1.1,1,.5,1,1.1,1.3,1.5,3,12],pc=$('pc'),pcx=pc.getContext('2d'),PB=[];let pRaf=0;
@@ -4369,7 +4371,7 @@ function drawPlinko(){const g=pGeo();if(!g.w)return;PLS.prep();const x=pcx,{cx,g
 function pLand(g,b){const s=b.ix[12],m=PM[s],[X,Y]=g.w?pPt(g,b,13):[0,0];pBk[s]=0;pPop.push({s,m,t:0});pFad.push({x:X,y:Y,spin:b.spin,t:0});pHistAdd(s);
   if(g.w&&!reduce&&m>=1.5){const n=m>=10?34:m>=3?18:8;for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,v=90+Math.random()*(m>=10?260:160);
     pSpk.push({x:X,y:g.yB,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:.5+Math.random()*.5,c:i%3?slotCol(s):'#ffffff'})}}
-  if(m>=10&&!reduce)pFlash=1;PLS.land(m,g.w?(X-g.cx)/(g.gap*6.5):0);pHush=performance.now();settle(b.bet,Math.floor(b.bet*m),'mP',`Landed on ×${m}.`)}
+  if(m>=10&&!reduce)pFlash=1;PLS.land(m,g.w?(X-g.cx)/(g.gap*6.5):0);pHush=performance.now();settle(b.bet,b.ret!=null?b.ret:Math.floor(b.bet*m),'mP',`Landed on ×${m}.`)}
 function plinkoLoop(t){const dt=Math.min(.05,(t-(plinkoLoop.l||t))/1000);plinkoLoop.l=t;const g=pGeo();
   /* balls keep falling (and pay out) even while the board is off screen */
   for(let k=PB.length-1;k>=0;k--){const b=PB[k];b.t+=dt;
@@ -4388,8 +4390,8 @@ function plinkoLoop(t){const dt=Math.min(.05,(t-(plinkoLoop.l||t))/1000);plinkoL
 let pWait=0;
 $('pDrop').addEventListener('click',()=>{if(PB.length+pWait>=8)return;const bet=takeBet('bP','mP');if(!bet)return;pWait++;audio();PLS.prep();
   wBet({g:'plinko',bet},'mP',()=>{pWait--},r=>{pWait--;
-  const path=r?r.path:Array.from({length:12},()=>Math.random()<.5?0:1),b=pBall(bet,path);PB.push(b);const g=pGeo();if(g.w)PLS.drop(b.jx);
-  openBet('mP','Plinko',bet,Math.floor(bet*PM[path.reduce((a,c)=>a+c,0)]));if(!pRaf)pRaf=requestAnimationFrame(plinkoLoop)})});
+  const path=r?r.path:Array.from({length:12},()=>Math.random()<.5?0:1),b=pBall(bet,path);b.ret=r?r.ret:coinPay(bet*PM[path.reduce((a,c)=>a+c,0)]);PB.push(b);const g=pGeo();if(g.w)PLS.drop(b.jx);
+  openBet('mP','Plinko',bet,b.ret);if(!pRaf)pRaf=requestAnimationFrame(plinkoLoop)})});
 addEventListener('resize',()=>{if(!$('casino').hidden)drawPlinko()});
 
 /* mines: 5x5; payout after k gems = 0.97 × the fair odds of surviving k picks */
@@ -4408,15 +4410,15 @@ $('mGo').addEventListener('click',()=>{if(Mn.on||Mn.wait)return;const bet=takeBe
   $('mCount').querySelectorAll('button').forEach(b=>b.disabled=true);mInfo()};
   if(!SRVW)return go();Mn.wait=1;W('mines.go',{bet,m:Mn.m}).then(go,e=>{Mn.wait=0;wFail(e,'mMn',bet)})});
 $('mGrid').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(!t||!Mn.on||t.textContent||Mn.busy)return;const i=+t.dataset.i;t.disabled=true;
-  if(SRVW){Mn.busy=1;W('mines.pick',{i}).then(r=>{Mn.busy=0;if(r.mines)Mn.mines=new Set(r.mines);if(r.done&&!r.mine)WS.pend+=r.ret;mTile(t,i)},e=>{Mn.busy=0;t.disabled=false;wFail(e,'mMn')});return}
+  if(SRVW){Mn.busy=1;W('mines.pick',{i}).then(r=>{Mn.busy=0;if(r.mines)Mn.mines=new Set(r.mines);if(r.done&&!r.mine){WS.pend+=r.ret;Mn.sret=r.ret}mTile(t,i)},e=>{Mn.busy=0;t.disabled=false;wFail(e,'mMn')});return}
   mTile(t,i)});
 function mTile(t,i){
   if(Mn.mines.has(i)){t.textContent='💣';t.classList.add('mine');SFX.boom();mEnd();settle(Mn.bet,0,'mMn',`Hit a mine after ${Mn.k} gem${Mn.k===1?'':'s'}.`);return}
   t.textContent='💎';t.classList.add('gem');Mn.k++;openBet('mMn','Mines',Mn.bet,Math.floor(Mn.bet*mMult(Mn.k,Mn.m)));SFX.land();ctAdd('gems',1);$('mOut').disabled=false;mInfo();
-  if(Mn.k===25-Mn.m){const ret=Math.floor(Mn.bet*mMult(Mn.k,Mn.m));mEnd();settle(Mn.bet,ret,'mMn',`Cleared the board at ×${mMult(Mn.k,Mn.m).toFixed(2)}!`)}}
-function mOutDo(){const x=mMult(Mn.k,Mn.m),ret=Math.floor(Mn.bet*x);mEnd();settle(Mn.bet,ret,'mMn',`Cashed out at ×${x.toFixed(2)}.`)}
+  if(Mn.k===25-Mn.m){const ret=Mn.sret!=null?Mn.sret:coinPay(Mn.bet*mMult(Mn.k,Mn.m));Mn.sret=null;mEnd();settle(Mn.bet,ret,'mMn',`Cleared the board at ×${mMult(Mn.k,Mn.m).toFixed(2)}!`)}}
+function mOutDo(sret){const x=mMult(Mn.k,Mn.m),ret=sret!=null?sret:coinPay(Mn.bet*x);mEnd();settle(Mn.bet,ret,'mMn',`Cashed out at ×${x.toFixed(2)}.`)}
 $('mOut').addEventListener('click',()=>{if(!Mn.on||!Mn.k||Mn.busy)return;
-  if(SRVW){Mn.busy=1;W('mines.out').then(r=>{Mn.busy=0;Mn.mines=new Set(r.mines);WS.pend+=r.ret;mOutDo()},e=>{Mn.busy=0;wFail(e,'mMn')});return}mOutDo()});
+  if(SRVW){Mn.busy=1;W('mines.out').then(r=>{Mn.busy=0;Mn.mines=new Set(r.mines);WS.pend+=r.ret;mOutDo(r.ret)},e=>{Mn.busy=0;wFail(e,'mMn')});return}mOutDo()});
 mInfo();
 
 /* roulette: single-zero wheel; even-money bets pay ×2, a number pays ×36 */
@@ -4600,7 +4602,8 @@ function bjBtns(){const ask=BJ.on&&BJ.ins==='ask',live=BJ.on&&!BJ.busy&&!ask,x=b
   const c=Math.floor(BJ.bet/2);$('bjIns').hidden=!ask;$('bjAct').hidden=ask;$('bjInsC').textContent=fmt(c)+' coin'+(c===1?'':'s');$('bjInsY').disabled=BJ.busy||c<1||S.coins<c;$('bjInsN').disabled=BJ.busy}
 /* what every hand pays against a dealer hand d, plus insurance */
 function bjResults(d){const solo=bjSolo(),dn=bjNat(d),dv=bjVal(d);
-  const hs=BJ.hands.map(x=>{const p=bjVal(x.c),pn=solo&&bjNat(x.c),b=x.bet;return{p,pn,bet:b,ret:pn&&dn?b:pn?Math.floor(b*2.5):dn||p>21?0:dv>21||p>dv?b*2:p===dv?b:0}});
+  const fh=SRVW&&BJ.fin&&BJ.fin.hands;
+  const hs=BJ.hands.map((x,hi)=>{const p=bjVal(x.c),pn=solo&&bjNat(x.c),b=x.bet;return{p,pn,bet:b,ret:fh&&fh[hi]?fh[hi].ret:pn&&dn?b:pn?(x.nr!=null?x.nr:(x.nr=coinPay(b*2.5))):dn||p>21?0:dv>21||p>dv?b*2:p===dv?b:0}});
   const insRet=BJ.insBet&&dn?BJ.insBet*3:0;return{hs,insRet,dn,dv,ret:hs.reduce((s,x)=>s+x.ret,0)+insRet}}
 /* the result, on a plaque over the felt printing; with no arguments the felt shows through again */
 function bjBanner(txt,amt,cls){const b=$('bjBan');b.className='bjBan'+(cls?' '+cls:'');b.innerHTML=txt?`<b>${txt}</b>${amt?`<span>${amt}</span>`:''}`:'';
@@ -4627,10 +4630,12 @@ function bjNext(ms){const id=BJ.id;BJ.i++;while(BJ.i<BJ.hands.length&&bjVal(BJ.h
   if(BJ.i<BJ.hands.length){BJ.busy=false;bjRender(true);return}
   BJ.busy=true;bjRender(true);if(bjSolo()&&bjVal(BJ.hands[0].c)>21)bjLater(()=>bjFinish(id),ms||720);else if(ms)bjLater(bjDealer,ms);else bjDealer()}
 /* on the game server the shoe is there: the page is sent each card as it's dealt, and the dealer's hidden card only when it turns over */
-function bjFin(r){if(!r||!r.done)return;BJ.fin={d:r.d,ret:r.ret};BJ.d=r.d.slice(0,2);WS.pend+=r.ret}
+function bjFin(r){if(!r||!r.done)return;BJ.fin={d:r.d,ret:r.ret,hands:r.hands};BJ.d=r.d.slice(0,2);WS.pend+=r.ret}
 $('bjDeal').addEventListener('click',()=>{if(BJ.on||BJ.wait)return;const bet=takeBet('bB','mB');if(!bet)return;$('mB').textContent='';$('mB').className='msg';
   if(SRVW){BJ.wait=1;$('bjDeal').disabled=true;W('bj.deal',{bet}).then(r=>{BJ.wait=0;bjGo(bet,r)},e=>{BJ.wait=0;$('bjDeal').disabled=false;wFail(e,'mB',bet)});return}bjGo(bet,null)});
 function bjGo(bet,r){
+  /* a freshly shuffled shoe every hand, like the server: counting cards from earlier hands tells you nothing */
+  if(!r)bjShoe();
   const p=r?r.p.slice():[bjDraw(),bjDraw()],d=r?[r.d[0],{r:'2',su:'♠'}]:[bjDraw(),bjDraw()];BJS.prep();
   Object.assign(BJ,{on:true,bet,busy:true,dealing:false,intro:true,id:(BJ.id||0)+1,fin:null,ins:0,insBet:0,i:0,hands:[{c:p,bet}],d});if(r)bjFin(r);bjOpen();bjBtns();bjBanner();bjTotal('bjPv','');bjTotal('bjPv2','');bjTotal('bjDv','');const id=BJ.id;
   $('bjH0').className=$('bjH1').className='bjH';
@@ -4682,7 +4687,7 @@ $('dT').addEventListener('input',()=>{diceSet().t=+$('dT').value;diceUI()});$('d
 $('dMode').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(!b||DI.busy)return;const d=diceSet();if(d.m!==b.dataset.dm){d.m=b.dataset.dm;d.t=100-d.t;d.t=Math.min(98,Math.max(2,d.t))}SFX.flip();diceUI();save()});
 $('dGo').addEventListener('click',()=>{if(DI.busy)return;const bet=takeBet('bD','mD');if(!bet)return;DI.busy=true;$('dGo').disabled=$('dT').disabled=true;$('mD').textContent='';$('mD').className='msg';
   const di=diceInfo();wBet({g:'dice',bet,m:di.u?'u':'o',t:di.t},'mD',()=>{DI.busy=false;$('dGo').disabled=$('dT').disabled=false},sr=>{
-  const {t,ch,m,u}=di,r=sr?sr.r:Math.floor(Math.random()*10000)/100,win=u?r<t:r>=t,ret=win?Math.floor(bet*m):0;openBet('mD','Dice',bet,ret);
+  const {t,ch,m,u}=di,r=sr?sr.r:Math.floor(Math.random()*10000)/100,win=u?r<t:r>=t,ret=sr?sr.ret:win?coinPay(bet*m):0;openBet('mD','Dice',bet,ret);
   const n=$('dNum'),t0=performance.now(),dur=reduce?60:620;n.className='dNum';$('dMark').style.left=r+'%';
   const iv=setInterval(()=>{if(performance.now()-t0<dur){n.textContent=(Math.random()*100).toFixed(2);SFX.reel();return}clearInterval(iv);
     n.textContent=r.toFixed(2);n.classList.add(win?'w':'l');SFX.stop();DI.busy=false;$('dGo').disabled=$('dT').disabled=false;pushHist('dHist',r.toFixed(2),win);
@@ -4721,8 +4726,8 @@ function hlGuessGo(k,nx,ok){const o=hlOpts(HL.cur.v)[k];HL.busy=true;
 $('hlUp').addEventListener('click',()=>hlGuess('hi'));$('hlDn').addEventListener('click',()=>hlGuess('lo'));
 $('hlSkip').addEventListener('click',()=>{if(!HL.on||HL.busy)return;const sk=c=>{HL.busy=false;hlTrail(HL.cur,'x');HL.cur=c;hlShow(HL.cur);SFX.flip();hlUI()};
   if(SRVW){HL.busy=true;hlUI();W('hl.skip').then(r=>sk(r.cur),e=>{HL.busy=false;hlUI();wFail(e,'mH')});return}sk(hlDraw())});
-$('hlOut').addEventListener('click',()=>{if(!HL.on||HL.busy||HL.n<1)return;const out=()=>{HL.busy=false;HL.on=false;hlUI();settle(HL.bet,Math.floor(HL.bet*HL.m),'mH',`Cashed out at ×${HL.m.toFixed(2)} after ${HL.n} right.`)};
-  if(SRVW){HL.busy=true;hlUI();W('hl.out').then(r=>{HL.m=r.m;WS.pend+=r.ret;out()},e=>{HL.busy=false;hlUI();wFail(e,'mH')});return}out()});
+$('hlOut').addEventListener('click',()=>{if(!HL.on||HL.busy||HL.n<1)return;const out=sret=>{HL.busy=false;HL.on=false;hlUI();settle(HL.bet,sret!=null?sret:coinPay(HL.bet*HL.m),'mH',`Cashed out at ×${HL.m.toFixed(2)} after ${HL.n} right.`)};
+  if(SRVW){HL.busy=true;hlUI();W('hl.out').then(r=>{HL.m=r.m;WS.pend+=r.ret;out(r.ret)},e=>{HL.busy=false;hlUI();wFail(e,'mH')});return}out()});
 
 /* keno: 10 numbers drawn from 40. Paytables are worked out from the exact odds so every pick count returns about 95%. */
 const KN={busy:false};
@@ -4751,7 +4756,7 @@ $('kClr').addEventListener('click',()=>{if(KN.busy)return;S.keno=[];$('kGrid').q
 $('kGo').addEventListener('click',()=>{if(KN.busy)return;const p=kPicks();if(!p.length){$('mK').className='msg lose';$('mK').textContent='Pick at least one number first.';return}
   const bet=takeBet('bK','mK');if(!bet)return;KN.busy=true;$('mK').textContent='';$('mK').className='msg';$('kGrid').querySelectorAll('.dr,.ht').forEach(x=>x.classList.remove('dr','ht'));
   wBet({g:'keno',bet,picks:p},'mK',()=>{KN.busy=false;kenoUI()},sr=>{
-  const d=sr?sr.d.slice():[];while(d.length<10){const x=1+Math.floor(Math.random()*40);if(!d.includes(x))d.push(x)}const hits=d.filter(x=>p.includes(x)).length,m=(KPAY[p.length]||{})[hits]||0,ret=Math.floor(bet*m);
+  const d=sr?sr.d.slice():[];while(d.length<10){const x=1+Math.floor(Math.random()*40);if(!d.includes(x))d.push(x)}const hits=d.filter(x=>p.includes(x)).length,m=(KPAY[p.length]||{})[hits]||0,ret=sr?sr.ret:coinPay(bet*m);
   openBet('mK','Keno',bet,ret);kenoUI();let i=0,h=0;
   const step=()=>{const x=d[i++],b=$('kGrid').querySelector(`[data-k="${x}"]`),hit=p.includes(x);if(hit){h++;b.classList.add('ht');SFX.land();const c=$('kPay').querySelector(`[data-h="${h}"]`);$('kPay').querySelectorAll('.on').forEach(s=>s.classList.remove('on'));if(c)c.classList.add('on')}else{b.classList.add('dr');SFX.reel()}
     if(i<d.length){setTimeout(step,reduce?0:150);return}
@@ -4785,7 +4790,7 @@ function scReveal(){if(!SC.on||SC.done)return;SC.done=true;SC.on=false;scC.class
 $('scAll').addEventListener('click',scReveal);
 $('scBuy').addEventListener('click',()=>{if(SC.on||SC.wait)return;const bet=takeBet('bX','mX');if(!bet)return;SC.wait=1;
   wBet({g:'scratch',bet},'mX',()=>{SC.wait=0},sr=>{SC.wait=0;
-  const {w,cells}=sr?{w:sr.w?SCS.find(x=>x[0]===sr.w):null,cells:sr.cells}:scDeal(),ret=w?Math.floor(bet*w[1]):0;Object.assign(SC,{on:true,done:false,bet,ret,w});
+  const {w,cells}=sr?{w:sr.w?SCS.find(x=>x[0]===sr.w):null,cells:sr.cells}:scDeal(),ret=sr?sr.ret:w?coinPay(bet*w[1]):0;Object.assign(SC,{on:true,done:false,bet,ret,w});
   openBet('mX','Scratch card',bet,ret);$('mX').textContent='';$('mX').className='msg';SFX.buy();
   $('scGrid').innerHTML=cells.map(s=>{const k=SCS.find(x=>x[0]===s)[3];return `<span class="${k}">${s}</span>`}).join('');
   scC.classList.remove('gone');scMoves=0;scPaint('SCRATCH ME');$('scBuy').disabled=true;$('scAll').disabled=false})});
@@ -5109,7 +5114,9 @@ function xmBuild(){if(xmBuilt)return;xmBuilt=true;
   const g=cv.getContext('2d');let w,h,F=[];
   function size(){w=cv.width=innerWidth;h=cv.height=innerHeight;cf.width=w;cf.height=h;F=Array.from({length:Math.round(w*h/6000)},()=>({x:Math.random()*w,y:Math.random()*h,r:.8+Math.random()*2.4,v:20+Math.random()*40,p:Math.random()*6}));FF=Array.from({length:Math.round(w*h/40000)},()=>({x:Math.random()*w,y:Math.random()*h,r:1.6+Math.random()*2.2,v:45+Math.random()*50,p:Math.random()*6}))}
   size();addEventListener('resize',size);let last=0,T=0;
-  function tick(ts){setTimeout(()=>requestAnimationFrame(tick),33);if(document.hidden||!document.body.classList.contains('xmas')){last=ts;return}const dt=Math.min(.1,(ts-last)/1000||0);last=ts;T+=dt;
+  /* no drawing while the snow can't be seen: hidden tab, the season over, an aim round, or reduced motion */
+  const xRM=matchMedia('(prefers-reduced-motion: reduce)');let xOff=0;
+  function tick(ts){setTimeout(()=>requestAnimationFrame(tick),33);if(document.hidden||!document.body.classList.contains('xmas')||document.body.classList.contains('fs')||xRM.matches||document.documentElement.classList.contains('lessMotion')){last=ts;if(!xOff){xOff=1;g.clearRect(0,0,w,h);gf.clearRect(0,0,w,h)}return}xOff=0;const dt=Math.min(.1,(ts-last)/1000||0);last=ts;T+=dt;
     g.clearRect(0,0,w,h);g.fillStyle='#fff';for(const f of F){f.y+=f.v*dt;f.x+=Math.sin(T*.8+f.p)*12*dt;if(f.y>h+4){f.y=-4;f.x=Math.random()*w}
       g.globalAlpha=.5+f.r*.18;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}g.globalAlpha=1;
     gf.clearRect(0,0,w,h);gf.fillStyle='#fff';for(const f of FF){f.y+=f.v*dt;f.x+=Math.sin(T*.7+f.p)*16*dt;if(f.y>h+6){f.y=-6;f.x=Math.random()*w}gf.globalAlpha=.55;gf.beginPath();gf.arc(f.x,f.y,f.r,0,7);gf.fill()}gf.globalAlpha=1}
@@ -5301,9 +5308,9 @@ function roundReport(full,acc,track){const pb=S.st.pb=S.st.pb||{},m=R.mode,old=p
   cell('Coins',fmt(R.earned));$('rStats').innerHTML=cells.join('');$('rStats').hidden=false;
   if(full){pb[m]=nb;ctAdd('rounds',1);if(track&&acc>=70)ctAdd('track70',1);if(!track&&acc>=90&&R.shots>=15)ctAdd('acc90',1)}
   if(R.earned)ctAdd('earn',R.earned);save()}
-function cashOut(){if(!C.on)return;riseSet(false,1);C.on=false;C.end='out';$('cAuto').disabled=false;$('cOut').disabled=true;$('cGo').disabled=false;$('cm').style.color=COL.lime;
+function cashOut(sret){if(!C.on)return;riseSet(false,1);C.on=false;C.end='out';$('cAuto').disabled=false;$('cOut').disabled=true;$('cGo').disabled=false;$('cm').style.color=COL.lime;
   C.outT=C.t;C.outM=C.m;C.pts.push([C.t,C.m]);
-  settle(C.bet,Math.floor(C.bet*C.m),'mC',`Cashed out at ×${C.m.toFixed(2)}.`);
+  settle(C.bet,sret!=null?sret:coinPay(C.bet*C.m),'mC',`Cashed out at ×${C.m.toFixed(2)}.`);
   /* the round keeps going until it crashes, so you can see what you left on the table (or dodged) */
   C.fly=true;C.last=performance.now();$('cSkip').hidden=false;$('cSub').innerHTML=`You cashed out at <em>×${C.outM.toFixed(2)}</em>`;
   $('cm').style.color='#c9d6e3';drawCrash();requestAnimationFrame(crashFly)}
@@ -5322,7 +5329,7 @@ function crashLand(quiet){if(!C.fly)return;C.fly=false;$('cSkip').hidden=true;
 function crashPointIn(p){if(C.fly&&p>0&&!isFinite(C.point)){C.point=p;if(C.m>=p||C.skipWant)crashLand()}}
 $('cSkip').addEventListener('click',()=>{if(!C.fly)return;if(!isFinite(C.point)){C.skipWant=1;return}crashLand()});
 $('cOut').addEventListener('click',()=>{if(!C.on)return;if(!SRVW)return cashOut();if(C.outing)return;C.outing=1;
-  W('crash.out',{m:C.m}).then(r=>{C.outing=0;if(!C.on)return;WS.pend+=r.ret;C.m=r.m;C.t=Math.log(r.m)/.12;$('cm').textContent='×'+C.m.toFixed(2);cashOut();crashPointIn(+r.point)},()=>{C.outing=0})});
+  W('crash.out',{m:C.m}).then(r=>{C.outing=0;if(!C.on)return;WS.pend+=r.ret;C.m=r.m;C.t=Math.log(r.m)/.12;$('cm').textContent='×'+C.m.toFixed(2);cashOut(r.ret);crashPointIn(+r.point)},()=>{C.outing=0})});
 
 /* ---------- upgrades and ledger ---------- */
 const UP=[{k:'value',name:'Heavier rounds',desc:'+1 base coin per hit.',base:50,max:10},

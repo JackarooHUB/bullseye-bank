@@ -94,7 +94,7 @@ function createTables({ wallets, send, conns, nameOf, log }) {
       for (const h of s.hands) {
         const p = val(h.c), pn = s.hands.length === 1 && nat(h.c), b = h.bet;
         let r, x;
-        if (pn && dn) { r = 'push'; x = b; } else if (pn) { r = 'bj'; x = Math.floor(b * 2.5); } else if (dn) { r = 'lose'; x = 0; }
+        if (pn && dn) { r = 'push'; x = b; } else if (pn) { r = 'bj'; x = R.pay(b * 2.5); } else if (dn) { r = 'lose'; x = 0; }
         else if (p > 21) { r = 'bust'; x = 0; } else if (d > 21 || p > d) { r = 'win'; x = b * 2; } else if (p === d) { r = 'push'; x = b; } else { r = 'lose'; x = 0; }
         h.res = r; h.ret = x; bet += b; ret += x;
       }
@@ -168,11 +168,11 @@ function createTables({ wallets, send, conns, nameOf, log }) {
         else if (op === 'stand') nextTurn(t);
         else if (op === 'dbl') {
           if (h.c.length !== 2) fail('cant_double');
-          wallets.tableTake(c.uid, h.bet); h.bet *= 2; h.c.push(draw(t)); nextTurn(t);
+          wallets.tableTake(c.uid, h.bet, true); h.bet *= 2; h.c.push(draw(t)); nextTurn(t);
         } else {
           // one split, on two cards of the same value; split aces get one card each
           if (s.hands.length !== 1 || h.c.length !== 2 || cv(h.c[0]) !== cv(h.c[1])) fail('cant_split');
-          wallets.tableTake(c.uid, h.bet);
+          wallets.tableTake(c.uid, h.bet, true);
           const [c0, c1] = h.c;
           s.hands = [{ c: [c0, draw(t)], bet: h.bet }, { c: [c1, draw(t)], bet: h.bet }];
           if (c0.r === 'A') { s.i = s.hands.length; nextTurn(t); }

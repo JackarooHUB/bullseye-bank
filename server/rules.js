@@ -110,9 +110,12 @@ function scDeal() {
   return { w: w ? w[0] : null, m: w ? w[1] : 0, cells };
 }
 const crashPoint = () => Math.max(1, Math.floor(97 / (1 - rand())) / 100);
+// a payout in whole coins that is right on average: 19.6 coins pays 20 six times in ten and 19 the rest, so small bets
+// get the advertised odds instead of losing the fraction to rounding down every time
+const pay = x => { x = Math.round(x * 1e6) / 1e6; const f = Math.floor(x); return f + (rand() < x - f ? 1 : 0); };
 const crashAt = ms => Math.exp(.12 * ms / 1000);
 
 module.exports = {
   load, seeded, dailyIds, rand, rint, luckyId,
-  SY, slotPay, PM, mMult, WO, REDS, rWins, R_KINDS, bjVal, bjNat, bjShoe, hlOpts, hlStep, hlDraw, KPAY, SCS, scDeal, crashPoint, crashAt,
+  SY, slotPay, PM, mMult, WO, REDS, rWins, R_KINDS, bjVal, bjNat, bjShoe, hlOpts, hlStep, hlDraw, KPAY, SCS, scDeal, crashPoint, crashAt, pay,
 };
