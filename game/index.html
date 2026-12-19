@@ -2270,6 +2270,32 @@ body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none
 #tables h2{font:900 calc(26px + var(--fz)) Orbitron,sans-serif;letter-spacing:.04em;margin:4px 0 4px}
 #tables .tbSub{color:var(--mute);margin:0 0 18px;font-size:calc(15px + var(--fz))}
 .tbList{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.lsSec{margin:0 0 26px}
+.lsH{display:flex;align-items:center;gap:14px;margin:0 0 14px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:rgba(10,7,22,.78);border:1px solid rgba(255,255,255,.07)}
+.lsIco{width:44px;height:44px;flex:none}
+.lsH h3{margin:0;font:900 calc(22px + var(--fz))/1.1 Orbitron,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.lsH p{margin:3px 0 0;color:var(--mute);font-size:calc(14px + var(--fz))}
+.lsRules{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+.lsPill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:calc(13px + var(--fz));color:var(--mute);font-weight:600}
+.lsPill b{color:var(--ink)}
+.lsLim{color:var(--mute);font-size:calc(14px + var(--fz))}
+.lsHero{display:grid;grid-template-columns:170px 1fr auto;gap:26px;align-items:center;padding:20px 26px;border-radius:18px;background:radial-gradient(60% 140% at 0% 50%,rgba(255,77,109,.28),transparent 70%),linear-gradient(120deg,#1c0b1d,#120a24);border:1px solid rgba(255,77,109,.45);box-shadow:0 20px 50px -30px #ff4d6d}
+.lsWheel{width:170px;height:170px;filter:drop-shadow(0 0 18px rgba(255,77,109,.35));animation:lsSpin 40s linear infinite}
+@keyframes lsSpin{to{transform:rotate(360deg)}}
+.lsHero h4{margin:0 0 4px;font:900 calc(24px + var(--fz))/1.1 Orbitron,sans-serif}
+.lsMeta{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}.lsMeta small{color:var(--mute);font-size:calc(13px + var(--fz))}
+.lsHero .lrMini{margin:0}
+.lsGo{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 26px;border-radius:12px;border:0;cursor:pointer;font:800 calc(16px + var(--fz))/1 inherit;color:#04140c;background:#3dffa8;box-shadow:0 6px 20px -6px #3dffa8;transition:transform .12s,filter .12s}
+.lsGo:hover{transform:translateY(-1px);filter:brightness(1.08)}.lsGo:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.lsGo.rou{background:#ff4d6d;color:#fff;box-shadow:0 6px 20px -6px #ff4d6d}
+.lsBj{grid-template-columns:repeat(3,1fr)}
+.lsBjC{padding:18px 20px;border-radius:16px;display:flex;flex-direction:column;gap:4px;background:radial-gradient(90% 100% at 50% 0%,rgba(61,255,168,.14),transparent 70%),linear-gradient(180deg,#0d2a22,#0b1420);border:1px solid rgba(61,255,168,.3)}
+.lsBjC h4{margin:8px 0 2px;font:900 calc(20px + var(--fz))/1.1 Orbitron,sans-serif}
+.lsBjC .lsRow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0}
+.lsBjC .lsGo{width:100%;margin-top:auto}
+.lsTier{align-self:flex-start;padding:4px 10px;border-radius:7px;font:800 calc(11px + var(--fz))/1 Orbitron,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.lsTier.t1{background:rgba(34,242,255,.15);color:#22f2ff}.lsTier.t2{background:rgba(255,43,214,.15);color:#ff7fe6}.lsTier.t3{background:rgba(255,213,74,.15);color:#ffd54a}
+@media (prefers-reduced-motion:reduce){.lsWheel{animation:none}}
 /* ---- newer casino games */
 .nnStage{min-height:300px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;padding:18px 22px;--kw:74px;
   background:radial-gradient(70% 90% at 50% 50%,rgba(69,224,160,.16),transparent 70%),linear-gradient(180deg,#0c3a2b,#06201a)}
@@ -2950,9 +2976,10 @@ body.rinOn{overflow:hidden}
   <a class="gBack" href="#casino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Casino</a>
   <div id="tbLobby">
     <span class="tbLive">Live</span><h2 id="tbH">Live tables</h2>
-    <p class="tbSub">Bet on one shared roulette wheel, or sit with other players against one blackjack dealer. Everyone plays their own hand against the dealer, so another player's cards never cost you. Play coins only.</p>
-    <div class="tbList" id="tbList"></div>
-    <p class="tbNote">Each table deals from a freshly shuffled six-deck shoe every round. Blackjack pays 3 to 2, the dealer stands on all 17s, you can double on any two cards and split once. Bets close after 15 seconds and each turn has 20 seconds; if time runs out, your hand stands. Insurance and even money are offered when the dealer shows an ace. You can open any table to watch, and you'll hear when a seat opens.</p>
+    <p class="tbSub">Play live against everyone online. Pick a game below: a shared roulette wheel, or a seat at a blackjack table. Play coins only.</p>
+    <section class="lsSec" aria-labelledby="lsR"><div class="lsH"><svg class="lsIco" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#ff4d6d" stroke-width="3.5"/><circle cx="24" cy="24" r="9" fill="none" stroke="#ff4d6d" stroke-width="3"/><circle cx="24" cy="9" r="3" fill="#fff"/></svg><div><h3 id="lsR">Roulette</h3><p>One wheel for everyone. Bets are open for 20 seconds, then a single spin pays the whole table.</p></div><div class="lsRules"><span class="lsPill">Numbers <b>×36</b></span><span class="lsPill">Colours, odd/even, halves <b>×2</b></span></div></div><div id="lrSlot"></div></section>
+    <section class="lsSec" aria-labelledby="lsB"><div class="lsH"><svg class="lsIco" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="9" width="20" height="28" rx="3" fill="none" stroke="#3dffa8" stroke-width="3" transform="rotate(-10 17 23)"/><rect x="21" y="10" width="20" height="28" rx="3" fill="#0b0719" stroke="#3dffa8" stroke-width="3" transform="rotate(8 31 24)"/><text x="31" y="30" fill="#3dffa8" font-size="12" font-family="Orbitron" text-anchor="middle" transform="rotate(8 31 24)">A</text></svg><div><h3 id="lsB">Blackjack</h3><p>Five seats, one dealer. Everyone plays their own hand against the dealer, so other players never cost you.</p></div><div class="lsRules"><span class="lsPill">Blackjack <b>3:2</b></span><span class="lsPill">Dealer stands on <b>17</b></span><span class="lsPill">Insurance &amp; even money</span></div></div><div class="tbList lsBj" id="tbList"></div></section>
+    <p class="tbNote">Blackjack: every round deals from a freshly shuffled six-deck shoe. You can double on any two cards and split once. Bets close after 15 seconds and each turn has 20 seconds; if time runs out, your hand stands. Insurance and even money are offered when the dealer shows an ace. You can open any table to watch, and you'll hear when a seat opens.</p>
   </div>
   <div id="tbRoom" hidden>
     <div class="tbTop"><h2 id="tbName"></h2><span class="tbLim" id="tbLim"></span><span class="tbWatch" id="tbWatch" hidden></span><button type="button" class="tbBtn alt" id="tbBack">All tables</button></div>
@@ -5298,7 +5325,11 @@ function lrClose(){const r=$('lrRoom');if(r)r.hidden=true;if(!LR.on)return;LR.on
 addEventListener('bb-push',e=>{const m=e.detail;if(!m||!LR.on)return;
   if(m.k==='lr'&&m.s)lrState(m.s);
   else if(m.k==='lrchat'&&m.m){LR.chat.push(m.m);if(LR.chat.length>30)LR.chat.shift();lrChatRender();if(m.m.k&&!m.m.sys&&!chMuted(m.m.u))lrBubble(m.m)}});
-function lrLobbyCard(w){if(!w)return '';const h=(w.hist||[]).map(n=>`<span class="r${wCol(n|0)}">${n|0}</span>`).join('');return `<div class="tbCard lrCard"><h3>Live roulette</h3><span class="tbLim">One wheel, one spin for everyone</span><div class="lrMini">${h||'<span class="tbLim">No spins yet</span>'}</div><span class="tbLim">${w.players?`${w.players|0} betting`:'No bets yet'}${w.watching?` · ${w.watching|0} watching`:''}</span><button type="button" class="tbBtn" data-tbj="wheel">Join the wheel</button></div>`}
+function lrLobbyCard(w){if(!w)return '';const h=(w.hist||[]).slice(0,7).map(n=>`<span class="r${wCol(n|0)}">${n|0}</span>`).join('');const pl=w.players|0,wa=w.watching|0;
+  TB.lrEnd=w.left>0?Date.now()+(+w.left||0):0;
+  return `<div class="lsHero"><svg class="lsWheel" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49.5" fill="none" stroke="#ffc94a" stroke-width="1.6"/><g stroke="rgba(255,215,120,.5)" stroke-width=".3"><path d="M50 50L45.93 2.17A48 48 0 0 1 54.07 2.17Z" fill="#1f9e4a"/><path d="M50 50L54.07 2.17A48 48 0 0 1 62.09 3.55Z" fill="#c4173f"/><path d="M50 50L62.09 3.55A48 48 0 0 1 69.77 6.26Z" fill="#17122a"/><path d="M50 50L69.77 6.26A48 48 0 0 1 76.88 10.23Z" fill="#c4173f"/><path d="M50 50L76.88 10.23A48 48 0 0 1 83.21 15.35Z" fill="#17122a"/><path d="M50 50L83.21 15.35A48 48 0 0 1 88.59 21.46Z" fill="#c4173f"/><path d="M50 50L88.59 21.46A48 48 0 0 1 92.86 28.39Z" fill="#17122a"/><path d="M50 50L92.86 28.39A48 48 0 0 1 95.90 35.94Z" fill="#c4173f"/><path d="M50 50L95.90 35.94A48 48 0 0 1 97.61 43.90Z" fill="#17122a"/><path d="M50 50L97.61 43.90A48 48 0 0 1 97.96 52.04Z" fill="#c4173f"/><path d="M50 50L97.96 52.04A48 48 0 0 1 96.92 60.11Z" fill="#17122a"/><path d="M50 50L96.92 60.11A48 48 0 0 1 94.54 67.90Z" fill="#c4173f"/><path d="M50 50L94.54 67.90A48 48 0 0 1 90.87 75.17Z" fill="#17122a"/><path d="M50 50L90.87 75.17A48 48 0 0 1 86.03 81.71Z" fill="#c4173f"/><path d="M50 50L86.03 81.71A48 48 0 0 1 80.15 87.35Z" fill="#17122a"/><path d="M50 50L80.15 87.35A48 48 0 0 1 73.41 91.90Z" fill="#c4173f"/><path d="M50 50L73.41 91.90A48 48 0 0 1 65.99 95.26Z" fill="#17122a"/><path d="M50 50L65.99 95.26A48 48 0 0 1 58.11 97.31Z" fill="#c4173f"/><path d="M50 50L58.11 97.31A48 48 0 0 1 50.00 98.00Z" fill="#17122a"/><path d="M50 50L50.00 98.00A48 48 0 0 1 41.89 97.31Z" fill="#c4173f"/><path d="M50 50L41.89 97.31A48 48 0 0 1 34.01 95.26Z" fill="#17122a"/><path d="M50 50L34.01 95.26A48 48 0 0 1 26.59 91.90Z" fill="#c4173f"/><path d="M50 50L26.59 91.90A48 48 0 0 1 19.85 87.35Z" fill="#17122a"/><path d="M50 50L19.85 87.35A48 48 0 0 1 13.97 81.71Z" fill="#c4173f"/><path d="M50 50L13.97 81.71A48 48 0 0 1 9.13 75.17Z" fill="#17122a"/><path d="M50 50L9.13 75.17A48 48 0 0 1 5.46 67.90Z" fill="#c4173f"/><path d="M50 50L5.46 67.90A48 48 0 0 1 3.08 60.11Z" fill="#17122a"/><path d="M50 50L3.08 60.11A48 48 0 0 1 2.04 52.04Z" fill="#c4173f"/><path d="M50 50L2.04 52.04A48 48 0 0 1 2.39 43.90Z" fill="#17122a"/><path d="M50 50L2.39 43.90A48 48 0 0 1 4.10 35.94Z" fill="#c4173f"/><path d="M50 50L4.10 35.94A48 48 0 0 1 7.14 28.39Z" fill="#17122a"/><path d="M50 50L7.14 28.39A48 48 0 0 1 11.41 21.46Z" fill="#c4173f"/><path d="M50 50L11.41 21.46A48 48 0 0 1 16.79 15.35Z" fill="#17122a"/><path d="M50 50L16.79 15.35A48 48 0 0 1 23.12 10.23Z" fill="#c4173f"/><path d="M50 50L23.12 10.23A48 48 0 0 1 30.23 6.26Z" fill="#17122a"/><path d="M50 50L30.23 6.26A48 48 0 0 1 37.91 3.55Z" fill="#c4173f"/><path d="M50 50L37.91 3.55A48 48 0 0 1 45.93 2.17Z" fill="#17122a"/></g><circle cx="50" cy="50" r="30" fill="#0b0818" stroke="rgba(255,215,120,.6)" stroke-width=".6"/><circle cx="50" cy="50" r="6" fill="#ffc94a"/><circle cx="50" cy="8" r="2.6" fill="#fff"/></svg><div class="lsHeroB"><h4>Live roulette</h4><span class="lsLim">Bets ${fmt(w.min||10)} to ${fmt(w.max||50000)} a spot</span><div class="lsMeta"><span class="lsPill"><b>${pl}</b> betting</span><span class="lsPill"><b>${wa}</b> watching</span><span class="lsPill" id="lsT">${lsTime()}</span></div><div class="lsMeta"><small>Last numbers</small><div class="lrMini">${h||'<span class="lsLim">No spins yet</span>'}</div></div></div><button type="button" class="lsGo rou" data-tbj="wheel">Join the wheel</button></div>`}
+function lsTime(){const l=TB.lrEnd?Math.ceil((TB.lrEnd-Date.now())/1000):0;return l>0?`Next spin in <b>${l}s</b>`:'Spins when bets are in'}
+setInterval(()=>{const e=document.getElementById('lsT');if(e&&!$('tbLobby').hidden)e.innerHTML=lsTime()},1000);
 setTimeout(fsUI,0);
 
 /* ================= bankroll chart and this session ================= */
@@ -5707,11 +5738,12 @@ const tbNumCls=v=>v>21?' bust':v===21?' t21':'';
 function tbCards(key,cards){const had=TB.seen[key]||0;TB.seen[key]=cards.length;return cards.map((c,i)=>tbCard(c,i>=had)).join('')}
 function tbShowPromo(){const p=$('tbPromo');if(p)p.hidden=!SRVW||!!location.hash.slice(1).split('/')[1]}
 async function tbLobby(){if(!SRVW)return;try{const r=await tbCall('list');const L=$('tbList');if(!L)return;
-  L.innerHTML=lrLobbyCard(r.wheel)+r.tables.map(t=>`<div class="tbCard"><h3>${esc(t.name)}</h3><span class="tbLim">Bets ${fmt(t.min)} to ${fmt(t.max)}</span>
-    <div class="tbDots" aria-label="${t.seated} of ${t.seats} seats taken">${Array.from({length:t.seats},(_,i)=>`<i class="${i<t.seated?'on':''}"></i>`).join('')}</div>
-    <span class="tbLim">${t.seated?`${t.seated} playing`:'Empty: start the game'}${t.watching>t.seated?` · ${t.watching-t.seated} watching`:''}</span>
-    <button type="button" class="tbBtn" data-tbj="${esc(t.id)}">${t.seated<t.seats?'Join table':'Watch'}</button></div>`).join('');
-  const n=r.tables.reduce((a,t)=>a+t.seated,0);$('tbPromoN').textContent=n?`${n} playing now`:'Find a seat'}catch(e){}}
+  $('lrSlot').innerHTML=lrLobbyCard(r.wheel);
+  const tier=t=>t.min>=1000?['High roller','t3']:t.min>=100?['Mid stakes','t2']:['Low stakes','t1'];
+  L.innerHTML=r.tables.map(t=>{const [tn,tc]=tier(t),sd=t.seated|0,se=t.seats|0,wa=Math.max(0,(t.watching|0)-sd);return `<div class="lsBjC"><span class="lsTier ${tc}">${tn}</span><h4>${esc(t.name)}</h4><span class="lsLim">Bets ${fmt(t.min)} to ${fmt(t.max)}</span>
+    <div class="lsRow"><div class="tbDots" aria-label="${sd} of ${se} seats taken">${Array.from({length:se},(_,i)=>`<i class="${i<sd?'on':''}"></i>`).join('')}</div><span class="lsPill">${sd?`<b>${sd}</b> playing`:'Empty: start it'}${wa?` · ${wa} watching`:''}</span></div>
+    <button type="button" class="lsGo" data-tbj="${esc(t.id)}">${sd<se?'Take a seat':'Watch'}</button></div>`}).join('');
+  const n=r.tables.reduce((a,t)=>a+t.seated,0)+((r.wheel&&r.wheel.players)|0);$('tbPromoN').textContent=n?`${n} playing now`:'Find a seat'}catch(e){}}
 function tbOpen(sub){if(!SRVW){history.replaceState(null,'','#casino');route();return}
   clearInterval(TB.lobbyT);
   if(sub==='wheel'){if(TB.id)tbClose();lrOpen();return}lrClose();

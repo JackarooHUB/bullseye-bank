@@ -27,7 +27,7 @@ function createWheel({ wallets, send, conns, nameOf, log = () => {}, chat = null
     };
   }
   function push() { for (const c of W.watch) send(c, { t: 'push', k: 'lr', s: view(c) }); }
-  const lobby = () => ({ id: W.id, name: W.name, phase: W.phase, players: W.bets.size, watching: watchers(), hist: W.hist.slice(0, 6) });
+  const lobby = () => ({ id: W.id, name: W.name, phase: W.phase, players: W.bets.size, watching: watchers(), hist: W.hist.slice(0, 7), left: W.phase === 'bet' && W.at ? Math.max(0, W.at - Date.now()) : 0, min: MIN, max: MAX });
   function arm(ms, fn) { clearTimeout(W.timer); W.at = Date.now() + ms; W.timer = setTimeout(fn, ms); }
 
   function openBetting() {
