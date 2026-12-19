@@ -307,6 +307,10 @@ function handle(c, m) {
       else for (const [, o] of r) if (o !== c) send(o, ev);
       return reply(c, id, true);
     }
+    case 'chat': {
+      try { return reply(c, id, true, chatPublic(c, a)); }
+      catch (e) { if (e.code) return reply(c, id, false, e.code); log('[chat error]', e.stack || e.message); return reply(c, id, false, 'server_error'); }
+    }
     case 'soc': {
       // profiles and the activity feed: read-only, open to every signed-in player
       if (a.op === 'feed') return reply(c, id, true, { list: FEED });
@@ -379,6 +383,21 @@ function admin(c, op, a) {
       return { list: out.slice(0, 300), total: out.length };
     }
     case 'player': { const u = who(), v = wallets.adminView(u); if (!v) bad('no_player'); return Object.assign(v, { uid: u, name: name(u), on: online.has(u), ban: bans().includes(u), admin: ADMINS.has(u) }); }
+    // chat moderation: remove a message everywhere, or mute a player for some minutes (0 lifts it)
+    case 'chat.del': {
+      const k = Math.floor(Number(a.mid)), i = CHAT.list.findIndex(m => m.id === k);
+      if (i >= 0) CHAT.list.splice(i, 1);
+      for (const x of conns) if (x.uid) send(x, { t: 'push', k: 'chatdel', id: k });
+      return { removed: i >= 0 };
+    }
+    case 'chat.mute': {
+      const u = who(), mins = Math.max(0, Math.min(10080, Math.floor(Number(a.mins) || 0))), m = { ...chatMutes() };
+      if (mins) m[u] = Date.now() + mins * 60000; else delete m[u];
+      for (const k of Object.keys(m)) if (m[k] < Date.now()) delete m[k];
+      store.set('sys/mutes', { m });
+      if (mins) { const gone = CHAT.list.filter(x => x.u === u).map(x => x.id); CHAT.list = CHAT.list.filter(x => x.u !== u); for (const k of gone) for (const x of conns) if (x.uid) send(x, { t: 'push', k: 'chatdel', id: k }); }
+      return { muted: mins };
+    }
     case 'coins': {
       const u = who(), add = Math.trunc(Number(a.add));
       if (!Number.isFinite(add) || add === 0 || Math.abs(add) > 1e6) bad('bad_amount');
@@ -404,11 +423,46 @@ function admin(c, op, a) {
 }
 
 let store, tables;
+// ---------- chat: one public room for everyone online, and a room at each live table ----------
+// Messages go through the same word filter as player names. Everyone gets 1 message every 1.5 s and 6 every 20 s;
+// public chat needs level 2 (so a brand-new account can't spam it). The owner can delete a message or mute a player.
+const QUICK = ['Nice!', 'Unlucky', 'GG', 'Good luck!', 'Wow!', 'Thanks!'];
+const CHAT = { list: [], seq: 0 };
+const chatMutes = () => { const d = store && store.get('sys/mutes'); return d && d.data && typeof d.data.m === 'object' ? d.data.m : {}; };
+const chatClean = x => { let s = String(x || '').replace(/[\p{C}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 200); if (NF) s = NF.tidy(s).split(' ').map(w => (NF.bad(w) ? '✱'.repeat(Math.min(8, w.length)) : w)).join(' '); return s.trim(); };
+const chat = {
+  make(c, a, where) {
+    const bad = code => { const e = new Error(code); e.code = code; throw e; };
+    const now = Date.now(), until = chatMutes()[c.uid];
+    if (until && until > now) bad('muted');
+    c.said = (c.said || []).filter(t => now - t < 20000);
+    if (c.said.length >= 6 || (c.said.length && now - c.said[c.said.length - 1] < 1500)) bad('slow_down');
+    let x = '', e = -1;
+    if (a.e != null) { e = Math.floor(Number(a.e)); if (!(e >= 0 && e < QUICK.length)) bad('bad_emote'); x = QUICK[e]; }
+    else { x = chatClean(a.x); if (!x) bad('empty'); if (x === c.lastSaid && now - (c.said[c.said.length - 1] || 0) < 30000) bad('repeat'); }
+    c.said.push(now); c.lastSaid = x;
+    const m = { id: ++CHAT.seq, u: c.uid, n: nameOf(c.uid) || 'Operator', lv: wallets.levelOf(c.uid), x, t: now };
+    if (e >= 0) m.e = e;
+    return m;
+  },
+};
+function chatPublic(c, a) {
+  const op = String(a.op || '');
+  if (op === 'hist') return { list: CHAT.list, quick: QUICK };
+  if (op === 'say') {
+    if (wallets.levelOf(c.uid) < 2) { const e = new Error('level_too_low'); e.code = 'level_too_low'; throw e; }
+    const m = chat.make(c, a, 'pub');
+    CHAT.list.push(m); if (CHAT.list.length > 60) CHAT.list.shift();
+    for (const x of conns) if (x.uid) send(x, { t: 'push', k: 'chat', m });
+    return { m };
+  }
+  const e = new Error('unknown'); e.code = 'unknown'; throw e;
+}
 (async () => {
   store = await openStore();
   log('[store]', store.kind, '-', store.count(), 'records');
   wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
-  tables = createTables({ wallets, send, conns, nameOf, log });
+  tables = createTables({ wallets, send, conns, nameOf, log, chat });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });
   wss.on('connection', (ws, req) => {
     const c = { ws, uid: null, admin: false, subs: new Map(), rooms: new Map(), emits: [], bucket: 60, last: Date.now(), alive: true };

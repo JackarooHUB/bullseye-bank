@@ -22,7 +22,10 @@ last 20 bets plus this session's wins, win rate and best win.
 
 **Live blackjack tables.** Three public tables (Neon Lounge, High Voltage and Midnight, with bets from 10 up to
 500,000) where up to five players sit with one dealer run by the server. Pick a seat, bet, then hit, stand, double or
-split on your turn while everyone watches. Anyone can drop in to watch.
+split on your turn while everyone watches. When the dealer shows an ace you can take insurance (half your bet, pays
+2 to 1), or even money if you hold blackjack. Rebet and 2× buttons repeat your last bet. Each table has its own chat
+with quick messages ("Nice!", "Unlucky", "GG") that pop up over the speaker's seat. Anyone can drop in to watch: the
+table shows how many are watching, and you hear when a seat opens.
 
 **Mini games.** Type Rush, Target Rush, Reaction Duel, Stack Tower, Memory Flip, Score Attack, Penalty Shootout and
 Bomb Defuse. Quick skill games that pay coins.
@@ -44,6 +47,9 @@ Friends can send each other play coins: 10 to 1,000 per gift, up to 1,000 sent a
 from accounts at level 5 or higher that are at least two days old, so new accounts can't be used to farm coins.
 A "Big wins right now" feed on the Casino page shows wins of ×10 with 500+ coins profit (you can hide your own),
 and the bell in the top bar collects friend requests, party invites, missed duel challenges, gifts and rewards to claim.
+
+**Chat.** The Everyone tab in the Friends panel is a public chat for all players online (from level 2, with a word
+filter and rate limits). Click a name to open their profile, or hide a player you don't want to see.
 
 **Seasonal themes.** Snow, lights and a daily gift through December; fireworks and a midnight countdown for New Year.
 You can switch them off in Settings.

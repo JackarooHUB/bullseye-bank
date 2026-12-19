@@ -2218,6 +2218,45 @@ body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none
 @media(min-width:1320px) and (max-width:1679px){#dkOnL{display:none}.topbar .dkOn{padding:0 11px;margin-left:4px}}
 @media(min-width:1320px) and (max-width:1519px){.topbar .opChip small,.topbar .opChip .rkMini{display:none}}
 
+/* ---------- public chat and table chat ---------- */
+.pubLog{flex:1 1 auto;min-height:0}
+.pubLog p,.tbLog p{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;margin:0 0 6px;overflow-wrap:anywhere}
+.pubLog p b,.tbLog p b{color:var(--cyan);margin:0;cursor:pointer}.pubLog p.me b,.tbLog p.me b{color:var(--mag);cursor:default}
+.pubLog p .lv{font:700 11px 'Segoe UI',Roboto,Arial,sans-serif;color:var(--mute);background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
+.pubLog p span.x,.tbLog p span.x{flex:1 1 100%;color:var(--ink)}.pubLog p.emo span.x,.tbLog p.emo span.x{color:var(--lime);font-weight:700}
+.pubLog p time{margin-left:auto;color:var(--mute);font-size:11px}
+.pubLog p .mod{display:none;gap:4px}.pubLog p:hover .mod,.pubLog p:focus-within .mod{display:inline-flex}
+.pubLog p .mod button{min-height:24px;padding:0 8px;font-size:12px;border-radius:6px}
+.pubLog .pubEmpty{color:var(--mute);font-style:italic}
+.qEmo{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px 0;border-top:1px solid rgba(255,255,255,.08)}
+.qEmo button{min-height:30px;padding:0 10px;font-size:13px;border-radius:15px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:var(--ink)}
+.qEmo button:hover{border-color:var(--lime);color:var(--lime)}
+.qEmo[hidden],.pubLog[hidden],#pubForm[hidden],.pubNote[hidden],.socBody[hidden]{display:none}
+.pubNote{margin:0;padding:0 12px 10px;color:var(--mute);font-size:calc(12.5px + var(--fz))}
+.tbChat{margin-top:10px;padding-right:84px!important;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(240px,340px);gap:12px;align-items:stretch;padding:10px 14px;border-radius:16px;background:var(--panel);border:1px solid rgba(255,255,255,.1)}
+.tbChat .qEmo{border:0;padding:0;align-content:center;max-width:330px}
+.tbLog{height:64px;overflow:auto;font-size:calc(14px + var(--fz));line-height:1.35;padding-right:4px}
+.tbLog p{margin:0 0 3px}.tbLog p span.x{flex:0 1 auto}.tbLog .tbLogE{color:var(--mute);font-style:italic;margin:0}
+.tbChat form{display:flex;gap:6px;align-items:center}.tbChat input{flex:1;min-width:0;height:40px;padding:0 11px;border-radius:9px;border:1px solid var(--glassB);background:rgba(5,3,12,.6);color:var(--ink);font:inherit}
+.tbChat input:focus{border-color:var(--cyan)}
+.tbBub{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);max-width:220px;padding:6px 11px;border-radius:12px;background:#fff;color:#14102a;font:700 14px/1.25 'Segoe UI',Roboto,Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45);z-index:5;pointer-events:none;animation:tbBub .25s ease-out;white-space:normal;text-align:center}
+.tbBub::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
+@keyframes tbBub{from{opacity:0;transform:translate(-50%,6px)}}
+.tbSeat>.tbBub{bottom:auto;top:-46px}
+.tbWatch{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font:700 calc(14px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif}.tbWatch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.tbInsT{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:7px;background:rgba(255,213,74,.18);color:#ffd54a;font:800 11px 'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.04em}
+.tbRes.even{background:#ffd54a;color:#241600}
+.tbSit.open{animation:tbOpen 1s ease-in-out 3}@keyframes tbOpen{50%{box-shadow:0 0 0 4px rgba(182,255,59,.6),0 0 24px rgba(182,255,59,.6)}}
+/* big-wins feed: two lines per win (name and time, then game and amount) so nothing is cut short or overlaps */
+.feedL li{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n t" "w a";gap:3px 12px;align-items:baseline;padding:10px 14px}
+.feedL li b{grid-area:n;max-width:none;min-width:0}
+.feedL li span{grid-area:w;min-width:0;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feedL li em{grid-area:a;justify-self:end}
+.feedL li small{grid-area:t;margin-left:0;justify-self:end}
+.feedL li.feedEmpty{display:block}
+#tbRoom .tbRail{height:clamp(420px,calc(100vh - 396px),760px)}
+@media(prefers-reduced-motion:reduce){.tbBub,.tbSit.open{animation:none}}
+
 /* ---------- live blackjack tables ---------- */
 .tbPromo{display:flex;align-items:center;gap:18px;margin:0 0 18px;padding:16px 22px;border-radius:18px;text-decoration:none;color:var(--ink);border:1px solid rgba(61,255,168,.45);background:linear-gradient(100deg,rgba(14,90,60,.55),rgba(17,12,34,.85) 70%);transition:border-color .15s,transform .15s}
 .tbPromo:hover{border-color:#3dffa8;transform:translateY(-1px)}
@@ -2553,10 +2592,14 @@ body.rinOn{overflow:hidden}
 <div class="invite card" id="invite" role="alertdialog" aria-live="assertive" hidden></div>
 <button type="button" class="soc" id="soc" aria-label="Friends and party" aria-expanded="false" aria-controls="socP" title="Friends and party"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19.5c.6-3.6 3.1-5.6 6.2-5.6s5.6 2 6.2 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16.6 14.1c2.6 0 4.3 1.6 4.8 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="socN" id="socN" hidden></span></button>
 <section class="socP card" id="socP" role="dialog" aria-label="Friends and party" hidden>
-  <div class="socHd"><div class="socTabs" role="tablist"><button type="button" role="tab" data-stab="party">Party<em id="socPtN"></em></button><button type="button" role="tab" data-stab="fr">Friends<em id="socFrN"></em></button></div><button type="button" class="alt socX" id="socX" aria-label="Close">✕</button></div>
+  <div class="socHd"><div class="socTabs" role="tablist"><button type="button" role="tab" data-stab="party">Party<em id="socPtN"></em></button><button type="button" role="tab" data-stab="fr">Friends<em id="socFrN"></em></button><button type="button" role="tab" data-stab="pub">Everyone<em id="socPubN"></em></button></div><button type="button" class="alt socX" id="socX" aria-label="Close">✕</button></div>
   <div class="socBody" id="socBody"></div>
   <div class="socLog" id="socLog" role="log" aria-label="Party chat" hidden></div>
   <form class="socChat" id="socChat" hidden><input id="socIn" maxlength="200" autocomplete="off" placeholder="Message your party" aria-label="Message your party"><button type="submit">Send</button></form>
+  <div class="socLog pubLog" id="pubLog" role="log" aria-label="Public chat" hidden></div>
+  <div class="qEmo" id="pubQ" hidden></div>
+  <form class="socChat" id="pubForm" hidden><input id="pubIn" maxlength="200" autocomplete="off" placeholder="Say something to everyone" aria-label="Message everyone online"><button type="submit">Send</button></form>
+  <p class="pubNote" id="pubNote" hidden></p>
 </section>
 <section class="ntP card" id="ntP" role="dialog" aria-label="Notifications" hidden><div class="ntHd"><h3>Notifications</h3><button type="button" class="alt" id="ntAll">Mark all read</button><button type="button" class="alt" id="ntX" aria-label="Close">✕</button></div><div class="ntBody" id="ntBody"></div></section>
 <div class="noSave" id="noSave" role="alert" hidden><b>This copy can't save your progress.</b> It isn't connected to a Claude account, so a refresh starts over. Play the published game on claude.ai to keep your coins, rank and streaks: <a href="https://claude.ai/artifact/HGGn9ypXgTYxvPJHhqi6wo" target="_blank" rel="noopener">open Bullseye bank</a><button type="button" class="alt" id="noSaveX" aria-label="Dismiss">✕</button></div>
@@ -2825,10 +2868,10 @@ body.rinOn{overflow:hidden}
     <span class="tbLive">Live</span><h2 id="tbH">Blackjack tables</h2>
     <p class="tbSub">Sit with other players against one dealer. Everyone plays their own hand against the dealer, so another player's cards never cost you. Play coins only.</p>
     <div class="tbList" id="tbList"></div>
-    <p class="tbNote">Each table deals from a freshly shuffled six-deck shoe every round. Blackjack pays 3 to 2, the dealer stands on all 17s, you can double on any two cards and split once. Bets close after 15 seconds and each turn has 20 seconds; if time runs out, your hand stands.</p>
+    <p class="tbNote">Each table deals from a freshly shuffled six-deck shoe every round. Blackjack pays 3 to 2, the dealer stands on all 17s, you can double on any two cards and split once. Bets close after 15 seconds and each turn has 20 seconds; if time runs out, your hand stands. Insurance and even money are offered when the dealer shows an ace. You can open any table to watch, and you'll hear when a seat opens.</p>
   </div>
   <div id="tbRoom" hidden>
-    <div class="tbTop"><h2 id="tbName"></h2><span class="tbLim" id="tbLim"></span><button type="button" class="tbBtn alt" id="tbBack">All tables</button></div>
+    <div class="tbTop"><h2 id="tbName"></h2><span class="tbLim" id="tbLim"></span><span class="tbWatch" id="tbWatch" hidden></span><button type="button" class="tbBtn alt" id="tbBack">All tables</button></div>
     <div class="tbRail" id="tbFelt"><div class="tbCloth">
       <svg class="tbPrint" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><path id="tbA1" d="M140 70Q500 170 860 70"/><path id="tbA2" d="M190 112Q500 205 810 112"/><path id="tbA3" d="M150 168Q500 268 850 168"/></defs>
         <path class="ln" d="M120 128Q500 238 880 128"/><path class="ln" d="M110 186Q500 300 890 186"/>
@@ -2841,7 +2884,8 @@ body.rinOn{overflow:hidden}
       <div class="tbSeats" id="tbSeats"></div>
     </div></div>
     <div class="tbBar" id="tbBar" aria-live="polite"><span class="tbStat" id="tbStat"></span><div class="tbAct" id="tbAct"></div><span class="tbTime" id="tbTime"></span><div class="tbBarT"><i id="tbTB"></i></div></div>
-    <p class="tbNote">Keys on your turn: H hit · S stand · D double · P split. Other players' names are shown as they chose them.</p>
+    <div class="tbChat" id="tbChat"><div class="qEmo" id="tbQ" role="group" aria-label="Quick messages"></div><div class="tbLog" id="tbLog" role="log" aria-label="Table chat"></div><form id="tbChatF"><input id="tbChatIn" maxlength="200" autocomplete="off" placeholder="Chat with the table" aria-label="Chat with the table"><button type="submit" class="tbBtn alt">Send</button></form></div>
+    <p class="tbNote">Keys on your turn: H hit · S stand · D double · P split. When the dealer shows an ace you can take insurance (half your bet, pays 2 to 1), or even money if you have blackjack. Other players' names and messages are shown as they wrote them.</p>
   </div>
 </section>
 <section id="casino" hidden>
@@ -5266,7 +5310,19 @@ addEventListener('bb-push',e=>{const m=e.detail;if(!m)return;
 /* ---------- live blackjack tables (game server only): the server deals and settles, this page shows the table and sends choices ---------- */
 var TB={id:null,s:null,end:0,span:1,rw:0,seen:{},n:-1,last:0,lobbyT:0,busy:false};
 const tbCall=(op,a)=>window.bbTable(op,a);
-const TBRES={win:'WIN',bj:'BLACKJACK',push:'PUSH',lose:'LOSE',bust:'BUST'};
+const TBRES={win:'WIN',bj:'BLACKJACK',push:'PUSH',lose:'LOSE',bust:'BUST',even:'EVEN MONEY'};
+TB.chat=[];TB.bub={};TB.full=false;
+/* ---- table chat: the log under the table, quick emotes, and a speech bubble over the speaker's seat for a few seconds */
+var TBQ=['Nice!','Unlucky','GG','Good luck!','Wow!','Thanks!'];
+function tbQuick(){const q=$('tbQ');if(q)q.innerHTML=TBQ.slice(0,4).map((x,i)=>`<button type="button" data-tq="${i}">${esc(x)}</button>`).join('')}
+function tbChatRender(){const el=$('tbLog');if(!el)return;const near=el.scrollHeight-el.scrollTop-el.clientHeight<30;const L=(TB.chat||[]).filter(m=>!chMuted(m.u));
+  el.innerHTML=L.length?L.map(m=>chLine(m,false)).join(''):'<p class="tbLogE">Table chat: say hi, or tap a quick message.</p>';if(near||L.length<3)el.scrollTop=el.scrollHeight}
+function tbBubble(m){const k=m.seat;clearTimeout((TB.bub[k]||{}).tm);TB.bub[k]={x:String(m.e!=null?m.x:m.x).slice(0,90),tm:setTimeout(()=>{delete TB.bub[k];if(TB.s)tbState(TB.s)},4500)};if(TB.s)tbState(TB.s)}
+async function tbSay(a){try{await tbCall('say',Object.assign({id:TB.id},a));return true}catch(e){const c=e&&e.code;toast(CHERR[c]||"That message didn't send.",'var(--lose)');return false}}
+$('tbChatF').addEventListener('submit',async e=>{e.preventDefault();const i=$('tbChatIn'),x=i.value.trim();if(!x||!TB.id)return;if(await tbSay({x}))i.value=''});
+$('tbChatIn').addEventListener('keydown',e=>e.stopPropagation());
+$('tbQ').addEventListener('click',e=>{const b=e.target.closest('[data-tq]');if(b&&TB.id)tbSay({e:+b.dataset.tq})});
+$('tbLog').addEventListener('click',chClick);
 /* a card: rank and suit in two corners, a big suit in the middle, or a framed letter on a face card */
 function tbCard(c,nw){if(!c||c.r==='?')return `<div class="tbk back${nw?' nw':''}" aria-label="Face-down card"></div>`;const red=c.su==='♥'||c.su==='♦',r=esc(c.r),su=esc(c.su),cor=`<i>${su}</i>`;
   return `<div class="tbk${red?' red':''}${nw?' nw':''}" role="img" aria-label="${r}${su}"><span class="c">${r}${cor}</span>${'JQK'.includes(c.r)?`<b class="f">${r}</b>`:`<b class="m">${su}</b>`}<span class="c b">${r}${cor}</span></div>`}
@@ -5284,59 +5340,78 @@ async function tbLobby(){if(!SRVW)return;try{const r=await tbCall('list');const 
   const n=r.tables.reduce((a,t)=>a+t.seated,0);$('tbPromoN').textContent=n?`${n} playing now`:'Find a seat'}catch(e){}}
 function tbOpen(sub){if(!SRVW){history.replaceState(null,'','#casino');route();return}
   clearInterval(TB.lobbyT);
-  if(sub){if(TB.id!==sub){TB.id=sub;TB.s=null;TB.seen={};TB.n=-1;$('tbSeats').innerHTML='';$('tbD').innerHTML=''}$('tbLobby').hidden=true;$('tbRoom').hidden=false;tbWatch();TB.lobbyT=setInterval(tbWatch,8000)}
+  if(sub){if(TB.id!==sub){TB.id=sub;TB.s=null;TB.seen={};TB.n=-1;TB.chat=[];TB.bub={};$('tbSeats').innerHTML='';$('tbD').innerHTML='';tbChatRender();tbQuick()}$('tbLobby').hidden=true;$('tbRoom').hidden=false;tbWatch();TB.lobbyT=setInterval(tbWatch,8000)}
   else{if(TB.id)tbCall('unwatch',{id:TB.id}).catch(()=>{});TB.id=null;$('tbLobby').hidden=false;$('tbRoom').hidden=true;tbLobby();TB.lobbyT=setInterval(tbLobby,5000)}}
 function tbClose(){clearInterval(TB.lobbyT);if(TB.id){const id=TB.id,s=TB.s;TB.id=null;
   /* walking away from the table leaves your seat (a bet in play still finishes and pays) */
   if(s&&s.me>=0)tbCall('leave',{id}).catch(()=>{});tbCall('unwatch',{id}).catch(()=>{})}}
-async function tbWatch(){if(!TB.id)return;try{const r=await tbCall('watch',{id:TB.id});tbState(r.s)}catch(e){if(e&&e.code==='no_table'){toast('That table does not exist.','var(--lose)');location.hash='#tables'}}}
+async function tbWatch(){if(!TB.id)return;try{const r=await tbCall('watch',{id:TB.id});if(Array.isArray(r.chat)&&(r.chat.length||!TB.chat.length)){TB.chat=r.chat;tbChatRender()}tbState(r.s)}catch(e){if(e&&e.code==='no_table'){toast('That table does not exist.','var(--lose)');location.hash='#tables'}}}
 addEventListener('bb-push',e=>{const m=e.detail;if(m&&m.k==='tbl'&&m.s&&m.s.id===TB.id)tbState(m.s)});
 function tbState(s){const old=TB.s;TB.s=s;
-  if(s.n!==TB.n&&(s.phase==='deal'||s.phase==='play'||s.phase==='dealer'||s.phase==='done')){TB.n=s.n;TB.seen={}}
+  if(s.n!==TB.n&&(s.phase==='deal'||s.phase==='ins'||s.phase==='play'||s.phase==='dealer'||s.phase==='done')){TB.n=s.n;TB.seen={}}
+  /* watching: how many, and a seat opening at a full table */
+  const wn=num(s.watching),we=$('tbWatch');we.hidden=!wn;we.innerHTML=wn?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>${fmt(wn)} watching`:'';
+  const full=s.seats.every(Boolean),opened=s.me<0&&TB.full&&!full&&old&&old.id===s.id;TB.full=full;
+  if(opened){toast(`A seat just opened at <b>${esc(s.name)}</b>. Grab it!`,'var(--lime)');try{tone(659.25,.1,{type:'sine',vol:.05});tone(987.77,.16,{type:'sine',vol:.05,at:.1})}catch(e){}}
   if(s.phase==='bet'&&old&&old.phase!=='bet')TB.seen={};
-  TB.end=performance.now()+s.left;TB.span=s.phase==='bet'?15000:s.phase==='play'?(s.seats[s.turn]&&(s.seats[s.turn].away||s.seats[s.turn].leaving)?4000:20000):s.phase==='done'?6000:1;
+  TB.end=performance.now()+s.left;TB.span=s.phase==='ins'?8000:s.phase==='bet'?15000:s.phase==='play'?(s.seats[s.turn]&&(s.seats[s.turn].away||s.seats[s.turn].leaving)?4000:20000):s.phase==='done'?6000:1;
   $('tbName').textContent=s.name;$('tbLim').textContent=`Bets ${fmt(s.min)} to ${fmt(s.max)}`;
-  const hid=s.phase==='play'||s.phase==='deal';
+  if(mineBet(s))TB.last=mineBet(s);
   $('tbD').innerHTML=tbCards('d',s.d);const dv=$('tbDV'),dvv=s.dv!=null?s.dv:+tbVal1(s.d[0]);dv.hidden=!s.d.length;dv.textContent=dvv?String(dvv):'';dv.className='tbNum'+tbNumCls(s.dv||0);
   const meSeated=s.me>=0;
   $('tbSeats').innerHTML=s.seats.map((x,i)=>{
-    if(!x)return `<div class="tbSeat"><button type="button" class="tbSit" data-tbs="${i}" ${meSeated?'disabled':''}>${meSeated?'Empty seat':'Sit here'}</button></div>`;
+    if(!x)return `<div class="tbSeat"><button type="button" class="tbSit${opened?' open':''}" data-tbs="${i}" ${meSeated?'disabled':''}>${meSeated?'Empty seat':'Sit here'}</button></div>`;
     const hands=x.hands.map((h,k)=>`<div class="tbHand${s.phase==='play'&&s.turn===i&&x.i===k?' cur':''}"><div class="tbRow">${tbCards(i+'-'+k,h.c)}</div><div class="tbTags"><b class="tbNum${tbNumCls(h.v)}">${h.v}</b>${h.res?`<span class="tbRes ${h.res}">${TBRES[h.res]}${h.ret>h.bet?' +'+fmt(h.ret-h.bet):''}</span>`:''}</div></div>`).join('');
     const tot=x.hands.length?x.hands.reduce((a,h)=>a+h.bet,0):x.bet,nm=String(x.name||'?');
-    return `<div class="tbSeat${s.phase==='play'&&s.turn===i?' turn':''}${i===s.me?' mine':''}"><div class="tbHands">${hands}</div>
+    return `<div class="tbSeat${s.phase==='play'&&s.turn===i?' turn':''}${i===s.me?' mine':''}">${TB.bub[i]?`<span class="tbBub">${esc(TB.bub[i].x)}</span>`:''}<div class="tbHands">${hands}</div>
       ${tot?`<div class="tbSpot"><i class="tbChip" style="--c:${tbChipC(tot)}"></i><span class="tbAmt">${fmt(tot)}</span></div>`:`<div class="tbSpot empty">${s.phase==='bet'?'Betting…':'No bet'}</div>`}
-      <div class="tbPl"><span class="tbAv" style="--ac:${TBCOL[i]}">${esc(nm.slice(0,1).toUpperCase())}</span><div><b>${esc(nm)}${i===s.me?' (you)':''}</b><small>Level ${fmt(x.lvl||1)}${x.away?' · away':x.leaving?' · leaving':''}</small></div>${s.phase==='play'&&s.turn===i?'<i class="tbPT" id="tbPT"></i>':''}</div></div>`}).join('');
+      <div class="tbPl"><span class="tbAv" style="--ac:${TBCOL[i]}">${esc(nm.slice(0,1).toUpperCase())}</span><div><b>${esc(nm)}${i===s.me?' (you)':''}</b><small>Level ${fmt(x.lvl||1)}${x.away?' · away':x.leaving?' · leaving':''}${x.ins?`<span class="tbInsT">${s.phase==='done'?(x.insRet?'INS +'+fmt(x.insRet-x.ins):'INS lost'):'INSURED'}</span>`:''}</small></div>${s.phase==='play'&&s.turn===i?'<i class="tbPT" id="tbPT"></i>':''}</div></div>`}).join('');
   /* sounds: your turn, and how your hand ended */
   const mine=s.seats[s.me];
   if(s.phase==='play'&&s.turn===s.me&&!(old&&old.phase==='play'&&old.turn===s.me))try{SFX.start()}catch(e){}
-  if(s.phase==='done'&&old&&old.phase!=='done'&&mine&&mine.hands.length){const net=mine.hands.reduce((a,h)=>a+h.ret-h.bet,0);try{net>0?SFX.win():net<0?SFX.miss():SFX.flip()}catch(e){}}
+  if(s.phase==='ins'&&mine&&mine.hands.length&&!(old&&old.phase==='ins'))try{SFX.start()}catch(e){}
+  if(s.phase==='done'&&old&&old.phase!=='done'&&mine&&mine.hands.length){const net=tbNet(mine);try{net>0?SFX.win():net<0?SFX.miss():SFX.flip()}catch(e){}}
   tbBar()}
+const mineBet=s=>{const m=s&&s.seats[s.me];return m&&m.bet?m.bet:0};
+/* what a round came to for one seat, insurance included */
+const tbNet=x=>x.hands.reduce((a,h)=>a+h.ret-h.bet,0)+(x.ins?num(x.insRet)-x.ins:0);
 function tbVal1(c){if(!c||c.r==='?')return '';return c.r==='A'?'11':'JQK'.includes(c.r)?'10':c.r}
 function tbBar(){const s=TB.s;if(!s)return;const mine=s.seats[s.me],A=$('tbAct'),who=s.seats[s.turn];let st='',act='';
   const cur=mine&&mine.hands[mine.i];
   if(s.phase==='wait')st='Nobody is playing yet. Take a seat to start a round.';
   else if(s.phase==='bet'){if(!mine)st=s.me>=0?'':'Bets are open. Take an empty seat to join this round.';
     else if(!mine.bet){st='Place your bet';const m=s.min,pick=Math.min(s.max,Math.max(m,TB.last||m));
-      act=`${[m,m*5,m*10,m*50].filter(v=>v<=s.max).map(v=>`<button type="button" class="tbCh" data-tbc="${v}">${fmt(v)}</button>`).join('')}<input type="number" id="tbIn" min="${m}" max="${s.max}" step="1" value="${pick}" aria-label="Bet amount"><button type="button" class="tbBtn" id="tbBetB">Place bet</button>`}
+      const lb=TB.last&&TB.last>=m&&TB.last<=s.max?TB.last:0,coins=num(S.coins);
+      act=(lb?`<button type="button" class="tbBtn" data-tbr="${lb}" ${lb>coins?'disabled':''}>Rebet ${fmt(lb)}</button>${lb*2<=s.max?`<button type="button" class="tbBtn alt" data-tbr="${lb*2}" ${lb*2>coins?'disabled':''}>2× ${fmt(lb*2)}</button>`:''}`:'')+`${[m,m*5,m*10,m*50].filter(v=>v<=s.max).map(v=>`<button type="button" class="tbCh" data-tbc="${v}">${fmt(v)}</button>`).join('')}<input type="number" id="tbIn" min="${m}" max="${s.max}" step="1" value="${pick}" aria-label="Bet amount"><button type="button" class="tbBtn" id="tbBetB">Place bet</button>`}
     else st=`Your bet of ${fmt(mine.bet)} is in. Waiting for the others.`}
   else if(s.phase==='play'){if(s.turn===s.me&&cur){const two=cur.c.length===2,pair=mine.hands.length===1&&two&&tbCV(cur.c[0])===tbCV(cur.c[1]);st=`Your turn: ${cur.v}`;
       act=`<button type="button" class="tbBtn" data-tba="hit">Hit</button><button type="button" class="tbBtn" data-tba="stand">Stand</button><button type="button" class="tbBtn alt" data-tba="dbl" ${two?'':'disabled'}>Double</button><button type="button" class="tbBtn alt" data-tba="split" ${pair?'':'disabled'}>Split</button>`}
     else st=who?`${esc(who.name)} is playing${who.away?' (away: their hand stands soon)':''}`:'Dealing'}
+  else if(s.phase==='ins'){const h=mine&&mine.hands[0];
+    if(!h)st='The dealer shows an ace: players are deciding on insurance.';
+    else if(mine.insAns)st=mine.ins?`You took insurance for ${fmt(mine.ins)}. Waiting for the others…`:h.even?'You took even money. Waiting for the others…':'No insurance. Waiting for the others…';
+    else if(h.v===21&&h.c.length===2){st=`You have blackjack and the dealer shows an ace. Take even money (${fmt(h.bet)} now, paid 1 to 1) or play on for 3 to 2?`;
+      act=`<button type="button" class="tbBtn" data-tba="even">Even money</button><button type="button" class="tbBtn alt" data-tba="noins">No thanks</button>`}
+    else{const cost=Math.floor(mine.bet/2);st=`The dealer shows an ace. Insurance costs ${fmt(cost)} and pays 2 to 1 if the dealer has blackjack.`;
+      act=`<button type="button" class="tbBtn" data-tba="ins" ${cost>num(S.coins)?'disabled':''}>Take insurance</button><button type="button" class="tbBtn alt" data-tba="noins">No insurance</button>`}}
   else if(s.phase==='dealer'||s.phase==='deal')st='Dealer plays';
-  else if(s.phase==='done'){const net=mine&&mine.hands.length?mine.hands.reduce((a,h)=>a+h.ret-h.bet,0):null;st=s.msg?esc(s.msg)+'. ':'';st+=net==null?'Round over. Next round soon.':net>0?`You won ${fmt(net)} coins!`:net<0?`You lost ${fmt(-net)} coins.`:'Your bet came back.'}
+  else if(s.phase==='done'){const net=mine&&mine.hands.length?tbNet(mine):null;st=s.msg?esc(s.msg)+'. ':'';st+=net==null?'Round over. Next round soon.':net>0?`You won ${fmt(net)} coins!`:net<0?`You lost ${fmt(-net)} coins.`:'Your bet came back.'}
+  if(s.me<0&&s.seats.every(Boolean)&&s.phase!=='wait')st=(st?st+' ':'')+"The table is full: you're watching, and you'll hear when a seat opens.";
   if(mine)act+=`<button type="button" class="tbBtn alt" id="tbLeave">${mine.hands.length?'Leave after this round':'Leave seat'}</button>`;
-  $('tbStat').innerHTML=st;if(A.dataset.k!==s.phase+s.turn+s.me+(mine?mine.bet+'-'+(cur?cur.c.length:0)+'-'+mine.hands.length:'')){A.dataset.k=s.phase+s.turn+s.me+(mine?mine.bet+'-'+(cur?cur.c.length:0)+'-'+mine.hands.length:'');A.innerHTML=act}
+  const key=s.phase+s.turn+s.me+(mine?mine.bet+'-'+(cur?cur.c.length+'-'+cur.v:0)+'-'+mine.hands.length+'-'+mine.insAns+'-'+(TB.last||0):'');
+  $('tbStat').innerHTML=st;if(A.dataset.k!==key){A.dataset.k=key;A.innerHTML=act}
   tbTick()}
 const tbCV=c=>c.r==='A'?11:'JQK'.includes(c.r)||c.r==='10'?10:+c.r;
 function tbTick(){const s=TB.s;if(!s||!TB.id)return;const left=Math.max(0,TB.end-performance.now()),timed=s.phase==='bet'||s.phase==='play'||s.phase==='done';
   $('tbTime').textContent=timed&&left>0?Math.ceil(left/1000)+'s':'';const pt=$('tbPT');if(pt)pt.style.width=Math.min(100,left/TB.span*100)+'%';$('tbTB').style.width=timed?Math.min(100,left/TB.span*100)+'%':'0%'}
 setInterval(()=>{if(TB.id&&!$('tables').hidden)tbTick()},250);
-async function tbDo(op,a){if(TB.busy)return;TB.busy=true;try{await tbCall(op,Object.assign({id:TB.id},a))}catch(e){const c=e&&e.code;toast(c==='not_enough_coins'?'Not enough coins for that.':c==='seat_taken'?'Someone just took that seat.':c==='seated_elsewhere'?'You already have a seat at another table.':c==='bad_bet'?`Bets here are ${fmt(TB.s.min)} to ${fmt(TB.s.max)}.`:c==='not_betting'?'Bets for this round are closed.':c==='not_your_turn'?'It is not your turn.':'That did not go through. Try again.','var(--lose)')}finally{TB.busy=false}}
+async function tbDo(op,a){if(TB.busy)return;TB.busy=true;try{await tbCall(op,Object.assign({id:TB.id},a))}catch(e){const c=e&&e.code;toast(c==='not_enough_coins'?'Not enough coins for that.':c==='seat_taken'?'Someone just took that seat.':c==='seated_elsewhere'?'You already have a seat at another table.':c==='bad_bet'?`Bets here are ${fmt(TB.s.min)} to ${fmt(TB.s.max)}.`:c==='not_betting'?'Bets for this round are closed.':c==='not_your_turn'?'It is not your turn.':c==='no_insurance'||c==='already_answered'?'Insurance is closed for this round.':'That did not go through. Try again.','var(--lose)')}finally{TB.busy=false}}
 $('tables').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tbj){location.hash='#tables/'+b.dataset.tbj;return}
   if(b.id==='tbBack'){location.hash='#tables';return}
   if(b.dataset.tbs!=null){tbDo('sit',{seat:+b.dataset.tbs});return}
   if(b.dataset.tbc){const i=$('tbIn');if(i)i.value=b.dataset.tbc;return}
+  if(b.dataset.tbr){const v=Math.floor(+b.dataset.tbr);if(v>num(S.coins)){toast('Not enough coins for that.','var(--lose)');return}TB.last=v;tbDo('bet',{bet:v});return}
   if(b.id==='tbBetB'){const v=Math.floor(+$('tbIn').value);if(v>num(S.coins)){toast('Not enough coins for that.','var(--lose)');return}TB.last=v;tbDo('bet',{bet:v});return}
   if(b.dataset.tba){tbDo(b.dataset.tba);return}
   if(b.id==='tbLeave'){tbDo('leave')}});
@@ -6158,6 +6233,40 @@ function prResults(){const r=PRD.r;if(!r)return;const rows=[...r.sc].map(([pe,v]
 /* while the round runs, keep the party posted every second */
 setInterval(()=>{if(R.on&&R.kind==='party')prPush(false)},1000);
 
+/* ================= public chat: everyone online, through the game server =================
+   Messages are filtered on the server; every name and message is escaped here. You can hide any player (kept in your save by id). */
+const PUB={list:[],quick:['Nice!','Unlucky','GG','Good luck!','Wow!','Thanks!'],loaded:false,unseen:0};
+const chMuted=u=>Array.isArray(S.chm)&&S.chm.includes(u);
+function chHide(u,n){if(!uidOk(u)||u===UID)return;S.chm=[...(Array.isArray(S.chm)?S.chm:[]).filter(x=>x!==u),u].slice(-200);save();pubRender();tbChatRender();toast(`Hidden: you won't see messages from <b>${esc(cleanName(n))}</b>. Undo in Settings › Reset hidden players, or from their profile.`,'var(--mute)')}
+function chLine(m,mod){const me=m.u===UID,nm=esc(cleanName(m.n)),t=new Date(num(m.t)).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  return `<p class="${me?'me':''}${m.e!=null?' emo':''}" data-mid="${num(m.id)}"><b ${me?'':`data-prof="${esc(m.u)}" data-pn="${nm}" title="Open profile"`}>${nm}</b>${m.lv?`<span class="lv">Lv ${fmt(num(m.lv))}</span>`:''}${mod?`<time>${t}</time>`:''}${mod&&!me?`<span class="mod"><button type="button" class="alt" data-chide="${esc(m.u)}" data-pn="${nm}">Hide</button>${OWNER?`<button type="button" class="alt" data-cdel="${num(m.id)}">Delete</button><button type="button" class="alt" data-cmute="${esc(m.u)}" data-pn="${nm}">Mute 1 h</button>`:''}</span>`:''}<span class="x">${esc(m.x)}</span></p>`}
+function pubRender(force){const el=$('pubLog');if(!el)return;const near=el.scrollHeight-el.scrollTop-el.clientHeight<40;
+  const L=PUB.list.filter(m=>!chMuted(m.u));el.innerHTML=L.length?L.map(m=>chLine(m,true)).join(''):'<p class="pubEmpty">No messages yet. Say hi to everyone online.</p>';
+  if(near||force)el.scrollTop=el.scrollHeight;const n=$('socPubN');if(n)n.textContent=PUB.unseen?(PUB.unseen>9?'9+':String(PUB.unseen)):''}
+function pubLoad(){if(!SRVW||!window.bbChat||PUB.loaded)return;PUB.loaded=true;window.bbChat('hist').then(r=>{PUB.list=Array.isArray(r.list)?r.list:[];if(Array.isArray(r.quick)){PUB.quick=r.quick.map(String);TBQ=PUB.quick}pubQuick();pubRender(true)},()=>{PUB.loaded=false})}
+function pubQuick(){$('pubQ').innerHTML=PUB.quick.map((q,i)=>`<button type="button" data-pq="${i}">${esc(q)}</button>`).join('');tbQuick()}
+const CHERR={level_too_low:'Reach level 2 to chat with everyone. A couple of rounds gets you there.',slow_down:'Slow down a little: one message every couple of seconds.',muted:'You are muted in chat for now.',repeat:'You just said that.',empty:'Write something first.',not_here:'Open the table to chat there.'};
+async function pubSay(a){const n=$('pubNote');try{await window.bbChat('say',a);n.hidden=true;return true}catch(e){const c=e&&e.code;n.textContent=CHERR[c]||"That message didn't send. Try again.";n.hidden=false;return false}}
+$('pubForm').addEventListener('submit',async e=>{e.preventDefault();const i=$('pubIn'),x=i.value.trim();if(!x)return;if(await pubSay({x}))i.value=''});
+$('pubIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){socToggle(false);$('soc').focus()}});
+$('pubQ').addEventListener('click',e=>{const b=e.target.closest('[data-pq]');if(b)pubSay({e:+b.dataset.pq})});
+/* names open profiles; Hide, and the owner's Delete and Mute */
+function chClick(e){const b=e.target.closest('button');
+  if(b&&b.dataset.chide){chHide(b.dataset.chide,b.dataset.pn);return true}
+  if(b&&b.dataset.cdel&&OWNER){admCall('chat.del',{mid:+b.dataset.cdel}).catch(()=>toast('Could not delete that message.','var(--lose)'));return true}
+  if(b&&b.dataset.cmute&&OWNER){admCall('chat.mute',{uid:b.dataset.cmute,mins:60}).then(()=>toast(`<b>${esc(b.dataset.pn)}</b> is muted for an hour.`,'var(--mute)'),()=>toast('Could not mute that player.','var(--lose)'));return true}
+  const pf=e.target.closest('[data-prof]');if(pf&&uidOk(pf.dataset.prof)){profOpen(pf.dataset.prof,pf.dataset.pn);return true}return false}
+$('pubLog').addEventListener('click',chClick);
+addEventListener('bb-push',e=>{const m=e.detail;if(!m)return;
+  if(m.k==='chat'&&m.m){const x=m.m;PUB.list=[...PUB.list.filter(y=>y.id!==x.id),x].slice(-60);
+    const looking=SOC.open&&SOC.tab==='pub';if(!looking&&x.u!==UID&&!chMuted(x.u))PUB.unseen++;
+    /* someone said your name */
+    const me=myNm(),norm=v=>' '+String(v).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ')+' ';if(x.u!==UID&&!chMuted(x.u)&&me!=='Operator'&&me.length>=3&&norm(x.x).includes(norm(me))&&!looking)
+      toast(`<b>${esc(cleanName(x.n))}</b> mentioned you in chat: ${esc(String(x.x).slice(0,80))}`,'var(--cyan)');
+    pubRender()}
+  else if(m.k==='chatdel'){PUB.list=PUB.list.filter(y=>y.id!==m.id);TB.chat=(TB.chat||[]).filter(y=>y.id!==m.id);pubRender();tbChatRender()}
+  else if(m.k==='tchat'&&m.m&&m.id===TB.id){TB.chat=[...(TB.chat||[]).filter(y=>y.id!==m.m.id),m.m].slice(-30);tbChatRender();if(m.m.seat!=null&&!chMuted(m.m.u))tbBubble(m.m)}});
+
 /* ================= friends and parties =================
    They live in the same lobby as duels and travel on the same "duel" topic: every message here has a type starting with "_"
    (older pages ignore those) and is addressed to the players it's for (one peer, or a list for party chat).
@@ -6281,7 +6390,8 @@ function socRender(){if(SOC.open&&SOC.tab==='party')SOC.unread=0;
   const invBtn=p=>{if(!canInv)return '';if(P&&P.mem.some(x=>x.peer===p.peer))return '';const asked=!!P&&P.asked.has(p.peer);
     return `<button type="button" data-pinv="${esc(p.peer)}" ${asked?'disabled':''} aria-label="${asked?'Invited':'Invite'} ${esc(pName(p))} to your party">${asked?'Invited':'Invite'}</button>`};
   let h='';
-  if(!live)h=`<p class="socEmpty"><b>You're offline</b>${DB?'Connecting to the live lobby…':'Friends and parties need the live lobby. Open the game online to use them.'}</p>`;
+  if(!live&&SOC.tab!=='pub')h=`<p class="socEmpty"><b>You're offline</b>${DB?'Connecting to the live lobby…':'Friends and parties need the live lobby. Open the game online to use them.'}</p>`;
+  else if(SOC.tab==='pub')h=SRVW?'':'<p class="socEmpty"><b>Chat with everyone online</b>Public chat needs the online game: open Bullseye bank in the app or at bullseye-bank.onrender.com.</p>';
   else if(SOC.tab==='party'){
     if(SOC.inv.size)h+=`<div class="socSec"><h4>Party invites</h4><ul class="socL">${[...SOC.inv].map(([id,v])=>{const q=socPeer(v.peer);if(!q)return '';const nm=esc(pName(q));
       return `<li class="new">${socAv(q.presence)}<span class="socWho" data-prof="${esc(q.by||'')}" data-pn="${nm}"><b>${nm}</b><small>Invited you to their party</small></span><button type="button" data-pj="${esc(id)}" aria-label="Join ${nm}'s party">Join</button><button type="button" class="alt ic" data-pn="${esc(id)}" aria-label="Decline ${nm}'s invite">✕</button></li>`}).join('')}</ul></div>`;
@@ -6316,12 +6426,14 @@ function socRender(){if(SOC.open&&SOC.tab==='party')SOC.unread=0;
       return `<li>${socAv(p.presence)}<span class="socWho" data-prof="${esc(p.by||'')}" data-pn="${nm}"><b>${nm}</b><small>${socLine(p.presence)}</small></span><button type="button" ${inc?`data-facc="${esc(p.by)}"`:`data-fadd="${esc(p.peer)}"`} ${req?'disabled':''} aria-label="${inc?'Accept':req?'Request sent to':'Add'} ${nm}">${inc?'Accept':req?'Requested':'Add friend'}</button></li>`}).join('')}</ul></div>`}
   socPut('socBody',h);
   const chat=SOC.tab==='party'&&!!P&&live;$('socP').classList.toggle('chat',chat);$('socLog').hidden=!chat;
-  const talk=chat&&P.mem.length>1;if($('socChat').hidden===talk)$('socChat').hidden=!talk}
+  const talk=chat&&P.mem.length>1;if($('socChat').hidden===talk)$('socChat').hidden=!talk;
+  const pub=SOC.tab==='pub'&&SRVW;$('socP').classList.toggle('pub',pub);$('socBody').hidden=pub;$('pubLog').hidden=!pub;$('pubQ').hidden=!pub;$('pubForm').hidden=!pub;if(!pub)$('pubNote').hidden=true;
+  if(pub&&SOC.open){pubLoad();if(PUB.unseen){PUB.unseen=0;pubRender()}}}
 function socToggle(on){SOC.open=on==null?!SOC.open:!!on;if(SOC.open&&NT.open)ntToggle(false);$('socP').hidden=!SOC.open;$('soc').setAttribute('aria-expanded',String(SOC.open));SOC.rm='';
   if(SOC.open){$('soc').classList.remove('ping');if(!SOC.pt&&!SOC.inv.size&&SOC.inc.size)SOC.tab='fr';socRender();socLog(true)}else socRender()}
 $('soc').addEventListener('click',()=>socToggle());
 $('socP').addEventListener('click',e=>{const b=e.target.closest('button');const pf=e.target.closest('[data-prof]');if(!b&&pf&&uidOk(pf.dataset.prof)){profOpen(pf.dataset.prof,pf.dataset.pn);return}if(!b||b.type==='submit')return;const d=b.dataset;
-  if(d.stab){SOC.tab=d.stab;SOC.rm='';socRender();socLog(true);return}
+  if(d.stab){SOC.tab=d.stab;SOC.rm='';socRender();socLog(true);if(d.stab==='pub'){pubRender(true);setTimeout(()=>{const i=$('pubIn');if(i&&!i.closest('[hidden]'))i.focus()},50)}return}
   if(d.prm){PRD.pick.mode=d.prm;socRender();return}if(d.prl){PRD.pick.len=+d.prl;socRender();return}
   if(d.prs){prStart();socToggle(false);return}if(d.prgo){socToggle(false);prShow();return}
   if(b.id==='socX'){socToggle(false);$('soc').focus();return}

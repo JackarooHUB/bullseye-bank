@@ -4,7 +4,7 @@
 const R = require('./rules');
 
 const SEATS = 5;
-const BET_MS = 15000, TURN_MS = 20000, DEAL_MS = 1200, DEALER_MS = 900, DONE_MS = 6000, AWAY_MS = 4000;
+const INS_MS = 8000, BET_MS = 15000, TURN_MS = 20000, DEAL_MS = 1200, DEALER_MS = 900, DONE_MS = 6000, AWAY_MS = 4000;
 const TABLES = [
   { id: 'lounge', name: 'Neon Lounge', min: 10, max: 5000 },
   { id: 'volt', name: 'High Voltage', min: 100, max: 50000 },
@@ -12,8 +12,10 @@ const TABLES = [
 ];
 const cv = c => (c.r === 'A' ? 11 : 'JQK'.includes(c.r) || c.r === '10' ? 10 : +c.r);
 
-function createTables({ wallets, send, conns, nameOf, log }) {
-  const tables = new Map(TABLES.map(t => [t.id, { ...t, seats: Array(SEATS).fill(null), phase: 'wait', at: 0, d: [], shoe: null, turn: -1, n: 0, watch: new Set(), msg: '' }]));
+function createTables({ wallets, send, conns, nameOf, log, chat = null }) {
+  const tables = new Map(TABLES.map(t => [t.id, { ...t, seats: Array(SEATS).fill(null), phase: 'wait', at: 0, d: [], shoe: null, turn: -1, n: 0, watch: new Set(), msg: '', chat: [] }]));
+  // players watching without a seat (each player counts once, however many tabs they have open)
+  const watchers = t => { const seated = new Set(t.seats.filter(Boolean).map(s => s.uid)), u = new Set(); for (const c of t.watch) if (c.uid && !seated.has(c.uid)) u.add(c.uid); return u.size; };
   const online = uid => { for (const c of conns) if (c.uid === uid) return true; return false; };
   const seatOf = uid => { for (const t of tables.values()) { const i = t.seats.findIndex(s => s && s.uid === uid); if (i >= 0) return [t, i]; } return [null, -1]; };
   const fail = code => { const e = new Error(code); e.code = code; throw e; };
@@ -22,26 +24,27 @@ function createTables({ wallets, send, conns, nameOf, log }) {
 
   // ---- what each watcher sees: the hole card stays hidden until the dealer plays
   function view(t, c) {
-    const hide = t.phase === 'play' || t.phase === 'deal';
+    const hide = t.phase === 'play' || t.phase === 'deal' || t.phase === 'ins';
     const me = t.seats.findIndex(s => s && s.uid === c.uid);
     return {
       id: t.id, name: t.name, min: t.min, max: t.max, phase: t.phase, n: t.n, msg: t.msg,
-      left: t.at ? Math.max(0, t.at - Date.now()) : 0, turn: t.turn, me,
+      left: t.at ? Math.max(0, t.at - Date.now()) : 0, turn: t.turn, me, watching: watchers(t),
       d: hide && t.d.length ? [t.d[0], { r: '?', su: '?' }] : t.d, dv: hide ? null : (t.d.length ? val(t.d) : null),
       seats: t.seats.map(s => s && {
         name: s.name, lvl: s.lvl, bet: s.bet, away: !online(s.uid), leaving: !!s.leaving, i: s.i,
-        hands: s.hands.map(h => ({ c: h.c, bet: h.bet, v: val(h.c), res: h.res || '', ret: h.ret || 0 })),
+        ins: s.ins || 0, insAns: !!s.insAns, insRet: s.insRet || 0,
+        hands: s.hands.map(h => ({ c: h.c, bet: h.bet, v: val(h.c), res: h.res || '', ret: h.ret || 0, even: !!h.even })),
       }),
     };
   }
   function push(t) { for (const c of t.watch) send(c, { t: 'push', k: 'tbl', s: view(t, c) }); }
-  const lobby = () => [...tables.values()].map(t => ({ id: t.id, name: t.name, min: t.min, max: t.max, seated: t.seats.filter(Boolean).length, seats: SEATS, phase: t.phase, watching: t.watch.size }));
+  const lobby = () => [...tables.values()].map(t => ({ id: t.id, name: t.name, min: t.min, max: t.max, seated: t.seats.filter(Boolean).length, seats: SEATS, phase: t.phase, watching: watchers(t) }));
 
   // ---- the round
   function openBetting(t) {
     // seats whose player left, is gone, or sat out three rounds in a row stand up before the next round
     t.seats = t.seats.map(s => (s && (s.leaving || !online(s.uid) || s.out >= 3) ? null : s));
-    for (const s of t.seats) if (s) { s.bet = 0; s.hands = []; s.i = 0; }
+    for (const s of t.seats) if (s) { s.bet = 0; s.hands = []; s.i = 0; s.ins = 0; s.insAns = false; s.insRet = 0; }
     t.d = []; t.turn = -1; t.msg = '';
     if (!t.seats.some(Boolean)) { t.phase = 'wait'; t.at = 0; push(t); return; }
     t.phase = 'bet'; t.at = Date.now() + BET_MS; push(t);
@@ -56,8 +59,16 @@ function createTables({ wallets, send, conns, nameOf, log }) {
     t.d.push(draw(t));
     for (const s of playing) s.hands[0].c.push(draw(t));
     t.d.push(draw(t));
-    // the dealer checks for blackjack under an ace or a ten: if it's there, the round ends at once
+    // an ace showing: insurance (and even money on a blackjack) is offered before the dealer looks at the hole card
+    if (t.d[0].r === 'A') { t.phase = 'ins'; t.at = Date.now() + INS_MS; push(t); return; }
+    // a ten showing: the dealer checks for blackjack, and if it's there the round ends at once
     if (nat(t.d)) { t.msg = 'Dealer has blackjack'; return finish(t); }
+    t.phase = 'play'; t.turn = -1; nextTurn(t);
+  }
+  // insurance answered (or the clock ran out): the dealer peeks
+  function afterIns(t) {
+    if (nat(t.d)) { t.msg = 'Dealer has blackjack'; return finish(t); }
+    t.msg = 'No dealer blackjack';
     t.phase = 'play'; t.turn = -1; nextTurn(t);
   }
   // the next seat (and hand) that still has a decision to make; a 21 or a natural plays itself
@@ -81,11 +92,12 @@ function createTables({ wallets, send, conns, nameOf, log }) {
   }
   // one dealer card per tick, so everyone watches them land
   function dealerStep(t) {
-    const live = t.seats.some(s => s && s.hands.some(h => val(h.c) <= 21 && !(s.hands.length === 1 && nat(h.c))));
+    const live = t.seats.some(s => s && s.hands.some(h => val(h.c) <= 21 && !h.even && !(s.hands.length === 1 && nat(h.c))));
     if (live && val(t.d) < 17) { t.d.push(draw(t)); t.at = Date.now() + DEALER_MS; push(t); return; }
     finish(t);
   }
-  // same payouts as the single-player table: blackjack 3:2, win 1:1, push returns the bet
+  // same payouts as the single-player table: blackjack 3:2, win 1:1, push returns the bet; insurance pays 2:1;
+  // even money pays a blackjack 1:1 whatever the dealer has
   function finish(t) {
     const d = val(t.d), dn = nat(t.d);
     for (const s of t.seats) {
@@ -94,10 +106,11 @@ function createTables({ wallets, send, conns, nameOf, log }) {
       for (const h of s.hands) {
         const p = val(h.c), pn = s.hands.length === 1 && nat(h.c), b = h.bet;
         let r, x;
-        if (pn && dn) { r = 'push'; x = b; } else if (pn) { r = 'bj'; x = R.pay(b * 2.5); } else if (dn) { r = 'lose'; x = 0; }
+        if (h.even) { r = 'even'; x = b * 2; } else if (pn && dn) { r = 'push'; x = b; } else if (pn) { r = 'bj'; x = R.pay(b * 2.5); } else if (dn) { r = 'lose'; x = 0; }
         else if (p > 21) { r = 'bust'; x = 0; } else if (d > 21 || p > d) { r = 'win'; x = b * 2; } else if (p === d) { r = 'push'; x = b; } else { r = 'lose'; x = 0; }
         h.res = r; h.ret = x; bet += b; ret += x;
       }
+      if (s.ins) { s.insRet = dn ? s.ins * 3 : 0; bet += s.ins; ret += s.insRet; }
       try { wallets.tablePay(s.uid, ret, bet); } catch (e) { log('[table pay]', s.uid, e.message); }
     }
     t.phase = 'done'; t.turn = -1; t.at = Date.now() + DONE_MS; push(t);
@@ -110,6 +123,7 @@ function createTables({ wallets, send, conns, nameOf, log }) {
       if (!t.at || now < t.at) continue;
       try {
         if (t.phase === 'bet') { t.phase = 'deal'; t.at = 0; deal(t); }
+        else if (t.phase === 'ins') { t.at = 0; afterIns(t); }
         else if (t.phase === 'play') nextTurn(t);
         else if (t.phase === 'dealer') dealerStep(t);
         else if (t.phase === 'done') openBetting(t);
@@ -126,8 +140,30 @@ function createTables({ wallets, send, conns, nameOf, log }) {
     const i = t.seats.findIndex(s => s && s.uid === c.uid), s = t.seats[i];
     switch (op) {
       case 'watch': {
-        for (const o of tables.values()) if (o !== t) o.watch.delete(c);
-        t.watch.add(c); c.tbl = t.id; return { s: view(t, c) };
+        const was = t.watch.has(c);
+        for (const o of tables.values()) if (o !== t && o.watch.delete(c)) push(o);
+        t.watch.add(c); c.tbl = t.id; if (!was) push(t); return { s: view(t, c), chat: t.chat };
+      }
+      case 'say': {
+        // table chat: anyone at the table, seated or watching. Quick emotes are a fixed list.
+        if (!t.watch.has(c)) fail('not_here');
+        if (!chat) fail('unknown');
+        const m = chat.make(c, a, 'tbl');
+        if (i >= 0) m.seat = i;
+        t.chat.push(m); if (t.chat.length > 30) t.chat.shift();
+        for (const w of t.watch) send(w, { t: 'push', k: 'tchat', id: t.id, m });
+        return { m };
+      }
+      case 'ins': case 'noins': case 'even': {
+        if (t.phase !== 'ins' || !s || !s.hands.length) fail('no_insurance');
+        if (s.insAns) fail('already_answered');
+        const h = s.hands[0], bj = nat(h.c);
+        if (op === 'ins') { if (bj) fail('take_even_money'); const cost = Math.floor(s.bet / 2); if (cost < 1) fail('bad_bet'); wallets.tableTake(c.uid, cost, true); s.ins = cost; }
+        else if (op === 'even') { if (!bj) fail('no_blackjack'); h.even = true; }
+        s.insAns = true;
+        // everyone with a hand has answered: the dealer peeks now instead of waiting out the clock
+        if (t.seats.every(x => !x || !x.hands.length || x.insAns || !online(x.uid) || x.leaving)) t.at = Date.now() + 400;
+        push(t); return {};
       }
       case 'unwatch': t.watch.delete(c); if (c.tbl === t.id) c.tbl = null; return {};
       case 'sit': {
@@ -189,8 +225,8 @@ function createTables({ wallets, send, conns, nameOf, log }) {
       const i = t.seats.findIndex(x => x && x.uid === c.uid);
       if (i < 0) continue;
       if (t.phase === 'play' && t.turn === i && !online(c.uid)) t.at = Math.min(t.at, Date.now() + AWAY_MS);
-      push(t);
     }
+    for (const t of tables.values()) push(t);
   }
   return { handle, drop, lobby };
 }
