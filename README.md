@@ -1,7 +1,40 @@
 # Bullseye bank
 
-Aim sharp. Bet bold. A neon shooting range and play-coin casino you can play with friends.
+**Aim sharp. Bet bold.** A neon aim trainer, arcade and play-coin casino in one, with online accounts,
+leaderboards and live duels against friends.
+
 **Play coins only:** they have no cash value and can't be bought or withdrawn.
+
+▶ **Play in your browser:** https://bullseye-bank.onrender.com  ·  ⬇ **Windows app:** [latest release](../../releases/latest)
+
+## What's in the game
+
+**Aim trainer.** Eight drills (Gridshot, Flick, Precision, Cluster, Tracking, Drift, Orbit and Reflex), plus free play
+and routines like a quick warm-up, a full benchmark and a sensitivity finder. Copy your sensitivity and field of view
+from the game you play, build your own crosshair and pick target colours and hit sounds. Every drill grades eight
+skills into an Aim Score out of 1,000 and moves your rank, from Bronze up.
+
+**Casino.** Eleven play-coin games: Blackjack, Roulette, Slots, Plinko, Crash, Mines, Dice, Hi-Lo, Keno, Coin flip
+and Scratch card. Each has quick bet chips, bet memory, auto-bet with stop rules, and a History panel with your
+last 20 bets plus this session's wins, win rate and best win.
+
+**Mini games.** Type Rush, Target Rush, Reaction Duel, Stack Tower, Memory Flip, Score Attack, Penalty Shootout and
+Bomb Defuse. Quick skill games that pay coins.
+
+**Every day.** A daily challenge with its own leaderboard, daily contracts and a daily login bonus that grows with
+your streak.
+
+**Progress and style.** Levels and XP, ranks, achievements, and a locker of original avatars, weapon skins and titles
+to unlock with coins.
+
+**Online.** Your progress is saved to your account on the server and follows you between the browser and the app.
+There are global leaderboards, a live players-online list, friends and parties, and real-time duels.
+
+**Seasonal themes.** Snow, lights and a daily gift through December; fireworks and a midnight countdown for New Year.
+You can switch them off in Settings.
+
+**Comfortable to play.** Volume sliders for the casino, interface and mini games, a large-text option, reduced
+motion, keyboard shortcuts (press `?`), and smooth performance on desktop.
 
 ## Download (Windows)
 
@@ -53,7 +86,7 @@ deploy, so saves go in a free [Neon](https://neon.tech) PostgreSQL database: put
 | `PORT` | Port to listen on (Render sets this). |
 | `DATABASE_URL` | PostgreSQL connection string. |
 | `DATA_DIR` | Folder for the SQLite file when there's no database. |
-| `ADMIN_IDS` | Player ids (comma-separated) who can remove leaderboard rows. Player ids show in the server log on join. |
+| `ADMIN_IDS` | Extra player ids (comma-separated) who can open the admin panel: player lookup, coin adjustments, bans, kicks, leaderboard clean-up and announcements. The owner id is built into `server/server.js`. Player ids show in Settings and in the server log on join. |
 | `BANNED_IDS` | Player ids who can't connect. |
 
 Pushing to `main` redeploys the server, and every player gets the new game the next time it loads
