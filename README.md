@@ -18,6 +18,10 @@ skills into an Aim Score out of 1,000 and moves your rank, from Bronze up.
 and Scratch card. Each has quick bet chips, bet memory, auto-bet with stop rules, and a History panel with your
 last 20 bets plus this session's wins, win rate and best win.
 
+**Live blackjack tables.** Three public tables (Neon Lounge, High Voltage and Midnight, with bets from 10 up to
+500,000) where up to five players sit with one dealer run by the server. Pick a seat, bet, then hit, stand, double or
+split on your turn while everyone watches. Anyone can drop in to watch.
+
 **Mini games.** Type Rush, Target Rush, Reaction Duel, Stack Tower, Memory Flip, Score Attack, Penalty Shootout and
 Bomb Defuse. Quick skill games that pay coins.
 
@@ -28,7 +32,8 @@ your streak.
 to unlock with coins.
 
 **Online.** Your progress is saved to your account on the server and follows you between the browser and the app.
-There are global leaderboards, a live players-online list, friends and parties, and real-time duels.
+There are global leaderboards, a live players-online list, friends and parties, real-time duels and live
+multiplayer blackjack tables.
 
 **Seasonal themes.** Snow, lights and a daily gift through December; fireworks and a midnight countdown for New Year.
 You can switch them off in Settings.
@@ -50,7 +55,7 @@ The game always loads the newest version from the server, so you only install on
 | Folder | What it is |
 | --- | --- |
 | `game/` | The game itself (one HTML file). Edit this to change the game. |
-| `server/` | The game server: accounts, cloud saves, leaderboards, daily challenge and live duels. It also serves the game at `/`. |
+| `server/` | The game server: accounts, cloud saves, leaderboards, daily challenge, live duels and the blackjack tables (`table.js`). It also serves the game at `/`. |
 | `app/` | The Windows program (Electron). It opens the game from the server and updates itself from GitHub Releases. |
 
 Every player write goes through the server, which checks it: players can only write their own save and their own

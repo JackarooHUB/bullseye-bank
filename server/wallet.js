@@ -527,7 +527,23 @@ function createWallets({ store, html, log, pushTo }) {
     pushTo(uid, { t: 'push', k: 'bal', coins: w.coins });
     return w.coins;
   }
-  return { handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins };
+  // ---- public blackjack tables (table.js deals and decides; this only moves coins)
+  // a bet on a table is held in w.open.tbl while the round runs, so a server restart mid-round gives it back
+  function tableTake(uid, bet) {
+    const w = get(uid), st = L(uid), b = take(w, bet);
+    played(w, 'blackjack', b);
+    st.tbl = (st.tbl || 0) + b; w.open.tbl = { bet: st.tbl };
+    put(uid, w); pushTo(uid, { t: 'push', k: 'bal', coins: w.coins });
+    return b;
+  }
+  function tablePay(uid, ret, bet) {
+    const w = get(uid), st = L(uid);
+    w.coins += Math.max(0, Math.floor(ret)); won(w, bet, ret); delete st.tbl; delete w.open.tbl;
+    w.cnt.peak = Math.max(w.cnt.peak, w.coins);
+    put(uid, w); pushTo(uid, { t: 'push', k: 'bal', coins: w.coins });
+  }
+  const levelOfUid = uid => { try { return levelOf(get(uid).xb); } catch { return 1; } };
+  return { handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, levelOf: levelOfUid };
 }
 
 module.exports = { createWallets };

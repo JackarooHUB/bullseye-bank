@@ -2158,6 +2158,75 @@ body.xmas .logo::before{content:"";position:absolute;left:-9px;top:-17px;width:4
 body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none}
 .nyBanner b{font-size:20px;letter-spacing:.04em;color:#fff;display:block}.nyBanner span{color:#fff3c9;font-size:15px}
 .nyBanner .nyCd{margin-left:auto;font-variant-numeric:tabular-nums;font-size:22px;font-weight:800;color:#ffd54a;letter-spacing:.04em;white-space:nowrap}
+
+/* ---------- live blackjack tables ---------- */
+.tbPromo{display:flex;align-items:center;gap:18px;margin:0 0 18px;padding:16px 22px;border-radius:18px;text-decoration:none;color:var(--ink);border:1px solid rgba(61,255,168,.45);background:linear-gradient(100deg,rgba(14,90,60,.55),rgba(17,12,34,.85) 70%);transition:border-color .15s,transform .15s}
+.tbPromo:hover{border-color:#3dffa8;transform:translateY(-1px)}
+.tbPromo svg{width:46px;height:46px;flex:none}
+.tbPromo b{display:block;font:800 calc(19px + var(--fz)) Orbitron,sans-serif;letter-spacing:.04em}
+.tbPromo span{color:var(--mute);font-size:calc(15px + var(--fz))}
+.tbPromo .tbGo{margin-left:auto;padding:10px 18px;border-radius:12px;background:#3dffa8;color:#03140c;font-weight:800;white-space:nowrap}
+.tbLive{display:inline-flex;align-items:center;gap:6px;color:#3dffa8;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.tbLive::before{content:'';width:8px;height:8px;border-radius:50%;background:#3dffa8;box-shadow:0 0 8px #3dffa8}
+#tables h2{font:900 calc(26px + var(--fz)) Orbitron,sans-serif;letter-spacing:.04em;margin:4px 0 4px}
+#tables .tbSub{color:var(--mute);margin:0 0 18px;font-size:calc(15px + var(--fz))}
+.tbList{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tbCard{padding:20px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:var(--panel);display:flex;flex-direction:column;gap:10px}
+.tbCard h3{margin:0;font:800 calc(20px + var(--fz)) Orbitron,sans-serif}
+.tbCard .tbLim{color:var(--mute);font-size:calc(15px + var(--fz))}
+.tbDots{display:flex;gap:6px}.tbDots i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}.tbDots i.on{background:#3dffa8;border-color:#3dffa8}
+.tbCard button{margin-top:auto}
+.tbBtn{min-height:44px;padding:0 20px;border-radius:12px;border:0;background:#3dffa8;color:#03140c;font:800 calc(15px + var(--fz)) inherit;cursor:pointer}
+.tbBtn.alt{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid rgba(255,255,255,.16)}
+.tbBtn:disabled{opacity:.4;cursor:default}
+.tbBtn:not(:disabled):hover{filter:brightness(1.1)}
+.tbTop{display:flex;align-items:center;gap:14px;margin:0 0 12px}
+.tbTop h2{margin:0}
+.tbTop .tbLim{color:var(--mute)}
+.tbTop .tbBtn{margin-left:auto}
+.felt{position:relative;height:500px;border-radius:0 0 46% 46%/0 0 28% 28%;background:radial-gradient(ellipse at 50% 0%,#127a50 0%,#0b4e35 55%,#073224 100%);border:10px solid #2a1a10;box-shadow:inset 0 0 0 2px rgba(255,213,74,.35),inset 0 0 80px rgba(0,0,0,.5),0 20px 50px rgba(0,0,0,.5);overflow:hidden}
+.felt::before{content:'BLACKJACK PAYS 3 TO 2 · DEALER STANDS ON 17';position:absolute;left:0;right:0;top:150px;text-align:center;font:800 14px Orbitron,sans-serif;letter-spacing:.14em;color:rgba(255,213,74,.55)}
+.felt::after{content:'';position:absolute;left:12%;right:12%;top:128px;height:110px;border:2px solid rgba(255,213,74,.25);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none}
+.tbDealer{position:absolute;left:50%;top:18px;transform:translateX(-50%);text-align:center}
+.tbDealer .tbNm{font:700 13px Orbitron,sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.7);margin-bottom:6px}
+.tbCards{display:flex;justify-content:center;min-height:84px}
+.pc{width:58px;height:82px;border-radius:7px;background:#fdfdfb;color:#14121c;display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px;font:800 18px/1 Orbitron,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.45);margin-left:-26px;position:relative}
+.pc:first-child{margin-left:0}
+.pc.red{color:#d8203f}
+.pc i{font-style:normal;font-size:22px;align-self:flex-end}
+.pc.back{background:repeating-linear-gradient(45deg,#ff2bd6 0 6px,#8a1677 6px 12px);border:3px solid #fff}
+.pc.back *{display:none}
+.pc.nw{animation:pcIn .35s ease-out}
+@keyframes pcIn{from{transform:translate(0,-60px) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.tbVal{display:inline-block;margin-top:6px;min-width:34px;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,.55);font:800 14px Orbitron,sans-serif;color:#fff}
+.tbSeat{position:absolute;width:170px;margin-left:-85px;text-align:center}
+.tbSeat:nth-child(1){left:12%;top:196px}.tbSeat:nth-child(2){left:31%;top:250px}.tbSeat:nth-child(3){left:50%;top:268px}.tbSeat:nth-child(4){left:69%;top:250px}.tbSeat:nth-child(5){left:88%;top:196px}
+.tbSeats{position:absolute;inset:0}
+.tbSeat .tbHands{display:flex;justify-content:center;gap:10px;min-height:88px;align-items:flex-end}
+.tbHand{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:2px}
+.tbHand.cur{box-shadow:0 0 0 2px #ffd54a,0 0 18px rgba(255,213,74,.6)}
+.tbHand .pc{width:46px;height:66px;font-size:15px;margin-left:-22px;padding:4px 5px}.tbHand .pc:first-child{margin-left:0}.tbHand .pc i{font-size:18px}
+.tbPl{margin-top:6px;padding:6px 8px;border-radius:12px;background:rgba(4,10,8,.72);border:1px solid rgba(255,255,255,.14)}
+.tbSeat.turn .tbPl{border-color:#ffd54a;box-shadow:0 0 16px rgba(255,213,74,.5)}
+.tbSeat.mine .tbPl{border-color:#3dffa8}
+.tbPl b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbPl small{color:var(--mute);font-size:12px}
+.tbBet{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-weight:800;color:#ffd54a;font-size:14px}
+.tbBet::before{content:'';width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#ffd54a 40%,#b8860b 42%,#ffd54a 70%);box-shadow:0 0 0 2px #7a5a0b}
+.tbRes{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:8px;font:800 12px Orbitron,sans-serif;letter-spacing:.06em}
+.tbRes.win,.tbRes.bj{background:#3dffa8;color:#03140c}.tbRes.lose,.tbRes.bust{background:var(--lose);color:#fff}.tbRes.push{background:rgba(255,255,255,.2);color:#fff}
+.tbSit{margin-top:60px;min-height:40px;padding:0 16px;border-radius:20px;border:2px dashed rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font-weight:700;cursor:pointer}
+.tbSit:not(:disabled):hover{border-color:#3dffa8;color:#3dffa8}
+.tbSit:disabled{opacity:.45;cursor:default}
+.tbBar{margin-top:14px;padding:16px 20px;border-radius:18px;background:var(--panel);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:76px}
+.tbStat{font-weight:700;font-size:calc(16px + var(--fz))}
+.tbTime{margin-left:auto;font:800 calc(18px + var(--fz)) Orbitron,sans-serif;color:#ffd54a;font-variant-numeric:tabular-nums}
+.tbAct{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tbAct input{width:130px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:var(--ink);font:700 16px inherit}
+.tbChip{min-height:44px;min-width:58px;padding:0 10px;border-radius:22px;border:2px solid #ffd54a;background:rgba(255,213,74,.1);color:#ffd54a;font-weight:800;cursor:pointer}
+.tbChip:hover{background:rgba(255,213,74,.22)}
+.tbBarT{height:4px;border-radius:2px;background:rgba(255,255,255,.08);flex-basis:100%;overflow:hidden}.tbBarT i{display:block;height:100%;background:#ffd54a;transition:width .25s linear}
+.tbNote{color:var(--mute);font-size:calc(14px + var(--fz));margin-top:14px;padding:12px 16px;border-radius:14px;background:rgba(10,7,22,.82);border:1px solid rgba(255,255,255,.08)}
 #xLights,#xSnow,#xSnowF,#xTint,.xBanner{display:none}body.xmas #xLights,body.xmas #xSnow,body.xmas #xSnowF,body.xmas #xTint{display:block}body.xmas .xBanner{display:flex}
 .xBanner .xGift:disabled{background:rgba(255,255,255,.1);color:#ffe6ea;cursor:default}.xBanner .xGift:not(:disabled):hover{filter:brightness(1.08)}
 @media(prefers-reduced-motion:reduce){#xSnow,#xSnowF{display:none!important}#xLights .b{animation:none}}html.lessMotion #xSnow,html.lessMotion #xSnowF{display:none!important}html.lessMotion #xLights .b{animation:none}</style>
@@ -2650,6 +2719,24 @@ body.rinOn{overflow:hidden}
     <div class="tyFoot"><span><kbd>Space</kbd> next word</span><span><kbd>Esc</kbd> stop</span><button type="button" class="alt" id="tyStop">Restart</button></div>
   </div>
 </section>
+<section id="tables" hidden aria-labelledby="tbH">
+  <a class="gBack" href="#casino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Casino</a>
+  <div id="tbLobby">
+    <span class="tbLive">Live</span><h2 id="tbH">Blackjack tables</h2>
+    <p class="tbSub">Sit with other players against one dealer. Everyone plays their own hand against the dealer, so another player's cards never cost you. Play coins only.</p>
+    <div class="tbList" id="tbList"></div>
+    <p class="tbNote">Each table deals from a freshly shuffled six-deck shoe every round. Blackjack pays 3 to 2, the dealer stands on all 17s, you can double on any two cards and split once. Bets close after 15 seconds and each turn has 20 seconds; if time runs out, your hand stands.</p>
+  </div>
+  <div id="tbRoom" hidden>
+    <div class="tbTop"><h2 id="tbName"></h2><span class="tbLim" id="tbLim"></span><button type="button" class="tbBtn alt" id="tbBack">All tables</button></div>
+    <div class="felt" id="tbFelt">
+      <div class="tbDealer"><div class="tbNm">DEALER</div><div class="tbCards" id="tbD"></div><span class="tbVal" id="tbDV" hidden></span></div>
+      <div class="tbSeats" id="tbSeats"></div>
+    </div>
+    <div class="tbBar" id="tbBar" aria-live="polite"><span class="tbStat" id="tbStat"></span><div class="tbAct" id="tbAct"></div><span class="tbTime" id="tbTime"></span><div class="tbBarT"><i id="tbTB"></i></div></div>
+    <p class="tbNote">Keys on your turn: H hit · S stand · D double · P split. Other players' names are shown as they chose them.</p>
+  </div>
+</section>
 <section id="casino" hidden>
     <div class="jpHero" id="jpHero">
       <div class="jpCoins jpCoinsL" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b>JP</b></div>
@@ -2659,7 +2746,8 @@ body.rinOn{overflow:hidden}
         <p>Every bet of 10 or more adds to the pot and could win all of it. Bigger bets, better odds: 1 in 1,000 on a 1,000-coin bet, and twice that on today's lucky game.</p>
       </div>
       <div class="jpCoins" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b>JP</b></div>
-    </div>    <div class="gMenu" id="gMenu"></div>
+    </div>    <a class="tbPromo" id="tbPromo" href="#tables" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="30" rx="21" ry="13" fill="#0b4e35" stroke="#ffd54a" stroke-width="2"/><rect x="11" y="9" width="12" height="17" rx="2" fill="#fff" transform="rotate(-12 17 17)"/><rect x="24" y="8" width="12" height="17" rx="2" fill="#fff" transform="rotate(10 30 16)"/><text x="30" y="20" font-size="9" font-weight="800" fill="#d8203f" text-anchor="middle" transform="rotate(10 30 16)">A</text></svg>
+  <div><span class="tbLive">Live</span><b>Blackjack tables</b><span>Take a seat with other players against one dealer.</span></div><span class="tbGo" id="tbPromoN">Find a seat</span></a><div class="gMenu" id="gMenu"></div>
     <div class="gPage" id="gPage" hidden>
       <a class="gBack" id="gBack" href="#casino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All games</a>
       <div id="g-coin-flip" hidden class="card game" style="--ac:var(--cyan);--ac2:var(--mag)">
@@ -3744,7 +3832,7 @@ $('trImpGo').addEventListener('click',()=>{const v=$('trImpIn').value.trim();let
 addEventListener('resize',()=>{if(!$('trSet').hidden&&ST.tab==='sens')setPrev()});
 
 /* ---------- tabs ---------- */
-const tabs=['home','daily','range','casino','shop','locker','ranks','profile','type','games','mini','admin'];
+const tabs=['home','daily','range','casino','shop','locker','ranks','profile','type','games','mini','admin','tables'];
 const MODE_UI={grid:{c:'var(--mag)',s:'Clear a wall grid as fast as you can.'},flick:{c:'var(--cyan)',s:'Flick out to a target and back to the middle.'},micro:{c:'#ffc94a',s:'Tiny targets that punish sloppy clicks.'},multi:{c:'#9d7bff',s:'Six small targets at once.'},track:{c:'var(--lime)',s:'Stay locked on a strafing target.'},reflex:{c:'#ff4d6d',s:'Hit targets before they vanish.'},drift:{c:'#ff8a3d',s:'Click targets that slide across the wall.'},orbit:{c:'#3dffc8',s:'Track a target that circles and swerves.'}};
 /* ---- home: "what to do next". Up to four cards picked from the player's real progress: rewards ready to claim first,
    then today's challenge, the contract closest to done, live duels, the lucky casino game, a cosmetic you can afford and the next level. ---- */
@@ -3860,7 +3948,7 @@ featFit();try{document.fonts.ready.then(featFit)}catch(e){}
 {let ft=0;addEventListener('resize',()=>{clearTimeout(ft);ft=setTimeout(featFit,150)})}
 addEventListener('hashchange',()=>{if(location.hash===''||location.hash==='#home')requestAnimationFrame(featFit)});
 const YOU=['profile','ranks','shop'];
-function route(nav){if(location.hash.slice(1).split('/')[0]==='admin'&&!(OWNER&&SRVW))history.replaceState(null,'','#home');const arriving=$('range').hidden;const [h,sub]=location.hash.slice(1).split('/'),game=h==='casino'&&GAMES.some(g=>g.id===sub)?sub:'',t=tabs.includes(h)?h:h==='duels'?'range':'home',key=YOU.includes(t)?'you':t==='type'||t==='mini'?'games':t;if(t==='mini')miniOpen(sub);else miniClose();if(t==='admin')admOpen();
+function route(nav){if(location.hash.slice(1).split('/')[0]==='admin'&&!(OWNER&&SRVW))history.replaceState(null,'','#home');const arriving=$('range').hidden;const [h,sub]=location.hash.slice(1).split('/'),game=h==='casino'&&GAMES.some(g=>g.id===sub)?sub:'',t=tabs.includes(h)?h:h==='duels'?'range':'home',key=YOU.includes(t)?'you':t==='type'||t==='mini'?'games':t==='tables'?'casino':t;if(t==='mini')miniOpen(sub);else miniClose();if(t==='admin')admOpen();if(t==='tables')tbOpen(sub);else tbClose();
   for(const id of tabs)$(id).hidden=id!==t;
   document.querySelectorAll('nav.dock a').forEach(a=>a.dataset.t===key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('subnav').hidden=key!=='you';document.querySelectorAll('#subnav a').forEach(a=>a.dataset.s===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -5056,6 +5144,81 @@ $('admSend').addEventListener('click',()=>{const t=$('admAnn').value.trim(),m=$(
 addEventListener('bb-push',e=>{const m=e.detail;if(!m)return;
   if(m.k==='ann'&&typeof m.text==='string')toast('<b class="annB">Announcement</b><span>'+esc(m.text.slice(0,200))+'</span>','#ffd54a');
   else if(m.k==='bal'&&Number.isFinite(+m.coins)){WS.srv=+m.coins;wShow()}});
+
+/* ---------- live blackjack tables (game server only): the server deals and settles, this page shows the table and sends choices ---------- */
+var TB={id:null,s:null,end:0,span:1,rw:0,seen:{},n:-1,last:0,lobbyT:0,busy:false};
+const tbCall=(op,a)=>window.bbTable(op,a);
+const TBRES={win:'WIN',bj:'BLACKJACK',push:'PUSH',lose:'LOSE',bust:'BUST'};
+function tbCard(c,nw){if(!c||c.r==='?')return '<div class="pc back"></div>';const red=c.su==='♥'||c.su==='♦';return `<div class="pc${red?' red':''}${nw?' nw':''}"><span>${esc(c.r)}</span><i>${esc(c.su)}</i></div>`}
+/* cards dealt since the last update slide in; the rest stay put */
+function tbCards(key,cards){const had=TB.seen[key]||0;TB.seen[key]=cards.length;return cards.map((c,i)=>tbCard(c,i>=had)).join('')}
+function tbShowPromo(){const p=$('tbPromo');if(p)p.hidden=!SRVW}
+async function tbLobby(){if(!SRVW)return;try{const r=await tbCall('list');const L=$('tbList');if(!L)return;
+  L.innerHTML=r.tables.map(t=>`<div class="tbCard"><h3>${esc(t.name)}</h3><span class="tbLim">Bets ${fmt(t.min)} to ${fmt(t.max)}</span>
+    <div class="tbDots" aria-label="${t.seated} of ${t.seats} seats taken">${Array.from({length:t.seats},(_,i)=>`<i class="${i<t.seated?'on':''}"></i>`).join('')}</div>
+    <span class="tbLim">${t.seated?`${t.seated} playing`:'Empty: start the game'}${t.watching>t.seated?` · ${t.watching-t.seated} watching`:''}</span>
+    <button type="button" class="tbBtn" data-tbj="${esc(t.id)}">${t.seated<t.seats?'Join table':'Watch'}</button></div>`).join('');
+  const n=r.tables.reduce((a,t)=>a+t.seated,0);$('tbPromoN').textContent=n?`${n} playing now`:'Find a seat'}catch(e){}}
+function tbOpen(sub){if(!SRVW){history.replaceState(null,'','#casino');route();return}
+  clearInterval(TB.lobbyT);
+  if(sub){if(TB.id!==sub){TB.id=sub;TB.s=null;TB.seen={};TB.n=-1;$('tbSeats').innerHTML='';$('tbD').innerHTML=''}$('tbLobby').hidden=true;$('tbRoom').hidden=false;tbWatch();TB.lobbyT=setInterval(tbWatch,8000)}
+  else{if(TB.id)tbCall('unwatch',{id:TB.id}).catch(()=>{});TB.id=null;$('tbLobby').hidden=false;$('tbRoom').hidden=true;tbLobby();TB.lobbyT=setInterval(tbLobby,5000)}}
+function tbClose(){clearInterval(TB.lobbyT);if(TB.id){const id=TB.id,s=TB.s;TB.id=null;
+  /* walking away from the table leaves your seat (a bet in play still finishes and pays) */
+  if(s&&s.me>=0)tbCall('leave',{id}).catch(()=>{});tbCall('unwatch',{id}).catch(()=>{})}}
+async function tbWatch(){if(!TB.id)return;try{const r=await tbCall('watch',{id:TB.id});tbState(r.s)}catch(e){if(e&&e.code==='no_table'){toast('That table does not exist.','var(--lose)');location.hash='#tables'}}}
+addEventListener('bb-push',e=>{const m=e.detail;if(m&&m.k==='tbl'&&m.s&&m.s.id===TB.id)tbState(m.s)});
+function tbState(s){const old=TB.s;TB.s=s;
+  if(s.n!==TB.n&&(s.phase==='deal'||s.phase==='play'||s.phase==='dealer'||s.phase==='done')){TB.n=s.n;TB.seen={}}
+  if(s.phase==='bet'&&old&&old.phase!=='bet')TB.seen={};
+  TB.end=performance.now()+s.left;TB.span=s.phase==='bet'?15000:s.phase==='play'?(s.seats[s.turn]&&(s.seats[s.turn].away||s.seats[s.turn].leaving)?4000:20000):s.phase==='done'?6000:1;
+  $('tbName').textContent=s.name;$('tbLim').textContent=`Bets ${fmt(s.min)} to ${fmt(s.max)}`;
+  const hid=s.phase==='play'||s.phase==='deal';
+  $('tbD').innerHTML=tbCards('d',s.d);const dv=$('tbDV');dv.hidden=!s.d.length;dv.textContent=s.dv!=null?String(s.dv):tbVal1(s.d[0]);
+  const meSeated=s.me>=0;
+  $('tbSeats').innerHTML=s.seats.map((x,i)=>{
+    if(!x)return `<div class="tbSeat"><button type="button" class="tbSit" data-tbs="${i}" ${meSeated?'disabled':''}>${meSeated?'Empty seat':'Sit here'}</button></div>`;
+    const hands=x.hands.map((h,k)=>`<div class="tbHand${s.phase==='play'&&s.turn===i&&x.i===k?' cur':''}"><div class="tbCards">${tbCards(i+'-'+k,h.c)}</div><span class="tbVal">${h.v}</span>${h.res?`<span class="tbRes ${h.res}">${TBRES[h.res]}${h.ret>h.bet?' +'+fmt(h.ret-h.bet):''}</span>`:''}</div>`).join('');
+    const tot=x.hands.length?x.hands.reduce((a,h)=>a+h.bet,0):x.bet;
+    return `<div class="tbSeat${s.phase==='play'&&s.turn===i?' turn':''}${i===s.me?' mine':''}"><div class="tbHands">${hands}</div><div class="tbPl"><b>${esc(x.name)}${i===s.me?' (you)':''}</b><small>Level ${fmt(x.lvl||1)}${x.away?' · away':x.leaving?' · leaving':''}</small><br>${tot?`<span class="tbBet">${fmt(tot)}</span>`:'<small>No bet yet</small>'}</div></div>`}).join('');
+  /* sounds: your turn, and how your hand ended */
+  const mine=s.seats[s.me];
+  if(s.phase==='play'&&s.turn===s.me&&!(old&&old.phase==='play'&&old.turn===s.me))try{SFX.start()}catch(e){}
+  if(s.phase==='done'&&old&&old.phase!=='done'&&mine&&mine.hands.length){const net=mine.hands.reduce((a,h)=>a+h.ret-h.bet,0);try{net>0?SFX.win():net<0?SFX.miss():SFX.flip()}catch(e){}}
+  tbBar()}
+function tbVal1(c){if(!c||c.r==='?')return '';return c.r==='A'?'11':'JQK'.includes(c.r)?'10':c.r}
+function tbBar(){const s=TB.s;if(!s)return;const mine=s.seats[s.me],A=$('tbAct'),who=s.seats[s.turn];let st='',act='';
+  const cur=mine&&mine.hands[mine.i];
+  if(s.phase==='wait')st='Nobody is playing yet. Take a seat to start a round.';
+  else if(s.phase==='bet'){if(!mine)st=s.me>=0?'':'Bets are open. Take an empty seat to join this round.';
+    else if(!mine.bet){st='Place your bet';const m=s.min,pick=Math.min(s.max,Math.max(m,TB.last||m));
+      act=`${[m,m*5,m*10,m*50].filter(v=>v<=s.max).map(v=>`<button type="button" class="tbChip" data-tbc="${v}">${fmt(v)}</button>`).join('')}<input type="number" id="tbIn" min="${m}" max="${s.max}" step="1" value="${pick}" aria-label="Bet amount"><button type="button" class="tbBtn" id="tbBetB">Place bet</button>`}
+    else st=`Your bet of ${fmt(mine.bet)} is in. Waiting for the others.`}
+  else if(s.phase==='play'){if(s.turn===s.me&&cur){const two=cur.c.length===2,pair=mine.hands.length===1&&two&&tbCV(cur.c[0])===tbCV(cur.c[1]);st=`Your turn: ${cur.v}`;
+      act=`<button type="button" class="tbBtn" data-tba="hit">Hit</button><button type="button" class="tbBtn" data-tba="stand">Stand</button><button type="button" class="tbBtn alt" data-tba="dbl" ${two?'':'disabled'}>Double</button><button type="button" class="tbBtn alt" data-tba="split" ${pair?'':'disabled'}>Split</button>`}
+    else st=who?`${esc(who.name)} is playing${who.away?' (away: their hand stands soon)':''}`:'Dealing'}
+  else if(s.phase==='dealer'||s.phase==='deal')st='Dealer plays';
+  else if(s.phase==='done'){const net=mine&&mine.hands.length?mine.hands.reduce((a,h)=>a+h.ret-h.bet,0):null;st=s.msg?esc(s.msg)+'. ':'';st+=net==null?'Round over. Next round soon.':net>0?`You won ${fmt(net)} coins!`:net<0?`You lost ${fmt(-net)} coins.`:'Your bet came back.'}
+  if(mine)act+=`<button type="button" class="tbBtn alt" id="tbLeave">${mine.hands.length?'Leave after this round':'Leave seat'}</button>`;
+  $('tbStat').innerHTML=st;if(A.dataset.k!==s.phase+s.turn+s.me+(mine?mine.bet+'-'+(cur?cur.c.length:0)+'-'+mine.hands.length:'')){A.dataset.k=s.phase+s.turn+s.me+(mine?mine.bet+'-'+(cur?cur.c.length:0)+'-'+mine.hands.length:'');A.innerHTML=act}
+  tbTick()}
+const tbCV=c=>c.r==='A'?11:'JQK'.includes(c.r)||c.r==='10'?10:+c.r;
+function tbTick(){const s=TB.s;if(!s||!TB.id)return;const left=Math.max(0,TB.end-performance.now()),timed=s.phase==='bet'||s.phase==='play'||s.phase==='done';
+  $('tbTime').textContent=timed&&left>0?Math.ceil(left/1000)+'s':'';$('tbTB').style.width=timed?Math.min(100,left/TB.span*100)+'%':'0%'}
+setInterval(()=>{if(TB.id&&!$('tables').hidden)tbTick()},250);
+async function tbDo(op,a){if(TB.busy)return;TB.busy=true;try{await tbCall(op,Object.assign({id:TB.id},a))}catch(e){const c=e&&e.code;toast(c==='not_enough_coins'?'Not enough coins for that.':c==='seat_taken'?'Someone just took that seat.':c==='seated_elsewhere'?'You already have a seat at another table.':c==='bad_bet'?`Bets here are ${fmt(TB.s.min)} to ${fmt(TB.s.max)}.`:c==='not_betting'?'Bets for this round are closed.':c==='not_your_turn'?'It is not your turn.':'That did not go through. Try again.','var(--lose)')}finally{TB.busy=false}}
+$('tables').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tbj){location.hash='#tables/'+b.dataset.tbj;return}
+  if(b.id==='tbBack'){location.hash='#tables';return}
+  if(b.dataset.tbs!=null){tbDo('sit',{seat:+b.dataset.tbs});return}
+  if(b.dataset.tbc){const i=$('tbIn');if(i)i.value=b.dataset.tbc;return}
+  if(b.id==='tbBetB'){const v=Math.floor(+$('tbIn').value);if(v>num(S.coins)){toast('Not enough coins for that.','var(--lose)');return}TB.last=v;tbDo('bet',{bet:v});return}
+  if(b.dataset.tba){tbDo(b.dataset.tba);return}
+  if(b.id==='tbLeave'){tbDo('leave')}});
+$('tables').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tbIn'){e.preventDefault();$('tbBetB')&&$('tbBetB').click()}});
+addEventListener('keydown',e=>{if($('tables').hidden||!TB.s||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;const s=TB.s;if(s.phase!=='play'||s.turn!==s.me)return;
+  const k={h:'hit',s:'stand',d:'dbl',p:'split'}[e.key.toLowerCase()];if(!k)return;const b=document.querySelector(`[data-tba="${k}"]`);if(b&&!b.disabled){e.preventDefault();b.click()}});
+tbShowPromo();if(SRVW)tbLobby();
 $('bnClaim').addEventListener('click',()=>{const b=bonusState();if(!b.can)return;S.bonus={last:dayKey(),n:b.n};setCoins(S.coins+b.rw);wClaim({k:'bonus'});log(`Daily bonus · day ${b.n}`,b.rw);
   SFX.win(b.rw>=200);toast(`Daily bonus <b>+${b.rw}</b> and 30 XP · day ${b.n} streak`,'var(--lime)');addXP(30);const c=$('bonusCard');c.classList.remove('won');void c.offsetWidth;c.classList.add('won');renderDaily();renderHome()});
 $('ctList').addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(!b)return;const id=b.dataset.ct,D=S.daily;if(D.c[id]||(D.p[id]||0)<CT[id].g)return;

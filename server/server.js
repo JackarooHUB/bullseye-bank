@@ -12,6 +12,7 @@ const vm = require('node:vm');
 const { WebSocketServer } = require('ws');
 const { openStore } = require('./store');
 const { createWallets } = require('./wallet');
+const { createTables } = require('./table');
 
 const PORT = Number(process.env.PORT) || 8080;
 const GAME_FILE = path.resolve(process.env.GAME_FILE || path.join(__dirname, '..', 'game', 'index.html'));
@@ -306,6 +307,11 @@ function handle(c, m) {
       else for (const [, o] of r) if (o !== c) send(o, ev);
       return reply(c, id, true);
     }
+    case 'tbl': {
+      // public blackjack tables: the server deals, the page only sends choices
+      try { return reply(c, id, true, tables.handle(c, a)); }
+      catch (e) { if (e.code) return reply(c, id, false, e.code); log('[table error]', e.stack || e.message); return reply(c, id, false, 'server_error'); }
+    }
     case 'adm': {
       // every admin request is checked here against the owner list, whatever the page shows
       if (!c.admin) { log('[admin refused]', c.uid, String(a.op || '').slice(0, 20)); return reply(c, id, false, 'not_permitted'); }
@@ -320,15 +326,16 @@ function handle(c, m) {
 const STARTED = Date.now();
 const UIDRE = /^u_[0-9a-f]{24}$/;
 const bans = () => { const d = store && store.get('sys/bans'); return d && Array.isArray(d.data.ids) ? d.data.ids : []; };
+// the leaderboard name, or else the name in the player's save (pages show it escaped)
+function nameOf(u) {
+  const d = store.get('lb/' + u); if (d && typeof d.data.name === 'string') return cleanName(d.data.name);
+  try { const sv = store.get('data/users/' + u + '/save'), n = sv && JSON.parse(sv.data.json).cos.name; if (typeof n === 'string') return cleanName(n); } catch { /* no save yet */ }
+  return '';
+}
 function admin(c, op, a) {
   const bad = code => { const e = new Error(code); e.code = code; throw e; };
   const who = () => { const u = String(a.uid || ''); if (!UIDRE.test(u)) bad('bad_id'); return u; };
-  // the leaderboard name, or else the name in the player's save (shown escaped in the panel)
-  const name = u => {
-    const d = store.get('lb/' + u); if (d && typeof d.data.name === 'string') return d.data.name;
-    try { const sv = store.get('data/users/' + u + '/save'), n = sv && JSON.parse(sv.data.json).cos.name; if (typeof n === 'string') return n.replace(/[\p{C}]/gu, '').slice(0, 16); } catch { /* no save yet */ }
-    return '';
-  };
+  const name = nameOf;
   const online = new Set([...conns].map(x => x.uid).filter(Boolean));
   const kick = (u, code, why) => { for (const x of conns) if (x.uid === u) { try { x.ws.close(code, why); } catch { /* closed */ } } };
   switch (op) {
@@ -373,11 +380,12 @@ function admin(c, op, a) {
   }
 }
 
-let store;
+let store, tables;
 (async () => {
   store = await openStore();
   log('[store]', store.kind, '-', store.count(), 'records');
   wallets = createWallets({ store, html: GAME.raw, log, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
+  tables = createTables({ wallets, send, conns, nameOf, log });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });
   wss.on('connection', (ws, req) => {
     const c = { ws, uid: null, admin: false, subs: new Map(), rooms: new Map(), emits: [], bucket: 60, last: Date.now(), alive: true };
@@ -398,6 +406,7 @@ let store;
       conns.delete(c);
       for (const s of c.subs.values()) subs.get(s.q.c)?.delete(s);
       for (const n of [...c.rooms.keys()]) leaveRoom(c, n);
+      if (tables) tables.drop(c);
     });
   });
   // drop connections that stopped answering
