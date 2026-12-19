@@ -723,6 +723,10 @@ button.big{min-height:50px;padding:0 26px;font:900 calc(16px + var(--fz)) Orbitr
 /* crash */
 .crash{height:190px;background:linear-gradient(rgba(182,255,59,.06) 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,rgba(182,255,59,.06) 1px,transparent 1px) 0 0/24px 100%,radial-gradient(90% 80% at 50% 110%,rgba(182,255,59,.12),transparent 70%),rgba(5,3,12,.6)}
 .crash canvas{position:absolute;inset:0;width:100%;height:100%}
+.crash .cSub{position:absolute;left:0;right:0;top:calc(50% + 34px);text-align:center;font:700 calc(15px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif;color:rgba(255,255,255,.78);pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.crash .cSub em{font-style:normal;color:var(--lime)}.crash .cSub strong{color:var(--lose)}
+.crash .cSkip{position:absolute;right:12px;bottom:12px;min-height:40px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(8,10,20,.8);color:#fff;font:700 15px 'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer}
+.crash .cSkip:hover{border-color:var(--lime);color:var(--lime)}
 .crash b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:900 46px/1 Orbitron,sans-serif;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 16px currentColor,0 0 40px currentColor;pointer-events:none}
 .crash.boom{animation:boom .6s ease-out}@keyframes boom{0%{box-shadow:inset 0 0 0 200px rgba(255,77,109,.45)}100%{box-shadow:inset 0 0 30px rgba(0,0,0,.7)}}
 .hist{display:flex;gap:6px;overflow:hidden;min-height:26px}
@@ -762,7 +766,7 @@ table{width:100%;border-collapse:collapse;font-size:calc(15px + var(--fz))}td{pa
   .coinStage,.crash,.wheelStage,.stage.felt{height:var(--sh)}
   .coinToss{scale:1.9}.coinShadow{bottom:calc(var(--sh)*.1);scale:1.7}
   .cabinet{height:var(--sh);display:grid;align-items:center;padding:30px 26px}.reel{height:calc(var(--sh)*.56);font-size:84px}
-  .crash b{font-size:72px}.plinko{height:var(--sh)}
+  .crash b{font-size:72px}.crash .cSub{top:calc(50% + 50px)}.plinko{height:var(--sh)}
   .wheelStage canvas{width:min(100%,calc(var(--sh) - 50px));height:auto;aspect-ratio:1}.wRes{width:96px;height:96px;font-size:calc(36px*var(--ft))}
   .mineStage{padding:16px}.mGrid{gap:10px;max-width:calc(var(--sh) - 34px);margin:0 auto}.mGrid button{font-size:calc(30px*var(--ft))}
   .stage.felt{--ch:min(146px,calc((var(--sh) - 252px)/2));--cw:calc(var(--ch)*.7);padding:24px 28px 16px}.bjShoe{right:28px;top:18px}.bjTray{left:28px}
@@ -2820,9 +2824,9 @@ body.rinOn{overflow:hidden}
         </div>
       </div>
       <div id="g-crash" hidden class="card game" style="--ac:var(--lime);--ac2:var(--cyan)">
-        <div class="gHead"><div class="ghead"><h3>Crash</h3><span class="badge">No limit</span></div><p class="note">The multiplier climbs until it crashes. Cash out before it does.</p></div>
+        <div class="gHead"><div class="ghead"><h3>Crash</h3><span class="badge">No limit</span></div><p class="note">The multiplier climbs until it crashes. Cash out before it does, then watch how far it would have gone.</p></div>
         <div class="gStage">
-        <div class="stage crash" id="crashBox"><canvas id="cc"></canvas><b id="cm">×1.00</b></div>
+        <div class="stage crash" id="crashBox"><canvas id="cc"></canvas><b id="cm">×1.00</b><span class="cSub" id="cSub" aria-live="polite"></span><button type="button" class="cSkip" id="cSkip" hidden title="Jump to where this round crashes">Skip to crash ▸</button></div>
         </div>
         <div class="gCtl">
         <div class="hist" id="cHist" aria-label="Recent rounds" data-empty="Recent crash points show here"></div>
@@ -4004,7 +4008,7 @@ function route(nav){if(location.hash.slice(1).split('/')[0]==='admin'&&!(OWNER&&
   /* leaving the range mid-round: a duel or daily try counts as quitting, not as a finished score */
   if(t!=='range'&&R.on)endRound(R.kind?true:undefined);
   /* leaving the Crash page mid-round cashes you out rather than losing the bet off-screen */
-  if(game!=='crash'&&C.on){gCard('crash').hidden=true;$('cOut').click()}if(t==='home'||t==='daily')renderHome();if(t==='locker')renderLocker();if(t==='ranks')renderRanks();if(t==='profile')renderProfile();if(t==='shop')renderShop();if(t==='range'){if((arriving||h==='duels')&&nav!==false&&!R.on&&!(DU.state&&DU.state!=='done'))pickShow(true);ensure3d();resize();frameGo();if(h==='duels'&&!$('rPick').hidden&&nav!==false)setTimeout(()=>$('duelsBox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),80)}if(t==='casino')showGame(game,nav);if(t==='games'){const b=S.ty&&num(S.ty.wpm);$('mgTyB').textContent=b?b+' WPM':'\u2013'}if(typeof TY==='object'&&TY){if(t==='type')tyRender();else if(TY.on)tyEnd(true)}}
+  if(game!=='crash'&&C.on){gCard('crash').hidden=true;$('cOut').click()}if(game!=='crash'&&C.fly)crashLand(true);if(t==='home'||t==='daily')renderHome();if(t==='locker')renderLocker();if(t==='ranks')renderRanks();if(t==='profile')renderProfile();if(t==='shop')renderShop();if(t==='range'){if((arriving||h==='duels')&&nav!==false&&!R.on&&!(DU.state&&DU.state!=='done'))pickShow(true);ensure3d();resize();frameGo();if(h==='duels'&&!$('rPick').hidden&&nav!==false)setTimeout(()=>$('duelsBox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),80)}if(t==='casino')showGame(game,nav);if(t==='games'){const b=S.ty&&num(S.ty.wpm);$('mgTyB').textContent=b?b+' WPM':'\u2013'}if(typeof TY==='object'&&TY){if(t==='type')tyRender();else if(TY.on)tyEnd(true)}}
 addEventListener('hashchange',route);
 const TTL={home:'',daily:'Daily',games:'Games',type:'Type Rush',range:'Play',casino:'Casino',locker:'Locker',profile:'Profile',ranks:'Ranks',shop:'Bankroll'};
 function tabTitle(){const [h,sub]=location.hash.slice(1).split('/'),g=h==='casino'&&GAMES.find(x=>x.id===sub),k=h==='duels'?'Duels':g?g.n:h==='mini'&&MINI[sub]?MINI[sub].name:TTL[h]||'';document.title=(k?k+' '+String.fromCharCode(183)+' ':'')+'Bullseye bank'}
@@ -4148,13 +4152,16 @@ function drawCrash(){const b=cc.getBoundingClientRect();if(!b.width)return;const
   ccx.setTransform(d,0,0,d,0,0);const w=b.width,h=b.height;ccx.clearRect(0,0,w,h);
   const tMax=Math.max(8,C.t*1.1),mMax=Math.max(2,mAt(tMax)*1.05),X=t=>t/tMax*(w-10)+5,Y=m=>h-8-(m-1)/(mMax-1)*(h-60);
   ccx.strokeStyle='rgba(34,242,255,.12)';for(let m=1.5;m<mMax;m+=mMax>6?2:.5){ccx.beginPath();ccx.moveTo(0,Y(m));ccx.lineTo(w,Y(m));ccx.stroke()}
-  if(!C.pts.length)return;const col=C.end==='crash'?COL.lose:C.end==='out'?COL.lime:COL.cyan;
+  if(!C.pts.length)return;const flown=C.outT!=null,col=C.end==='crash'||(flown&&C.end==='flown')?COL.lose:flown?'#8fa3b8':COL.cyan;
   const path=()=>{ccx.beginPath();C.pts.forEach(([t,m],i)=>i?ccx.lineTo(X(t),Y(m)):ccx.moveTo(X(t),Y(m)));ccx.lineTo(X(C.t),Y(C.m))};
   const hx=X(C.t),hy=Y(C.m);
   path();ccx.lineTo(hx,h);ccx.lineTo(X(C.pts[0][0]),h);ccx.closePath();const fg=ccx.createLinearGradient(0,hy,0,h);fg.addColorStop(0,col+'55');fg.addColorStop(1,col+'00');ccx.fillStyle=fg;ccx.fill();
   path();ccx.strokeStyle=col;ccx.shadowColor=col;ccx.shadowBlur=14;ccx.lineWidth=3.5;ccx.lineJoin='round';ccx.stroke();
-  const pulse=C.on?4+2*Math.sin(performance.now()/90):4;ccx.fillStyle='#fff';ccx.shadowBlur=24;ccx.beginPath();ccx.arc(hx,hy,pulse,0,7);ccx.fill();
-  if(C.end==='crash'){ccx.strokeStyle=COL.lose;ccx.lineWidth=2;for(let i=0;i<10;i++){const a=i/10*Math.PI*2;ccx.beginPath();ccx.moveTo(hx+Math.cos(a)*8,hy+Math.sin(a)*8);ccx.lineTo(hx+Math.cos(a)*18,hy+Math.sin(a)*18);ccx.stroke()}}
+  if(flown){ccx.save();ccx.beginPath();ccx.rect(0,0,X(C.outT),h);ccx.clip();path();ccx.strokeStyle=COL.lime;ccx.shadowColor=COL.lime;ccx.shadowBlur=14;ccx.lineWidth=4;ccx.stroke();ccx.restore();
+    const ox=X(C.outT),oy=Y(C.outM);ccx.shadowBlur=0;ccx.fillStyle=COL.lime;ccx.beginPath();ccx.arc(ox,oy,7,0,7);ccx.fill();ccx.strokeStyle='#071018';ccx.lineWidth=2;ccx.stroke();
+    ccx.font="800 14px 'Segoe UI',Arial,sans-serif";ccx.textAlign=ox>w-110?'right':'left';ccx.fillStyle=COL.lime;ccx.fillText('Cashed out ×'+C.outM.toFixed(2),ox+(ox>w-110?-12:12),Math.max(16,oy-10))}
+  const pulse=C.on||C.fly?4+2*Math.sin(performance.now()/90):4;ccx.fillStyle='#fff';ccx.shadowBlur=24;ccx.beginPath();ccx.arc(hx,hy,pulse,0,7);ccx.fill();
+  if(C.end==='crash'||C.end==='flown'){ccx.strokeStyle=COL.lose;ccx.lineWidth=2;for(let i=0;i<10;i++){const a=i/10*Math.PI*2;ccx.beginPath();ccx.moveTo(hx+Math.cos(a)*8,hy+Math.sin(a)*8);ccx.lineTo(hx+Math.cos(a)*18,hy+Math.sin(a)*18);ccx.stroke()}}
   ccx.shadowBlur=0}
 function crashHist(v,won){const hs=$('cHist'),s=document.createElement('span');s.className=won?'hi':'lo';s.textContent='×'+v.toFixed(2);hs.prepend(s);while(hs.children.length>8)hs.lastChild.remove()}
 function crashTick(ts){if(!C.on)return;C.t+=Math.min(.05,(ts-C.last)/1000);C.last=ts;C.m=mAt(C.t);
@@ -4166,15 +4173,15 @@ function crashTick(ts){if(!C.on)return;C.t+=Math.min(.05,(ts-C.last)/1000);C.las
   if(C.t-C.pts[C.pts.length-1][0]>.03)C.pts.push([C.t,C.m]);$('cm').textContent='×'+C.m.toFixed(2);riseSet(true,C.m);drawCrash();requestAnimationFrame(crashTick)}
 const autoAt=()=>{const v=Math.floor(+$('cAuto').value*100)/100;return v>=1.01?v:0};
 if(+S.cAuto>=1.01)$('cAuto').value=+S.cAuto;$('cAuto').addEventListener('change',()=>{S.cAuto=autoAt();$('cAuto').value=S.cAuto||'';save()});
-$('cGo').addEventListener('click',()=>{if(C.on||C.wait)return;const bet=takeBet('bC','mC');if(!bet)return;$('mC').textContent='';$('mC').className='msg';
+$('cGo').addEventListener('click',()=>{if(C.on||C.wait)return;if(C.fly)crashLand(true);const bet=takeBet('bC','mC');if(!bet)return;$('mC').textContent='';$('mC').className='msg';
   /* on the game server the crash point stays secret: the curve climbs until the server says where it crashed */
-  const start=pt=>{C.wait=0;openBet('mC','Crash',bet,bet);$('cAuto').disabled=true;Object.assign(C,{on:true,bet,auto:autoAt(),t:0,m:1,pts:[[0,1]],end:'',point:pt,outing:0,last:performance.now()});
+  const start=pt=>{C.wait=0;openBet('mC','Crash',bet,bet);$('cAuto').disabled=true;Object.assign(C,{on:true,bet,auto:autoAt(),t:0,m:1,pts:[[0,1]],end:'',point:pt,outing:0,last:performance.now(),outT:null,outM:0,fly:false,skipWant:0});$('cSub').textContent='';$('cSkip').hidden=true;
     $('cm').style.color=COL.cyan;$('cGo').disabled=true;$('cOut').disabled=false;requestAnimationFrame(crashTick)};
   if(!SRVW)return start(Math.max(1,Math.floor(97/(1-Math.random()))/100));
   C.wait=1;$('cGo').disabled=true;W('crash.go',{bet,auto:autoAt()}).then(()=>start(Infinity),e=>{C.wait=0;$('cGo').disabled=false;wFail(e,'mC',bet)})});
-addEventListener('bb-push',e=>{const m=e.detail;if(!m||m.k!=='crash')return;wTake(m);if(!C.on){wShow();return}
+addEventListener('bb-push',e=>{const m=e.detail;if(!m||m.k!=='crash')return;wTake(m);if(!C.on){crashPointIn(+m.point);wShow();return}
   if(m.why==='crash')C.point=m.point;
-  else if(m.why==='auto'){WS.pend+=m.ret;C.m=m.m;C.t=Math.log(m.m)/.12;$('cm').textContent='×'+C.m.toFixed(2);cashOut()}});
+  else if(m.why==='auto'){WS.pend+=m.ret;C.m=m.m;C.t=Math.log(m.m)/.12;$('cm').textContent='×'+C.m.toFixed(2);cashOut();crashPointIn(+m.point)}});
 
 /* plinko: 12 rows, 13 slots; each peg is a fair 50/50 left or right (return about 97.7%) */
 const PM=[12,3,1.5,1.3,1.1,1,.5,1,1.1,1.3,1.5,3,12],pc=$('pc'),pcx=pc.getContext('2d'),PB=[];let pRaf=0;
@@ -5295,9 +5302,27 @@ function roundReport(full,acc,track){const pb=S.st.pb=S.st.pb||{},m=R.mode,old=p
   if(full){pb[m]=nb;ctAdd('rounds',1);if(track&&acc>=70)ctAdd('track70',1);if(!track&&acc>=90&&R.shots>=15)ctAdd('acc90',1)}
   if(R.earned)ctAdd('earn',R.earned);save()}
 function cashOut(){if(!C.on)return;riseSet(false,1);C.on=false;C.end='out';$('cAuto').disabled=false;$('cOut').disabled=true;$('cGo').disabled=false;$('cm').style.color=COL.lime;
-  crashHist(C.m,true);settle(C.bet,Math.floor(C.bet*C.m),'mC',`Cashed out at ×${C.m.toFixed(2)}.`);drawCrash()}
+  C.outT=C.t;C.outM=C.m;C.pts.push([C.t,C.m]);
+  settle(C.bet,Math.floor(C.bet*C.m),'mC',`Cashed out at ×${C.m.toFixed(2)}.`);
+  /* the round keeps going until it crashes, so you can see what you left on the table (or dodged) */
+  C.fly=true;C.last=performance.now();$('cSkip').hidden=false;$('cSub').innerHTML=`You cashed out at <em>×${C.outM.toFixed(2)}</em>`;
+  $('cm').style.color='#c9d6e3';drawCrash();requestAnimationFrame(crashFly)}
+function crashFly(ts){if(!C.fly)return;C.t+=Math.min(.05,(ts-C.last)/1000);C.last=ts;C.m=mAt(C.t);
+  if(C.m>=C.point)return crashLand();
+  if(C.t-C.pts[C.pts.length-1][0]>.03)C.pts.push([C.t,C.m]);$('cm').textContent='×'+C.m.toFixed(2);drawCrash();requestAnimationFrame(crashFly)}
+/* the end of the fly-on: show where it crashed; quiet skips (a new bet, leaving the page) make no sound */
+function crashLand(quiet){if(!C.fly)return;C.fly=false;$('cSkip').hidden=true;
+  if(!isFinite(C.point)){C.end='out';$('cm').textContent='×'+C.outM.toFixed(2);$('cm').style.color=COL.lime;$('cSub').textContent='';drawCrash();return}
+  {const tEnd=Math.log(C.point)/.12,st=Math.max(.05,(tEnd-C.t)/120);for(let t=C.t+st;t<tEnd;t+=st)C.pts.push([t,mAt(t)])}C.m=C.point;C.t=Math.log(C.point)/.12;C.pts.push([C.t,C.m]);C.end='flown';$('cm').textContent='×'+C.point.toFixed(2);$('cm').style.color=COL.lose;
+  const d=C.point-C.outM;$('cSub').innerHTML=`Crashed at <strong>×${C.point.toFixed(2)}</strong> · you got out at <em>×${C.outM.toFixed(2)}</em>`;
+  crashHist(C.point,true);const mc=$('mC');if(mc&&mc.textContent&&!/crashed at/i.test(mc.textContent))mc.textContent+=` It crashed at ×${C.point.toFixed(2)}${d>=.01?`, ${d.toFixed(2)} higher`:''}.`;
+  if(!quiet){try{SFX.boom()}catch(e){}const bx=$('crashBox');bx.classList.remove('boom');void bx.offsetWidth;bx.classList.add('boom')}
+  drawCrash()}
+/* on the game server the crash point arrives once your cash-out is paid; until then the curve keeps climbing */
+function crashPointIn(p){if(C.fly&&p>0&&!isFinite(C.point)){C.point=p;if(C.m>=p||C.skipWant)crashLand()}}
+$('cSkip').addEventListener('click',()=>{if(!C.fly)return;if(!isFinite(C.point)){C.skipWant=1;return}crashLand()});
 $('cOut').addEventListener('click',()=>{if(!C.on)return;if(!SRVW)return cashOut();if(C.outing)return;C.outing=1;
-  W('crash.out',{m:C.m}).then(r=>{C.outing=0;if(!C.on)return;WS.pend+=r.ret;C.m=r.m;$('cm').textContent='×'+C.m.toFixed(2);cashOut()},()=>{C.outing=0})});
+  W('crash.out',{m:C.m}).then(r=>{C.outing=0;if(!C.on)return;WS.pend+=r.ret;C.m=r.m;C.t=Math.log(r.m)/.12;$('cm').textContent='×'+C.m.toFixed(2);cashOut();crashPointIn(+r.point)},()=>{C.outing=0})});
 
 /* ---------- upgrades and ledger ---------- */
 const UP=[{k:'value',name:'Heavier rounds',desc:'+1 base coin per hit.',base:50,max:10},

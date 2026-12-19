@@ -251,7 +251,8 @@ function createWallets({ store, html, log, pushTo }) {
         const reached = R.crashAt(Date.now() - h.t0), m = Math.floor(Math.min(+a.m || 1, reached) * 100) / 100;
         if (m >= h.point) fail('crashed');
         h.outM = m; crashEnd(uid, h, Math.floor(h.bet * m), 'out');
-        o = { m, ret: Math.floor(h.bet * m) }; break;
+        // the round is paid and over, so its crash point can be shown: the page keeps the curve flying up to it
+        o = { m, ret: Math.floor(h.bet * m), point: h.point }; break;
       }
 
       case 'mines.go': {
