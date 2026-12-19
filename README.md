@@ -18,6 +18,8 @@ skills into an Aim Score out of 1,000 and moves your rank, from Bronze up.
 and Scratch card. Each has quick bet chips, bet memory, auto-bet with stop rules, and a History panel with your
 last 20 bets plus this session's wins, win rate and best win.
 
+**Fair odds.** The server deals every result with a secure random generator. Every casino game returns 96–98% of what is bet on average (a small house edge, like a real casino), and payouts are rounded fairly to whole coins, so small bets get the same odds as big ones.
+
 **Live blackjack tables.** Three public tables (Neon Lounge, High Voltage and Midnight, with bets from 10 up to
 500,000) where up to five players sit with one dealer run by the server. Pick a seat, bet, then hit, stand, double or
 split on your turn while everyone watches. Anyone can drop in to watch.
