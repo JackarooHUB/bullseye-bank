@@ -233,6 +233,7 @@
   window.BULLSEYE_STANDALONE = true;
   // the wallet: every coin the game wins or spends goes through the server
   // admin requests: the server refuses them for every account but the owner's
+  Object.defineProperty(window, 'bbSoc', { value: (op, a) => req('soc', Object.assign({}, a, { op })), writable: false, configurable: false });
   Object.defineProperty(window, 'bbTable', { value: (op, a) => req('tbl', Object.assign({}, a, { op })), writable: false, configurable: false });
   Object.defineProperty(window, 'bbAdmin', { value: (op, a) => req('adm', Object.assign({}, a, { op })), writable: false, configurable: false });
   Object.defineProperty(window, 'bbWallet', { value: (op, a) => { if (op === 'hello') helloArgs = { ...a }; return req('w', Object.assign({}, a, { op })); }, writable: false, configurable: false });

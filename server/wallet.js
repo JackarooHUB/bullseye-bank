@@ -9,7 +9,7 @@ const TYPE_RATE = 12;    // same for Type Rush
 const MINI_RATE = 5;     // same for the Games tab mini games (the page itself caps them at 4)
 const MINE_COUNTS = new Set([1, 3, 5, 10]);
 
-function createWallets({ store, html, log, pushTo }) {
+function createWallets({ store, html, log, pushTo, onFeed = () => {}, nameOf = () => '' }) {
   let T = R.load(html);
   const LVMAX = (() => { const m = /const LVMAX=(\d+)/.exec(html); return m ? +m[1] : 100; })();
   const levelOf = xp => Math.min(LVMAX, 1 + Math.floor((Math.sqrt(10000 + 80 * (Number(xp) || 0)) - 100) / 40));
@@ -39,13 +39,28 @@ function createWallets({ store, html, log, pushTo }) {
     return c.runs + c.bets >= 3;
   }
   const newCnt = () => ({ runs: 0, bets: 0, wins: 0, maxBet: 0, big: 0, jp: 0, peak: 0, dc: 0, du: 0, dw: 0, hs: 0, g: {} });
-  function played(w, g, bet) { const c = w.cnt; c.bets++; c.maxBet = Math.max(c.maxBet, bet); if (g) c.g[g] = 1; }
-  function won(w, bet, ret) { const c = w.cnt; if (ret > bet) c.wins++; if (ret >= bet * 10) c.big++; }
+  // the player whose request is being handled right now (requests run one at a time)
+  let CUR = '';
+  function played(w, g, bet) { const c = w.cnt; c.bets++; c.maxBet = Math.max(c.maxBet, bet); if (g) { c.g[g] = 1; c.gn = c.gn || {}; c.gn[g] = (c.gn[g] || 0) + 1; } }
+  // a big win: at least ×10 and 500 coins of profit, 5,000+ profit, or a jackpot. Kept for the player's profile (last 5),
+  // and shown in everyone's activity feed unless the player turned that off.
+  const isBig = (bet, ret) => (ret >= bet * 10 && ret - bet >= 500) || ret - bet >= 5000;
+  function bigWin(uid, w, g, bet, ret, jp) {
+    if (!uid || !g) return;
+    const e = { g, b: bet, r: ret, t: Date.now() }; if (jp) e.jp = 1;
+    w.bw = [e, ...(Array.isArray(w.bw) ? w.bw : [])].slice(0, 5);
+    if (!(w.pf && w.pf.hideFeed)) try { onFeed(uid, e); } catch (err) { log('[feed]', err.message); }
+  }
+  function won(w, bet, ret, g, uid = CUR) { const c = w.cnt; if (ret > bet) c.wins++; if (ret >= bet * 10) c.big++; if (isBig(bet, ret)) bigWin(uid, w, g, bet, ret); }
   const cache = new Map();   // uid -> wallet
   const live = new Map();    // uid -> { crash, mines, bj, hl, shoe }  (hands in play; kept in memory)
   const duels = new Map();   // duel id -> { stakes: {uid: stake}, started: {uid: true}, paid: false, ts }
 
   const path = uid => 'data/users/' + uid + '/wallet';
+  // gifts: 10 to 1,000 coins each; send up to 1,000 and receive up to 2,000 a day (UTC); level 5 and two days old to send
+  const GIFT = { min: 10, max: 1000, sendDay: 1000, recvDay: 2000, lvl: 5, age: 2 * 86400000 };
+  const frOf = uid => { try { const sv = store.get('data/users/' + uid + '/save'), fr = sv && JSON.parse(sv.data.json).fr; return Array.isArray(fr) ? fr.map(f => f && f.u).filter(x => typeof x === 'string') : []; } catch { return []; } };
+  const friendsBoth = (a, b) => frOf(a).includes(b) && frOf(b).includes(a);
   const fail = code => { const e = new Error(code); e.code = code; throw e; };
   const int = v => (Number.isFinite(+v) ? Math.floor(+v) : NaN);
 
@@ -104,7 +119,7 @@ function createWallets({ store, html, log, pushTo }) {
     if (bet < T.BET_MIN) return;
     w.jp = Math.max(T.JP0, w.jp || 0) + bet * .005;
     const lucky = gid && gid === R.luckyId(T.GAME_IDS, dayFor(tz)) ? 2 : 1;
-    if (R.rand() < Math.min(.001, bet / 1e6) * lucky) { const v = Math.floor(w.jp); w.coins += v; out.jpWon = v; w.jp = T.JP0; w.cnt.jp++; }
+    if (R.rand() < Math.min(.001, bet / 1e6) * lucky) { const v = Math.floor(w.jp); w.coins += v; out.jpWon = v; w.jp = T.JP0; w.cnt.jp++; bigWin(CUR, w, gid, bet, v, true); }
   }
   const GID = { flip: 'coin-flip', slots: 'slots', plinko: 'plinko', roulette: 'roulette', dice: 'dice', keno: 'keno', scratch: 'scratch' };
   const res = (w, o) => { w.cnt.peak = Math.max(w.cnt.peak, w.coins); return Object.assign(o, { coins: w.coins, jp: Math.floor(w.jp) }); };
@@ -158,7 +173,7 @@ function createWallets({ store, html, log, pushTo }) {
       default: w.coins += bet; fail('unknown_game');
     }
     w.coins += o.ret;
-    played(w, GID[a.g], bet); won(w, bet, o.ret);
+    played(w, GID[a.g], bet); won(w, bet, o.ret, GID[a.g]);
     jackpot(w, bet, o, GID[a.g], tz);
     return o;
   }
@@ -171,7 +186,7 @@ function createWallets({ store, html, log, pushTo }) {
     delete st.crash;
     const w = get(uid);
     delete w.open.crash;
-    w.coins += ret; won(w, h.bet, ret); put(uid, w);
+    w.coins += ret; won(w, h.bet, ret, 'crash', uid); put(uid, w);
     h.push({ t: 'push', k: 'crash', point: h.point, ret, why, m: why === 'auto' ? h.auto : why === 'out' ? h.outM : h.point, coins: w.coins, jp: Math.floor(w.jp) });
   }
 
@@ -200,7 +215,7 @@ function createWallets({ store, html, log, pushTo }) {
   const bjRisk = h => h.hands.reduce((s, x) => s + x.bet, 0) + (h.insBet || 0);
   function bjStandValue(st, h) { return bjSettle(st, h).ret; }
   function bjFinish(uid, w, st, h, o) {
-    const s = bjSettle(st, h); w.coins += s.ret; won(w, s.bet, s.ret); delete st.bj; delete w.open.bj;
+    const s = bjSettle(st, h); w.coins += s.ret; won(w, s.bet, s.ret, 'blackjack', uid); delete st.bj; delete w.open.bj;
     Object.assign(o, { done: true, p: h.hands[0].c, d: h.d, hands: s.hands, ret: s.ret, insRet: s.insRet, bet: s.bet }); return o;
   }
   // on to the next hand that still needs a decision (a 21 plays itself); past the last one, the dealer plays
@@ -217,6 +232,7 @@ function createWallets({ store, html, log, pushTo }) {
   // ---------- the request handler ----------
   function handle(c, op, a) {
     const uid = c.uid, w = get(uid), st = L(uid);
+    CUR = uid;
     a = a && typeof a === 'object' ? a : {};
     let o;
     switch (op) {
@@ -232,6 +248,38 @@ function createWallets({ store, html, log, pushTo }) {
         break;
       }
       case 'bal': o = { lv: w.lv }; break;
+
+      // ---------- friends: gifts, the inbox, and whether your big wins show in the activity feed ----------
+      case 'prefs': { w.pf = Object.assign({}, w.pf, { hideFeed: !!a.hideFeed }); o = { pf: w.pf }; break; }
+      case 'gift': {
+        const to = String(a.to || ''), amt = int(a.amt);
+        if (!/^u_[0-9a-f]{24}$/.test(to) || to === uid) fail('bad_friend');
+        if (!(amt >= GIFT.min && amt <= GIFT.max)) fail('bad_amount');
+        // only between two players who have each other on their friends lists (read from both saves)
+        if (!friendsBoth(uid, to)) fail('not_friends');
+        // a gift needs an account that has really played: level 5 and two days old, so fresh accounts can't feed a main one
+        if (levelOf(w.xb) < GIFT.lvl) fail('level_too_low');
+        if (w.made && Date.now() - w.made < GIFT.age) fail('account_too_new');
+        const day = dayFor(0);
+        if (!w.gs || w.gs.day !== day) w.gs = { day, n: 0 };
+        if (w.gs.n + amt > GIFT.sendDay) fail('send_limit');
+        if (!store.get(path(to)) && !store.get('data/users/' + to + '/save')) fail('bad_friend');
+        const rw = get(to);
+        if (!rw.gr || rw.gr.day !== day) rw.gr = { day, n: 0 };
+        if (rw.gr.n + amt > GIFT.recvDay) fail('their_limit');
+        if (amt > w.coins) fail('not_enough_coins');
+        w.coins -= amt; w.gs.n += amt;
+        rw.coins += amt; rw.gr.n += amt; rw.cnt.peak = Math.max(rw.cnt.peak, rw.coins);
+        const e = { k: 'gift', from: uid, n: nameOf(uid) || 'Operator', amt, t: Date.now() };
+        rw.inbox = [e, ...(Array.isArray(rw.inbox) ? rw.inbox : [])].slice(0, 30);
+        put(to, rw);
+        log('[gift]', uid, '->', to, amt);
+        pushTo(to, { t: 'push', k: 'gift', e, coins: rw.coins, jp: Math.floor(rw.jp) });
+        o = { sent: amt, left: GIFT.sendDay - w.gs.n }; break;
+      }
+      case 'gift.info': { const day = dayFor(0); o = { sent: w.gs && w.gs.day === day ? w.gs.n : 0, max: GIFT.sendDay, min: GIFT.min, each: GIFT.max, lvl: GIFT.lvl, ok: levelOf(w.xb) >= GIFT.lvl && !(w.made && Date.now() - w.made < GIFT.age) }; break; }
+      case 'inbox': o = { list: Array.isArray(w.inbox) ? w.inbox : [], seen: w.ibs || 0, pf: w.pf || {} }; break;
+      case 'inbox.seen': w.ibs = Date.now(); o = { seen: w.ibs }; break;
       case 'bet': o = single(w, a, c.tz); break;
 
       case 'crash.go': {
@@ -270,13 +318,13 @@ function createWallets({ store, html, log, pushTo }) {
         h.picked.add(i);
         if (h.mines.has(i)) { delete st.mines; delete w.open.mines; o = { mine: true, done: true, ret: 0, mines: [...h.mines], k: h.k }; break; }
         h.k++;
-        if (h.k === 25 - h.m) { const ret = R.pay(h.bet * R.mMult(h.k, h.m)); w.coins += ret; won(w, h.bet, ret); delete st.mines; delete w.open.mines; o = { mine: false, done: true, ret, mines: [...h.mines], k: h.k }; break; }
+        if (h.k === 25 - h.m) { const ret = R.pay(h.bet * R.mMult(h.k, h.m)); w.coins += ret; won(w, h.bet, ret, 'mines'); delete st.mines; delete w.open.mines; o = { mine: false, done: true, ret, mines: [...h.mines], k: h.k }; break; }
         o = { mine: false, k: h.k }; break;
       }
       case 'mines.out': {
         const h = st.mines;
         if (!h || !h.k) fail('not_in_play');
-        const ret = R.pay(h.bet * R.mMult(h.k, h.m)); w.coins += ret; won(w, h.bet, ret); delete st.mines; delete w.open.mines;
+        const ret = R.pay(h.bet * R.mMult(h.k, h.m)); w.coins += ret; won(w, h.bet, ret, 'mines'); delete st.mines; delete w.open.mines;
         o = { done: true, ret, mines: [...h.mines], k: h.k }; break;
       }
 
@@ -345,7 +393,7 @@ function createWallets({ store, html, log, pushTo }) {
       case 'hl.skip': { const h = st.hl; if (!h) fail('not_in_play'); h.cur = R.hlDraw(); o = { cur: h.cur }; break; }
       case 'hl.out': {
         const h = st.hl; if (!h || h.n < 1) fail('not_in_play');
-        const ret = R.pay(h.bet * h.m); w.coins += ret; won(w, h.bet, ret); delete st.hl; delete w.open.hl;
+        const ret = R.pay(h.bet * h.m); w.coins += ret; won(w, h.bet, ret, 'hi-lo'); delete st.hl; delete w.open.hl;
         o = { done: true, ret, m: h.m, n: h.n }; break;
       }
 
@@ -540,12 +588,19 @@ function createWallets({ store, html, log, pushTo }) {
   }
   function tablePay(uid, ret, bet) {
     const w = get(uid), st = L(uid);
-    w.coins += Math.max(0, Math.floor(ret)); won(w, bet, ret); delete st.tbl; delete w.open.tbl;
+    w.coins += Math.max(0, Math.floor(ret)); won(w, bet, ret, 'tables', uid); delete st.tbl; delete w.open.tbl;
     w.cnt.peak = Math.max(w.cnt.peak, w.coins);
     put(uid, w); pushTo(uid, { t: 'push', k: 'bal', coins: w.coins });
   }
   const levelOfUid = uid => { try { return levelOf(get(uid).xb); } catch { return 1; } };
-  return { handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, levelOf: levelOfUid };
+  // what anyone may see on a player's profile: level, how long they've played, favourite games, last big wins (never coins)
+  function publicOf(uid) {
+    if (!cache.has(uid) && !store.get(path(uid))) return null;
+    const w = get(uid), gn = (w.cnt && w.cnt.gn) || {};
+    return { lvl: levelOf(w.xb), made: w.made || 0, fav: Object.entries(gn).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([g, n]) => ({ g, n })),
+      big: Array.isArray(w.bw) ? w.bw : [], bets: w.cnt ? w.cnt.bets : 0, wins: w.cnt ? w.cnt.wins : 0 };
+  }
+  return { handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, levelOf: levelOfUid, publicOf };
 }
 
 module.exports = { createWallets };

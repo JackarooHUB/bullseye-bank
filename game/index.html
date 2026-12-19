@@ -2163,6 +2163,49 @@ body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none
 .nyBanner b{font-size:20px;letter-spacing:.04em;color:#fff;display:block}.nyBanner span{color:#fff3c9;font-size:15px}
 .nyBanner .nyCd{margin-left:auto;font-variant-numeric:tabular-nums;font-size:22px;font-weight:800;color:#ffd54a;letter-spacing:.04em;white-space:nowrap}
 
+/* ---------- notifications, profiles, gifts, activity feed, party rounds ---------- */
+.ntB{position:relative}.ntB svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ntB em{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;display:grid;place-items:center;background:var(--mag);color:#fff;font:800 11px/1 'Segoe UI',Roboto,Arial,sans-serif;font-style:normal;box-shadow:0 0 10px rgba(255,43,214,.7)}
+.ntP{position:fixed;right:16px;top:72px;z-index:98;width:min(400px,calc(100vw - 32px));max-height:min(620px,calc(100vh - 100px));display:flex;flex-direction:column;padding:0;overflow:hidden;background:rgba(12,8,26,.98);border:1px solid rgba(255,43,214,.45);box-shadow:0 0 30px rgba(255,43,214,.18),0 20px 40px rgba(0,0,0,.6);animation:toastIn .2s ease-out}
+.ntHd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.ntHd h3{margin:0;flex:1;font:800 calc(17px + var(--fz)) Orbitron,sans-serif;letter-spacing:.04em}
+.ntHd button{min-height:34px;padding:0 12px;font-size:14px}
+.ntBody{overflow:auto;padding:8px 10px 12px}
+.ntSec h4{margin:12px 6px 6px;font:700 12px 'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.ntL{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ntL li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.ntL li.new{border-color:rgba(255,43,214,.45);background:rgba(255,43,214,.07)}
+.ntL .ntI{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:rgba(255,255,255,.08)}
+.ntL .ntT{flex:1;min-width:0;font:600 calc(14px + var(--fz))/1.35 'Segoe UI',Roboto,Arial,sans-serif}.ntL .ntT small{display:block;color:var(--mute);font-weight:500;font-size:calc(12.5px + var(--fz))}
+.ntL button,.ntP .ntL .btn{flex:none;min-height:34px;padding:0 14px;font-size:14px;letter-spacing:0;text-transform:none;display:inline-grid;place-items:center}
+.ntEmpty{margin:24px 10px;text-align:center;color:var(--mute)}.ntEmpty b{display:block;color:var(--ink);margin-bottom:4px}
+.socWho[data-prof],.duWho[data-prof]{cursor:pointer}.socWho[data-prof]:hover b,.duWho[data-prof]:hover b{text-decoration:underline;text-underline-offset:3px}
+.pf{display:flex;flex-direction:column;gap:14px;width:min(500px,100%)}
+.pfTop{display:flex;align-items:center;gap:14px}.pfTop .av{width:64px;height:64px;flex:none}
+.pfTop h2{margin:0;font:900 calc(24px + var(--fz)) Orbitron,sans-serif}.pfTop p{margin:4px 0 0;color:var(--mute);font:600 calc(14px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif}
+.pfStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pfStats div{padding:10px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center}.pfStats small{display:block;color:var(--mute);font:600 12px 'Segoe UI',Roboto,Arial,sans-serif}.pfStats b{display:block;white-space:nowrap;font:800 calc(16px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.pf h4{margin:0 0 6px;font:700 12px 'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.pfRow{display:flex;flex-wrap:wrap;gap:6px}.pfRow span{padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06);font:600 calc(14px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif}.pfRow span b{color:var(--cyan);font-variant-numeric:tabular-nums}
+.pfBig{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}.pfBig li{display:flex;gap:8px;align-items:baseline;font:600 calc(14px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif}.pfBig em{font-style:normal;color:var(--lime);font-weight:800}.pfBig small{margin-left:auto;color:var(--mute)}
+.pfAct{display:flex;flex-wrap:wrap;gap:8px}.pfAct button{min-height:42px}
+.pfGift{padding:12px;border-radius:14px;border:1px solid rgba(255,213,74,.35);background:rgba(255,213,74,.06);display:flex;flex-direction:column;gap:8px}
+.pfGift .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pfGift input{width:120px;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:var(--ink);font:700 16px 'Segoe UI',Roboto,Arial,sans-serif}
+.pfGift .q{min-height:40px;padding:0 12px}.pfGift p{margin:0;color:var(--mute);font-size:calc(13px + var(--fz))}.pfGift p.err{color:var(--lose)}.pfGift p.ok{color:var(--lime)}
+.feedBox{margin:0 0 18px;padding:14px 18px;border-radius:18px;background:var(--panel);border:1px solid rgba(255,255,255,.08)}
+.feedHd{display:flex;align-items:center;gap:12px;margin-bottom:8px}.feedHd h3{margin:0;font:800 calc(16px + var(--fz)) Orbitron,sans-serif;letter-spacing:.05em;flex:1}
+.feedHd label{display:flex;align-items:center;gap:6px;color:var(--mute);font:600 calc(13px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer}
+.feedL{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}
+.feedL li{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.04);font:600 calc(14px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif;min-width:0}
+.feedL li.nw{animation:feedIn .6s ease-out}@keyframes feedIn{from{background:rgba(182,255,59,.25)}}
+.feedL b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}.feedL b[data-prof]{cursor:pointer}.feedL em{font-style:normal;color:var(--lime);font-weight:800;white-space:nowrap}.feedL small{margin-left:auto;color:var(--mute);white-space:nowrap}
+.feedL .jp em{color:#ffd54a}.feedL .feedEmpty{grid-column:1/-1;background:none;padding:2px 0;color:var(--mute);font-weight:500}
+.prBox{padding:12px;border-radius:14px;border:1px solid rgba(34,242,255,.35);background:rgba(34,242,255,.05);display:flex;flex-direction:column;gap:8px}
+.prBox .row{display:flex;flex-wrap:wrap;gap:6px}.prBox .row button{min-height:34px;padding:0 10px;font-size:13px}.prBox .row button[aria-pressed=true]{background:var(--cyan);color:#041018}
+.prRes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}.prRes li{display:flex;gap:8px;font:600 calc(14px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif}.prRes li b{margin-left:auto;font-variant-numeric:tabular-nums}.prRes li.me{color:var(--lime)}.prRes li small{color:var(--mute)}
+.ovRes{list-style:none;margin:8px auto 0;padding:0;max-width:360px;display:flex;flex-direction:column;gap:4px;text-align:left}.ovRes li{display:flex;gap:10px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.05);font:600 15px 'Segoe UI',Roboto,Arial,sans-serif}.ovRes li b{margin-left:auto;font-variant-numeric:tabular-nums}.ovRes li.me{outline:1px solid var(--lime)}
+.invSer{display:block;margin-top:4px;color:var(--cyan);font-weight:700}
+
 /* ---------- live blackjack tables ---------- */
 .tbPromo{display:flex;align-items:center;gap:18px;margin:0 0 18px;padding:16px 22px;border-radius:18px;text-decoration:none;color:var(--ink);border:1px solid rgba(61,255,168,.45);background:linear-gradient(100deg,rgba(14,90,60,.55),rgba(17,12,34,.85) 70%);transition:border-color .15s,transform .15s}
 .tbPromo:hover{border-color:#3dffa8;transform:translateY(-1px)}
@@ -2503,6 +2546,7 @@ body.rinOn{overflow:hidden}
   <div class="socLog" id="socLog" role="log" aria-label="Party chat" hidden></div>
   <form class="socChat" id="socChat" hidden><input id="socIn" maxlength="200" autocomplete="off" placeholder="Message your party" aria-label="Message your party"><button type="submit">Send</button></form>
 </section>
+<section class="ntP card" id="ntP" role="dialog" aria-label="Notifications" hidden><div class="ntHd"><h3>Notifications</h3><button type="button" class="alt" id="ntAll">Mark all read</button><button type="button" class="alt" id="ntX" aria-label="Close">✕</button></div><div class="ntBody" id="ntBody"></div></section>
 <div class="noSave" id="noSave" role="alert" hidden><b>This copy can't save your progress.</b> It isn't connected to a Claude account, so a refresh starts over. Play the published game on claude.ai to keep your coins, rank and streaks: <a href="https://claude.ai/artifact/HGGn9ypXgTYxvPJHhqi6wo" target="_blank" rel="noopener">open Bullseye bank</a><button type="button" class="alt" id="noSaveX" aria-label="Dismiss">✕</button></div>
 <div class="lvUp" id="lvUp" role="status" hidden><button type="button" class="lvUpX" id="lvUpX" aria-label="Close">×</button><p class="lvT">Level up</p><b class="lvN" id="lvUpN"></b><p class="lvC" id="lvUpC"></p><p id="lvUpU"></p><button type="button" id="lvUpE"></button></div>
 <main class="band">
@@ -2512,7 +2556,7 @@ body.rinOn{overflow:hidden}
       <svg class="logoMark" viewBox="0 0 48 48" aria-hidden="true"><circle class="lmO" cx="24" cy="24" r="22"/><circle class="lmM" cx="24" cy="24" r="15.5"/><circle class="lmI" cx="24" cy="24" r="9.5"/><circle class="lmD" cx="24" cy="24" r="4.2"/><path class="lmT" d="M24 -1v7M24 42v7M-1 24h7M42 24h7"/></svg>
       <span class="logoTxt" aria-hidden="true"><span class="lw1">Bulls<b>eye</b></span><span class="lw2">Bank</span></span></a></h1>
     <div class="right">
-      <button type="button" class="alt setB" id="setB" aria-label="Settings and shortcuts" title="Settings and shortcuts (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button><div class="snd"><button class="alt" id="mute" aria-pressed="false">Sound on</button><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Volume"></div>
+      <button type="button" class="alt setB ntB" id="ntB" aria-label="Notifications" aria-expanded="false" aria-controls="ntP" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><em id="ntN" hidden></em></button><button type="button" class="alt setB" id="setB" aria-label="Settings and shortcuts" title="Settings and shortcuts (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button><div class="snd"><button class="alt" id="mute" aria-pressed="false">Sound on</button><input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Volume"></div>
       <a class="opChip" href="#locker" title="Open your locker"><span class="av" id="opAv"></span><span><b id="opName"></b><small id="opTitle"></small></span><span class="rkMini" id="opRank" title="Your rank"></span><span class="opLv" id="opLv" role="img"></span><span class="opXpT" aria-hidden="true"><i id="opXp"></i></span></a>
       <div class="wallet"><div class="chip"></div><div><small>Play coins</small><b id="coins">0</b><button type="button" class="saveSt" id="saveSt" aria-live="polite" aria-expanded="false" aria-controls="saveDiag"></button></div>
         <div class="saveDiag" id="saveDiag" hidden><b>Save details</b><ol id="diagList"></ol><small>Tell Claude what this says if saving isn't working.</small></div></div>
@@ -2627,7 +2671,8 @@ body.rinOn{overflow:hidden}
             <h4 id="duLM">Mode</h4>
             <div class="duModes" id="duModes" role="group" aria-labelledby="duLM"></div>
             <div class="rdRow"><div><h4 id="duLL">Length</h4><div class="duPick" id="duLens" role="group" aria-labelledby="duLL"></div></div>
-            <div><h4 id="duLS">Stake</h4><div class="duPick" id="duStakes" role="group" aria-labelledby="duLS"></div></div></div>
+            <div><h4 id="duLS">Stake</h4><div class="duPick" id="duStakes" role="group" aria-labelledby="duLS"></div></div>
+            <div><h4 id="duLB">Format</h4><div class="duPick" id="duBos" role="group" aria-labelledby="duLB"><button type="button" data-db="1">Single game</button><button type="button" data-db="3">Best of 3</button></div></div></div>
             <p class="duSum" id="duSum" aria-live="polite"></p>
             <button type="button" class="big" id="duQuick">Quick match</button>
             <p class="note" id="duQuickN"></p>
@@ -2679,7 +2724,7 @@ body.rinOn{overflow:hidden}
           <div class="trPl" id="trPl" hidden></div>
           <div class="trAna" id="trAna" hidden></div>
           <div class="dP dSc" id="dSc" hidden></div><div class="dP dHi" id="dHi" hidden></div><div class="dP dPc" id="dPc" hidden></div><div class="dP dMp" id="dMp" hidden></div>
-          <div class="ovBtns"><button id="go" type="button">Start</button><button type="button" id="ovNext" class="alt" hidden>Next drill</button><button type="button" id="ovSet" class="alt">Settings</button><button type="button" id="ovPick" class="alt">All drills</button><a class="btn ghost" id="ovD" href="#duels" hidden>Back to duels</a></div>
+          <div class="ovBtns"><button id="go" type="button">Start</button><button type="button" id="ovNext" class="alt" hidden>Next drill</button><button type="button" id="ovSet" class="alt">Settings</button><button type="button" id="ovPick" class="alt">All drills</button><button type="button" class="alt" id="ovRe" hidden>Rematch</button><a class="btn ghost" id="ovD" href="#duels" hidden>Back to duels</a></div><ul class="ovRes" id="ovRes" hidden></ul>
           <p class="keyHint">Space to start · Esc pauses · R restarts · O settings · F full screen</p>
           <div id="modes" hidden></div>
         </div>
@@ -2796,7 +2841,8 @@ body.rinOn{overflow:hidden}
         <p>Every bet of 10 or more adds to the pot and could win all of it. Bigger bets, better odds: 1 in 1,000 on a 1,000-coin bet, and twice that on today's lucky game.</p>
       </div>
       <div class="jpCoins" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b>JP</b></div>
-    </div>    <a class="tbPromo" id="tbPromo" href="#tables" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="30" rx="21" ry="13" fill="#0b4e35" stroke="#ffd54a" stroke-width="2"/><rect x="11" y="9" width="12" height="17" rx="2" fill="#fff" transform="rotate(-12 17 17)"/><rect x="24" y="8" width="12" height="17" rx="2" fill="#fff" transform="rotate(10 30 16)"/><text x="30" y="20" font-size="9" font-weight="800" fill="#d8203f" text-anchor="middle" transform="rotate(10 30 16)">A</text></svg>
+    </div>    <section class="feedBox" id="feedBox" aria-label="Big wins right now" hidden><div class="feedHd"><h3>Big wins right now</h3><label title="Your own wins of ×10 and 500+ coins show here for everyone"><input type="checkbox" id="feedMe" checked> Show my big wins</label></div><ul class="feedL" id="feedL"></ul></section>
+<a class="tbPromo" id="tbPromo" href="#tables" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="30" rx="21" ry="13" fill="#0b4e35" stroke="#ffd54a" stroke-width="2"/><rect x="11" y="9" width="12" height="17" rx="2" fill="#fff" transform="rotate(-12 17 17)"/><rect x="24" y="8" width="12" height="17" rx="2" fill="#fff" transform="rotate(10 30 16)"/><text x="30" y="20" font-size="9" font-weight="800" fill="#d8203f" text-anchor="middle" transform="rotate(10 30 16)">A</text></svg>
   <div><span class="tbLive">Live</span><b>Blackjack tables</b><span>Take a seat with other players against one dealer.</span></div><span class="tbGo" id="tbPromoN">Find a seat</span></a><div class="gMenu" id="gMenu"></div>
     <div class="gPage" id="gPage" hidden>
       <a class="gBack" id="gBack" href="#casino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All games</a>
@@ -3666,7 +3712,7 @@ function resume(){if(!R.on||!R.paused)return;$('trPause').hidden=true;if(!R.kind
   const w=Math.max(0,1150-(performance.now()-unlockAt));if(w)setTimeout(()=>{if(R.on&&!R.paused&&!locked)lock()},w);else lock()}
 $('trPause').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b||b.disabled)return;tone(880,.05,{vol:.08});const a=b.dataset.pm;
   if(a==='resume')resume();else if(a==='restart'){$('trPause').hidden=true;restart()}else if(a==='settings')setOpen();else if(a==='exit')endRound(true)});
-$('go').addEventListener('click',()=>{if(R.on)return;if(DU.state&&DU.state!=='ready'&&DU.state!=='done')return;const o=duStartOpts();startRound(o||(R.wasFp?{fp:1}:undefined))});
+$('go').addEventListener('click',()=>{if(R.on)return;if(DU.state&&DU.state!=='ready'&&DU.state!=='done')return;$('ovRes').hidden=true;$('ovRe').hidden=true;const o=duStartOpts()||prStartOpts();startRound(o||(R.wasFp?{fp:1}:undefined))});
 /* ---------- full screen while a round is on ---------- */
 const rangeEl=$('range'),fsWant=()=>S.fs!==false;
 /* Esc belongs to the trainer while it is full screen: the keyboard lock hands Esc to the page (pause menu)
@@ -4076,7 +4122,7 @@ function wFail(e,msg,bet){const m=msg&&$(msg);if(m){m.className='msg lose';m.tex
 function wBet(a,msg,unlock,go){if(!SRVW)return go(null);W('bet',a).then(r=>{WS.pend+=r.ret;go(r)},e=>{unlock();wFail(e,msg,a.bet)})}
 /* a reward the page has just shown: the server pays it, once, and the counter follows the server */
 function wClaim(a){if(!SRVW)return;W('claim',a).then(wShow,()=>W('bal').then(wShow).catch(()=>{}))}
-function wHello(){if(!SRVW)return;W('hello',{sess:SESS,tz:new Date().getTimezoneOffset()}).then(r=>{WS.pend=0;if(r.lv)Object.assign(S.lv,r.lv);wShow();updJP();
+function wHello(){if(!SRVW)return;setTimeout(()=>{ntLoad();if(window.bbSoc)window.bbSoc('feed').then(r=>{FEED.list=Array.isArray(r.list)?r.list.slice(0,12):[];feedRender()},()=>{})},800);W('hello',{sess:SESS,tz:new Date().getTimezoneOffset()}).then(r=>{WS.pend=0;if(r.lv)Object.assign(S.lv,r.lv);wShow();updJP();
   const a=(r.away||[]).filter(x=>x.bet);if(a.length){const got=a.reduce((s,x)=>s+x.ret,0);toast(got?`You left with a game in play. It paid back <b>${fmt(got)}</b> coins.`:'You left with a game in play. It lost.',got?'var(--lime)':'var(--mute)')}}).catch(()=>{})}
 /* range and Type Rush rounds: the server pays what the page earned, up to what a round that long can pay */
 /* ---------- mini games: each one registers itself with miniReg() and runs inside #mnStage ----------
@@ -5827,7 +5873,8 @@ async function dcSubmit(){if(!DB||!UID||!SYNCED||!CANWRITE||!S.dc.best)return;co
   try{await DB.doc('dc/'+UID).set({day:t.day,score:S.dc.best,name:e.name,av:e.av,title:e.title,rr:e.rr,peak:e.peak,games:e.games,mode:t.mode,ts:Date.now()})}catch(err){diag('Challenge score refused · '+errTxt(err),'bad')}}
 function chHudUpd(){const s=fmt(chScore()),h=$('chHud');
   if(R.kind==='daily')h.innerHTML=`<span>Daily challenge</span><b>${s}</b><small>pts</small>`;
-  else if(R.kind==='duel'){const o=DU.opp||{};h.innerHTML=`<span>You</span><b>${s}</b><i>vs</i><span>${esc(o.name||'Opponent')}</span><b class="opp">${fmt(DU.oppScore||0)}</b>${DU.oppDone?'<small>done</small>':''}${DU.stake?`<small>pot ${fmt(DU.stake*2)}</small>`:''}`;duPush()}}
+  else if(R.kind==='duel'){const o=DU.opp||{};h.innerHTML=`<span>You</span><b>${s}</b><i>vs</i><span>${esc(o.name||'Opponent')}</span><b class="opp">${fmt(DU.oppScore||0)}</b>${DU.oppDone?'<small>done</small>':''}${DU.stake?`<small>pot ${fmt(DU.stake*2)}</small>`:''}${SER?`<small>game ${SER.n} · ${SER.me}–${SER.op}</small>`:''}`;duPush()}
+  else if(R.kind==='party'&&PRD.r){const top=[...PRD.r.sc].filter(([pe])=>pe!==MYPEER).map(([,v])=>v).sort((a,b)=>b.s-a.s)[0];h.innerHTML=`<span>Party round</span><b>${s}</b>${top?`<i>vs</i><span>${esc(top.n)}</span><b class="opp">${fmt(top.s)}</b>`:''}`}}
 function chEnd(kind,full,quit){const score=chScore();
   if(kind==='daily'){
     /* a try started before midnight belongs to yesterday's board: it can't count toward today's */
@@ -5841,7 +5888,8 @@ function chEnd(kind,full,quit){const score=chScore();
     $('ovT').textContent=pb?'New best for today!':'Daily challenge done';$('ovS').textContent=fmt(score)+' pts';
     $('ovP').textContent=`${modeName(t.mode)} · ${R.hits} hits, ${R.bulls} bullseyes. Today's best ${fmt(S.dc.best)} (#${pos} so far). ${DC_MAX-S.dc.tries} tries left.${bonus}`;
     toast(`Daily challenge: <b>${fmt(score)}</b> pts`,'var(--lime)')}
-  else if(kind==='duel')duFinish(quit?0:score)}
+  else if(kind==='duel')duFinish(quit?0:score);
+  else if(kind==='party')prFinish(score,quit)}
 
 /* ================= live duels =================
    Everyone with the game open shares a lobby (room presence: name, avatar, rank, busy).
@@ -5875,7 +5923,7 @@ const CH_MAX={flick:20000,grid:20000,car:20000,track:3700},CH_RATE={flick:1800,g
 /* only the runtime-verified account id identifies a player; a self-reported id in presence could be anyone's */
 function duPeerOf(uid){return uid&&LOBBY.find(p=>!p.isMe&&p.kind==='viewer'&&p.by===uid)||null}
 const INVSEEN={};
-function duPresence(){if(!ROOM)return;ROOM.presence({name:String(S.cos.name||'Operator').slice(0,16),av:S.cos.eq.av,rr:num(S.rk.rr),xp:num(S.xp.t),coins:num(S.coins),busy:!!(R.on||DU.state),dnd:!!S.du.dnd}).catch(()=>{})}
+function duPresence(){if(!ROOM)return;ROOM.presence({name:String(S.cos.name||'Operator').slice(0,16),av:S.cos.eq.av,rr:num(S.rk.rr),xp:num(S.xp.t),coins:num(S.coins),busy:!!(R.on||DU.state||PRD.r&&PRD.r.on),dnd:!!S.du.dnd}).catch(()=>{})}
 /* wagers: both players stake the same play coins. Each page holds its own stake when the duel is accepted
    (saved in S.du.esc, so a reload before the round starts gives it back), and settles from the two final scores:
    winner +2× stake, draw refunds, loser keeps nothing. Leaving after starting forfeits the stake. */
@@ -5892,20 +5940,24 @@ async function liveStart(){if(ROOM)return;try{ROOM=await claude.use('room')}catc
     if(PEND&&!LOBBY.some(p=>p.peer===PEND.from))duHideInvite();
     if(DU.state==='inviting'&&!LOBBY.some(p=>p.peer===DU.opp.peer)){duReset();toast('Your opponent left.','var(--lose)')}
     if(DU.state==='ready'&&DU.opp&&!LOBBY.some(p=>p.peer===DU.opp.peer))duLeft();
+    if(SER&&!DU.state&&!LOBBY.some(p=>p.peer===SER.peer)){toast(`${esc(SER.name)} left, so your best of 3 is over.`,'var(--mute)');SER=null}
+    if(PRD.r&&!SOC.pt)PRD.r=null;
     onlineAlerts();socPeers();renderDuel()},()=>{ROOM=null;ptEnd(SOC.pt?'You lost connection to the lobby, so you left the party.':'');renderDuel()});
   try{if(typeof ROOM.onConnection==='function')ROOM.onConnection(()=>onUpd())}catch(e){}
   ROOM.on('duel',duMsg);duPresence();setInterval(duPresence,20000);renderDuel()}
 /* ---- the Duels page ---- */
 /* what you've picked for your next challenge; 'any' rolls a mode when the challenge is sent */
-const DUO={mode:'flick',len:30,stake:0},LENS=[15,30,60],lenOk=v=>LENS.includes(v);
+const DUO={mode:'flick',len:30,stake:0,bo:1},LENS=[15,30,60],lenOk=v=>LENS.includes(v);
+/* a best-of-3 series: the same two players, settings and stake per game, until someone wins two games (draws are replayed, five games at most) */
+let SER=null,DUL=null;
 const myStake=()=>DUO.stake<=S.coins?DUO.stake:0;
 const duFree=()=>LOBBY.filter(p=>!p.isMe&&p.kind==='viewer'&&p.presence&&!p.presence.busy&&!p.presence.dnd&&num(p.presence.coins)>=myStake());
 $('duModes').innerHTML=Object.keys(MODES).map(k=>`<button type="button" data-dm="${k}" style="--c:${MODE_UI[k].c}">${MODE_ART[k]}<b>${modeName(k)}</b></button>`).join('')
   +'<button type="button" data-dm="any" style="--c:#9d7bff"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="18" y="18" width="64" height="64" rx="14" fill="none" stroke="#9d7bff" stroke-width="5"/><g fill="#9d7bff"><circle cx="36" cy="36" r="6"/><circle cx="64" cy="36" r="6"/><circle cx="50" cy="50" r="6"/><circle cx="36" cy="64" r="6"/><circle cx="64" cy="64" r="6"/></g></svg><b>Surprise me</b></button>';
 $('duLens').innerHTML=LENS.map(s=>`<button type="button" data-dl="${s}">${s} seconds</button>`).join('');
 $('duStakes').innerHTML=STAKES.map(s=>`<button type="button" data-ds="${s}">${s?fmt(s):'Friendly'}</button>`).join('');
-$('duelsBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.dm)DUO.mode=d.dm;else if(d.dl)DUO.len=+d.dl;else if(d.ds)DUO.stake=+d.ds;
+$('duelsBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){const pf=e.target.closest('[data-prof]');if(pf&&uidOk(pf.dataset.prof))profOpen(pf.dataset.prof,pf.dataset.pn);return}const d=b.dataset;
+  if(d.dm)DUO.mode=d.dm;else if(d.dl)DUO.len=+d.dl;else if(d.ds)DUO.stake=+d.ds;else if(d.db)DUO.bo=+d.db===3?3:1;
   else if(d.chal){duChallenge(d.chal);return}
   else if(d.re){const h=duHist()[+d.re],p=h&&duPeerOf(h.u);if(p)duChallenge(p.peer,{mode:h.m,len:h.l,stake:h.s<=S.coins?h.s:0});return}
   else if(b.id==='duCancel'){duCancel();return}else if(b.id==='duBack'){duCallOff();return}
@@ -5931,15 +5983,15 @@ function renderDuel(){const n=duCount();if($('range').hidden||$('rPick').hidden)
     :DU.state==='ready'?`<span><b>Your duel with ${esc(DU.opp.name)} is ready</b><small>${what}${pot}</small></span><a class="btn" href="#range">Go to range</a><button type="button" class="alt" id="duBack">Call it off</button>`
     :`<span><b>${DU.state==='done'?'Duel finished':'Duel in progress'}: ${esc(DU.opp.name)}</b><small>${what}${pot}</small></span><a class="btn" href="#range">Go to range</a>`);
   const press=(sel,f)=>$('duelsBox').querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',String(f(b.dataset))));
-  press('[data-dm]',d=>d.dm===DUO.mode);press('[data-dl]',d=>+d.dl===DUO.len);press('[data-ds]',d=>+d.ds===st);
+  press('[data-dm]',d=>d.dm===DUO.mode);press('[data-dl]',d=>+d.dl===DUO.len);press('[data-ds]',d=>+d.ds===st);press('[data-db]',d=>+d.db===DUO.bo);
   $('duelsBox').querySelectorAll('[data-ds]').forEach(b=>b.disabled=+b.dataset.ds>S.coins);
-  $('duSum').textContent=`${DUO.mode==='any'?'Random mode':modeName(DUO.mode)} · ${DUO.len} seconds · ${st?`${fmt(st)} each, winner takes ${fmt(st*2)}`:'no stake'}`;
+  $('duSum').textContent=`${DUO.mode==='any'?'Random mode':modeName(DUO.mode)} · ${DUO.len} seconds · ${st?`${fmt(st)} each, winner takes ${fmt(st*2)}${DUO.bo===3?' per game':''}`:'no stake'}${DUO.bo===3?' · best of 3':''}`;
   $('duQuick').disabled=!can||!free.length;
   $('duQuickN').textContent=!ROOM?'Live duels need the game open on claude.ai.':!CANWRITE?"Your access is view-only, so you can't send challenges.":DU.state?'Finish or cancel your current duel first.':free.length?`Sends these settings to ${free.length===1?'the one player':'a random player'} who's free.`:n?(st?"Nobody online is free and can cover that stake.":'Everyone online is busy right now.'):'Nobody else is online yet.';
   const others=ROOM?LOBBY.filter(p=>!p.isMe&&p.kind==='viewer'):[];
   duPut('duList',!ROOM?'<li class="empty">Live duels need the game open on claude.ai.</li>':others.length?others.map(p=>{const pr=p.presence||{},av=cosItem('av',pr.av),rk=rankOf(num(pr.rr)),their=num(pr.coins),nm=esc(pName(p)),
       no=pr.busy?'Busy':pr.dnd?'Not accepting':st>their?"Can't cover":'';
-    return `<li><span class="av" style="--ac:${av.c};--rc:${RAR[av.r].c}">${avHTML(av)}</span><span class="duWho"><b>${nm}</b><small>${pr.xp!=null?`Lv ${lvOf(numC(pr.xp,1e7)).n} · `:''}${esc(rk.n)} · <b>${fmt(their)}</b> coins${p.guest?' · guest':''}</small></span>
+    return `<li><span class="av" style="--ac:${av.c};--rc:${RAR[av.r].c}">${avHTML(av)}</span><span class="duWho" data-prof="${esc(p.by||'')}" data-pn="${nm}"><b>${nm}</b><small>${pr.xp!=null?`Lv ${lvOf(numC(pr.xp,1e7)).n} · `:''}${esc(rk.n)} · <b>${fmt(their)}</b> coins${p.guest?' · guest':''}</small></span>
       <button type="button" data-chal="${esc(p.peer)}" aria-label="${no?`${nm}: ${no}`:`${st?`Wager ${fmt(st)} against`:'Challenge'} ${nm}`}" ${no||!can?'disabled':''}>${no||(st?`Wager ${fmt(st)}`:'Challenge')}</button></li>`}).join('')
     :'<li class="empty duAlone"><b>Nobody else is here yet</b>Share the game with a friend. They show up here as soon as they open it.</li>');
   const d=S.du,tot=d.w+d.l+d.d,net=num(Math.abs(d.net||0)),paid=d.rd===dayKey()?num(d.paid):0;
@@ -5953,10 +6005,10 @@ function renderDuel(){const n=duCount();if($('range').hidden||$('rPick').hidden)
 function duOvReset(title,msg){$('ovT').textContent=title;$('ovP').textContent=msg;$('ovS').hidden=true;$('go').textContent='Start round';$('modes').hidden=false;$('ov').hidden=false}
 function duCallOff(){if(DU.state!=='ready')return;const n=DU.opp.name,s=DU.stake;if(ROOM)ROOM.emit('duel',{t:'cxl',to:DU.opp.peer,id:DU.id}).catch(()=>{});escRefund('called off');duReset();
   duOvReset('Duel called off',`You called off the duel with ${n}.${s?` Your ${fmt(s)}-coin stake is back.`:''}`);toast(`Duel with <b>${esc(n)}</b> called off.${s?` Your ${fmt(s)} coins are back.`:''}`,'var(--mute)')}
-function duChallenge(peer,o){const p=LOBBY.find(x=>x.peer===peer&&!x.isMe);if(!p||!duCan())return;const ks=Object.keys(MODES),want=o?o.mode:DUO.mode,mode=modeOk(want)?want:ks[Math.floor(Math.random()*ks.length)],stake=o?(stakeOk(o.stake)?o.stake:0):myStake(),len=o&&lenOk(o.len)?o.len:o?30:DUO.len;
+function duChallenge(peer,o){const p=LOBBY.find(x=>x.peer===peer&&!x.isMe);if(!p||!duCan())return;const bo=o?(o.bo===3?3:1):DUO.bo,ser=o&&o.ser&&idOk(o.ser)?o.ser:'',re=!!(o&&o.re);const ks=Object.keys(MODES),want=o?o.mode:DUO.mode,mode=modeOk(want)?want:ks[Math.floor(Math.random()*ks.length)],stake=o?(stakeOk(o.stake)?o.stake:0):myStake(),len=o&&lenOk(o.len)?o.len:o?30:DUO.len;
   if(stake&&num(p.presence&&p.presence.coins)<stake){toast(`<b>${esc(pName(p))}</b> doesn't have ${fmt(stake)} coins to stake.`,'var(--lose)');return}
-  Object.assign(DU,{state:'inviting',id:newId(),mode,stake,len,host:true,opp:{peer,uid:p.by||'',name:pName(p)}});
-  ROOM.emit('duel',{t:'inv',to:peer,id:DU.id,mode,stake,len}).catch(err=>{duReset();toast(err&&err.code==='not_permitted'?'Your access can\'t send challenges.':'Could not send the challenge.','var(--lose)')});
+  Object.assign(DU,{state:'inviting',id:newId(),mode,stake,len,bo,ser,host:true,opp:{peer,uid:p.by||'',name:pName(p)}});
+  ROOM.emit('duel',{t:'inv',to:peer,id:DU.id,mode,stake,len,bo,ser:ser||undefined,n:o&&o.n||undefined,re:re||undefined}).catch(err=>{duReset();toast(err&&err.code==='not_permitted'?'Your access can\'t send challenges.':'Could not send the challenge.','var(--lose)')});
   clearTimeout(DU.tm);DU.tm=setTimeout(()=>{if(DU.state==='inviting'){duCancel();toast('No answer. Challenge cancelled.','var(--mute)')}},25000);duPresence();renderDuel()}
 function duCancel(){if(DU.state==='inviting'&&ROOM)ROOM.emit('duel',{t:'cxl',to:DU.opp.peer,id:DU.id}).catch(()=>{});duReset()}
 function duReset(){clearTimeout(DU.tm);clearTimeout(DU.wt);clearTimeout(DU.rt);for(const u of duUnsub)try{u()}catch(e){}duUnsub=[];if(DU.room)DU.room.leave().catch(()=>{});
@@ -5967,8 +6019,11 @@ function duMsg(m){if(!m||m.sameTab||m.kind!=='viewer')return;const d=m.data;if(d
     const now=Date.now();if(now-(INVSEEN[m.peer]||0)<8000)return;INVSEEN[m.peer]=now;
     /* both of you challenged each other at the same moment: the lower peer id withdraws its own and takes the incoming one */
     if(DU.state==='inviting'&&DU.opp&&m.peer===DU.opp.peer){if(MYPEER<m.peer){ROOM.emit('duel',{t:'cxl',to:DU.opp.peer,id:DU.id}).catch(()=>{});duReset()}else return}
-    if(!duCan()||PEND||m.isMe||S.du.dnd){ROOM.emit('duel',{t:'dec',to:m.peer,id:d.id,busy:true}).catch(()=>{});return}
-    PEND={id:d.id,from:m.peer,mode:d.mode,stake,len,uid:m.by||'',name:pName(p)};duShowInvite()}
+    const bo=d.bo===3?3:1,ser=idOk(d.ser)?d.ser:'';
+    if(!duCan()||PEND||m.isMe||S.du.dnd){ROOM.emit('duel',{t:'dec',to:m.peer,id:d.id,busy:true}).catch(()=>{});if(!m.isMe&&!ser)ntMissed({name:pName(p),uid:m.by||'',mode:d.mode,len,stake,bo},'busy');return}
+    PEND={id:d.id,from:m.peer,mode:d.mode,stake,len,bo,ser,re:!!d.re,uid:m.by||'',name:pName(p)};
+    if(ser&&SER&&SER.id===ser&&SER.peer===m.peer&&stake===SER.stake&&stake<=S.coins){duAccept(PEND);return}
+    duShowInvite()}
   else if(d.t==='cxl'){if(PEND&&PEND.id===d.id&&m.peer===PEND.from){const n=PEND.name;duHideInvite();toast(`<b>${esc(n)}</b> cancelled the challenge.`,'var(--mute)')}
     else if(DU.id===d.id&&DU.state==='ready'&&m.peer===DU.opp.peer){const n=DU.opp.name,s=DU.stake;escRefund('called off');duReset();
       duOvReset('Duel called off',`${n} called off the duel before it started.${s?` Your ${fmt(s)}-coin stake is back.`:''}`);toast(`<b>${esc(n)}</b> called off the duel.${s?' Your coins are back.':''}`,'var(--mute)')}}
@@ -5978,8 +6033,119 @@ function duMsg(m){if(!m||m.sameTab||m.kind!=='viewer')return;const d=m.data;if(d
       /* a page still open on an older version always plays 30 seconds: don't let two different lengths race each other */
       if((d.len==null?30:d.len)!==DU.len){const n=DU.opp.name;ROOM.emit('duel',{t:'cxl',to:DU.opp.peer,id:DU.id}).catch(()=>{});duReset();toast(`${esc(n)} has an older version of the game open. Ask them to refresh, or pick 30 seconds.`,'var(--lose)');return}
       /* the stake was the challenger's to set: hold it now, or call the duel off if the coins went elsewhere meanwhile */
-      if((d.stake==null?0:d.stake)!==DU.stake||!escTake()){ROOM.emit('duel',{t:'cxl',to:DU.opp.peer,id:DU.id}).catch(()=>{});duReset();toast('You no longer have enough coins for that stake, so the duel was called off.','var(--lose)');return}
+      if((d.stake==null?0:d.stake)!==DU.stake||!escTake()){ROOM.emit('duel',{t:'cxl',to:DU.opp.peer,id:DU.id}).catch(()=>{});duReset();SER=null;toast('You no longer have enough coins for that stake, so the duel was called off.','var(--lose)');return}
+      if(DU.bo===3&&!DU.ser)SER={id:DU.id,peer:DU.opp.peer,uid:DU.opp.uid,name:DU.opp.name,mode:DU.mode,len:DU.len,stake:DU.stake,me:0,op:0,n:1,host:true};
       duReady()}}}
+/* ================= profiles, gifts, activity feed, notifications =================
+   Profiles come from the game server (level, favourite games, best scores, recent big wins: never coins).
+   Gifts go through the server, which checks you're friends both ways and applies the daily limits.
+   The activity feed lists big wins from everyone who hasn't turned it off. All names from other players are escaped. */
+const GNAME=id=>id==='tables'?'Live blackjack':(GAMES.find(g=>g.id===id)||{}).n||'Casino';
+const tAgo=t=>{const s=Math.max(0,(Date.now()-num(t))/1000);return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'};
+const uidOk=u=>typeof u==='string'&&/^u_[0-9a-f]{24}$/.test(u);
+const NT={missed:[],gifts:[],seen:0,open:false,pf:{}};
+const GIFT_ERR={not_friends:"You both need each other on your friends lists to send coins.",level_too_low:'Reach level 5 to send coins.',account_too_new:'Your account needs to be two days old to send coins.',send_limit:'You can send up to 1,000 coins a day. Try again tomorrow.',their_limit:"They've received the most gifts allowed today. Try again tomorrow.",not_enough_coins:"You don't have that many coins.",bad_amount:'Send between 10 and 1,000 coins.',bad_friend:"That player can't receive coins."};
+async function profOpen(uid,fb){if(!uidOk(uid)&&!fb)return;const on=duPeerOf(uid),pr=on&&on.presence||{};
+  openModal(`<div class="pf" id="pfBox"><div class="pfTop">${socAv(pr)}<div><h2 id="mdT">${esc(on?pName(on):cleanName(fb||'Operator'))}</h2><p>Loading profile…</p></div></div></div>`);
+  let p=null;if(SRVW&&uidOk(uid)&&window.bbSoc)try{p=await window.bbSoc('prof',{uid})}catch(e){}
+  if($('modal').hidden||!$('pfBox'))return;
+  const fr=isFr(uid),nm=esc(p?cleanName(p.name):on?pName(on):cleanName(fb||'Operator')),rr=num(p?p.rr:pr.rr),rk=rankOf(rr),lvl=p?num(p.lvl)||1:pr.xp!=null?lvOf(numC(pr.xp,1e7)).n:null;
+  const av=p&&p.av?{av:p.av}:pr;
+  const stats=[['Level',lvl!=null?fmt(lvl):'–'],['Rank',esc(rk.n)],['Duels',p?`${fmt(num(p.dw))}–${fmt(num(p.dl))}`:'–'],['Achievements',p&&p.achN!=null?fmt(num(p.achN)):'–']];
+  const best=p?Object.keys(MODES).filter(k=>num(p[k])>0).sort((a,b)=>num(p[b])-num(p[a])).slice(0,6):[];
+  const big=p&&Array.isArray(p.big)?p.big.slice(0,5):[],fav=p&&Array.isArray(p.fav)?p.fav:[];
+  const since=p&&num(p.made)>0?new Date(num(p.made)).toLocaleDateString([],{month:'short',year:'numeric'}):'';
+  const status=on?((on.presence||{}).busy?'In a round right now':'Online now'):'Offline';
+  const canDuel=!!on&&duCan()&&!(on.presence||{}).busy&&!(on.presence||{}).dnd,canInv=!!on&&!!ROOM&&MYPEER&&(!SOC.pt||SOC.pt.lead===MYPEER&&SOC.pt.mem.length<PT_MAX&&!SOC.pt.mem.some(x=>x.peer===on.peer));
+  let h=`<div class="pfTop">${socAv(av)}<div><h2 id="mdT">${nm}</h2><p>${fr?'Friend · ':''}${status}${since?' · playing since '+since:''}</p></div></div>
+    <div class="pfStats">${stats.map(([l,v])=>`<div><small>${l}</small><b>${v}</b></div>`).join('')}</div>`;
+  if(fav.length)h+=`<div><h4>Favourite games</h4><div class="pfRow">${fav.map(f=>`<span>${esc(GNAME(f.g))} <b>${fmt(num(f.n))}</b></span>`).join('')}</div></div>`;
+  if(best.length)h+=`<div><h4>Best round scores</h4><div class="pfRow">${best.map(k=>`<span>${esc(modeName(k))} <b>${fmt(num(p[k]))}</b></span>`).join('')}</div></div>`;
+  h+=`<div><h4>Recent big wins</h4>${big.length?`<ul class="pfBig">${big.map(b=>`<li>${b.jp?'Jackpot on ':''}${esc(GNAME(b.g))} <em>+${fmt(num(b.r))}</em>${b.jp?'':` <span>(×${(num(b.r)/Math.max(1,num(b.b))).toFixed(1)})</span>`}<small>${tAgo(b.t)}</small></li>`).join('')}</ul>`:'<p class="note">No big wins yet.</p>'}</div>`;
+  if(!p)h+=`<p class="note">${SRVW?"This player's full profile isn't available right now.":'Full profiles need the online game.'}</p>`;
+  const acts=[];if(on)acts.push(`<button type="button" data-pfa="duel" ${canDuel?'':'disabled'}>Challenge to a duel</button>`);
+  if(on&&canInv)acts.push(`<button type="button" class="alt" data-pfa="party">Invite to party</button>`);
+  if(on&&!fr&&on.by&&!SOC.out.has(on.by))acts.push(`<button type="button" class="alt" data-pfa="friend">Add friend</button>`);
+  if(acts.length)h+=`<div class="pfAct">${acts.join('')}</div>`;
+  if(SRVW&&fr)h+=`<div class="pfGift"><h4>Send coins</h4><div class="row"><input id="pfAmt" type="number" min="10" max="1000" step="10" value="100" inputmode="numeric" aria-label="Coins to send"><button type="button" class="alt q" data-pfq="50">50</button><button type="button" class="alt q" data-pfq="100">100</button><button type="button" class="alt q" data-pfq="500">500</button><button type="button" id="pfSend">Send</button></div><p id="pfGiftN">Friends can send each other up to 1,000 coins a day.</p></div>`;
+  $('pfBox').innerHTML=h;$('pfBox').dataset.uid=uid;$('pfBox').dataset.peer=on?on.peer:'';
+  if(SRVW&&fr)W('gift.info').then(r=>{const n=$('pfGiftN');if(!n||$('pfBox').dataset.uid!==uid)return;n.textContent=r.ok?`You've sent ${fmt(r.sent)} of ${fmt(r.max)} coins today. Each gift is 10 to ${fmt(r.each)}.`:`Sending coins unlocks at level ${r.lvl} on an account at least two days old.`;if(!r.ok)$('pfSend').disabled=true},()=>{})}
+$('mdBody').addEventListener('click',e=>{const b=e.target.closest('button');const box=$('pfBox');if(!b||!box||!box.contains(b))return;const uid=box.dataset.uid,peer=box.dataset.peer;
+  if(b.dataset.pfq){$('pfAmt').value=b.dataset.pfq;return}
+  if(b.dataset.pfa==='duel'){closeModal();duChallenge(peer);location.hash='#duels';return}
+  if(b.dataset.pfa==='party'){ptInvite(peer);b.disabled=true;b.textContent='Invited';socRender();return}
+  if(b.dataset.pfa==='friend'){frAsk(peer);b.disabled=true;b.textContent='Request sent';return}
+  if(b.id==='pfSend'){const amt=Math.floor(+$('pfAmt').value),n=$('pfGiftN'),nm=$('mdT').textContent;if(!(amt>=10&&amt<=1000)){n.className='err';n.textContent=GIFT_ERR.bad_amount;return}
+    b.disabled=true;n.className='';n.textContent='Sending…';
+    W('gift',{to:uid,amt}).then(r=>{log(`Gift to ${nm}`,-amt);W('bal').then(wShow).catch(()=>{});n.className='ok';n.textContent=`Sent ${fmt(amt)} coins to ${nm}. You can send ${fmt(r.left)} more today.`;b.disabled=false;try{SFX.buy()}catch(e){}},
+      err=>{const c=String(err&&(err.code||err.message)||'');n.className='err';n.textContent=GIFT_ERR[c]||"Couldn't send the coins. Try again.";b.disabled=false})}});
+/* a gift arrived */
+addEventListener('bb-push',e=>{const m=e.detail;if(!m)return;
+  if(m.k==='gift'&&m.e){wTake(m);wShow();const g=m.e;NT.gifts=[g,...NT.gifts].slice(0,30);log(`Gift from ${cleanName(g.n)}`,num(g.amt));
+    toast(`🎁 <b>${esc(cleanName(g.n))}</b> sent you <b>${fmt(num(g.amt))}</b> coins!`,'#ffd54a');try{SFX.win(false)}catch(err){}ntRender()}
+  else if(m.k==='feed'&&m.e)feedAdd(m.e,true)});
+/* ---- activity feed ---- */
+const FEED={list:[]};
+function feedAdd(x,live){if(!x||typeof x!=='object')return;FEED.list=[x,...FEED.list.filter(y=>y!==x)].slice(0,12);feedRender(live)}
+function feedRender(live){const box=$('feedBox');if(!box)return;const show=SRVW&&!$('casino').hidden&&!location.hash.slice(1).split('/')[1];box.hidden=!show;if(!show)return;
+  const L=FEED.list.slice(0,8);$('feedL').innerHTML=L.length?L.map((x,i)=>{const r=num(x.r),b=Math.max(1,num(x.b)),nm=esc(cleanName(x.n));
+    return `<li class="${x.jp?'jp':''}${live&&i===0?' nw':''}"><b ${uidOk(x.u)?`data-prof="${esc(x.u)}" data-pn="${nm}"`:''}>${nm}</b><span>${x.jp?'hit the jackpot on':'won on'} ${esc(GNAME(x.g))}</span><em>+${fmt(r)}${x.jp?'':` ×${(r/b).toFixed(r/b>=100?0:1)}`}</em><small>${tAgo(x.t)}</small></li>`}).join('')
+    :'<li class="feedEmpty">No big wins yet. Wins of ×10 with 500+ coins profit show up here for everyone.</li>'}
+$('feedL').addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(b)profOpen(b.dataset.prof,b.dataset.pn)});
+$('feedMe').addEventListener('change',e=>{const on=e.target.checked;W('prefs',{hideFeed:!on}).then(()=>toast(on?'Your big wins show in the feed.':'Your big wins are hidden from the feed.','var(--mute)'),()=>{e.target.checked=!on})});
+setInterval(()=>{if(!$('feedBox').hidden)feedRender()},30000);
+/* ---- notifications center ---- */
+function ntRewards(){const o=[];try{ensureDay();if(bonusState().can)o.push({i:'🎯',t:'Daily bonus ready',s:`Claim +${bonusState().rw} coins`,href:'#daily'});
+  const D=S.daily,ready=D.ids.filter(i=>(D.p[i]||0)>=CT[i].g&&!D.c[i]);if(ready.length)o.push({i:'📋',t:`${ready.length} contract${ready.length>1?'s':''} done`,s:'Claim the reward on Daily',href:'#daily'});
+  if(typeof xmSeason==='function'&&xmSeason()&&S.gift!==dayKey())o.push({i:'🎁',t:'Holiday gift waiting',s:`${XMAS_GIFT} free coins today`,href:'#home'})}catch(e){}return o}
+function ntItems(){const n={req:SOC.inc.size,inv:SOC.inv.size,missed:NT.missed.filter(x=>!x.seen).length,gifts:NT.gifts.filter(g=>num(g.t)>NT.seen).length,rw:ntRewards().length};n.all=n.req+n.inv+n.missed+n.gifts+n.rw;return n}
+function ntRender(){const n=ntItems(),b=$('ntN');b.hidden=!n.all;b.textContent=n.all>9?'9+':String(n.all);$('ntB').setAttribute('aria-label',`Notifications${n.all?`, ${n.all} new`:''}`);
+  if(!NT.open)return;let h='';const sec=(t,items)=>{if(items)h+=`<div class="ntSec"><h4>${t}</h4><ul class="ntL">${items}</ul></div>`};
+  sec('Friend requests',[...SOC.inc].map(([u,v])=>{const q=socPeer(v.peer);if(!q)return '';const nm=esc(pName(q));return `<li class="new"><span class="ntI">👋</span><span class="ntT socWho" data-prof="${esc(u)}" data-pn="${nm}"><b>${nm}</b><small>Wants to be friends</small></span><button type="button" data-facc="${esc(u)}">Accept</button><button type="button" class="alt" data-fdec="${esc(u)}" aria-label="Decline">✕</button></li>`}).join(''));
+  sec('Party invites',[...SOC.inv].map(([id,v])=>{const q=socPeer(v.peer);if(!q)return '';const nm=esc(pName(q));return `<li class="new"><span class="ntI">🎉</span><span class="ntT"><b>${nm}</b><small>Invited you to their party</small></span><button type="button" data-pj="${esc(id)}">Join</button><button type="button" class="alt" data-pn="${esc(id)}" aria-label="Decline">✕</button></li>`}).join(''));
+  sec('Rewards to claim',ntRewards().map(r=>`<li class="new"><span class="ntI">${r.i}</span><span class="ntT"><b>${r.t}</b><small>${r.s}</small></span><a class="btn" href="${r.href}" data-ntgo="1">Open</a></li>`).join(''));
+  sec('Missed duel challenges',NT.missed.map((x,i)=>{const on=duPeerOf(x.u),ok=on&&duCan()&&!(on.presence||{}).busy&&!(on.presence||{}).dnd;return `<li class="${x.seen?'':'new'}"><span class="ntI">⚔️</span><span class="ntT"><b>${esc(x.n)}</b><small>${esc(MODES[x.m]?modeName(x.m):'Duel')}, ${num(x.l)||30} s${x.s?` · ${fmt(x.s)} stake`:''}${x.bo===3?' · best of 3':''} · ${x.why==='busy'?'you were busy':"you didn't answer"} · ${tAgo(x.t)}</small></span>${on?`<button type="button" data-ntre="${i}" ${ok?'':'disabled'}>Challenge back</button>`:'<small>Offline</small>'}</li>`}).join(''));
+  sec('Coins from friends',NT.gifts.slice(0,10).map(g=>`<li class="${num(g.t)>NT.seen?'new':''}"><span class="ntI">🎁</span><span class="ntT" ${uidOk(g.from)?`data-prof="${esc(g.from)}" data-pn="${esc(cleanName(g.n))}"`:''}><b>${esc(cleanName(g.n))} sent you ${fmt(num(g.amt))} coins</b><small>${tAgo(g.t)}</small></span></li>`).join(''));
+  if(!h)h='<p class="ntEmpty"><b>You\'re all caught up</b>Friend requests, party invites, missed duels, gifts and rewards to claim show up here.</p>';
+  $('ntBody').innerHTML=h}
+function ntToggle(on){NT.open=on==null?!NT.open:!!on;$('ntP').hidden=!NT.open;$('ntB').setAttribute('aria-expanded',String(NT.open));if(NT.open){if(SOC.open)socToggle(false);ntLoad()}ntRender()}
+function ntLoad(){if(!SRVW||ntLoad.busy)return;ntLoad.busy=1;W('inbox').then(r=>{ntLoad.busy=0;NT.gifts=(Array.isArray(r.list)?r.list:[]).filter(g=>g&&g.k==='gift');NT.seen=num(r.seen);NT.pf=r.pf||{};$('feedMe').checked=!NT.pf.hideFeed;ntRender()},()=>{ntLoad.busy=0})}
+function ntReadAll(){NT.missed.forEach(x=>x.seen=1);if(NT.gifts.length){NT.seen=Date.now();if(SRVW)W('inbox.seen').catch(()=>{})}ntRender()}
+function ntMissed(P,why){if(!P||!P.name)return;NT.missed=[{n:P.name,u:P.uid||'',m:P.mode,l:P.len,s:P.stake||0,bo:P.bo||1,why,t:Date.now()},...NT.missed.filter(x=>!(x.u&&x.u===P.uid))].slice(0,10);ntRender()}
+$('ntB').addEventListener('click',e=>{e.stopPropagation();ntToggle()});
+$('ntX').addEventListener('click',()=>{ntToggle(false);$('ntB').focus()});$('ntAll').addEventListener('click',ntReadAll);
+$('ntP').addEventListener('click',e=>{const pf=e.target.closest('[data-prof]');const b=e.target.closest('button,a');
+  if(!b&&pf){profOpen(pf.dataset.prof,pf.dataset.pn);return}if(!b)return;const d=b.dataset;
+  if(d.ntgo){ntToggle(false);return}
+  if(d.ntre){const x=NT.missed[+d.ntre],on=x&&duPeerOf(x.u);if(on){x.seen=1;ntToggle(false);duChallenge(on.peer,{mode:x.m,len:x.l,stake:x.s<=S.coins?x.s:0,bo:x.bo});location.hash='#duels'}return}
+  if(d.facc)frAccept(d.facc);else if(d.fdec)frDecline(d.fdec);else if(d.pj){ptJoin(d.pj);ntToggle(false);socToggle(true)}else if(d.pn)ptDecline(d.pn);
+  socRender();ntRender()});
+document.addEventListener('pointerdown',e=>{if(NT.open&&!$('ntP').contains(e.target)&&!$('ntB').contains(e.target)&&!e.target.closest('.toast')&&$('modal').hidden)ntToggle(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&NT.open&&$('modal').hidden)ntToggle(false)});
+setInterval(ntRender,15000);addEventListener('hashchange',()=>{setTimeout(()=>{ntRender();feedRender()},50)});
+/* ---- party rounds: the leader picks a drill; everyone plays the same seeded targets and the scores are compared at the end ---- */
+const PRD={r:null,pick:{mode:'grid',len:30}};
+function prStart(){const P=SOC.pt;if(!P||P.lead!==MYPEER||P.mem.length<2)return;const r=newId(),o={id:P.id,r,mode:PRD.pick.mode,len:PRD.pick.len};
+  socSend(ptOthers(),{t:'_pr',...o});ptSys(`You started a party round: ${modeName(o.mode)}, ${o.len} seconds.`);prBegin(o,MYPEER)}
+function prBegin(o,lead){const P=SOC.pt;if(!P)return;PRD.r={id:o.r,pid:P.id,mode:o.mode,len:o.len,seed:'pr-'+o.r,lead,sc:new Map(),mine:null,t0:Date.now()};
+  P.mem.forEach(x=>PRD.r.sc.set(x.peer,{n:x.peer===MYPEER?myNm():x.n,s:0,d:false}));socRender();
+  if(R.on||DU.state){toast(`Party round ready: <b>${esc(modeName(o.mode))}</b>. Open <b>Friends</b> to join when you're free.`,'var(--cyan)');return}prShow()}
+function prShow(){const r=PRD.r;if(!r||r.mine!=null||R.on||DU.state)return;location.hash='#range';route();pickShow(false);
+  $('ovT').textContent='Party round';$('ovS').hidden=true;$('ovR').hidden=true;$('ovX').hidden=true;$('rStats').hidden=true;$('modes').hidden=true;$('ovRes').hidden=true;
+  $('ovP').textContent=`${modeName(r.mode)}, ${r.len} seconds, the same targets for everyone in your party. Click Start when you're ready: the scores are compared when everyone finishes.`;$('go').textContent='Start party round';$('ov').hidden=false}
+function prStartOpts(){const r=PRD.r;if(!r||r.mine!=null||r.on)return undefined;r.on=true;duPresence();return{kind:'party',mode:r.mode,len:r.len,seed:r.seed}}
+let prAt=0;function prPush(done){const r=PRD.r;if(!r)return;const now=performance.now();if(!done&&now-prAt<1000)return;prAt=now;const s=done?r.mine:chScore();
+  const me=r.sc.get(MYPEER);if(me){me.s=s;me.d=!!done}socSend(ptOthers(),{t:'_psc',id:r.pid,r:r.id,s,d:!!done})}
+function prFinish(score,quit){const r=PRD.r;if(!r)return;r.on=false;r.mine=quit?0:score;prPush(true);prResults()}
+function prResults(){const r=PRD.r;if(!r)return;const rows=[...r.sc].map(([pe,v])=>({...v,me:pe===MYPEER})).sort((a,b)=>b.s-a.s),all=rows.every(x=>x.d);
+  const html=rows.map((x,i)=>`<li class="${x.me?'me':''}"><span>${i+1}.</span><span>${esc(x.n)}${x.me?' (you)':''}</span>${x.d?'':'<small>playing…</small>'}<b>${fmt(x.s)}</b></li>`).join('');
+  const tie=rows.length>1&&rows[0].s===rows[1].s;
+  if(r.mine!=null&&!R.on){$('ovT').textContent=!all?'Waiting for your party…':tie?'The party round is a tie':rows[0].me?'You won the party round!':`${rows[0].n} won the party round`;$('ovS').hidden=false;$('ovS').textContent=fmt(r.mine)+' pts';$('ovRes').innerHTML=html;$('ovRes').hidden=false}
+  if(all&&!r.said){r.said=1;ptSys('Party round: '+rows.map((x,i)=>`${i+1}. ${x.n} ${fmt(x.s)}`).join(' · '));if(rows[0].me&&!tie)try{SFX.win(true)}catch(e){}}
+  socRender()}
+/* while the round runs, keep the party posted every second */
+setInterval(()=>{if(R.on&&R.kind==='party')prPush(false)},1000);
+
 /* ================= friends and parties =================
    They live in the same lobby as duels and travel on the same "duel" topic: every message here has a type starting with "_"
    (older pages ignore those) and is addressed to the players it's for (one peer, or a list for party chat).
@@ -6062,6 +6228,11 @@ function socMsg(m,d){const to=d.to;if(m.isMe||!MYPEER||!(to===MYPEER||Array.isAr
         P.mem.forEach(x=>{if(!peers.includes(x.peer))ptSys(`${x.n} left the party.`)});P.mem=mem}
       break}
     case '_pl':if(!inP||!P.mem.some(x=>x.peer===m.peer))return;ptGone([m.peer],'left');break;
+    case '_pr':{if(!inP||P.lead!==m.peer||!idOk(d.r)||!modeOk(d.mode)||!lenOk(d.len))return;if(PRD.r&&PRD.r.id===d.r)return;
+      ptSys(`${nm} started a party round: ${modeName(d.mode)}, ${d.len} seconds.`);socDing();prBegin({r:d.r,mode:d.mode,len:d.len},m.peer);break}
+    case '_psc':{const r=PRD.r;if(!inP||!r||r.id!==d.r||!r.sc.has(m.peer))return;
+      /* another page's score: capped at what a real round can score */
+      const cap=(CH_MAX[r.mode]||DC_CAP)*Math.max(1,r.len/30),v=r.sc.get(m.peer);v.s=Math.max(0,Math.min(cap,num(d.s)));if(d.d===true)v.d=true;prResults();return}
     case '_pm':{if(!inP||!P.mem.some(x=>x.peer===m.peer))return;const x=chatClean(d.x);if(!x)return;SOC.chat.push({n:nm,x});ptTrim();
       if(!SOC.open||SOC.tab!=='party')SOC.unread++;socLog();try{tone(880,.05,{type:'sine',vol:.025})}catch(e){}break}
     default:return}
@@ -6088,7 +6259,7 @@ function socLog(force){const el=$('socLog');const near=el.scrollHeight-el.scroll
   if(near||force)el.scrollTop=el.scrollHeight}
 function socRender(){if(SOC.open&&SOC.tab==='party')SOC.unread=0;
   const n=SOC.inc.size+SOC.inv.size+SOC.unread,b=$('socN');b.hidden=!n;b.textContent=n>9?'9+':String(n);
-  $('soc').setAttribute('aria-label',`Friends and party${n?`, ${n} new`:''}`);
+  $('soc').setAttribute('aria-label',`Friends and party${n?`, ${n} new`:''}`);try{ntRender()}catch(e){}
   if(!SOC.open)return;
   $('socP').querySelectorAll('[data-stab]').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.stab===SOC.tab)));
   $('socFrN').textContent=SOC.inc.size||'';$('socPtN').textContent=(SOC.inv.size+SOC.unread)||'';
@@ -6101,35 +6272,46 @@ function socRender(){if(SOC.open&&SOC.tab==='party')SOC.unread=0;
   if(!live)h=`<p class="socEmpty"><b>You're offline</b>${DB?'Connecting to the live lobby…':'Friends and parties need the live lobby. Open the game online to use them.'}</p>`;
   else if(SOC.tab==='party'){
     if(SOC.inv.size)h+=`<div class="socSec"><h4>Party invites</h4><ul class="socL">${[...SOC.inv].map(([id,v])=>{const q=socPeer(v.peer);if(!q)return '';const nm=esc(pName(q));
-      return `<li class="new">${socAv(q.presence)}<span class="socWho"><b>${nm}</b><small>Invited you to their party</small></span><button type="button" data-pj="${esc(id)}" aria-label="Join ${nm}'s party">Join</button><button type="button" class="alt ic" data-pn="${esc(id)}" aria-label="Decline ${nm}'s invite">✕</button></li>`}).join('')}</ul></div>`;
+      return `<li class="new">${socAv(q.presence)}<span class="socWho" data-prof="${esc(q.by||'')}" data-pn="${nm}"><b>${nm}</b><small>Invited you to their party</small></span><button type="button" data-pj="${esc(id)}" aria-label="Join ${nm}'s party">Join</button><button type="button" class="alt ic" data-pn="${esc(id)}" aria-label="Decline ${nm}'s invite">✕</button></li>`}).join('')}</ul></div>`;
     if(SOC.joining)h+='<p class="socNote">Joining the party…</p>';
     if(P){h+=`<div class="socSec"><h4>Your party <em>${P.mem.length}/${PT_MAX}</em><button type="button" class="alt" data-pleave="1">Leave</button></h4><ul class="socL">${P.mem.map(x=>{const me=x.peer===MYPEER,q=me?null:socPeer(x.peer),pr=me?{av:S.cos.eq.av}:q&&q.presence,isL=x.peer===P.lead,nm=esc(me?myNm():x.n);
         const btns=me?'':`${x.u&&!isFr(x.u)&&!SOC.out.has(x.u)?`<button type="button" class="alt ic" data-fadd="${esc(x.peer)}" aria-label="Add ${nm} as a friend" title="Add friend">+</button>`:''}<button type="button" class="alt" data-pduel="${esc(x.peer)}" ${duCan()&&q&&!(q.presence||{}).busy&&!(q.presence||{}).dnd?'':'disabled'} aria-label="Challenge ${nm} to a duel">Duel</button>${lead?`<button type="button" class="alt ic" data-pkick="${esc(x.peer)}" aria-label="Remove ${nm} from the party" title="Remove from party">✕</button>`:''}`;
-        return `<li class="${me?'me':''}">${socAv(pr)}<span class="socWho"><b>${isL?CROWN:''}${nm}${me?' (you)':''}</b><small>${isL?'Party leader':me?'Member':socLine(q&&q.presence)}</small></span>${btns}</li>`}).join('')}</ul></div>`;
+        return `<li class="${me?'me':''}">${socAv(pr)}<span class="socWho" ${me?'':`data-prof="${esc(x.u||'')}" data-pn="${nm}"`}><b>${isL?CROWN:''}${nm}${me?' (you)':''}</b><small>${isL?'Party leader':me?'Member':socLine(q&&q.presence)}</small></span>${btns}</li>`}).join('')}</ul></div>`;
+      if(P.mem.length>1||PRD.r){const r=PRD.r&&PRD.r.pid===P.id?PRD.r:null;
+        h+=`<div class="socSec"><h4>Play together</h4><div class="prBox">`;
+        if(r){const rows=[...r.sc].map(([pe,v])=>({...v,me:pe===MYPEER})).sort((a,b)=>b.s-a.s);
+          h+=`<b>${esc(modeName(r.mode))}, ${r.len} s</b><ul class="prRes">${rows.map(x=>`<li class="${x.me?'me':''}"><span>${esc(x.n)}${x.me?' (you)':''}</span>${x.d?'':'<small>'+(x.s?'playing…':'not started')+'</small>'}<b>${fmt(x.s)}</b></li>`).join('')}</ul>`;
+          if(r.mine==null&&!r.on)h+=`<button type="button" data-prgo="1">Play this round</button>`}
+        if(lead&&P.mem.length>1&&(!r||[...r.sc.values()].every(x=>x.d)||Date.now()-r.t0>(r.len+90)*1000)){
+          h+=`<div class="row">${Object.keys(MODES).map(k=>`<button type="button" class="alt" data-prm="${k}" aria-pressed="${PRD.pick.mode===k}">${esc(modeName(k))}</button>`).join('')}</div><div class="row">${LENS.map(l=>`<button type="button" class="alt" data-prl="${l}" aria-pressed="${PRD.pick.len===l}">${l} s</button>`).join('')}</div><button type="button" data-prs="1">${r?'Start another round':'Start a party round'}</button>`}
+        else if(!lead&&!r)h+='<p class="socNote">The party leader can start a round for everyone.</p>';
+        h+='</div></div>'}
       if(P.asked.size)h+=`<p class="socNote">Waiting on ${[...P.asked.keys()].map(pe=>{const q=socPeer(pe);return q?esc(pName(q)):''}).filter(Boolean).join(', ')} to answer…</p>`}
     if(!P||lead){const cand=others.filter(p=>!P||!P.mem.some(x=>x.peer===p.peer)).sort((a,b)=>isFr(b.by)-isFr(a.by)||pName(a).localeCompare(pName(b)));
-      h+=`<div class="socSec"><h4>${P?'Invite players':'Start a party'}</h4>${P&&P.mem.length>=PT_MAX?'<p class="socNote">Your party is full.</p>':cand.length?`<ul class="socL">${cand.map(p=>`<li>${socAv(p.presence)}<span class="socWho"><b>${esc(pName(p))}</b><small>${isFr(p.by)?'Friend · ':''}${socLine(p.presence)}</small></span>${invBtn(p)}</li>`).join('')}</ul>`
+      h+=`<div class="socSec"><h4>${P?'Invite players':'Start a party'}</h4>${P&&P.mem.length>=PT_MAX?'<p class="socNote">Your party is full.</p>':cand.length?`<ul class="socL">${cand.map(p=>`<li>${socAv(p.presence)}<span class="socWho" data-prof="${esc(p.by||'')}" data-pn="${esc(pName(p))}"><b>${esc(pName(p))}</b><small>${isFr(p.by)?'Friend · ':''}${socLine(p.presence)}</small></span>${invBtn(p)}</li>`).join('')}</ul>`
         :'<p class="socEmpty"><b>Nobody else is online</b>Share the game with your friends. They show up here as soon as they open it.</p>'}</div>`}
     else h+='<p class="socNote">Only the party leader can invite players.</p>';
     if(!P&&!SOC.inv.size&&!SOC.joining)h='<p class="socNote">Invite players to a party to chat together and jump into duels with one click.</p>'+h}
   else{
     if(SOC.inc.size)h+=`<div class="socSec"><h4>Friend requests</h4><ul class="socL">${[...SOC.inc].map(([u,v])=>{const q=socPeer(v.peer);if(!q)return '';const nm=esc(pName(q));
-      return `<li class="new">${socAv(q.presence)}<span class="socWho"><b>${nm}</b><small>Wants to be friends</small></span><button type="button" data-facc="${esc(u)}" aria-label="Accept ${nm}'s friend request">Accept</button><button type="button" class="alt ic" data-fdec="${esc(u)}" aria-label="Decline ${nm}'s friend request">✕</button></li>`}).join('')}</ul></div>`;
+      return `<li class="new">${socAv(q.presence)}<span class="socWho" data-prof="${esc(u)}" data-pn="${nm}"><b>${nm}</b><small>Wants to be friends</small></span><button type="button" data-facc="${esc(u)}" aria-label="Accept ${nm}'s friend request">Accept</button><button type="button" class="alt ic" data-fdec="${esc(u)}" aria-label="Decline ${nm}'s friend request">✕</button></li>`}).join('')}</ul></div>`;
     const fr=frList().map(f=>({f,q:duPeerOf(f.u)})).sort((a,b)=>!!b.q-!!a.q||a.f.n.localeCompare(b.f.n)),on=fr.filter(x=>x.q).length;
     h+=`<div class="socSec"><h4>Friends <em>${on} online · ${fr.length}</em></h4>${fr.length?`<ul class="socL">${fr.map(({f,q})=>{const nm=esc(q?pName(q):f.n),sure=SOC.rm===f.u;
-      return `<li>${socAv(q&&q.presence)}<span class="socWho"><b>${nm}</b><small>${q?socLine(q.presence):'<span class="sd"></span>Offline'}</small></span>${q?invBtn(q):''}<button type="button" class="alt${sure?'':' ic'}" data-frm="${esc(f.u)}" aria-label="${sure?`Confirm removing ${nm}`:`Remove ${nm} from friends`}" title="Remove friend">${sure?'Remove?':'✕'}</button></li>`}).join('')}</ul>`
+      return `<li>${socAv(q&&q.presence)}<span class="socWho" data-prof="${esc(f.u)}" data-pn="${nm}"><b>${nm}</b><small>${q?socLine(q.presence):'<span class="sd"></span>Offline'}</small></span>${q?invBtn(q):''}<button type="button" class="alt${sure?'':' ic'}" data-frm="${esc(f.u)}" aria-label="${sure?`Confirm removing ${nm}`:`Remove ${nm} from friends`}" title="Remove friend">${sure?'Remove?':'✕'}</button></li>`}).join('')}</ul>`
       :'<p class="socEmpty"><b>No friends yet</b>Add players who are online below. Friends stay on your list, and you see when they come online.</p>'}</div>`;
     const add=others.filter(p=>p.by&&!isFr(p.by));
     if(add.length)h+=`<div class="socSec"><h4>Players online</h4><ul class="socL">${add.map(p=>{const nm=esc(pName(p)),req=SOC.out.has(p.by),inc=SOC.inc.has(p.by);
-      return `<li>${socAv(p.presence)}<span class="socWho"><b>${nm}</b><small>${socLine(p.presence)}</small></span><button type="button" ${inc?`data-facc="${esc(p.by)}"`:`data-fadd="${esc(p.peer)}"`} ${req?'disabled':''} aria-label="${inc?'Accept':req?'Request sent to':'Add'} ${nm}">${inc?'Accept':req?'Requested':'Add friend'}</button></li>`}).join('')}</ul></div>`}
+      return `<li>${socAv(p.presence)}<span class="socWho" data-prof="${esc(p.by||'')}" data-pn="${nm}"><b>${nm}</b><small>${socLine(p.presence)}</small></span><button type="button" ${inc?`data-facc="${esc(p.by)}"`:`data-fadd="${esc(p.peer)}"`} ${req?'disabled':''} aria-label="${inc?'Accept':req?'Request sent to':'Add'} ${nm}">${inc?'Accept':req?'Requested':'Add friend'}</button></li>`}).join('')}</ul></div>`}
   socPut('socBody',h);
   const chat=SOC.tab==='party'&&!!P&&live;$('socP').classList.toggle('chat',chat);$('socLog').hidden=!chat;
   const talk=chat&&P.mem.length>1;if($('socChat').hidden===talk)$('socChat').hidden=!talk}
-function socToggle(on){SOC.open=on==null?!SOC.open:!!on;$('socP').hidden=!SOC.open;$('soc').setAttribute('aria-expanded',String(SOC.open));SOC.rm='';
+function socToggle(on){SOC.open=on==null?!SOC.open:!!on;if(SOC.open&&NT.open)ntToggle(false);$('socP').hidden=!SOC.open;$('soc').setAttribute('aria-expanded',String(SOC.open));SOC.rm='';
   if(SOC.open){$('soc').classList.remove('ping');if(!SOC.pt&&!SOC.inv.size&&SOC.inc.size)SOC.tab='fr';socRender();socLog(true)}else socRender()}
 $('soc').addEventListener('click',()=>socToggle());
-$('socP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.type==='submit')return;const d=b.dataset;
+$('socP').addEventListener('click',e=>{const b=e.target.closest('button');const pf=e.target.closest('[data-prof]');if(!b&&pf&&uidOk(pf.dataset.prof)){profOpen(pf.dataset.prof,pf.dataset.pn);return}if(!b||b.type==='submit')return;const d=b.dataset;
   if(d.stab){SOC.tab=d.stab;SOC.rm='';socRender();socLog(true);return}
+  if(d.prm){PRD.pick.mode=d.prm;socRender();return}if(d.prl){PRD.pick.len=+d.prl;socRender();return}
+  if(d.prs){prStart();socToggle(false);return}if(d.prgo){socToggle(false);prShow();return}
   if(b.id==='socX'){socToggle(false);$('soc').focus();return}
   if(d.frm){if(SOC.rm===d.frm){SOC.rm='';frRemove(d.frm)}else SOC.rm=d.frm}else SOC.rm='';
   if(d.pinv)ptInvite(d.pinv);else if(d.pj)ptJoin(d.pj);else if(d.pn)ptDecline(d.pn);else if(d.pleave)ptLeave();else if(d.pkick)ptKick(d.pkick);
@@ -6144,16 +6326,19 @@ document.addEventListener('pointerdown',e=>{if(SOC.open&&!$('socP').contains(e.t
 setInterval(()=>{const off=!!R.on;if($('soc').hidden!==off){$('soc').hidden=off;if(off&&SOC.open)socToggle(false)}},400);
 function duShowInvite(){const P=PEND,el=$('invite');
   const short=P.stake>S.coins;
-  el.innerHTML=`<b>${esc(P.name)}</b> challenges you to a <b>${modeName(P.mode)}</b> duel (${P.len} seconds)${P.stake?' for play coins.':'.'}
+  el.innerHTML=`<b>${esc(P.name)}</b> ${P.re?'wants a rematch:':'challenges you to'} a <b>${modeName(P.mode)}</b> duel (${P.len} seconds)${P.stake?' for play coins.':'.'}${P.bo===3?`<span class="invSer">Best of 3${P.stake?': the stake is per game':''}</span>`:''}
     ${P.stake?`<span class="invStake">${fmt(P.stake)} each · winner takes ${fmt(P.stake*2)}</span><span class="invNote">${short?`You only have ${fmt(S.coins)} coins.`:`Accepting holds ${fmt(P.stake)} of your coins until the duel ends. A draw gives it back.`}</span>`:''}
     <div class="invBtns"><button type="button" id="invYes" ${short?'disabled':''}>${P.stake?`Accept · stake ${fmt(P.stake)}`:'Accept'}</button><button type="button" class="alt" id="invNo">Decline</button></div><i class="invBar"></i>`;
-  el.hidden=false;SFX.start();clearTimeout(duShowInvite.t);duShowInvite.t=setTimeout(()=>{if(PEND===P){ROOM.emit('duel',{t:'dec',to:P.from,id:P.id}).catch(()=>{});duHideInvite()}},20000);
-  $('invYes').onclick=()=>{if(PEND!==P)return;duHideInvite();if(!duCan())return;
-    Object.assign(DU,{state:'ready',id:P.id,mode:P.mode,stake:P.stake,len:P.len,host:false,opp:{peer:P.from,uid:P.uid,name:P.name}});
-    if(!escTake()){ROOM.emit('duel',{t:'dec',to:P.from,id:P.id}).catch(()=>{});duReset();toast("You don't have enough coins for that stake.",'var(--lose)');return}
-    ROOM.emit('duel',{t:'acc',to:P.from,id:P.id,stake:P.stake,len:P.len}).catch(()=>{});duReady()};
+  el.hidden=false;SFX.start();clearTimeout(duShowInvite.t);duShowInvite.t=setTimeout(()=>{if(PEND===P){ROOM.emit('duel',{t:'dec',to:P.from,id:P.id}).catch(()=>{});ntMissed(P,'missed');duHideInvite()}},20000);
+  $('invYes').onclick=()=>{if(PEND!==P)return;duAccept(P)};
   $('invNo').onclick=()=>{ROOM.emit('duel',{t:'dec',to:P.from,id:P.id}).catch(()=>{});duHideInvite()}}
 function duHideInvite(){PEND=null;clearTimeout(duShowInvite.t);$('invite').hidden=true}
+function duAccept(P){duHideInvite();if(!duCan())return;
+  Object.assign(DU,{state:'ready',id:P.id,mode:P.mode,stake:P.stake,len:P.len,bo:P.bo||1,ser:P.ser||'',host:false,opp:{peer:P.from,uid:P.uid,name:P.name}});
+  if(!escTake()){ROOM.emit('duel',{t:'dec',to:P.from,id:P.id}).catch(()=>{});duReset();SER=null;toast("You don't have enough coins for that stake.",'var(--lose)');return}
+  /* the first game of a best of 3 starts the series on this side too */
+  if(DU.bo===3&&!DU.ser)SER={id:P.id,peer:P.from,uid:P.uid,name:P.name,mode:P.mode,len:P.len,stake:P.stake,me:0,op:0,n:1,host:false};
+  ROOM.emit('duel',{t:'acc',to:P.from,id:P.id,stake:P.stake,len:P.len}).catch(()=>{});duReady()}
 async function duReady(){DU.state='ready';DU.oppScore=0;DU.oppDone=false;DU.seen=false;DU.oppT0=0;DU.oppBad=false;DU.void=false;duPresence();renderDuel();
   const id=DU.id;let room;
   try{room=await ROOM.join('duel-'+id)}catch(e){if(DU.id===id){escRefund('room failed');duReset();toast('Could not open the duel room, so the duel is off.','var(--lose)')}return}
@@ -6176,7 +6361,8 @@ async function duReady(){DU.state='ready';DU.oppScore=0;DU.oppDone=false;DU.seen
     else if(DU.seen&&DU.state&&!DU.oppDone)duLeft()}));
   if(DU.state==='ready')DU.room.presence({score:0,done:false}).catch(()=>{});else duLast=-1;
   location.hash='#range';route();pickShow(false);$('ovT').textContent=`Duel vs ${DU.opp.name}`;$('ovS').hidden=true;$('ovR').hidden=true;$('ovX').hidden=true;$('rStats').hidden=true;$('modes').hidden=true;
-  $('ovP').textContent=`${modeName(DU.mode)}, ${DU.len} seconds, the same targets for both of you.${DU.stake?` You each staked ${fmt(DU.stake)} coins: the winner takes ${fmt(DU.stake*2)}, a draw refunds you both, and leaving after you start forfeits your stake.`:''} Click Start when you're ready: your opponent's score shows live in the corner.`;$('go').textContent='Start duel';$('ov').hidden=false}
+  $('ovRes').hidden=true;$('ovRe').hidden=true;if(SER)$('ovT').textContent=`Best of 3 vs ${DU.opp.name}: game ${SER.n}`;
+  $('ovP').textContent=`${SER?`Series ${SER.me}–${SER.op}. `:''}${modeName(DU.mode)}, ${DU.len} seconds, the same targets for both of you.${DU.stake?` You each staked ${fmt(DU.stake)} coins: the winner takes ${fmt(DU.stake*2)}, a draw refunds you both, and leaving after you start forfeits your stake.`:''} Click Start when you're ready: your opponent's score shows live in the corner.`;$('go').textContent='Start duel';$('ov').hidden=false}
 function duStartOpts(){if(DU.state!=='ready')return undefined;DU.state='playing';clearTimeout(DU.rt);if(S.du.esc&&S.du.esc.id===DU.id){S.du.esc.started=true;save()}if(SRVW)W('esc.start',{id:DU.id}).catch(()=>{});duPresence();
   if(DU.room)DU.room.presence({score:0,done:false,pl:true}).catch(()=>{});return{kind:'duel',mode:DU.mode,len:DU.len,seed:'du-'+DU.id}}
 let duLast=-1,duAt=0;function duPush(){if(!DU.room)return;const s=chScore(),now=performance.now();if(s===duLast||now-duAt<200)return;duAt=now;duLast=s;DU.room.presence({score:s,done:false,pl:true}).catch(()=>{})}
@@ -6215,7 +6401,20 @@ function duResult(why){if(DU.state!=='waiting')return;DU.state='done';const me=D
   $('ovT').textContent=nc?'No contest':res==='w'?'You win the duel!':res==='l'?`${opName} wins the duel`:'Duel drawn';$('ovS').hidden=false;$('ovS').textContent=`${fmt(me)} – ${fmt(op)}`;
   $('ovP').textContent=`${DU.oppBad?`${opName}'s score didn't add up, so this duel doesn't count. `:why==='timeout'?`${opName} didn't finish in time. `:why==='void'||DU.void?`${opName}'s game called the duel off. `:why==='left'||DU.forfeit?`${opName} left, so the win is yours. `:''}${msg}Record: ${duRec()}.`;
   $('modes').hidden=false;$('go').textContent='Go again';if(res==='w'){SFX.win(true);toast(`Duel won · <b>+${fmt(pay)}</b>`,'var(--lime)')}else SFX.end();
+  DUL={peer:DU.opp.peer,uid:DU.opp.uid,name:opName,mode:DU.mode,len:DU.len,stake,bo:SER?3:1};
+  let next=false;
+  if(SER&&SER.id===(DU.ser||DU.id)){if(nc||why==='left'||DU.forfeit){if(why==='left'||DU.forfeit)SER.me=2;SER.end=1}else{if(res==='w')SER.me++;else if(res==='l')SER.op++;SER.n++}
+    const done=SER.end||SER.me>=2||SER.op>=2||SER.n>5;
+    if(done){const t=SER.me>SER.op?'You win the series':SER.op>SER.me?`${opName} wins the series`:'The series is drawn';$('ovT').textContent=t+(SER.me>SER.op?'!':'');$('ovP').textContent=`${t} ${SER.me}–${SER.op}. `+$('ovP').textContent;toast(`Best of 3: <b>${esc(t)} ${SER.me}–${SER.op}</b>`,SER.me>SER.op?'var(--lime)':'var(--mute)');SER=null}
+    else{next=true;$('ovP').textContent=`Series ${SER.me}–${SER.op}. Game ${SER.n} starts in a few seconds. `+$('ovP').textContent;const S2=SER;
+      if(S2.host)setTimeout(()=>{if(SER!==S2)return;const p=LOBBY.find(x=>x.peer===S2.peer);if(!p){toast(`${esc(S2.name)} left, so the series is over.`,'var(--mute)');SER=null;return}
+        if(S2.stake>S.coins){toast("You don't have enough coins for the next game's stake, so the series is over.",'var(--lose)');SER=null;return}duChallenge(S2.peer,{mode:S2.mode,len:S2.len,stake:S2.stake,bo:3,ser:S2.id,n:S2.n})},4000);
+      else setTimeout(()=>{if(SER===S2&&!DU.state){toast('The next game of your series never arrived, so the series is over.','var(--mute)');SER=null}},25000)}}
+  const on=!next&&duPeerOf(DUL.uid);$('ovRe').hidden=!on;if(on)$('ovRe').textContent=`Rematch ${opName}`;
   setTimeout(duReset,1500)}
+$('ovRe').addEventListener('click',()=>{const L=DUL,p=L&&(LOBBY.find(x=>x.peer===L.peer&&!x.isMe)||duPeerOf(L.uid));if(!p){toast('Your opponent has gone offline.','var(--mute)');$('ovRe').hidden=true;return}
+  if(!duCan()){toast('Finish your current duel first.','var(--mute)');return}$('ovRe').hidden=true;duChallenge(p.peer,{mode:L.mode,len:L.len,stake:L.stake<=S.coins?L.stake:0,bo:L.bo,re:true});
+  toast(`Rematch sent to <b>${esc(L.name)}</b>.`,'var(--cyan)')});
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const withTO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);

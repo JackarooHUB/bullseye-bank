@@ -307,6 +307,12 @@ function handle(c, m) {
       else for (const [, o] of r) if (o !== c) send(o, ev);
       return reply(c, id, true);
     }
+    case 'soc': {
+      // profiles and the activity feed: read-only, open to every signed-in player
+      if (a.op === 'feed') return reply(c, id, true, { list: FEED });
+      if (a.op === 'prof') { const u = String(a.uid || ''); if (!UIDRE.test(u)) return reply(c, id, false, 'bad_id'); const p = profileOf(u); return p ? reply(c, id, true, p) : reply(c, id, false, 'no_player'); }
+      return reply(c, id, false, 'unknown');
+    }
     case 'tbl': {
       // public blackjack tables: the server deals, the page only sends choices
       try { return reply(c, id, true, tables.handle(c, a)); }
@@ -320,6 +326,23 @@ function handle(c, m) {
     }
     default: return reply(c, id, false, 'unknown');
   }
+}
+
+// ---------- activity feed: big wins from everyone, newest first (kept in memory; a restart starts it fresh) ----------
+const FEED = [];
+function feedAdd(uid, e) {
+  const x = { u: uid, n: nameOf(uid) || 'Operator', g: e.g, b: e.b, r: e.r, t: e.t }; if (e.jp) x.jp = 1;
+  FEED.unshift(x); FEED.length = Math.min(FEED.length, 30);
+  for (const c of conns) if (c.uid) send(c, { t: 'push', k: 'feed', e: x });
+}
+// a player's public profile: their leaderboard record plus what the wallet shows anyone (never coins or anything private)
+function profileOf(u) {
+  const lb = store.get('lb/' + u), d = lb ? lb.data : {}, pub = wallets.publicOf(u);
+  if (!lb && !pub) return null;
+  const keep = ['rr', 'peak', 'games', 'flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex', 'drift', 'orbit', 'achN', 'rounds', 'dw', 'dl', 'av', 'title', 'pins'];
+  const o = { uid: u, name: nameOf(u) || 'Operator' };
+  for (const k of keep) if (d[k] != null) o[k] = d[k];
+  return Object.assign(o, pub || {});
 }
 
 // ---------- admin (owner only) ----------
@@ -384,7 +407,7 @@ let store, tables;
 (async () => {
   store = await openStore();
   log('[store]', store.kind, '-', store.count(), 'records');
-  wallets = createWallets({ store, html: GAME.raw, log, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
+  wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
   tables = createTables({ wallets, send, conns, nameOf, log });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });
   wss.on('connection', (ws, req) => {

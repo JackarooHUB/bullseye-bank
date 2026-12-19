@@ -37,6 +37,14 @@ to unlock with coins.
 There are global leaderboards, a live players-online list, friends and parties, real-time duels and live
 multiplayer blackjack tables.
 
+**Social.** Click any player to see their profile: level, rank, favourite games, best scores and recent big wins
+(never their coins). Duels can be a single game or best of 3, with a Rematch button at the end. A party leader can
+start a party round: everyone plays the same drill with the same targets and the scores are compared at the end.
+Friends can send each other play coins: 10 to 1,000 per gift, up to 1,000 sent and 2,000 received a day, and only
+from accounts at level 5 or higher that are at least two days old, so new accounts can't be used to farm coins.
+A "Big wins right now" feed on the Casino page shows wins of ×10 with 500+ coins profit (you can hide your own),
+and the bell in the top bar collects friend requests, party invites, missed duel challenges, gifts and rewards to claim.
+
 **Seasonal themes.** Snow, lights and a daily gift through December; fireworks and a midnight countdown for New Year.
 You can switch them off in Settings.
 
