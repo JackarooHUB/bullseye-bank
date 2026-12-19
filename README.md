@@ -18,7 +18,13 @@ skills into an Aim Score out of 1,000 and moves your rank, from Bronze up.
 Scratch card, Neon Nine (a baccarat-style card game: back Player, Banker or a Tie), Video poker (jacks or better, with
 the pay table beside your cards), Neon Wheel (a big wheel from ×0 to ×50, each segment sized by its real chance),
 Tower climb (pick one of three doors per floor and cash out any time) and Limbo (pick a target, one roll). There's also
-a **daily free spin** on the casino page: one a day, and every spin wins 10 to 1,000 coins. Each has quick bet chips, bet memory, auto-bet with stop rules, and a History panel with your
+a **daily free spin** on the casino page: one a day, and every spin wins 10 to 1,000 coins.
+
+**Shared progressive jackpot.** One pot for every player. Every bet of 10 or more, by anyone, at any casino game or
+live table, adds 0.5% of itself to the pot, and any such bet can win all of it (1 in 1,000 on a 1,000-coin bet, twice
+that on the day's lucky game). Everyone online sees the pot grow and hears when someone wins it.
+
+**Crash** is a rocket flight: the rocket climbs with the multiplier and blows up at the crash point. Each has quick bet chips, bet memory, auto-bet with stop rules, and a History panel with your
 last 20 bets plus this session's wins, win rate and best win.
 
 **Fair odds.** The server deals every result with a secure random generator. Casino games return 96–99% of what is bet on average (a small house edge, like a real casino; video poker needs good holds to reach about 98%, and the Neon Nine tie bet returns about 86%, as in the real card game), and payouts are rounded fairly to whole coins, so small bets get the same odds as big ones.

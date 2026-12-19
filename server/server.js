@@ -466,7 +466,11 @@ function chatPublic(c, a) {
 (async () => {
   store = await openStore();
   log('[store]', store.kind, '-', store.count(), 'records');
-  wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
+  // the shared jackpot: everyone online sees the pot grow (every 3 s if it changed) and hears at once when someone wins it
+  let jpSent = -1;
+  function jpSend(st, won) { jpSent = st.v; for (const c of conns) if (c.uid) send(c, { t: 'push', k: 'jp', v: st.v, last: st.last, won: won ? { n: won.n, v: won.v } : undefined, mine: won && won.u === c.uid ? 1 : 0 }); }
+  setInterval(() => { if (!wallets) return; const st = wallets.jpState(); if (st.v !== jpSent) jpSend(st); }, 3000).unref();
+  wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, onJp: jpSend, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
   tables = createTables({ wallets, send, conns, nameOf, log, chat });
   wheel = createWheel({ wallets, send, conns, nameOf, log, chat });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });

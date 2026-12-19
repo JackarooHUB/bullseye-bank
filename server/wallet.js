@@ -9,7 +9,7 @@ const TYPE_RATE = 12;    // same for Type Rush
 const MINI_RATE = 5;     // same for the Games tab mini games (the page itself caps them at 4)
 const MINE_COUNTS = new Set([1, 3, 5, 10]);
 
-function createWallets({ store, html, log, pushTo, onFeed = () => {}, nameOf = () => '' }) {
+function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () => {}, nameOf = () => '' }) {
   let T = R.load(html);
   const LVMAX = (() => { const m = /const LVMAX=(\d+)/.exec(html); return m ? +m[1] : 100; })();
   const levelOf = xp => Math.min(LVMAX, 1 + Math.floor((Math.sqrt(10000 + 80 * (Number(xp) || 0)) - 100) / 40));
@@ -112,17 +112,30 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, nameOf = (
     w.coins -= bet;
     return bet;
   }
-  // every real casino bet grows this player's progressive jackpot and has a small chance to win it
-  // every bet of BET_MIN+ adds exactly 0.5% of itself to the pot (no rounding up: a 1-coin minimum made tiny bets pay back
-  // over 100%), and wins it with odds that grow with the bet; the day's lucky game doubles the odds, as the casino page says
-  function jackpot(w, bet, out, gid, tz) {
-    if (bet < T.BET_MIN) return;
-    w.jp = Math.max(T.JP0, w.jp || 0) + bet * .005;
+  // ONE progressive jackpot shared by every player. Every bet of BET_MIN+ by anyone, at any casino game or live table,
+  // adds exactly 0.5% of itself to the pot (no rounding up: a 1-coin minimum made tiny bets pay back over 100%), and wins
+  // the whole pot with odds that grow with the bet; the day's lucky game doubles the odds, as the casino page says.
+  // Only the winner's id is kept (names are looked up when shown). Requests run one at a time, so two can't win one pot.
+  const JP_PATH = 'data/jackpot';
+  const POT = (() => { const d = store.get(JP_PATH), v = d && d.data;
+    return v && Number.isFinite(v.v) ? { v: Math.max(T.JP0, Math.min(1e8, v.v)), n: v.n | 0, in: +v.in || 0, last: v.last || null } : { v: T.JP0, n: 0, in: 0, last: null }; })();
+  const potSave = () => store.set(JP_PATH, { v: POT.v, n: POT.n, in: POT.in, last: POT.last });
+  const jpLast = () => POT.last ? { n: nameOf(POT.last.u) || 'A player', v: POT.last.v, t: POT.last.t } : null;
+  const jpState = () => ({ v: Math.floor(POT.v), last: jpLast() });
+  function jackpot(w, bet, out, gid, tz, uid = CUR) {
+    if (!(bet >= T.BET_MIN)) return;
+    POT.v = Math.max(T.JP0, POT.v) + bet * .005; POT.in += bet * .005;
     const lucky = gid && gid === R.luckyId(T.GAME_IDS, dayFor(tz)) ? 2 : 1;
-    if (R.rand() < Math.min(.001, bet / 1e6) * lucky) { const v = Math.floor(w.jp); w.coins += v; out.jpWon = v; w.jp = T.JP0; w.cnt.jp++; bigWin(CUR, w, gid, bet, v, true); }
+    if (R.rand() < Math.min(.001, bet / 1e6) * lucky) {
+      const v = Math.floor(POT.v); w.coins += v; out.jpWon = v; w.cnt.jp++;
+      POT.v = T.JP0; POT.n++; POT.last = { u: uid, v, t: Date.now() };
+      log('[jackpot]', uid, 'won', v, 'on', gid);
+      bigWin(uid, w, gid, bet, v, true);
+      potSave(); try { onJp(jpState(), { u: uid, n: nameOf(uid) || 'A player', v }); } catch (err) { log('[jp]', err.message); }
+    } else potSave();
   }
   const GID = { flip: 'coin-flip', slots: 'slots', plinko: 'plinko', roulette: 'roulette', dice: 'dice', keno: 'keno', scratch: 'scratch', nine: 'nine', wheel: 'wheel', limbo: 'limbo' };
-  const res = (w, o) => { w.cnt.peak = Math.max(w.cnt.peak, w.coins); return Object.assign(o, { coins: w.coins, jp: Math.floor(w.jp) }); };
+  const res = (w, o) => { w.cnt.peak = Math.max(w.cnt.peak, w.coins); return Object.assign(o, { coins: w.coins, jp: Math.floor(POT.v) }); };
 
   // ---- a hand left unfinished (page closed, new session) is settled at what it was worth
   function settleAbandoned(uid, w, sess) {
@@ -195,7 +208,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, nameOf = (
     const w = get(uid);
     delete w.open.crash;
     w.coins += ret; won(w, h.bet, ret, 'crash', uid); put(uid, w);
-    h.push({ t: 'push', k: 'crash', point: h.point, ret, why, m: why === 'auto' ? h.auto : why === 'out' ? h.outM : h.point, coins: w.coins, jp: Math.floor(w.jp) });
+    h.push({ t: 'push', k: 'crash', point: h.point, ret, why, m: why === 'auto' ? h.auto : why === 'out' ? h.outM : h.point, coins: w.coins, jp: Math.floor(POT.v) });
   }
 
   // ---------- blackjack ----------
@@ -252,7 +265,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, nameOf = (
         if (w.tz == null || (w.tz !== tz && Date.now() - (w.tzAt || 0) > 7 * 86400000)) { w.tz = tz; w.tzAt = Date.now(); }
         c.tz = w.tz;
         const away = settleAbandoned(uid, w, c.sess);
-        o = { away, lv: w.lv, ach: Object.keys(w.ach), bonus: w.bonus, fs: w.fs || '', today: dayFor(c.tz) };
+        o = { away, lv: w.lv, ach: Object.keys(w.ach), bonus: w.bonus, fs: w.fs || '', today: dayFor(c.tz), jpLast: jpLast() };
         break;
       }
       case 'bal': o = { lv: w.lv }; break;
@@ -330,7 +343,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, nameOf = (
         rw.inbox = [e, ...(Array.isArray(rw.inbox) ? rw.inbox : [])].slice(0, 30);
         put(to, rw);
         log('[gift]', uid, '->', to, amt);
-        pushTo(to, { t: 'push', k: 'gift', e, coins: rw.coins, jp: Math.floor(rw.jp) });
+        pushTo(to, { t: 'push', k: 'gift', e, coins: rw.coins, jp: Math.floor(POT.v) });
         o = { sent: amt, left: GIFT.sendDay - w.gs.n }; break;
       }
       case 'gift.info': { const day = dayFor(0); o = { sent: w.gs && w.gs.day === day ? w.gs.n : 0, max: GIFT.sendDay, min: GIFT.min, each: GIFT.max, lvl: GIFT.lvl, ok: levelOf(w.xb) >= GIFT.lvl && !(w.made && Date.now() - w.made < GIFT.age) }; break; }
@@ -612,7 +625,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, nameOf = (
   function patchSave(uid, json) {
     try {
       const s = JSON.parse(json), w = get(uid);
-      s.coins = w.coins; s.lv = Object.assign({}, s.lv || {}, w.lv); s.jp = Math.floor(w.jp);
+      s.coins = w.coins; s.lv = Object.assign({}, s.lv || {}, w.lv); s.jp = Math.floor(POT.v);
       return JSON.stringify(s);
     } catch { return json; }
   }
@@ -645,8 +658,9 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, nameOf = (
   function tablePay(uid, ret, bet, k = 'tbl', g = 'tables') {
     const w = get(uid), st = L(uid);
     w.coins += Math.max(0, Math.floor(ret)); won(w, bet, ret, g, uid); delete st[k]; delete w.open[k];
+    const o = {}; jackpot(w, bet, o, g === 'tables' ? 'blackjack' : g, w.tz, uid);
     w.cnt.peak = Math.max(w.cnt.peak, w.coins);
-    put(uid, w); pushTo(uid, { t: 'push', k: 'bal', coins: w.coins });
+    put(uid, w); pushTo(uid, { t: 'push', k: 'bal', coins: w.coins, jpWon: o.jpWon || 0 });
   }
   // bets taken back before a shared round starts: the coins return and nothing counts as won or lost
   function tableBack(uid, amt, k) {
@@ -662,7 +676,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, nameOf = (
     return { lvl: levelOf(w.xb), made: w.made || 0, fav: Object.entries(gn).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([g, n]) => ({ g, n })),
       big: Array.isArray(w.bw) ? w.bw : [], bets: w.cnt ? w.cnt.bets : 0, wins: w.cnt ? w.cnt.wins : 0 };
   }
-  return { handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, tableBack, levelOf: levelOfUid, publicOf };
+  return { jpState, handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, tableBack, levelOf: levelOfUid, publicOf };
 }
 
 module.exports = { createWallets };

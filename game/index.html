@@ -2270,6 +2270,7 @@ body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none
 #tables h2{font:900 calc(26px + var(--fz)) Orbitron,sans-serif;letter-spacing:.04em;margin:4px 0 4px}
 #tables .tbSub{color:var(--mute);margin:0 0 18px;font-size:calc(15px + var(--fz))}
 .tbList{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.jpLast{margin:6px 0 0;font-size:calc(13px + var(--fz));color:#ffd54a}.jpLast b{color:#fff}
 .lsSec{margin:0 0 26px}
 .lsH{display:flex;align-items:center;gap:14px;margin:0 0 14px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:rgba(10,7,22,.78);border:1px solid rgba(255,255,255,.07)}
 .lsIco{width:44px;height:44px;flex:none}
@@ -3020,7 +3021,7 @@ body.rinOn{overflow:hidden}
       <div class="jpL">
         <span class="jpTag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>Progressive jackpot</span>
         <div class="jpD" id="jpDigits" role="img" aria-label="Jackpot"></div>
-        <p>Every bet of 10 or more adds to the pot and could win all of it. Bigger bets, better odds: 1 in 1,000 on a 1,000-coin bet, and twice that on today's lucky game.</p>
+        <p>One pot shared by every player. Every bet of 10 or more, by anyone, at any casino game or live table, adds to it, and any bet could win all of it. Bigger bets, better odds: 1 in 1,000 on a 1,000-coin bet, and twice that on today's lucky game.</p><p class="jpLast" id="jpLast" hidden></p>
       </div>
       <div class="jpCoins" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b>JP</b></div>
     </div>    <section class="feedBox" id="feedBox" aria-label="Big wins right now" hidden><div class="feedHd"><h3>Big wins right now</h3><label title="Your own wins of ×10 and 500+ coins show here for everyone"><input type="checkbox" id="feedMe" checked> Show my big wins</label></div><ul class="feedL" id="feedL"></ul></section>
@@ -3052,7 +3053,7 @@ body.rinOn{overflow:hidden}
         </div>
       </div>
       <div id="g-crash" hidden class="card game" style="--ac:var(--lime);--ac2:var(--cyan)">
-        <div class="gHead"><div class="ghead"><h3>Crash</h3><span class="badge">No limit</span></div><p class="note">The multiplier climbs until it crashes. Cash out before it does, then watch how far it would have gone.</p></div>
+        <div class="gHead"><div class="ghead"><h3>Crash</h3><span class="badge">Rocket · no limit</span></div><p class="note">The rocket climbs and the multiplier climbs with it, until it blows up. Cash out before it does, then watch how far it would have gone.</p></div>
         <div class="gStage">
         <div class="stage crash" id="crashBox"><canvas id="cc"></canvas><b id="cm">×1.00</b><span class="cSub" id="cSub" aria-live="polite"></span><button type="button" class="cSkip" id="cSkip" hidden title="Jump to where this round crashes">Skip to crash ▸</button></div>
         </div>
@@ -3375,7 +3376,7 @@ function hiss(dur,{vol=.3,freq=1800,q=.8,type='bandpass',at=0,to=0}={}){if(!AC||
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(sndOut());s.start(t);s.stop(t+dur+.05)}
 function loopSet(k,on,f,type,vol){if(!AC)return;let L=loops[k];if(!L){if(!on)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;g.gain.value=0;o.connect(g).connect(master);o.start();L=loops[k]={o,g}}
   const t=AC.currentTime;L.g.gain.setTargetAtTime(on&&!S.muted?vol:0,t,.03);if(f)L.o.frequency.setTargetAtTime(f,t,.05)}
-const humSet=(on,c)=>loopSet('hum',on,170+Math.min(c,60)*7,'triangle',.05),riseSet=(on,m)=>loopSet('rise',on,Math.min(1800,150*m),'sawtooth',.025);
+const humSet=(on,c)=>loopSet('hum',on,170+Math.min(c,60)*7,'triangle',.05),riseSet=(on,m)=>loopSet('rise',false,150,'sawtooth',.025);
 /* hit sound packs (locker): each has a normal hit and a bullseye version */
 const HS={
   chime:{hit(){tone(880,.18,{vol:.18,type:'triangle'});tone(1320,.24,{vol:.1,at:.03})},
@@ -4364,7 +4365,7 @@ function wFail(e,msg,bet){const m=msg&&$(msg);if(m){m.className='msg lose';m.tex
 function wBet(a,msg,unlock,go){if(!SRVW)return go(null);W('bet',a).then(r=>{WS.pend+=r.ret;go(r)},e=>{unlock();wFail(e,msg,a.bet)})}
 /* a reward the page has just shown: the server pays it, once, and the counter follows the server */
 function wClaim(a){if(!SRVW)return;W('claim',a).then(wShow,()=>W('bal').then(wShow).catch(()=>{}))}
-function wHello(){if(!SRVW)return;setTimeout(()=>{ntLoad();if(window.bbSoc)window.bbSoc('feed').then(r=>{FEED.list=Array.isArray(r.list)?r.list.slice(0,12):[];feedRender()},()=>{})},800);W('hello',{sess:SESS,tz:new Date().getTimezoneOffset()}).then(r=>{WS.pend=0;FS.srv={fs:r.fs||'',today:r.today||''};fsUI();if(r.lv)Object.assign(S.lv,r.lv);wShow();updJP();
+function wHello(){if(!SRVW)return;setTimeout(()=>{ntLoad();if(window.bbSoc)window.bbSoc('feed').then(r=>{FEED.list=Array.isArray(r.list)?r.list.slice(0,12):[];feedRender()},()=>{})},800);W('hello',{sess:SESS,tz:new Date().getTimezoneOffset()}).then(r=>{WS.pend=0;FS.srv={fs:r.fs||'',today:r.today||''};jpLastShow(r.jpLast);fsUI();if(r.lv)Object.assign(S.lv,r.lv);wShow();updJP();
   const a=(r.away||[]).filter(x=>x.bet);if(a.length){const got=a.reduce((s,x)=>s+x.ret,0);toast(got?`You left with a game in play. It paid back <b>${fmt(got)}</b> coins.`:'You left with a game in play. It lost.',got?'var(--lime)':'var(--mute)')}}).catch(()=>{})}
 /* range and Type Rush rounds: the server pays what the page earned, up to what a round that long can pay */
 /* ---------- mini games: each one registers itself with miniReg() and runs inside #mnStage ----------
@@ -4440,6 +4441,8 @@ const cc=$('cc'),ccx=cc.getContext('2d');const C={on:false,bet:0,t:0,point:1,m:1
 const mAt=t=>Math.exp(.12*t);
 function drawCrash(){const b=cc.getBoundingClientRect();if(!b.width)return;const d=Math.min(2,devicePixelRatio||1);if(cc.width!==Math.round(b.width*d)||cc.height!==Math.round(b.height*d)){cc.width=Math.round(b.width*d);cc.height=Math.round(b.height*d)}
   ccx.setTransform(d,0,0,d,0,0);const w=b.width,h=b.height;ccx.clearRect(0,0,w,h);
+  {const sp=reduce?0:C.t*38;ccx.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<46;i++){const r1=(i*9301+49297)%233280/233280,r2=(i*4637+1777)%2711/2711,sz=.6+((i*7)%5)/3;
+    const x=((r1*w-sp*(.4+sz*.35))%w+w)%w,y=((r2*h+sp*(.25+sz*.2))%h+h)%h;ccx.globalAlpha=.25+sz*.2;ccx.fillRect(x,y,sz,sz)}ccx.globalAlpha=1}
   const tMax=Math.max(8,C.t*1.1),mMax=Math.max(2,mAt(tMax)*1.05),X=t=>t/tMax*(w-10)+5,Y=m=>h-8-(m-1)/(mMax-1)*(h-60);
   ccx.strokeStyle='rgba(34,242,255,.12)';for(let m=1.5;m<mMax;m+=mMax>6?2:.5){ccx.beginPath();ccx.moveTo(0,Y(m));ccx.lineTo(w,Y(m));ccx.stroke()}
   if(!C.pts.length)return;const flown=C.outT!=null,col=C.end==='crash'||(flown&&C.end==='flown')?COL.lose:flown?'#8fa3b8':COL.cyan;
@@ -4450,9 +4453,25 @@ function drawCrash(){const b=cc.getBoundingClientRect();if(!b.width)return;const
   if(flown){ccx.save();ccx.beginPath();ccx.rect(0,0,X(C.outT),h);ccx.clip();path();ccx.strokeStyle=COL.lime;ccx.shadowColor=COL.lime;ccx.shadowBlur=14;ccx.lineWidth=4;ccx.stroke();ccx.restore();
     const ox=X(C.outT),oy=Y(C.outM);ccx.shadowBlur=0;ccx.fillStyle=COL.lime;ccx.beginPath();ccx.arc(ox,oy,7,0,7);ccx.fill();ccx.strokeStyle='#071018';ccx.lineWidth=2;ccx.stroke();
     ccx.font="800 14px 'Segoe UI',Arial,sans-serif";ccx.textAlign=ox>w-110?'right':'left';ccx.fillStyle=COL.lime;ccx.fillText('Cashed out ×'+C.outM.toFixed(2),ox+(ox>w-110?-12:12),Math.max(16,oy-10))}
-  const pulse=C.on||C.fly?4+2*Math.sin(performance.now()/90):4;ccx.fillStyle='#fff';ccx.shadowBlur=24;ccx.beginPath();ccx.arc(hx,hy,pulse,0,7);ccx.fill();
-  if(C.end==='crash'||C.end==='flown'){ccx.strokeStyle=COL.lose;ccx.lineWidth=2;for(let i=0;i<10;i++){const a=i/10*Math.PI*2;ccx.beginPath();ccx.moveTo(hx+Math.cos(a)*8,hy+Math.sin(a)*8);ccx.lineTo(hx+Math.cos(a)*18,hy+Math.sin(a)*18);ccx.stroke()}}
+  {const p0=C.pts.length>1?C.pts[Math.max(0,C.pts.length-4)]:[0,1];let ang=Math.atan2(hy-Y(p0[1]),hx-X(p0[0])+.001);ang=Math.max(-1.35,Math.min(-.2,ang));
+    if(C.end!=='crash'&&C.end!=='flown')crRocket(hx,hy,ang,C.on||C.fly)}
+  if(C.end==='crash'||C.end==='flown')crBoom(hx,hy);
   ccx.shadowBlur=0}
+/* the rocket: nose along the climb, a flickering flame while it flies */
+function crRocket(x,y,ang,lit){const t=performance.now();ccx.save();ccx.translate(x,y);ccx.rotate(ang);ccx.scale(1.5,1.5);ccx.shadowBlur=0;
+  if(lit){const L=16+(reduce?0:5*Math.sin(t/45)+3*Math.sin(t/23));const g=ccx.createLinearGradient(-13,0,-13-L,0);g.addColorStop(0,'#fff6b0');g.addColorStop(.35,'#ffb02e');g.addColorStop(1,'rgba(255,60,90,0)');
+    ccx.fillStyle=g;ccx.shadowColor='#ff9a2e';ccx.shadowBlur=18;ccx.beginPath();ccx.moveTo(-12,-5.5);ccx.quadraticCurveTo(-13-L*.6,-3,-13-L,0);ccx.quadraticCurveTo(-13-L*.6,3,-12,5.5);ccx.closePath();ccx.fill();ccx.shadowBlur=0}
+  ccx.fillStyle='#ff2bd6';ccx.beginPath();ccx.moveTo(-6,-6);ccx.lineTo(-15,-13);ccx.lineTo(-12,-5);ccx.closePath();ccx.fill();ccx.beginPath();ccx.moveTo(-6,6);ccx.lineTo(-15,13);ccx.lineTo(-12,5);ccx.closePath();ccx.fill();
+  const bg=ccx.createLinearGradient(0,-7,0,7);bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#b9c8de');ccx.fillStyle=bg;ccx.shadowColor='rgba(34,242,255,.8)';ccx.shadowBlur=12;
+  ccx.beginPath();ccx.moveTo(-13,-6.5);ccx.lineTo(6,-6.5);ccx.quadraticCurveTo(17,-5,22,0);ccx.quadraticCurveTo(17,5,6,6.5);ccx.lineTo(-13,6.5);ccx.closePath();ccx.fill();ccx.shadowBlur=0;
+  ccx.fillStyle='#ff2bd6';ccx.beginPath();ccx.moveTo(14,-3.8);ccx.quadraticCurveTo(19,-2,22,0);ccx.quadraticCurveTo(19,2,14,3.8);ccx.closePath();ccx.fill();
+  ccx.fillStyle='#0b1a2e';ccx.beginPath();ccx.arc(3,0,3.6,0,7);ccx.fill();ccx.strokeStyle='#22f2ff';ccx.lineWidth=1.6;ccx.stroke();
+  ccx.fillStyle='#22f2ff';ccx.globalAlpha=.55;ccx.beginPath();ccx.arc(2,-1.2,1.3,0,7);ccx.fill();ccx.globalAlpha=1;ccx.restore()}
+/* where the rocket blew up: a fireball and flying sparks */
+function crBoom(x,y){ccx.save();const g=ccx.createRadialGradient(x,y,0,x,y,26);g.addColorStop(0,'#fff6b0');g.addColorStop(.35,'#ff9a2e');g.addColorStop(.7,'rgba(255,61,110,.55)');g.addColorStop(1,'rgba(255,61,110,0)');
+  ccx.fillStyle=g;ccx.beginPath();ccx.arc(x,y,26,0,7);ccx.fill();ccx.strokeStyle=COL.lose;ccx.lineWidth=2;ccx.lineCap='round';
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2+.3,r1=14+(i%3)*3,r2=26+(i%4)*5;ccx.beginPath();ccx.moveTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);ccx.lineTo(x+Math.cos(a)*r2,y+Math.sin(a)*r2);ccx.stroke()}
+  ccx.fillStyle='#ffd54a';for(let i=0;i<7;i++){const a=i*2.1+.7,r=18+(i*11)%16;ccx.beginPath();ccx.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,1.8,0,7);ccx.fill()}ccx.restore()}
 function crashHist(v,won){const hs=$('cHist'),s=document.createElement('span');s.className=won?'hi':'lo';s.textContent='×'+v.toFixed(2);hs.prepend(s);while(hs.children.length>8)hs.lastChild.remove()}
 function crashTick(ts){if(!C.on)return;C.t+=Math.min(.05,(ts-C.last)/1000);C.last=ts;C.m=mAt(C.t);
   /* auto cash out pays exactly the number you set, as long as the round gets that far */
@@ -5710,7 +5729,12 @@ $('admSend').addEventListener('click',()=>{const t=$('admAnn').value.trim(),m=$(
 /* what the owner's actions look like to everyone else: an announcement, or a balance change */
 addEventListener('bb-push',e=>{const m=e.detail;if(!m)return;
   if(m.k==='ann'&&typeof m.text==='string')toast('<b class="annB">Announcement</b><span>'+esc(m.text.slice(0,200))+'</span>','#ffd54a');
-  else if(m.k==='bal'&&Number.isFinite(+m.coins)){WS.srv=+m.coins;wShow()}});
+  else if(m.k==='bal'&&Number.isFinite(+m.coins)){WS.srv=+m.coins;wShow();if(m.jpWon)setTimeout(()=>jackpotWin(num(m.jpWon)),1200)}
+  else if(m.k==='jp'){if(Number.isFinite(+m.v)){S.jp=Math.floor(+m.v);updJP()}jpLastShow(m.last);
+    if(m.won&&!m.mine){toast(`<b>JACKPOT!</b> ${esc(cleanName(String(m.won.n||'A player')))} just won <b>${fmt(num(m.won.v))}</b> coins`,'#ffc94a')}}});
+function jpLastShow(l){const e=$('jpLast');if(!e)return;if(!l||!num(l.v)){e.hidden=true;return}e.hidden=false;
+  const ago=Math.max(0,Date.now()-num(l.t)),t=ago<36e5?Math.max(1,Math.round(ago/6e4))+' min ago':ago<864e5?Math.round(ago/36e5)+' h ago':Math.round(ago/864e5)+' days ago';
+  e.innerHTML=`Last won by <b>${esc(cleanName(String(l.n||'a player')))}</b>: ${fmt(num(l.v))} coins, ${t}`}
 
 /* ---------- live blackjack tables (game server only): the server deals and settles, this page shows the table and sends choices ---------- */
 var TB={id:null,s:null,end:0,span:1,rw:0,seen:{},n:-1,last:0,lobbyT:0,busy:false};
