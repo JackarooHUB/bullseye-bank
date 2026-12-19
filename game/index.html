@@ -2206,6 +2206,18 @@ body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none
 .ovRes{list-style:none;margin:8px auto 0;padding:0;max-width:360px;display:flex;flex-direction:column;gap:4px;text-align:left}.ovRes li{display:flex;gap:10px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.05);font:600 15px 'Segoe UI',Roboto,Arial,sans-serif}.ovRes li b{margin-left:auto;font-variant-numeric:tabular-nums}.ovRes li.me{outline:1px solid var(--lime)}
 .invSer{display:block;margin-top:4px;color:var(--cyan);font-weight:700}
 
+/* wide screens: the top bar grows with the screen and its spacing stops growing, so nothing spills onto the logo or the bell */
+@media(min-width:1800px){
+  .topbar{--w:min(100vw - 64px,1900px)}
+  .topbar nav.dock{gap:6px}
+  .topbar nav.dock a:not(.dkPlay){padding:0 12px}
+  .topbar nav.dock a.dkPlay{padding:0 26px;margin:0 8px}
+}
+.ntB em[hidden]{display:none}
+/* mid-size screens: the online pill keeps just its dot and number (the full text is on hover), and below 1520 the player chip drops its title and rank badge */
+@media(min-width:1320px) and (max-width:1679px){#dkOnL{display:none}.topbar .dkOn{padding:0 11px;margin-left:4px}}
+@media(min-width:1320px) and (max-width:1519px){.topbar .opChip small,.topbar .opChip .rkMini{display:none}}
+
 /* ---------- live blackjack tables ---------- */
 .tbPromo{display:flex;align-items:center;gap:18px;margin:0 0 18px;padding:16px 22px;border-radius:18px;text-decoration:none;color:var(--ink);border:1px solid rgba(61,255,168,.45);background:linear-gradient(100deg,rgba(14,90,60,.55),rgba(17,12,34,.85) 70%);transition:border-color .15s,transform .15s}
 .tbPromo:hover{border-color:#3dffa8;transform:translateY(-1px)}
