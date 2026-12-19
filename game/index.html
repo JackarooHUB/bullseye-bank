@@ -2168,6 +2168,7 @@ body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none
 .tbPromo .tbGo{margin-left:auto;padding:10px 18px;border-radius:12px;background:#3dffa8;color:#03140c;font-weight:800;white-space:nowrap}
 .tbLive{display:inline-flex;align-items:center;gap:6px;color:#3dffa8;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 .tbLive::before{content:'';width:8px;height:8px;border-radius:50%;background:#3dffa8;box-shadow:0 0 8px #3dffa8}
+#tbRoom{position:relative;left:50%;width:min(1760px,calc(100vw - 56px));margin-left:calc(min(1760px,calc(100vw - 56px)) / -2)}
 #tables h2{font:900 calc(26px + var(--fz)) Orbitron,sans-serif;letter-spacing:.04em;margin:4px 0 4px}
 #tables .tbSub{color:var(--mute);margin:0 0 18px;font-size:calc(15px + var(--fz))}
 .tbList{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -2180,42 +2181,42 @@ body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none
 .tbBtn.alt{background:rgba(255,255,255,.08);color:var(--ink);border:1px solid rgba(255,255,255,.16)}
 .tbBtn:disabled{opacity:.4;cursor:default}
 .tbBtn:not(:disabled):hover{filter:brightness(1.1)}
-.tbTop{display:flex;align-items:center;gap:14px;margin:0 0 12px}
+.tbTop{display:flex;align-items:center;gap:14px;margin:0 0 10px}
 .tbTop h2{margin:0}
 .tbTop .tbLim{color:var(--mute)}
 .tbTop .tbBtn{margin-left:auto}
-.felt{position:relative;height:500px;border-radius:0 0 46% 46%/0 0 28% 28%;background:radial-gradient(ellipse at 50% 0%,#127a50 0%,#0b4e35 55%,#073224 100%);border:10px solid #2a1a10;box-shadow:inset 0 0 0 2px rgba(255,213,74,.35),inset 0 0 80px rgba(0,0,0,.5),0 20px 50px rgba(0,0,0,.5);overflow:hidden}
-.felt::before{content:'BLACKJACK PAYS 3 TO 2 · DEALER STANDS ON 17';position:absolute;left:0;right:0;top:150px;text-align:center;font:800 14px Orbitron,sans-serif;letter-spacing:.14em;color:rgba(255,213,74,.55)}
-.felt::after{content:'';position:absolute;left:12%;right:12%;top:128px;height:110px;border:2px solid rgba(255,213,74,.25);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none}
-.tbDealer{position:absolute;left:50%;top:18px;transform:translateX(-50%);text-align:center}
+.felt{position:relative;height:clamp(520px,calc(100vh - 335px),820px);border-radius:0 0 46% 46%/0 0 28% 28%;background:radial-gradient(ellipse at 50% 0%,#127a50 0%,#0b4e35 55%,#073224 100%);border:10px solid #2a1a10;box-shadow:inset 0 0 0 2px rgba(255,213,74,.35),inset 0 0 80px rgba(0,0,0,.5),0 20px 50px rgba(0,0,0,.5);overflow:hidden}
+.felt::before{content:'BLACKJACK PAYS 3 TO 2 · DEALER STANDS ON 17';position:absolute;left:0;right:0;top:max(31%,200px);text-align:center;font:800 16px Orbitron,sans-serif;letter-spacing:.14em;color:rgba(255,213,74,.55)}
+.felt::after{content:'';position:absolute;left:10%;right:10%;top:27%;height:22%;border:2px solid rgba(255,213,74,.25);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none}
+.tbDealer{position:absolute;left:50%;top:2.5%;transform:translateX(-50%);text-align:center}
 .tbDealer .tbNm{font:700 13px Orbitron,sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.7);margin-bottom:6px}
-.tbCards{display:flex;justify-content:center;min-height:84px}
-.pc{width:58px;height:82px;border-radius:7px;background:#fdfdfb;color:#14121c;display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px;font:800 18px/1 Orbitron,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.45);margin-left:-26px;position:relative}
+.tbCards{display:flex;justify-content:center;min-height:120px}
+.pc{width:84px;height:118px;border-radius:9px;background:#fdfdfb;color:#14121c;display:flex;flex-direction:column;justify-content:space-between;padding:7px 8px;font:800 26px/1 Orbitron,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.5);margin-left:-30px;position:relative}
 .pc:first-child{margin-left:0}
 .pc.red{color:#d8203f}
-.pc i{font-style:normal;font-size:22px;align-self:flex-end}
+.pc span{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.pc span::after{content:attr(data-s);font-size:.8em}.pc i{font-style:normal;font-size:38px;align-self:flex-end;line-height:1}
 .pc.back{background:repeating-linear-gradient(45deg,#ff2bd6 0 6px,#8a1677 6px 12px);border:3px solid #fff}
 .pc.back *{display:none}
 .pc.nw{animation:pcIn .35s ease-out}
 @keyframes pcIn{from{transform:translate(0,-60px) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
-.tbVal{display:inline-block;margin-top:6px;min-width:34px;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,.55);font:800 14px Orbitron,sans-serif;color:#fff}
-.tbSeat{position:absolute;width:170px;margin-left:-85px;text-align:center}
-.tbSeat:nth-child(1){left:12%;top:196px}.tbSeat:nth-child(2){left:31%;top:250px}.tbSeat:nth-child(3){left:50%;top:268px}.tbSeat:nth-child(4){left:69%;top:250px}.tbSeat:nth-child(5){left:88%;top:196px}
+.tbVal{display:inline-block;margin-top:7px;min-width:40px;padding:3px 11px;border-radius:12px;background:rgba(0,0,0,.6);font:800 17px Orbitron,sans-serif;color:#fff}
+.tbSeat{position:absolute;width:240px;margin-left:-120px;text-align:center}
+.tbSeat:nth-child(1){left:11%;top:37%}.tbSeat:nth-child(2){left:30%;top:47%}.tbSeat:nth-child(3){left:50%;top:51%}.tbSeat:nth-child(4){left:70%;top:47%}.tbSeat:nth-child(5){left:89%;top:37%}
 .tbSeats{position:absolute;inset:0}
-.tbSeat .tbHands{display:flex;justify-content:center;gap:10px;min-height:88px;align-items:flex-end}
+.tbSeat .tbHands{display:flex;justify-content:center;gap:12px;min-height:110px;align-items:flex-end}
 .tbHand{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:2px}
 .tbHand.cur{box-shadow:0 0 0 2px #ffd54a,0 0 18px rgba(255,213,74,.6)}
-.tbHand .pc{width:46px;height:66px;font-size:15px;margin-left:-22px;padding:4px 5px}.tbHand .pc:first-child{margin-left:0}.tbHand .pc i{font-size:18px}
-.tbPl{margin-top:6px;padding:6px 8px;border-radius:12px;background:rgba(4,10,8,.72);border:1px solid rgba(255,255,255,.14)}
+.tbHand .pc{width:68px;height:96px;font-size:21px;margin-left:-26px;padding:6px 7px}.tbHand .pc:first-child{margin-left:0}.tbHand .pc i{font-size:30px}
+.tbPl{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(4,10,8,.72);border:1px solid rgba(255,255,255,.14)}
 .tbSeat.turn .tbPl{border-color:#ffd54a;box-shadow:0 0 16px rgba(255,213,74,.5)}
 .tbSeat.mine .tbPl{border-color:#3dffa8}
-.tbPl b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbPl small{color:var(--mute);font-size:12px}
+.tbPl b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbPl small{color:var(--mute);font-size:13px}
 .tbBet{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-weight:800;color:#ffd54a;font-size:14px}
 .tbBet::before{content:'';width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#ffd54a 40%,#b8860b 42%,#ffd54a 70%);box-shadow:0 0 0 2px #7a5a0b}
-.tbRes{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:8px;font:800 12px Orbitron,sans-serif;letter-spacing:.06em}
+.tbRes{display:inline-block;margin-top:5px;padding:3px 10px;border-radius:8px;font:800 14px Orbitron,sans-serif;letter-spacing:.06em}
 .tbRes.win,.tbRes.bj{background:#3dffa8;color:#03140c}.tbRes.lose,.tbRes.bust{background:var(--lose);color:#fff}.tbRes.push{background:rgba(255,255,255,.2);color:#fff}
-.tbSit{margin-top:60px;min-height:40px;padding:0 16px;border-radius:20px;border:2px dashed rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font-weight:700;cursor:pointer}
+.tbSit{margin-top:90px;font-size:16px;min-height:40px;padding:0 16px;border-radius:20px;border:2px dashed rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font-weight:700;cursor:pointer}
 .tbSit:not(:disabled):hover{border-color:#3dffa8;color:#3dffa8}
 .tbSit:disabled{opacity:.45;cursor:default}
 .tbBar{margin-top:14px;padding:16px 20px;border-radius:18px;background:var(--panel);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:76px}
@@ -2226,6 +2227,8 @@ body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none
 .tbChip{min-height:44px;min-width:58px;padding:0 10px;border-radius:22px;border:2px solid #ffd54a;background:rgba(255,213,74,.1);color:#ffd54a;font-weight:800;cursor:pointer}
 .tbChip:hover{background:rgba(255,213,74,.22)}
 .tbBarT{height:4px;border-radius:2px;background:rgba(255,255,255,.08);flex-basis:100%;overflow:hidden}.tbBarT i{display:block;height:100%;background:#ffd54a;transition:width .25s linear}
+@media(max-height:900px){.felt{height:clamp(440px,calc(100vh - 312px),820px)}.tbCards{min-height:100px}.pc{width:70px;height:98px;font-size:22px;margin-left:-26px}.pc i{font-size:30px}.tbHand .pc{width:58px;height:82px;font-size:18px;margin-left:-22px}.tbHand .pc i{font-size:24px}.tbSeat .tbHands{min-height:90px}.felt::before{display:none}.tbSit{margin-top:70px}.tbSeat:nth-child(1),.tbSeat:nth-child(5){top:35%}.tbSeat:nth-child(2),.tbSeat:nth-child(4){top:42%}.tbSeat:nth-child(3){top:46%}}
+@media(max-width:1700px){.tbBar{padding-right:86px}}
 .tbNote{color:var(--mute);font-size:calc(14px + var(--fz));margin-top:14px;padding:12px 16px;border-radius:14px;background:rgba(10,7,22,.82);border:1px solid rgba(255,255,255,.08)}
 #xLights,#xSnow,#xSnowF,#xTint,.xBanner{display:none}body.xmas #xLights,body.xmas #xSnow,body.xmas #xSnowF,body.xmas #xTint{display:block}body.xmas .xBanner{display:flex}
 .xBanner .xGift:disabled{background:rgba(255,255,255,.1);color:#ffe6ea;cursor:default}.xBanner .xGift:not(:disabled):hover{filter:brightness(1.08)}
@@ -5149,7 +5152,7 @@ addEventListener('bb-push',e=>{const m=e.detail;if(!m)return;
 var TB={id:null,s:null,end:0,span:1,rw:0,seen:{},n:-1,last:0,lobbyT:0,busy:false};
 const tbCall=(op,a)=>window.bbTable(op,a);
 const TBRES={win:'WIN',bj:'BLACKJACK',push:'PUSH',lose:'LOSE',bust:'BUST'};
-function tbCard(c,nw){if(!c||c.r==='?')return '<div class="pc back"></div>';const red=c.su==='♥'||c.su==='♦';return `<div class="pc${red?' red':''}${nw?' nw':''}"><span>${esc(c.r)}</span><i>${esc(c.su)}</i></div>`}
+function tbCard(c,nw){if(!c||c.r==='?')return '<div class="pc back"></div>';const red=c.su==='♥'||c.su==='♦';return `<div class="pc${red?' red':''}${nw?' nw':''}" aria-label="${esc(c.r+c.su)}"><span data-s="${esc(c.su)}">${esc(c.r)}</span><i>${esc(c.su)}</i></div>`}
 /* cards dealt since the last update slide in; the rest stay put */
 function tbCards(key,cards){const had=TB.seen[key]||0;TB.seen[key]=cards.length;return cards.map((c,i)=>tbCard(c,i>=had)).join('')}
 function tbShowPromo(){const p=$('tbPromo');if(p)p.hidden=!SRVW}
