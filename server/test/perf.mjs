@@ -56,5 +56,7 @@ try {
   ok(b.iv <= a.iv + 1, `timers steady (${a.iv} -> ${b.iv})`);
   ok(b.heap <= a.heap * 1.25 + 2e6, `memory steady (${(a.heap / 1048576).toFixed(1)} -> ${(b.heap / 1048576).toFixed(1)} MB)`);
   ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
-} finally { br.kill(); }
+} finally { // close the browser itself: Edge relaunches under a new process, so killing the launcher alone can leave it running
+  try { const v = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(), b = new WebSocket(v.webSocketDebuggerUrl); await new Promise((r, j) => { b.onopen = r; b.onerror = j; }); b.send(JSON.stringify({ id: 1, method: 'Browser.close' })); await sleep(800); } catch {}
+  try { if (process.platform === 'win32') (await import('node:child_process')).execSync('taskkill /pid ' + br.pid + ' /T /F', { stdio: 'ignore' }); else br.kill(); } catch {} }
 console.log(fails ? `\n${fails} FAILED` : '\nall smooth'); process.exit(fails ? 1 : 0);
