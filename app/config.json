@@ -1,1 +1,4 @@
-{ "server": "https://bullseye-bank.onrender.com" }
+{
+ "server": "https://bullseye-bank.onrender.com",
+ "discordClientId": ""
+}

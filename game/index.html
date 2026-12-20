@@ -5381,7 +5381,7 @@ setInterval(()=>{if(SES.r0==null)SES.r0=S.st.rounds;const r=num(S.set&&S.set.rem
 
 /* ================= settings and keyboard shortcuts ================= */
 var THEMES={neon:['Neon','#22f2ff','#ff2bd6','#b6ff3b'],sunset:['Sunset','#ffb347','#ff4f8b','#ffe66d'],toxic:['Toxic','#3bffb0','#a6ff00','#e8ff59'],ice:['Ice','#8fd8ff','#b49cff','#c8fff4'],royal:['Royal','#ffd35a','#b05cff','#ffe9a8']};
-function setDef(){S.set=Object.assign({theme:'neon',motion:'auto',big:true,confirm:true,remind:0,text:'n',ui:'full',onl:true,vCas:100,vUi:100,vMini:100},S.set&&typeof S.set==='object'?S.set:{});if(THEMES&&!THEMES[S.set.theme])S.set.theme='neon';return S.set}
+function setDef(){S.set=Object.assign({theme:'neon',motion:'auto',big:true,confirm:true,remind:0,text:'n',ui:'full',onl:true,discord:true,vCas:100,vUi:100,vMini:100},S.set&&typeof S.set==='object'?S.set:{});if(THEMES&&!THEMES[S.set.theme])S.set.theme='neon';return S.set}
 function applySet(){const s=setDef(),t=THEMES[s.theme],r=document.documentElement;r.style.setProperty('--cyan',t[1]);r.style.setProperty('--mag',t[2]);r.style.setProperty('--lime',t[3]);COL.cyan=t[1];COL.mag=t[2];COL.lime=t[3];
   reduce=s.motion==='auto'?matchMedia('(prefers-reduced-motion: reduce)').matches:s.motion==='less';r.classList.toggle('lessMotion',s.motion==='less');r.classList.toggle('bigText',s.text==='l');
   try{drawWheel()}catch(e){}try{drawCrash()}catch(e){}if(!$('shop').hidden)drawBank()}
@@ -5396,6 +5396,7 @@ function setHTML(){const s=setDef(),seg=(k,o)=>`<div class="seg setSeg" role="gr
 ${xmSeason()||nySeason()?`<div class="setRow"><span>Holiday theme<small>${xmSeason()?'Snow, lights and the daily gift, until 28 December':'Fireworks and the countdown, until 2 January'}</small></span>${seg('xmas',[[true,'On'],[false,'Off']])}</div>`:''}${SRVW&&UID?`<div class="setRow"><span>Account ID<small>Your player ID on this server. It cannot be used to sign in as you.</small></span><span class="acId"><code>${esc(UID)}</code><button type="button" class="alt" data-copyid>Copy</button></span></div>`:''}<div class="setRow"><span>Big win banners</span>${seg('big',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Check big bets<small>Asks for a second click before you bet half your coins or more</small></span>${seg('confirm',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Player online alerts<small>A note when another player comes online</small></span>${seg('onl',[[true,'On'],[false,'Off']])}</div>
+  ${window.bbDesktop?`<div class="setRow"><span>Discord status<small>Shows what you're playing on your Discord profile while Discord is open. Never shows coins, bets or other players.</small></span>${seg('discord',[[true,'On'],[false,'Off']])}</div>`:''}
   <div class="setRow"><span>Play-time reminder</span>${seg('remind',[[0,'Off'],[30,'Every 30 min'],[60,'Every hour']])}</div>
   ${deskRow()}<h3 class="setH">Keyboard shortcuts</h3><dl class="keys">${KEYS.map(([k,d])=>`<div><dt>${k.split(' ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</dt><dd>${d}</dd></div>`).join('')}</dl>`}
 function openSettings(){openModal(setHTML());$('mdBody').dataset.set='1'}
@@ -5552,6 +5553,25 @@ new MutationObserver(()=>{$('ovPick').hidden=R.on||!!(DU.state&&DU.state!=='done
 /* pop-ups that arrive during a drill wait until it ends (or is paused), then show without a sound */
 const TQ=[];setInterval(()=>{if(!TQ.length||inDrill())return;if(!TQ.t){TQ.t=setTimeout(()=>{TQ.t=0;if(inDrill())return;const q=TQ.splice(0),show=q.slice(-3),more=q.length-show.length;
   const qt=(h,c)=>{TQ.q=1;try{toast(h,c)}finally{TQ.q=0}};show.forEach(([h,c],i)=>setTimeout(()=>qt(h,c),i*350));if(more>0)setTimeout(()=>qt(`<b>${more} more</b> while you were training. Open the bell to see them.`),show.length*350)},1500)}},500);
+/* Discord status (desktop app only): what you're doing, from the page you're on; sent only when it changes */
+const DPRN={grid:'Gridshot',flick:'Flick',micro:'Precision',multi:'Cluster',track:'Tracking',drift:'Drift',orbit:'Orbit',reflex:'Reflex'};
+const DPR={k:'',t:Date.now(),last:'',off:false};
+function prNow(){const h=location.hash.slice(1).split('/'),p=h[0]||'home',sub=h[1]||'';let run=null,du=null;
+  try{if(R.on)run=R}catch(e){}try{if(DU&&['ready','waiting','playing'].includes(DU.state))du=DU}catch(e){}
+  if(du)return{k:'duel',details:'In an aim duel',state:du.state==='playing'?'Duel in progress':'Getting ready',icon:'duel',iconText:'Duels'};
+  if(run)return{k:'aim:'+run.mode+(run.fp?':fp':''),details:'Aim training · '+(run.fp?'Free play':DPRN[run.mode]||'Drill'),state:run.paused?'Paused':'In a drill',icon:'aim',iconText:'Aim trainer'};
+  if(p==='range'||p==='duels')return{k:p,details:p==='duels'?'Looking for a duel':'Aim trainer',state:'Picking a drill',icon:p==='duels'?'duel':'aim',iconText:'Aim trainer'};
+  if(p==='casino'){let n='';try{n=sub?GNAME(sub):''}catch(e){}return{k:'casino:'+sub,details:'In the casino',state:n||'Choosing a game',icon:'casino',iconText:'Casino'}}
+  if(p==='tables')return{k:'tables:'+sub,details:'At the live tables',state:sub==='wheel'?'Live roulette':sub?'Live blackjack':'Choosing a table',icon:'tables',iconText:'Live tables'};
+  if(p==='games'||p==='mini'||p==='type')return{k:'mini',details:'Playing mini games',state:'Arcade',icon:'mini',iconText:'Mini games'};
+  const L={daily:'Collecting daily rewards',locker:'In the locker',profile:'Looking at profiles'};
+  return{k:p,details:L[p]||'On the home page',state:'',icon:'home',iconText:'Bullseye bank'}}
+function prTick(){const d=window.bbDesktop;if(!d)return;try{
+  if(setDef().discord===false){if(!DPR.off){DPR.off=true;DPR.last='';d.presenceOff()}return}DPR.off=false;
+  const a=prNow();if(a.k!==DPR.k){DPR.k=a.k;DPR.t=Date.now()}a.start=DPR.t;const key=JSON.stringify([a.details,a.state,a.icon,a.start]);
+  if(key===DPR.last)return;DPR.last=key;d.presence({details:a.details,state:a.state,icon:a.icon,iconText:a.iconText,start:a.start})}catch(e){}}
+if(window.bbDesktop){addEventListener('hashchange',()=>setTimeout(prTick,50));setInterval(prTick,2500);setTimeout(prTick,1500);
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-set="discord"]'))setTimeout(prTick,50)})}
 function toast(html,col){if(inDrill()){TQ.push([html,col]);if(TQ.length>20)TQ.shift();return}const t=document.createElement('div');t.className='toast';t.style.setProperty('--tc',col||'var(--cyan)');t.innerHTML=html;$('toasts').appendChild(t);
   while($('toasts').children.length>4)$('toasts').firstChild.remove();
   /* longer messages stay longer; hovering or focusing a toast holds it; a click dismisses it */

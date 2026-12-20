@@ -10,6 +10,8 @@ const CONFIG = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirn
 const SERVER = (process.env.BULLSEYE_SERVER || CONFIG.server || 'http://localhost:8080').replace(/\/+$/, '');
 const ORIGIN = new URL(SERVER).origin;
 
+// a separate profile folder for testing a build next to the installed program (never set in the installed program)
+if (process.env.BULLSEYE_USERDATA) app.setPath('userData', process.env.BULLSEYE_USERDATA);
 if (!app.requestSingleInstanceLock()) app.quit();
 let win = null;
 
@@ -72,6 +74,17 @@ ipcMain.handle('bb:ping', async () => {
 });
 ipcMain.handle('bb:play', () => { if (win) win.loadURL(SERVER + '/'); });
 ipcMain.handle('bb:version', () => app.getVersion());
+
+// Discord "now playing": only the game server's own page may set it, and only through the fixed fields in discord.js.
+// It stays off until config.json has the Discord application's id (a public id, not a secret).
+const { createPresence } = require('./discord');
+const presence = createPresence({ clientId: process.env.BULLSEYE_DISCORD_ID || CONFIG.discordClientId || '', site: SERVER + '/',
+  pipe: process.env.BULLSEYE_DISCORD_PIPE || '', log: (...a) => console.log(...a) });
+const fromGame = e => { try { return new URL(e.senderFrame.url).origin === ORIGIN; } catch { return false; } };
+ipcMain.on('bb:presence', (e, a) => { if (fromGame(e)) presence.set(a); });
+ipcMain.on('bb:presence-off', e => { if (fromGame(e)) presence.clear(); });
+ipcMain.handle('bb:presence-on', e => fromGame(e) && !!(process.env.BULLSEYE_DISCORD_ID || CONFIG.discordClientId));
+app.on('before-quit', () => presence.stop());
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => {

@@ -25,6 +25,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "discord.js",
       "connecting.html",
       "config.json",
       "build/icon.png"
