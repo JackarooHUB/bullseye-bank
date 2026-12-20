@@ -79,6 +79,10 @@ Click **More info**, then **Run anyway**.
 
 The game always loads the newest version from the server, so you only install once.
 
+**Discord status (1.0.3 and later).** While Discord is open on the same PC, your Discord profile shows what you're
+playing (the drill, casino game or live table), with a timer and a "Play Bullseye bank" button. It never shows coins,
+bets or other players, and you can turn it off in Settings → Discord status.
+
 ## How it fits together
 
 | Folder | What it is |
@@ -128,11 +132,12 @@ Pushing to `main` redeploys the server, and every player gets the new game the n
 
 ## Making a new installer
 
-Set the server address in `app/config.json`, bump `version` in `app/package.json`, then:
+Set the server address (and `discordClientId`, the public id of the Discord application) in `app/config.json`, bump `version` in `app/package.json`, then:
 
 ```powershell
 cd app
 npm run dist       # builds app/dist/Bullseye-Bank-Setup-<version>.exe
 ```
 
-Upload the `.exe` (and `latest.yml`) to a new GitHub release. Installed programs pick it up automatically.
+Build from a short folder path: the installer tool can't open files under very long paths.
+Upload the `.exe`, its `.blockmap` and `latest.yml` to a new GitHub release. Installed programs pick it up automatically.
