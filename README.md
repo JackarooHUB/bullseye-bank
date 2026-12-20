@@ -68,7 +68,12 @@ filter and rate limits). Click a name to open their profile, or hide a player yo
 You can switch them off in Settings.
 
 **Comfortable to play.** Volume sliders for the casino, interface and mini games, a large-text option, reduced
-motion, keyboard shortcuts (press `?`), and smooth performance on desktop.
+motion, and keyboard shortcuts (press `?`).
+
+**Smooth on fast screens.** The moving city and snow redraw in step with your monitor (about 60 times a second,
+evenly spaced on 144 Hz and 240+ Hz screens), and nothing measures the page inside an animation. Settings → Effects:
+*Auto* turns the background effects down by itself if your computer starts dropping frames, *Light* keeps them still,
+*Full* always runs everything.
 
 ## Download (Windows)
 
@@ -104,6 +109,10 @@ cd server
 npm install
 npm start          # http://localhost:8080
 ```
+
+Smoothness check (needs Edge or Chrome, with the server running): `node test/perf.mjs http://localhost:8080/`.
+It fails on long blocking tasks, layout reads inside frame loops, endless animations under a blur, and anything
+that grows lap after lap.
 
 Then open http://localhost:8080 in a browser, or run the program against it:
 
