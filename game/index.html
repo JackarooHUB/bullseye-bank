@@ -3418,6 +3418,10 @@ const SFX={
   boom(){hiss(.9,{vol:.6,freq:1000,q:.5,type:'lowpass',to:70});tone(95,.7,{vol:.45,to:30})},
   buy(){[1046,1568,2093].forEach((f,i)=>tone(f,.18,{vol:.09,type:'square',at:i*.06}))}
 };
+/* while a drill runs, only the drill's own sounds play: no chimes from gifts, invites, achievements or the casino */
+function inDrill(){try{return !!(R.on&&!R.paused)}catch(e){return false}}
+{const DRILL=new Set(['shot','hit','bull','miss','expire','tick','start','end']);
+  for(const k of Object.keys(SFX))if(!DRILL.has(k)){const f=SFX[k];SFX[k]=function(){if(inDrill())return;return f.apply(this,arguments)}}}
 $('vol').value=S.vol;
 const muteLabel=()=>{$('mute').textContent=S.muted?'Sound off':'Sound on';$('mute').title=S.muted?'Sound is off. Click to turn it on':'Sound is on. Click to mute, hover for volume';$('mute').setAttribute('aria-pressed',String(S.muted))};muteLabel();
 $('mute').addEventListener('click',()=>{S.muted=!S.muted;save();muteLabel();if(master)master.gain.value=S.muted?0:S.vol;if(S.muted){humSet(false,0);riseSet(false,1)}});
@@ -5545,7 +5549,10 @@ $('ovT').textContent=modeName(S.mode);$('ovP').textContent=(MODES[S.mode]||MODES
 /* "All drills" shows whenever the card is up between rounds, but not in a duel */
 new MutationObserver(()=>{$('ovPick').hidden=R.on||!!(DU.state&&DU.state!=='done')}).observe($('ov'),{attributes:true,attributeFilter:['hidden']});
 /* ---------- toasts ---------- */
-function toast(html,col){const t=document.createElement('div');t.className='toast';t.style.setProperty('--tc',col||'var(--cyan)');t.innerHTML=html;$('toasts').appendChild(t);
+/* pop-ups that arrive during a drill wait until it ends (or is paused), then show without a sound */
+const TQ=[];setInterval(()=>{if(!TQ.length||inDrill())return;if(!TQ.t){TQ.t=setTimeout(()=>{TQ.t=0;if(inDrill())return;const q=TQ.splice(0),show=q.slice(-3),more=q.length-show.length;
+  const qt=(h,c)=>{TQ.q=1;try{toast(h,c)}finally{TQ.q=0}};show.forEach(([h,c],i)=>setTimeout(()=>qt(h,c),i*350));if(more>0)setTimeout(()=>qt(`<b>${more} more</b> while you were training. Open the bell to see them.`),show.length*350)},1500)}},500);
+function toast(html,col){if(inDrill()){TQ.push([html,col]);if(TQ.length>20)TQ.shift();return}const t=document.createElement('div');t.className='toast';t.style.setProperty('--tc',col||'var(--cyan)');t.innerHTML=html;$('toasts').appendChild(t);
   while($('toasts').children.length>4)$('toasts').firstChild.remove();
   /* longer messages stay longer; hovering or focusing a toast holds it; a click dismisses it */
   let left=Math.max(3600,t.textContent.length*55),t0=Date.now(),tm=0;const go=()=>{clearTimeout(tm);t0=Date.now();tm=setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),300)},left)};
@@ -7090,6 +7097,7 @@ var UIS=(()=>{
   const navNow=()=>{const h=location.hash.slice(1).split('/')[0]||'home';return h==='duels'?'range':h==='type'||h==='mini'?'games':h};
   addEventListener('hashchange',()=>{const h=navNow();if(h!==lastNav&&ready){const o=['home','daily','casino','games','range','locker','profile'];K.nav(Math.max(0,o.indexOf(h)))}lastNav=h});
   new MutationObserver(()=>{if(!ready)return;$('modal').hidden?K.close():K.open()}).observe($('modal'),{attributes:true,attributeFilter:['hidden']});
+  for(const k of Object.keys(K)){const f=K[k];if(typeof f==='function')K[k]=function(){if(inDrill()||(k==='ping'&&TQ.q))return;return f.apply(this,arguments)}}
   const _toast=toast;toast=function(){const r0=_toast.apply(this,arguments);if(ready&&Date.now()-lastBig>900)K.ping();return r0};
   const _coins=setCoins;setCoins=function(x){const d=Math.round(x)-S.coins,r0=_coins.apply(this,arguments);if(recent()){if(d>0)K.coins(d);else if(d<0)K.chip()}return r0};
   const _big=bigBetOK;bigBetOK=function(){const ok=_big.apply(this,arguments);if(!ok)K.warn();return ok};
