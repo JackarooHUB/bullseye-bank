@@ -2630,9 +2630,28 @@ button.vpC:not(:disabled){cursor:pointer}button.vpC:not(:disabled):hover .tbk{tr
   .tbDealer{top:34px}.tbShoe,.tbTray{transform:scale(.75)}.tbDock{bottom:12px;gap:7px}.tbDo{min-height:58px}.tbGoB{height:52px}.tbCoin{width:54px;height:54px;font-size:15px}.tbSit{width:88px;height:88px}}
 @media(max-width:1150px){.tbSeat:not(.mine) .tbBet{left:50%;top:calc(100% + 30px);transform:translateX(-50%)}#tbRoom .tbRail{--kw2:56px}.tbSeat.mine{width:420px;margin-left:-210px}.tbSeat.two.mine{--kw:52px}.tbDo{gap:8px}.tbGoB{padding:0 20px;min-width:120px}.tbDo .tbGoB.sm{min-width:96px;padding:0 16px}}
 .tbPromo[hidden],.tbWatch[hidden],.ovRes[hidden]{display:none}
-/* pop-up messages sit in the corner beside the friends button, not over the bet and deal buttons */
-@media(min-width:900px){body:not(.fs) .toasts,body:not(.fs) .invite{bottom:18px!important;right:88px}}
+/* pop-up messages sit in the bottom corner */
+@media(min-width:900px){body:not(.fs) .toasts,body:not(.fs) .invite{bottom:18px!important;right:16px;margin-bottom:0}}
 .msg a{color:var(--cyan);font-weight:700}
+@media(min-width:820px){
+  .topbar .soc,.topbar .soc:hover{position:relative;right:auto;bottom:auto;z-index:auto;width:44px;height:44px;border-radius:10px;transform:none}
+  .topbar .soc:not([aria-expanded=true]){background:rgba(12,8,26,.6);color:var(--ink);border:1px solid rgba(255,255,255,.16);box-shadow:none}.topbar .soc:not([aria-expanded=true]):hover{box-shadow:0 0 0 1px var(--cyan),0 0 14px color-mix(in srgb,var(--cyan) 40%,transparent)}
+  .topbar .soc svg{width:23px;height:23px}.topbar .soc[hidden]{display:grid;visibility:hidden}.topbar .soc .socN{top:-6px;right:-6px}
+  .socP{top:78px;bottom:auto;height:min(560px,calc(100vh - 96px))}}
+/* room for it in the top bar */
+@media(min-width:1320px) and (max-width:1799px){.topbar .wallet b::after{display:none}.topbar .right{gap:6px}}@media(min-width:1320px) and (max-width:1599px){.topbar .dock a:not(.dkPlay){padding:0 10px}.topbar .dock a.dkPlay{padding:0 18px}}
+/* the casino lobby: a slim jackpot, tables and free spin side by side, then the games */
+@media(min-width:1000px){
+  .jpHero{grid-template-columns:120px minmax(0,1fr);padding:14px 30px 14px 22px;margin-bottom:16px;gap:20px}.jpHero .jpCoins:not(.jpCoinsL){display:none}.jpHero .jpCoinsL{width:120px;height:104px;transform:scale(-.8,.8)}
+  .jpL{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;column-gap:36px;width:100%;align-content:center;align-items:center;justify-items:start;text-align:left}
+  .jpL .jpTag{align-self:end;font-size:calc(17px + var(--fz))}.jpL p{grid-column:1;margin:6px 0 0;max-width:620px;font-size:calc(15px + var(--fz))}.jpL .jpD{grid-column:2;grid-row:1/4;margin:0;font-size:calc(66px*var(--ft))}
+  .lobRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.lobRow:has(>#tbPromo[hidden]){grid-template-columns:minmax(0,1fr)}.lobRow .tbPromo,.lobRow .fsCard{margin-bottom:18px;min-height:98px}}
+.gMenu:not([hidden])+.feedBox{margin-top:22px}
+/* after a duel, Rematch is the main button */
+.ovBtns:has(#ovRe:not([hidden])) #ovRe{order:-1;background:var(--cyan);color:#04121a;border-color:transparent;box-shadow:0 0 18px rgba(34,242,255,.4)}.ovBtns:has(#ovRe:not([hidden])) #ovRe:hover{background:#86f9ff}
+.ovBtns:has(#ovRe:not([hidden])) #go{background:rgba(255,255,255,.05);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(34,242,255,.4)}.ovBtns:has(#ovRe:not([hidden])) #go:hover{background:rgba(34,242,255,.14)}
+.trResCard:not(.dash) .keyHint{text-align:center;max-width:none;width:auto;margin-inline:auto}.trResCard:not(.dash) .rStats{flex-wrap:nowrap;max-width:none}.trResCard:not(.dash) .rStats div{flex:1 1 0;min-width:0;padding:8px 6px;white-space:nowrap}
+.trStage .chHud{justify-content:center}
 /* in a casino game the pop-ups sit under the board on the left, away from the betting side */
 @media(min-width:900px){body:has(#casino:not([hidden]) #gPage:not([hidden])) .toasts{left:16px;right:auto!important;bottom:16px!important;margin-bottom:0!important}body:has(#casino:not([hidden]) #gPage:not([hidden])):has(.lvUp:not([hidden])) .toasts{left:390px}}
 /* short windows: the rules move under the game and the controls close up, so the main button is on screen */
@@ -3310,12 +3329,12 @@ body.rinOn{overflow:hidden}
       <div class="jpL">
         <span class="jpTag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>Progressive jackpot</span>
         <div class="jpD" id="jpDigits" role="img" aria-label="Jackpot"></div>
-        <p>One pot shared by every player. Every bet of 10 or more, by anyone, at any casino game or live table, adds to it, and any bet could win all of it. Bigger bets, better odds: 1 in 1,000 on a 1,000-coin bet, and twice that on today's lucky game.</p><p class="jpLast" id="jpLast" hidden></p>
+        <p>One pot for every player. Any bet of 10 or more adds to it and can win all of it. Bigger bets, better odds: 1 in 1,000 on a 1,000-coin bet, twice that on today's lucky game.</p><p class="jpLast" id="jpLast" hidden></p>
       </div>
       <div class="jpCoins" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b>JP</b></div>
-    </div>    <section class="feedBox" id="feedBox" aria-label="Big wins right now" hidden><div class="feedHd"><h3>Big wins right now</h3><label title="Your own wins of ×10 and 500+ coins show here for everyone"><input type="checkbox" id="feedMe" checked> Show my big wins</label></div><ul class="feedL" id="feedL"></ul></section>
-<a class="tbPromo" id="tbPromo" href="#tables" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="30" rx="21" ry="13" fill="#0b4e35" stroke="#ffd54a" stroke-width="2"/><rect x="11" y="9" width="12" height="17" rx="2" fill="#fff" transform="rotate(-12 17 17)"/><rect x="24" y="8" width="12" height="17" rx="2" fill="#fff" transform="rotate(10 30 16)"/><text x="30" y="20" font-size="9" font-weight="800" fill="#d8203f" text-anchor="middle" transform="rotate(10 30 16)">A</text></svg>
-  <div><span class="tbLive">Live</span><b>Live tables</b><span>Blackjack and roulette with other players.</span></div><span class="tbGo" id="tbPromoN">Find a seat</span></a><section class="card fsCard" id="fsCard" aria-labelledby="fsH"><div class="fsReels" id="fsReels" aria-hidden="true"><i>7</i><i>7</i><i>7</i></div><div class="fsTxt"><h3 id="fsH">Daily free spin</h3><p id="fsMsg">One free spin every day, and every spin wins: 10 to 1,000 coins.</p></div><button type="button" class="big" id="fsGo">Spin free</button></section><div class="gMenu" id="gMenu"></div>
+    </div>    
+<div class="lobRow"><a class="tbPromo" id="tbPromo" href="#tables" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="30" rx="21" ry="13" fill="#0b4e35" stroke="#ffd54a" stroke-width="2"/><rect x="11" y="9" width="12" height="17" rx="2" fill="#fff" transform="rotate(-12 17 17)"/><rect x="24" y="8" width="12" height="17" rx="2" fill="#fff" transform="rotate(10 30 16)"/><text x="30" y="20" font-size="9" font-weight="800" fill="#d8203f" text-anchor="middle" transform="rotate(10 30 16)">A</text></svg>
+  <div><span class="tbLive">Live</span><b>Live tables</b><span>Blackjack and roulette with other players.</span></div><span class="tbGo" id="tbPromoN">Find a seat</span></a><section class="card fsCard" id="fsCard" aria-labelledby="fsH"><div class="fsReels" id="fsReels" aria-hidden="true"><i>7</i><i>7</i><i>7</i></div><div class="fsTxt"><h3 id="fsH">Daily free spin</h3><p id="fsMsg">One free spin every day, and every spin wins: 10 to 1,000 coins.</p></div><button type="button" class="big" id="fsGo">Spin free</button></section></div><div class="gMenu" id="gMenu"></div><section class="feedBox" id="feedBox" aria-label="Big wins right now" hidden><div class="feedHd"><h3>Big wins right now</h3><label title="Your own wins of ×10 and 500+ coins show here for everyone"><input type="checkbox" id="feedMe" checked> Show my big wins</label></div><ul class="feedL" id="feedL"></ul></section>
     <div class="gPage" id="gPage" hidden>
       <a class="gBack" id="gBack" href="#casino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All games</a>
       <div id="g-coin-flip" hidden class="card game" style="--ac:var(--cyan);--ac2:var(--mag)">
@@ -7187,7 +7206,7 @@ function socMsg(m,d){const to=d.to;if(m.isMe||!MYPEER||!(to===MYPEER||Array.isAr
     case '_frx':SOC.inc.delete(u);if(isFr(u))frDel(u);break;
     case '_pi':{const id=d.id;if(!idOk(id)||inP||SOC.inv.has(id)||SOC.inv.size>=5)return;if(now-(SOC.invSeen[m.peer]||0)<8000)return;SOC.invSeen[m.peer]=now;
       SOC.inv.set(id,{peer:m.peer,t:now});setTimeout(()=>{const v=SOC.inv.get(id);if(v&&v.t===now){SOC.inv.delete(id);socRender()}},60000);
-      toast(`<b>${esc(nm)}</b> invited you to their party. Open <b>Friends</b>, bottom right, to join.`,'var(--mag)');socDing();break}
+      toast(`<b>${esc(nm)}</b> invited you to their party. Open <b>Friends</b> at the top to join.`,'var(--mag)');socDing();break}
     case '_pn':if(inP&&P.lead===MYPEER&&P.asked.delete(m.peer))toast(`<b>${esc(nm)}</b> declined your party invite.`,'var(--mute)');break;
     case '_pj':if(!inP||P.lead!==MYPEER||!P.asked.has(m.peer))return;P.asked.delete(m.peer);
       if(P.mem.length>=PT_MAX){socSend(m.peer,{t:'_pf',id:P.id});return}
@@ -7287,6 +7306,7 @@ function socRender(){if(SOC.open&&SOC.tab==='party')SOC.unread=0;
 function socToggle(on){SOC.open=on==null?!SOC.open:!!on;if(SOC.open&&NT.open)ntToggle(false);$('socP').hidden=!SOC.open;$('soc').setAttribute('aria-expanded',String(SOC.open));SOC.rm='';
   if(SOC.open){$('soc').classList.remove('ping');if(!SOC.pt&&!SOC.inv.size&&SOC.inc.size)SOC.tab='fr';socRender();socLog(true)}else socRender()}
 $('soc').addEventListener('click',()=>socToggle());
+{const wide=matchMedia('(min-width:820px)'),put=()=>{const b=$('soc'),n=$('ntB');if(wide.matches)n.before(b);else document.body.prepend(b)};put();wide.addEventListener('change',put)}
 $('socP').addEventListener('click',e=>{const b=e.target.closest('button');const pf=e.target.closest('[data-prof]');if(!b&&pf&&uidOk(pf.dataset.prof)){profOpen(pf.dataset.prof,pf.dataset.pn);return}if(!b||b.type==='submit')return;const d=b.dataset;
   if(d.stab){SOC.tab=d.stab;SOC.rm='';socRender();socLog(true);if(d.stab==='pub'){pubRender(true);setTimeout(()=>{const i=$('pubIn');if(i&&!i.closest('[hidden]'))i.focus()},50)}return}
   if(d.prm){PRD.pick.mode=d.prm;socRender();return}if(d.prl){PRD.pick.len=+d.prl;socRender();return}
@@ -7389,7 +7409,7 @@ function duResult(why){if(DU.state!=='waiting')return;DU.state='done';const me=D
       if(S2.host)setTimeout(()=>{if(SER!==S2)return;const p=LOBBY.find(x=>x.peer===S2.peer);if(!p){toast(`${esc(S2.name)} left, so the series is over.`,'var(--mute)');SER=null;return}
         if(S2.stake>S.coins){toast("You don't have enough coins for the next game's stake, so the series is over.",'var(--lose)');SER=null;return}duChallenge(S2.peer,{mode:S2.mode,len:S2.len,stake:S2.stake,bo:3,ser:S2.id,n:S2.n})},4000);
       else setTimeout(()=>{if(SER===S2&&!DU.state){toast('The next game of your series never arrived, so the series is over.','var(--mute)');SER=null}},25000)}}
-  const on=!next&&duPeerOf(DUL.uid);$('ovRe').hidden=!on;if(on)$('ovRe').textContent=`Rematch ${opName}`;
+  const on=!next&&duPeerOf(DUL.uid);$('ovRe').hidden=!on;if(on){$('ovRe').textContent=`Rematch ${opName}`;$('go').textContent='Play solo';setTimeout(()=>{const a=document.activeElement;if(!$('ovRe').hidden&&!$('ov').hidden&&(a===$('go')||a===document.body))$('ovRe').focus({preventScroll:true})},120)}
   setTimeout(duReset,1500)}
 $('ovRe').addEventListener('click',()=>{const L=DUL,p=L&&(LOBBY.find(x=>x.peer===L.peer&&!x.isMe)||duPeerOf(L.uid));if(!p){toast('Your opponent has gone offline.','var(--mute)');$('ovRe').hidden=true;return}
   if(!duCan()){toast('Finish your current duel first.','var(--mute)');return}$('ovRe').hidden=true;duChallenge(p.peer,{mode:L.mode,len:L.len,stake:L.stake<=S.coins?L.stake:0,bo:L.bo,re:true});
