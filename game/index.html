@@ -2633,6 +2633,25 @@ button.vpC:not(:disabled){cursor:pointer}button.vpC:not(:disabled):hover .tbk{tr
 /* pop-up messages sit in the corner beside the friends button, not over the bet and deal buttons */
 @media(min-width:900px){body:not(.fs) .toasts,body:not(.fs) .invite{bottom:18px!important;right:88px}}
 .msg a{color:var(--cyan);font-weight:700}
+/* in a casino game the pop-ups sit under the board on the left, away from the betting side */
+@media(min-width:900px){body:has(#casino:not([hidden]) #gPage:not([hidden])) .toasts{left:16px;right:auto!important;bottom:16px!important;margin-bottom:0!important}body:has(#casino:not([hidden]) #gPage:not([hidden])):has(.lvUp:not([hidden])) .toasts{left:390px}}
+/* short windows: the rules move under the game and the controls close up, so the main button is on screen */
+@media(min-width:780px) and (max-height:820px){
+  .card.game{grid-template-rows:auto 1fr auto auto;grid-template-areas:"stage head" "stage ctl" "info info" "mine mine";gap:12px 24px;padding:16px 24px}
+  .gHead{display:contents}.gHead>.ghead{grid-area:head}.gHead>.note{grid-area:info}.gHead>.gSt{grid-area:mine}
+  .gCtl{gap:9px}.gCtl .betGrid{margin:0}.gCtl .betGrid button{min-height:40px}#casino .gBack{min-height:36px;margin-bottom:6px}}
+/* results: the buttons stay in view while the details scroll */
+.trResCard.dash>.ovBtns{position:sticky;bottom:-16px;z-index:3;align-self:end;padding:10px 0;background:linear-gradient(transparent,rgba(14,12,24,.97) 22%)}
+/* favourites */
+.favB{min-height:32px;width:36px;padding:0;border-radius:8px;display:grid;place-items:center;background:rgba(10,7,23,.6);border:1px solid var(--glassB);box-shadow:none;color:var(--mute)}.favB:hover{border-color:#ffc94a;color:#ffe28a}.favB+.hiTog{margin-left:0}.favB{margin-left:auto}
+.favB svg,.favM svg,.gTile .favM svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;filter:none}.favB[aria-pressed=true],.gTile.fav .favM{color:#ffc94a}.favB[aria-pressed=true] svg,.gTile.fav .favM svg{fill:currentColor}
+.gTile{position:relative}.gTile .favM{position:absolute;right:6px;top:6px;width:36px;height:36px;display:grid;place-items:center;border-radius:9px;color:#fff;opacity:0}.gTile:hover .favM,.gTile:focus-visible .favM{opacity:.75}.gTile .favM:hover{opacity:1;background:rgba(255,201,74,.18)}.gTile.fav .favM{opacity:1}
+.jback b:not(:first-child){margin-left:14px}
+/* Limbo: a board as tall as the controls; the bar is drawn to the real odds */
+#g-limbo .lbStage{height:100%;min-height:300px;gap:14px;padding:24px clamp(20px,4vw,52px)}#g-limbo .lbNum{font-size:calc(96px*var(--ft,1));line-height:1.1;font-variant-numeric:tabular-nums}#g-limbo .lbTgt{font-size:calc(18px + var(--fz))}
+.lbBar{position:relative;width:100%;height:26px;margin-top:22px;border-radius:13px;overflow:hidden;background:#3a1626}.lbBar .lbWin{position:absolute;inset:0;transform-origin:100% 50%;background:linear-gradient(90deg,#6fd13a,#b6ff3b)}.lbBar .lbPin{position:absolute;inset:0;transition:opacity .2s}.lbBar .lbPin::before{content:"";position:absolute;left:-3px;top:0;bottom:0;width:6px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #0a0717}
+.lbTk{position:relative;width:100%;height:20px;color:var(--mute);font-weight:700;font-size:calc(14px + var(--fz))}.lbTk span{position:absolute;transform:translateX(-50%)}.lbTk span:last-child{transform:translateX(-85%)}
+.lbCap{margin:0;color:var(--mute);font-size:calc(15px + var(--fz));text-align:center}
 .keys div{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:baseline}.keys dd{text-align:left}
 #reset[hidden]{display:none}
 /* the Shop item you are saving for */
@@ -3285,7 +3304,7 @@ body.rinOn{overflow:hidden}
   </div>
 </section>
 <section id="casino" hidden>
-    <nav class="jback" id="jback" aria-label="Games you played last" hidden></nav>
+    <nav class="jback" id="jback" aria-label="Your favourite and latest games" hidden></nav>
     <div class="jpHero" id="jpHero">
       <div class="jpCoins jpCoinsL" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b>JP</b></div>
       <div class="jpL">
@@ -3498,7 +3517,7 @@ body.rinOn{overflow:hidden}
       <div id="g-limbo" hidden class="card game" style="--ac:#ff7a59;--ac2:#22f2ff">
         <div class="gHead"><div class="ghead"><h3>Limbo</h3><span class="badge">Up to ×1,000</span></div><p class="note">Pick a target multiplier, then roll. If the roll reaches your target, you win your bet times the target. Higher targets pay more and hit less often.</p></div>
         <div class="gStage">
-        <div class="stage lbStage"><b class="lbNum" id="lbNum">×1.00</b><span class="lbTgt" id="lbTgtL">Target ×2.00</span></div>
+        <div class="stage lbStage"><b class="lbNum" id="lbNum">×1.00</b><span class="lbTgt" id="lbTgtL">Target ×2.00</span><div class="lbBar" aria-hidden="true"><i class="lbWin" id="lbWin"></i><i class="lbPin" id="lbPin" style="opacity:0"></i></div><div class="lbTk" id="lbTk" aria-hidden="true"></div><p class="lbCap">The green part is your chance of winning.</p></div>
         </div>
         <div class="gCtl">
         <div class="hist" id="lbHist" aria-label="Recent rolls" data-empty="Recent rolls show here"></div>
@@ -4305,6 +4324,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const ty
   if(rangeSec.hidden||typing)return;
   if(e.key==='Escape'){if(R.on&&!R.paused){e.preventDefault();pause()}else if(R.on&&R.paused&&performance.now()-unlockAt>600){e.preventDefault();resume()}return}
   if(e.repeat)return;if(R.on&&!R.paused){if(e.code==='KeyP'){pause();return}if(keyAct(e.code,e))return}
+  if(e.code===A.keys.restart&&!R.on&&!$('ov').hidden&&$('modal').hidden&&$('go').textContent==='Play again'&&$('go').checkVisibility()&&!$('go').disabled){e.preventDefault();$('go').click();return}
   if(e.code===A.keys.fs){e.preventDefault();fsToggle()}else if(e.code===A.keys.set&&!(R.on&&!R.paused)){e.preventDefault();setOpen()}
   else if((e.key===' '||e.key==='Enter')&&!R.on&&$('rPick').hidden&&!$('ov').hidden&&!(e.target.closest&&e.target.closest('button,a'))){e.preventDefault();$('go').click()}});
 addEventListener('keyup',e=>{if(e.code===A.keys.fire)R.fire=false;if(e.code===A.keys.ads)adsHeld=false});
@@ -5441,7 +5461,7 @@ function gExtras(){const L=GAMES.find(g=>g.id===luckyId()),k=GAMES.indexOf(L),sg
 function gStatUpd(){if(!gNow)return;const card=gCard(gNow);if(!card)return;let p=card.querySelector('.gSt');if(!p){p=document.createElement('p');p.className='gSt';card.querySelector('.gHead').appendChild(p)}
   const s=S.gs[gNow],lk=gNow===luckyId(),net=s?num(s.ret)-num(s.wag):0;
   p.innerHTML=(lk?'<span class="lk">★ Lucky game today: double jackpot odds.</span> ':'')+(s&&s.n?`You've played <b>${fmt(s.n)}</b> · won <b>${Math.round(s.w/s.n*100)}%</b> · net <b>${net>=0?'+':'−'}${fmt(Math.abs(net))}</b>`:'You haven\'t played this one yet.')}
-function gShow(id){gStatUpd();if(id==='scratch')scIdle();if(id==='dice')diceUI();if(id==='keno')kenoUI();if(id==='hi-lo')hlUI();if(id==='nine')nnUI();if(id==='poker')vpRender();if(id==='tower')twUI();if(id==='limbo')lbInit()}
+function gShow(id){gStatUpd();favShow();if(id==='scratch')scIdle();if(id==='dice')diceUI();if(id==='keno')kenoUI();if(id==='hi-lo')hlUI();if(id==='nine')nnUI();if(id==='poker')vpRender();if(id==='tower')twUI();if(id==='limbo')lbInit()}
 function homeExtras(){const L=luckyId();$('shelf').querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('lucky',GAMES[+b.dataset.g].id===L));updJP()}
 
 /* ================= newer casino games: Neon Nine, video poker, Neon Wheel, tower climb, limbo; the daily free spin; live roulette =================
@@ -5557,7 +5577,10 @@ function twUI(){if(!TW.on&&(S.tower==='easy'||S.tower==='hard'))TW.mode=S.tower;
 /* ---- limbo: the roll follows the crash curve (a ×x target hits 97% ÷ x of the time) */
 var LB={busy:false};
 const lbT=()=>Math.min(1000,Math.max(1.01,Math.round((+$('lbT').value||2)*100)/100));
-function lbUI(){const t=lbT(),ch=97/t;$('lbCh').textContent=(ch>=10?ch.toFixed(1):ch>=1?ch.toFixed(2):ch.toFixed(3)).replace(/\.?0+$/,'')+'%';$('lbPay').textContent='×'+t.toFixed(2);$('lbTgtL').textContent='Target ×'+t.toFixed(2)}
+/* where a multiplier sits on the bar: the share of rolls that end below it, so widths are real chances */
+const lbPos=v=>Math.max(0,1-.97/v);
+$('lbTk').innerHTML=[1.5,2,3,5,10,100].map(v=>'<span style="left:'+(lbPos(v)*100).toFixed(1)+'%">×'+v+'</span>').join('');
+function lbUI(){const t=lbT(),ch=97/t;$('lbWin').style.transform='scaleX('+(.97/t).toFixed(5)+')';if(!LB.busy)$('lbPin').style.opacity=0;$('lbCh').textContent=(ch>=10?ch.toFixed(1):ch>=1?ch.toFixed(2):ch.toFixed(3)).replace(/\.?0+$/,'')+'%';$('lbPay').textContent='×'+t.toFixed(2);$('lbTgtL').textContent='Target ×'+t.toFixed(2)}
 $('lbT').addEventListener('input',lbUI);$('lbT').addEventListener('change',()=>{$('lbT').value=lbT();S.limbo=lbT();lbUI();save()});
 $('lbQ').addEventListener('click',e=>{const b=e.target.closest('[data-lq]');if(!b||LB.busy)return;$('lbT').value=b.dataset.lq;S.limbo=lbT();lbUI();SFX.flip();save()});
 function lbInit(){if(!LB.busy&&S.limbo)$('lbT').value=S.limbo;lbUI()}
@@ -5566,7 +5589,7 @@ $('lbGo').addEventListener('click',()=>{if(LB.busy)return;const bet=takeBet('bL'
   wBet({g:'limbo',bet,t},'mL',()=>{LB.busy=false;$('lbGo').disabled=$('lbT').disabled=false},sr=>{
     const r=sr?sr.r:Math.max(1,Math.floor(97/(1-Math.random()))/100),win=r>=t,ret=sr?sr.ret:win?coinPay(bet*t):0;openBet('mL','Limbo',bet,ret);
     const n=$('lbNum'),t0=performance.now(),dur=reduce?60:Math.min(900,350+Math.log(r)*120);n.className='lbNum';
-    const step=()=>{const k=Math.min(1,(performance.now()-t0)/dur),v=Math.exp(Math.log(r)*(1-(1-k)**3));n.textContent=lbFmt(v);if(k<1){requestAnimationFrame(step);return}
+    const step=()=>{const k=Math.min(1,(performance.now()-t0)/dur),v=Math.exp(Math.log(r)*(1-(1-k)**3));n.textContent=lbFmt(v);$('lbPin').style.opacity=1;$('lbPin').style.transform='translateX('+(lbPos(v)*100).toFixed(2)+'%)';if(k<1){requestAnimationFrame(step);return}
       n.textContent=lbFmt(r);n.classList.add(win?'w':'l');SFX.stop();LB.busy=false;$('lbGo').disabled=$('lbT').disabled=false;pushHist('lbHist',lbFmt(r),win);
       settle(bet,ret,'mL',`Rolled ${lbFmt(r)}, target ×${t.toFixed(2)}.`)};requestAnimationFrame(step)})});
 
@@ -5921,12 +5944,18 @@ const gCard=id=>$('g-'+id),gTint=k=>$('shelf').children[k].style.getPropertyValu
 let gNow='';
 GAMES.forEach((g,k)=>gCard(g.id).style.setProperty('--ac',gTint(k)));
 function renderGMenu(){$('gMenu').innerHTML=GSEC.map(([n,d,ids])=>`<div class="gSec"><h3>${n}</h3><p>${d}</p><div class="gRow" style="--n:${ids.length}">${ids.map(id=>{const k=GAMES.findIndex(g=>g.id===id),g=GAMES[k],live=g.on&&g.on();
-  return `<a class="gTile" href="#casino/${id}" style="--c:${gTint(k)}">${$('shelf').children[k].querySelector('svg').outerHTML}<span><b>${g.n}</b><small>${g.d}</small><i class="${live?'live':''}">${live||g.p}</i>${id===luckyId()?'<em class="lucky">Lucky today · 2× jackpot odds</em>':''}</span></a>`}).join('')}</div></div>`).join('')+gExtras()}
+  return `<a class="gTile" href="#casino/${id}" style="--c:${gTint(k)}">${$('shelf').children[k].querySelector('svg').outerHTML}<span><b>${g.n}</b><small>${g.d}</small><i class="${live?'live':''}">${live||g.p}</i>${id===luckyId()?'<em class="lucky">Lucky today · 2× jackpot odds</em>':''}</span><span class="favM" aria-hidden="true">${STAR}</span></a>`}).join('')}</div></div>`).join('')+gExtras()}
 /* show the menu or one game; nav is false for background refreshes, which must not move focus */
-function jumpBack(id){const L=id?[]:GAMES.filter(g=>S.gs[g.id]&&num(S.gs[g.id].t)).sort((a,b)=>S.gs[b.id].t-S.gs[a.id].t).slice(0,5),e=$('jback');e.hidden=!L.length;
-  e.innerHTML=L.length?'<b>Jump back in</b>'+L.map(g=>{const k=GAMES.indexOf(g);return '<a href="#casino/'+g.id+'" style="--c:'+gTint(k)+'">'+$('shelf').children[k].querySelector('svg').outerHTML+g.n+'</a>'}).join(''):''}
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
+const favL=()=>Array.isArray(S.fav)?S.fav.filter((x,i,a)=>GAMES.some(g=>g.id===x)&&a.indexOf(x)===i):[];
+function favSet(id){const L=favL(),on=!L.includes(id);S.fav=on?[...L,id]:L.filter(x=>x!==id);save();SFX.flip();favShow();jumpBack(gNow)}
+function favShow(){const L=favL();for(const b of document.querySelectorAll('.favB')){const on=L.includes(b.dataset.fav);b.setAttribute('aria-pressed',on);b.title=on?'Remove from favourites':'Add to favourites'}for(const t of document.querySelectorAll('#gMenu .gTile')){const on=L.includes(t.hash.slice(8));t.classList.toggle('fav',on);t.querySelector('.favM').title=on?'Remove from favourites':'Add to favourites'}}
+for(const g of GAMES){const h=gCard(g.id).querySelector('.ghead h3');if(!h)continue;const b=document.createElement('button');b.type='button';b.className='favB';b.dataset.fav=g.id;b.setAttribute('aria-label','Favourite '+g.n);b.innerHTML=STAR;b.addEventListener('click',()=>favSet(g.id));h.after(b)}
+$('gMenu').addEventListener('click',e=>{const m=e.target.closest('.favM');if(!m)return;e.preventDefault();favSet(m.closest('.gTile').hash.slice(8))});
+function jumpBack(id){const FV=id?[]:favL().map(x=>GAMES.find(g=>g.id===x)),L=id?[]:GAMES.filter(g=>S.gs[g.id]&&num(S.gs[g.id].t)&&!FV.includes(g)).sort((a,b)=>S.gs[b.id].t-S.gs[a.id].t).slice(0,Math.max(2,5-FV.length)),e=$('jback');e.hidden=!L.length&&!FV.length;
+  const row=(t,Q)=>Q.length?'<b>'+t+'</b>'+Q.map(g=>{const k=GAMES.indexOf(g);return '<a href="#casino/'+g.id+'" style="--c:'+gTint(k)+'">'+$('shelf').children[k].querySelector('svg').outerHTML+g.n+'</a>'}).join(''):'';e.innerHTML=row('Favourites',FV)+row('Jump back in',L)}
 function showGame(id,nav){jumpBack(id);const was=gNow,moved=id!==was;gNow=id;betBtns();$('gMenu').hidden=$('jpHero').hidden=$('fsCard').hidden=!!id;$('gPage').hidden=!id;for(const g of GAMES)gCard(g.id).hidden=g.id!==id;
-  if(!id){renderGMenu();fsUI()}else{if(moved)bmFill(id);drawCrash();drawPlinko();gShow(id)}
+  if(!id){renderGMenu();favShow();fsUI()}else{if(moved)bmFill(id);drawCrash();drawPlinko();gShow(id)}
   if(nav!==false&&moved){const el=id?$('gBack'):$('gMenu').querySelector(`[href="#casino/${was}"]`);if(el)el.focus({preventScroll:true})}}
 $('shelf').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)goHash('casino/'+GAMES[+b.dataset.g].id)});
 

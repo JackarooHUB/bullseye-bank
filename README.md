@@ -20,7 +20,7 @@ skills into an Aim Score out of 1,000 and moves your rank, from Bronze up. Pop-u
 **Casino.** Sixteen play-coin games: Blackjack, Roulette, Slots, Plinko, Crash, Mines, Dice, Hi-Lo, Keno, Coin flip,
 Scratch card, Neon Nine (a baccarat-style card game: back Player, Banker or a Tie), Video poker (jacks or better, with
 the pay table beside your cards), Neon Wheel (a big wheel from ×0 to ×50, each segment sized by its real chance),
-Tower climb (pick one of three doors per floor and cash out any time) and Limbo (pick a target, one roll). There's also
+Tower climb (pick one of three doors per floor and cash out any time) and Limbo (pick a target, one roll, with a bar that shows your real chance of winning). There's also
 a **daily free spin** on the casino page: one a day, and every spin wins 10 to 1,000 coins.
 
 **Shared progressive jackpot.** One pot for every player. Every bet of 10 or more, by anyone, at any casino game or
@@ -82,8 +82,8 @@ amount, the daily challenge with today's top three on the podium, and duels with
 You can switch them off in Settings.
 
 **Comfortable to play.** Volume sliders for the casino, interface and mini games, a large-text option, reduced
-motion, and keyboard shortcuts for the menu, the casino games and live blackjack (press `?`). The casino keeps your last five
-games at the top, and going back to a list returns you to where you were in it.
+motion, and keyboard shortcuts for the menu, the casino games and live blackjack (press `?`). Star your favourite casino games to
+keep them at the top of the casino next to your latest ones, and going back to a list returns you to where you were in it.
 
 **Smooth on fast screens.** The moving city and snow redraw in step with your monitor (about 60 times a second,
 evenly spaced on 144 Hz and 240+ Hz screens), and nothing measures the page inside an animation. Settings → Effects:
