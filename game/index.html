@@ -2518,6 +2518,10 @@ button.vpC:not(:disabled){cursor:pointer}button.vpC:not(:disabled):hover .tbk{tr
 #admin .admStats span{color:var(--mute)}
 #admin .admMsg{min-height:20px;margin:8px 0 0;font-size:14px;color:var(--mute)}
 #admin .admEmpty{color:var(--mute);padding:20px 0;text-align:center}
+.wlcCard[hidden]{display:none!important}.wlcHave{display:block;margin:10px auto 0;min-height:36px;padding:0 12px;background:none;box-shadow:none;color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+.acIn{text-align:center;letter-spacing:.06em;text-transform:uppercase;font-size:calc(17px*var(--ft))!important}.acP{margin:8px 0;line-height:1.5}.acWarn{color:#ffb0bd}.wlcCard .wlcMsg,.modal .wlcMsg{color:#ff8296}
+.acCode{display:block;margin:14px 0;padding:18px 10px;border-radius:14px;text-align:center;font:800 24px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.04em;color:#fff;background:rgba(5,3,12,.8);border:1px solid var(--cyan);user-select:all;overflow-wrap:anywhere}
+.acBtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:14px}#acRows .setRow>span:first-child{flex:1 1 260px}
 .setRow .acId{display:flex;align-items:center;gap:8px}.setRow .acId code{font-size:13px;user-select:all}
 </style>
 </head>
@@ -2543,6 +2547,16 @@ button.vpC:not(:disabled){cursor:pointer}button.vpC:not(:disabled):hover .tbk{tr
     <p class="wlcMsg" id="wlcMsg" role="alert"></p>
     <button type="submit" class="big wlcGo" id="wlcGo">Enter the bank <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
     <p class="wlcFine">You start with <b>100 play coins</b>. Play coins only: they have no cash value.</p>
+    <button type="button" class="wlcHave" id="wlcHave" hidden>I already have an account</button>
+  </form>
+  <form class="wlcCard" id="wlcRec" novalidate autocomplete="off" hidden>
+    <span class="rpEye">Welcome back</span>
+    <h2>Enter your code</h2>
+    <p>Your recovery code brings back your name, coins, levels and settings. To get one, open Settings on the computer where you play now.</p>
+    <label class="wlcIn"><input class="acIn" id="wlcCode" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" spellcheck="false" autocapitalize="characters" aria-label="Recovery code" aria-describedby="wlcRMsg"></label>
+    <p class="wlcMsg" id="wlcRMsg" role="alert"></p>
+    <button type="submit" class="big wlcGo" id="wlcRGo">Open my account</button>
+    <button type="button" class="wlcHave" id="wlcBack">I'm new here</button>
   </form>
   <button type="button" class="wlcSkip" id="wlcSkip">Skip intro</button>
   <p class="wlcLoad" aria-live="polite">Opening the bank…</p>
@@ -3359,8 +3373,8 @@ var TS_HOLD=true;
 var STALE=false;
 /* a save from another tab only counts if that tab is still open and was opened after this one (a page that is reloading or closing doesn't answer) */
 const TAB={id:Math.random().toString(36).slice(2),t0:Date.now()},TABC=(()=>{try{return new BroadcastChannel('bullseye-bank-tabs')}catch(e){return null}})();
-function staleShow(){if(STALE)return;STALE=true;try{const d=document.createElement('div');d.className='staleBar';d.setAttribute('role','alert');
-  d.innerHTML='<span>Bullseye bank is open in another tab. This tab has stopped saving so it can\'t overwrite your progress.</span><button type="button">Use this tab</button>';
+function staleShow(other){if(STALE)return;STALE=true;try{window.bbAcct&&window.bbAcct.passive()}catch(e){}try{const d=document.createElement('div');d.className='staleBar';d.setAttribute('role','alert');
+  d.innerHTML=other===true?'<span>Your account was opened on another computer, or in the app or browser. This one has stopped saving so it can\'t overwrite your progress.</span><button type="button">Play here</button>':'<span>Bullseye bank is open in another tab. This tab has stopped saving so it can\'t overwrite your progress.</span><button type="button">Use this tab</button>';
   d.querySelector('button').addEventListener('click',()=>location.reload());document.body.appendChild(d)}catch(err){}}
 if(TABC)TABC.onmessage=e=>{const m=e.data||{};if(m.id===TAB.id)return;if(m.t==='ping'&&!STALE)TABC.postMessage({t:'pong',id:TAB.id,to:m.id,t0:TAB.t0});if(m.t==='pong'&&m.to===TAB.id&&m.t0>TAB.t0)staleShow()};
 addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue||STALE)return;if(TABC)TABC.postMessage({t:'ping',id:TAB.id})});
@@ -5417,13 +5431,13 @@ function setHTML(){const s=setDef(),seg=(k,o)=>`<div class="seg setSeg" role="gr
   <div class="setRow"><span>Text size</span>${seg('text',[['n','Normal'],['l','Large']])}</div>
   <div class="setRow"><span>Interface sounds<small>Clicks, page swooshes and coin sounds</small></span>${seg('ui',[['full','All'],['clicks','No hover'],['off','Off']])}</div>
   ${volRows()}
-${xmSeason()||nySeason()?`<div class="setRow"><span>Holiday theme<small>${xmSeason()?'Snow, lights and the daily gift, until 28 December':'Fireworks and the countdown, until 2 January'}</small></span>${seg('xmas',[[true,'On'],[false,'Off']])}</div>`:''}${SRVW&&UID?`<div class="setRow"><span>Account ID<small>Your player ID on this server. It cannot be used to sign in as you.</small></span><span class="acId"><code>${esc(UID)}</code><button type="button" class="alt" data-copyid>Copy</button></span></div>`:''}<div class="setRow"><span>Big win banners</span>${seg('big',[[true,'On'],[false,'Off']])}</div>
+${xmSeason()||nySeason()?`<div class="setRow"><span>Holiday theme<small>${xmSeason()?'Snow, lights and the daily gift, until 28 December':'Fireworks and the countdown, until 2 January'}</small></span>${seg('xmas',[[true,'On'],[false,'Off']])}</div>`:''}${SRVW&&UID?`<div class="setRow"><span>Account ID<small>Your player ID on this server. It cannot be used to sign in as you.</small></span><span class="acId"><code>${esc(UID)}</code><button type="button" class="alt" data-copyid>Copy</button></span></div><div id="acRows">${acHTML()}</div>`:''}<div class="setRow"><span>Big win banners</span>${seg('big',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Check big bets<small>Asks for a second click before you bet half your coins or more</small></span>${seg('confirm',[[true,'On'],[false,'Off']])}</div>
   <div class="setRow"><span>Player online alerts<small>A note when another player comes online</small></span>${seg('onl',[[true,'On'],[false,'Off']])}</div>
   ${window.bbDesktop?`<div class="setRow"><span>Discord status<small>Shows what you're playing on your Discord profile while Discord is open. Never shows coins, bets or other players.</small></span>${seg('discord',[[true,'On'],[false,'Off']])}</div>`:''}
   <div class="setRow"><span>Play-time reminder</span>${seg('remind',[[0,'Off'],[30,'Every 30 min'],[60,'Every hour']])}</div>
   ${deskRow()}<h3 class="setH">Keyboard shortcuts</h3><dl class="keys">${KEYS.map(([k,d])=>`<div><dt>${k.split(' ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</dt><dd>${d}</dd></div>`).join('')}</dl>`}
-function openSettings(){openModal(setHTML());$('mdBody').dataset.set='1'}
+function openSettings(){openModal(setHTML());$('mdBody').dataset.set='1';acSeen();acLoad()}
 /* one slider per sound group: applied live while sliding, saved and sampled when you let go */
 function volRows(){const s=setDef();return `<div class="setRow volTop"><span>Sound levels<small>Each group sits under the master volume in the top bar. Range sounds use the Trainer volume in the range's own settings.</small></span></div>`+
   CATS.map(([key,k,n,d])=>{const v=Math.round(Math.max(0,Math.min(100,Number.isFinite(+s[key])?+s[key]:100)));
@@ -5434,7 +5448,7 @@ $('mdBody').addEventListener('change',e=>{const el=e.target.closest('[data-vol]'
   const k=(CATS.find(c=>c[0]===el.dataset.vol)||[])[1];if(k==='ui')UIS.tap();else if(k==='cas')sndAs('cas',()=>SFX.win());else if(k==='mini')sndAs('mini',()=>SFX.start())});
 $('setB').addEventListener('click',openSettings);
 $('mdBody').addEventListener('click',e=>{const b=e.target.closest('[data-copyid]');if(!b||!UID)return;(navigator.clipboard?navigator.clipboard.writeText(UID):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Select it'})});
-$('mdBody').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;
+$('mdBody').addEventListener('click',e=>{const b=e.target.closest('button[data-set]');if(!b)return;let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;
   const k=b.dataset.set;setDef()[k]=v;if(k==='remind')SES.nag=Math.floor((Date.now()-SES.t0)/60000/(v||1));applySet();if(k==='xmas'){xmApply();nyApply()}save();$('mdBody').innerHTML=setHTML();const f=$('mdBody').querySelector(`[data-set="${k}"][data-v="${b.dataset.v}"]`);if(f)f.focus()});
 /* a second click is needed for a bet of half your coins or more (100+), when that setting is on */
 let bigArm={k:'',t:0};
@@ -5616,7 +5630,7 @@ function lmSplit(){document.querySelectorAll('svg.logoMark').forEach(sv=>{if(sv.
   const L=(k,inner)=>`<svg class="lmL ${k}" viewBox="0 0 48 48" aria-hidden="true">${inner}</svg>`;
   w.innerHTML=L('lmLS',part('lmI')+part('lmT'))+L('lmLO',part('lmO'))+L('lmLM',part('lmM'))+L('lmLD',part('lmD'));sv.replaceWith(w)})}
 lmSplit();
-function toast(html,col){if(inDrill()){TQ.push([html,col]);if(TQ.length>20)TQ.shift();return}const t=document.createElement('div');t.className='toast';t.style.setProperty('--tc',col||'var(--cyan)');t.innerHTML=html;$('toasts').appendChild(t);
+function toast(html,col){if(inDrill()){TQ.push([html,col]);if(TQ.length>20)TQ.shift();return}const t=document.createElement('div');t.className='toast';t.style.setProperty('--tc',col||'var(--cyan)');t.innerHTML=/<(?!\/?b>)/.test(html)?html:'<span>'+html+'</span>';$('toasts').appendChild(t);
   while($('toasts').children.length>4)$('toasts').firstChild.remove();
   /* longer messages stay longer; hovering or focusing a toast holds it; a click dismisses it */
   let left=Math.max(3600,t.textContent.length*55),t0=Date.now(),tm=0;const go=()=>{clearTimeout(tm);t0=Date.now();tm=setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),300)},left)};
@@ -6247,7 +6261,8 @@ addEventListener('click',e=>{if(!e.target.closest('.wallet'))$('saveDiag').hidde
 diag('Page started');
 function noWrite(){CANWRITE=false;if(!$('ranks').hidden)renderBoard()}
 const progress=s=>num(s&&s.rk&&s.rk.games)*1e6+num(s&&s.st&&s.st.rounds)*1e3+(num(s&&s.st&&s.st.earned)>0?1:0);
-function adopt(next){const prefs={sens:S.sens,muted:S.muted,vol:S.vol,mode:S.mode,set:S.set,aim:S.aim};S=Object.assign(fresh(),next,prefs);
+const ACNEW=(()=>{try{return sessionStorage.getItem('bb-restored')==='new'}catch(e){return false}})();
+function adopt(next){const prefs={sens:S.sens,muted:S.muted,vol:S.vol,mode:S.mode,set:S.set,aim:S.aim};S=Object.assign(fresh(),next,ACNEW?{}:prefs);
   const d=fresh();S.st=Object.assign(d.st,S.st||{});S.st.bestBy=S.st.bestBy||{};S.lv=Object.assign(d.lv,S.lv||{});
   S.cos=Object.assign({},d.cos,S.cos||{});S.cos.eq=Object.assign({},d.cos.eq,S.cos.eq||{});S.cos.own=S.cos.own||{};
   for(const k in COS)if(!COS[k].items.some(i=>i.id===S.cos.eq[k]))S.cos.eq[k]=d.cos.eq[k];S.cos.xc=cleanXC(S.cos.xc);
@@ -6265,7 +6280,8 @@ async function syncAccount(user){
     S.rk={rr:num(old.rr),peak:Math.max(num(old.peak),num(old.rr)),games:num(old.games)};
     for(const k of ['flick','track','grid','car'])S.st.bestBy[k]=Math.max(num(S.st.bestBy[k]),num(old[k]));S.st.earned=Math.max(num(S.st.earned),num(old.earned));applyRank()}
   diag(cloud?`Loaded your save (${fmt(num(cloud.coins))} coins)`:'No save on your account yet: starting one','ok');
-  S.uid=UID;SYNCED=true;TS_HOLD=false;save();pushLB()}
+  S.uid=UID;SYNCED=true;TS_HOLD=false;save();pushLB();
+  if(ACNEW){try{sessionStorage.setItem('bb-restored','done')}catch(e){}location.reload()}}
 function subTab(k){if(k==='daily'){subDaily();return}if(SUBS[k]||!DB)return;SUBS[k]=1;
   DB.collection('lb').orderBy(k,'desc').limit(TOPN+10).onSnapshot(snap=>{LBD[k]=snap.docs.map(d=>clean({id:d.id,...d.data()}));lbState='on';if(!$('ranks').hidden)renderBoard();if(k==='dw')renderDuel()},
     ()=>{SUBS[k]=0;lbState='off';if(!$('ranks').hidden)renderBoard()})}
@@ -6429,7 +6445,7 @@ function findRow(id){for(const k in LBD){const r=(LBD[k]||[]).find(x=>x.id===id)
 /* the dialog keeps keyboard focus inside while open, and hands it back to whatever opened it */
 let mdBack=null;
 function openModal(html){mdBack=document.activeElement;$('mdBody').innerHTML=html;$('modal').hidden=false;$('mdX').focus()}
-function closeModal(){if($('modal').hidden)return;$('modal').hidden=true;if(mdBack&&mdBack.isConnected&&mdBack.focus)mdBack.focus({preventScroll:true});mdBack=null}
+function closeModal(){if($('modal').hidden)return;$('modal').hidden=true;{const c=$('acCode');if(c)$('mdBody').innerHTML=''}/* a recovery code doesn't stay in the page */if(mdBack&&mdBack.isConnected&&mdBack.focus)mdBack.focus({preventScroll:true});mdBack=null}
 $('modal').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...$('modal').querySelectorAll('button,a[href],input,select,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];
   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
 $('mdX').addEventListener('click',closeModal);$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
@@ -6689,9 +6705,10 @@ function ntRewards(){const o=[];try{ensureDay();if(bonusState().can)o.push({i:'�
   const D=S.daily,ready=D.ids.filter(i=>(D.p[i]||0)>=CT[i].g&&!D.c[i]);if(ready.length)o.push({i:'📋',t:`${ready.length} contract${ready.length>1?'s':''} done`,s:'Claim the reward on Daily',href:'#daily'});
   if(typeof fsDone==='function'&&!fsDone()&&(!SRVW||FS.srv))o.push({i:'🎰',t:'Free spin ready',s:'One free spin on the casino page',href:'#casino'});
   if(typeof xmSeason==='function'&&xmSeason()&&S.gift!==dayKey())o.push({i:'🎁',t:'Holiday gift waiting',s:`${XMAS_GIFT} free coins today`,href:'#home'})}catch(e){}return o}
-function ntItems(){const n={req:SOC.inc.size,inv:SOC.inv.size,missed:NT.missed.filter(x=>!x.seen).length,gifts:NT.gifts.filter(g=>num(g.t)>NT.seen).length,rw:ntRewards().length};n.all=n.req+n.inv+n.missed+n.gifts+n.rw;return n}
+function ntItems(){const n={req:SOC.inc.size,inv:SOC.inv.size,missed:NT.missed.filter(x=>!x.seen).length,gifts:NT.gifts.filter(g=>num(g.t)>NT.seen).length,rw:ntRewards().length,ac:(acNudge()?1:0)+(acNew()?1:0)};n.all=n.req+n.inv+n.missed+n.gifts+n.rw+n.ac;return n}
 function ntRender(){const n=ntItems(),b=$('ntN');b.hidden=!n.all;b.textContent=n.all>9?'9+':String(n.all);$('ntB').setAttribute('aria-label',`Notifications${n.all?`, ${n.all} new`:''}`);
   if(!NT.open)return;let h='';const sec=(t,items)=>{if(items)h+=`<div class="ntSec"><h4>${t}</h4><ul class="ntL">${items}</ul></div>`};
+  sec('Your account',(acNew()?`<li class="new"><span class="ntI">💻</span><span class="ntT"><b>New computer linked</b><small>If that wasn't you, sign it out and make a new code</small></span><button type="button" data-ntac="1">Check</button></li>`:'')+(acNudge()?`<li class="new"><span class="ntI">🔑</span><span class="ntT"><b>Protect your account</b><small>Get a recovery code, so you can't lose your progress</small></span><button type="button" data-ntac="1">Get it</button></li>`:''));
   sec('Friend requests',[...SOC.inc].map(([u,v])=>{const q=socPeer(v.peer);if(!q)return '';const nm=esc(pName(q));return `<li class="new"><span class="ntI">👋</span><span class="ntT socWho" data-prof="${esc(u)}" data-pn="${nm}"><b>${nm}</b><small>Wants to be friends</small></span><button type="button" data-facc="${esc(u)}">Accept</button><button type="button" class="alt" data-fdec="${esc(u)}" aria-label="Decline">✕</button></li>`}).join(''));
   sec('Party invites',[...SOC.inv].map(([id,v])=>{const q=socPeer(v.peer);if(!q)return '';const nm=esc(pName(q));return `<li class="new"><span class="ntI">🎉</span><span class="ntT"><b>${nm}</b><small>Invited you to their party</small></span><button type="button" data-pj="${esc(id)}">Join</button><button type="button" class="alt" data-pn="${esc(id)}" aria-label="Decline">✕</button></li>`}).join(''));
   sec('Rewards to claim',ntRewards().map(r=>`<li class="new"><span class="ntI">${r.i}</span><span class="ntT"><b>${r.t}</b><small>${r.s}</small></span><a class="btn" href="${r.href}" data-ntgo="1">Open</a></li>`).join(''));
@@ -6708,6 +6725,7 @@ $('ntX').addEventListener('click',()=>{ntToggle(false);$('ntB').focus()});$('ntA
 $('ntP').addEventListener('click',e=>{const pf=e.target.closest('[data-prof]');const b=e.target.closest('button,a');
   if(!b&&pf){profOpen(pf.dataset.prof,pf.dataset.pn);return}if(!b)return;const d=b.dataset;
   if(d.ntgo){ntToggle(false);return}
+  if(d.ntac){ntToggle(false);openSettings();const r=$('acRows');if(r)r.scrollIntoView({block:'center'});return}
   if(d.ntre){const x=NT.missed[+d.ntre],on=x&&duPeerOf(x.u);if(on){x.seen=1;ntToggle(false);duChallenge(on.peer,{mode:x.m,len:x.l,stake:x.s<=S.coins?x.s:0,bo:x.bo});location.hash='#duels'}return}
   if(d.facc)frAccept(d.facc);else if(d.fdec)frDecline(d.fdec);else if(d.pj){ptJoin(d.pj);ntToggle(false);socToggle(true)}else if(d.pn)ptDecline(d.pn);
   socRender();ntRender()});
@@ -7288,6 +7306,74 @@ $('wlc').addEventListener('pointerdown',e=>{if(!$('wlc').classList.contains('don
     if(SYNCED||lbState==='off'||Date.now()-t0>7000)wlcShow();else setTimeout(tryWlc,100)};tryWlc();
   /* if a cloud save arrives after the screen opened and already has a name, close it */
   setInterval(()=>{if(S.welcomed){if(WLC.open)wlcClose();else wlcCoverOff()}},1000)}
+
+/* ================= account recovery (game server only) =================
+   A recovery code brings an account back on any computer and links the browser and the desktop app. */
+const ACC={st:null,err:'',busy:false,code:'',dlg:'',armed:''};
+const AC_ON=()=>SRVW&&!!window.bbAcct;
+const acErr=e=>({bad_code:"That code isn't right. Check each group of four, or it may have been replaced by a newer code.",same_account:'This computer is already using that account.',banned:'That account is banned.',slow_down:'Too many wrong codes. Wait 10 minutes and try again.',new_device:'This computer was linked recently. It can do this once it has been linked for 7 days.',too_many:'That account is already on 10 linked computers. Open Settings on one of them and sign out the others first.',no_storage:'Your browser is blocking storage, so it can\'t remember the account. Turn storage on for this site and try again.',offline:'Not connected to the game server. Try again in a moment.'}[e&&e.code]||'That didn\'t work. Try again in a moment.');
+const acDate=t=>new Date(num(t)).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+const acSeenKey=()=>'bb-dev-seen-'+UID;
+function acNew(){const s=ACC.st;if(!s||!s.last||s.lastMe)return false;try{return num(localStorage.getItem(acSeenKey()))<s.last}catch(e){return false}}
+function acSeen(){if(ACC.st)try{localStorage.setItem(acSeenKey(),String(num(ACC.st.last)))}catch(e){}}
+async function acLoad(){if(!AC_ON())return;try{ACC.st=await window.bbAcct.status();acRows();ntRender()}catch(e){}}
+function acNudge(){return AC_ON()&&ACC.st&&!ACC.st.made&&num(S.st.rounds)>=3}
+function acHTML(){if(!AC_ON())return '';const s=ACC.st;if(!s)return '<div class="setRow"><span>Recovery code<small>Loading…</small></span></div>';
+  const days=Math.ceil(num(s.wait)/864e5),w=days>0;
+  return `<div class="setRow"><span>Recovery code<small>${s.made?`Made ${esc(acDate(s.made))}. It brings this account back on any computer.`:'<b class="acWarn">You don\'t have one yet.</b> Without it, clearing your browser or losing this computer loses your account for good.'}${w?` This computer was linked recently, so it can make a new code in ${days} day${days===1?'':'s'}.`:''}</small></span><button type="button" class="${s.made?'alt':''}" data-ac="make" ${w?'disabled':''}>${s.made?'Make a new code':'Get my code'}</button></div>
+  <div class="setRow"><span>Use another account<small>Have a recovery code from another computer, or from the desktop app or browser? Enter it here.</small></span><span class="acId">${window.bbAcct.hasPrev()?'<button type="button" class="alt" data-ac="swap">Switch back</button>':''}<button type="button" class="alt" data-ac="enter">Enter a code</button></span></div>
+  ${s.devices>1?`<div class="setRow"><span>Linked computers<small>${num(s.devices)} can use this account. The browser and the desktop app count separately.</small></span><button type="button" class="alt" data-ac="others" ${w?'disabled':''}>${ACC.armed==='others'?'Press again to confirm':'Sign out the others'}</button></div>`:''}`}
+function acRows(){const e=$('acRows');if(e)e.innerHTML=acHTML()}
+/* each view replaces the dialog's contents; the code is only ever shown once, right after it is made */
+function acView(v){ACC.dlg=v;const h={
+  replace:`<h3 class="setH" id="mdT">Make a new code?</h3><p class="acP">Your old code will stop working. Computers that are already linked stay linked.</p><p class="wlcMsg" id="acMsg" role="alert"></p><div class="acBtns"><button type="button" class="alt" data-ac="back">Keep my old code</button><button type="button" data-ac="makeGo">Make a new code</button></div>`,
+  code:`<h3 class="setH" id="mdT">Your recovery code</h3><p class="acP">Save this somewhere other than this computer. <b>It is only shown once</b>, and we can't look it up for you.</p><code class="acCode" id="acCode">${esc(ACC.code)}</code><p class="acP acWarn">Never share it. Anyone with this code can use your account. Staff will never ask for it.</p><div class="acBtns"><button type="button" class="alt" data-ac="copy">Copy</button><button type="button" class="alt" data-ac="file">Save as a file</button><button type="button" data-ac="saved">I've saved it</button></div>`,
+  enter:`<h3 class="setH" id="mdT">Enter a recovery code</h3><p class="acP">This computer will switch to that account. <b>${esc(S.cos.name)}</b> (level ${lvOf(num(S.xp&&S.xp.t)).n}, ${fmt(S.coins)} coins) stays on the server but won't be open here. The two accounts can't be combined.</p>${ACC.st&&!ACC.st.made?`<p class="acP acWarn">${esc(S.cos.name)} has no recovery code. If you want to keep it, get its code first.</p>`:''}<form id="acForm" novalidate autocomplete="off"><label class="wlcIn"><input class="acIn" id="acIn" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" spellcheck="false" autocapitalize="characters" aria-label="Recovery code" aria-describedby="acMsg"></label><p class="wlcMsg" id="acMsg" role="alert"></p><div class="acBtns"><button type="button" class="alt" data-ac="back">Cancel</button><button type="submit" id="acGo">Switch to that account</button></div></form>`,
+  swap:`<h3 class="setH" id="mdT">Switch back?</h3><p class="acP">This computer goes back to the account it used before. You can switch again the same way.</p><div class="acBtns"><button type="button" class="alt" data-ac="back">Cancel</button><button type="button" data-ac="swapGo">Switch back</button></div>`}[v];
+  delete $('mdBody').dataset.set;if($('modal').hidden)openModal(h);else $('mdBody').innerHTML=h;const f=$('acIn')||$('mdBody').querySelector('.acBtns button:last-child');if(f)f.focus()}
+/* XXXX-XXXX-… as you type; pasting with or without dashes works */
+function acFmt(i){const c=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16),v=(c.match(/.{1,4}/g)||[]).join('-');if(i.value!==v)i.value=v;return c}
+async function acRestore(input,msg,btn,isNew){if(ACC.busy)return;const m=$(msg),b=$(btn),c=acFmt($(input));if(c.length<16){m.textContent='A code is 16 letters and numbers, in four groups.';$(input).focus();return}
+  if(R.on||C.on||(TB.id&&!isNew)){m.textContent='Finish your round or leave the table first.';return}
+  ACC.busy=true;b.disabled=true;m.textContent='';
+  try{if(!isNew){save();await flushCloud()}
+    await window.bbAcct.restore(c,!isNew);
+    /* a new computer also takes the account's own settings (sensitivity, crosshair, theme) */
+    try{sessionStorage.setItem('bb-restored',isNew?'new':'old');localStorage.setItem('bb-welcomed','1')}catch(e){}
+    if(isNew){STALE=true;try{localStorage.removeItem(KEY)}catch(e){}}
+    location.reload()}
+  catch(e){ACC.busy=false;b.disabled=false;m.textContent=acErr(e);$(input).focus()}}
+async function acMake(){if(ACC.busy)return;ACC.busy=true;
+  try{const r=await window.bbAcct.make();ACC.code=String(r.code);ACC.st={...r,code:0};acView('code');ACC.code='';ntRender()}catch(e){const m=$('acMsg');if(m)m.textContent=acErr(e);else toast(esc(acErr(e)),'var(--lose)')}
+  ACC.busy=false}
+$('mdBody').addEventListener('click',async e=>{const b=e.target.closest('[data-ac]');if(!b||b.disabled)return;const a=b.dataset.ac;
+  if(a==='make'){if(ACC.st&&ACC.st.made)acView('replace');else acMake()}
+  else if(a==='makeGo')acMake();else if(a==='enter')acView('enter');else if(a==='swap')acView('swap');
+  else if(a==='back')openSettings();
+  else if(a==='saved'){closeModal();toast('Recovery code made. Keep it somewhere safe.','var(--lime)')}
+  else if(a==='copy'){const t=$('acCode').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Select it above'})}
+  else if(a==='file'){const u=URL.createObjectURL(new Blob([`Bullseye bank recovery code\r\n\r\n${$('acCode').textContent}\r\n\r\nAccount: ${S.cos.name}\r\nMade: ${acDate(Date.now())}\r\n\r\nTo use it: choose "I already have an account" on the welcome screen, or Settings > Enter a code.\r\nNever share this code. Anyone with it can use your account.\r\n`],{type:'text/plain'})),l=document.createElement('a');l.href=u;l.download='Bullseye-bank-recovery-code.txt';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);b.textContent='Saved'}
+  else if(a==='swapGo'){if(R.on||C.on||TB.id){toast('Finish your round or leave the table first.');return}save();await flushCloud();if(window.bbAcct.swap())location.reload()}
+  else if(a==='others'){if(ACC.armed!=='others'){ACC.armed='others';acRows();const n=$('mdBody').querySelector('[data-ac="others"]');if(n)n.focus();setTimeout(()=>{ACC.armed='';acRows()},4000);return}
+    ACC.armed='';b.disabled=true;try{ACC.st=await window.bbAcct.others();acSeen();toast('Other computers signed out. If someone had your code, make a new one too.','var(--lime)')}catch(err){toast(esc(acErr(err)),'var(--lose)')}acRows();ntRender()}});
+$('mdBody').addEventListener('input',e=>{if(e.target.id==='acIn')acFmt(e.target)});
+$('mdBody').addEventListener('submit',e=>{if(e.target.id!=='acForm')return;e.preventDefault();acRestore('acIn','acMsg','acGo',false)});
+/* the welcome screen */
+if(AC_ON()){$('wlcHave').hidden=false;
+  const flip=on=>{$('wlcForm').hidden=on;$('wlcRec').hidden=!on;$(on?'wlcCode':'wlcName').focus()};
+  $('wlcHave').addEventListener('click',()=>flip(true));$('wlcBack').addEventListener('click',()=>flip(false));
+  $('wlcCode').addEventListener('input',e=>acFmt(e.target));
+  $('wlcRec').addEventListener('submit',e=>{e.preventDefault();acRestore('wlcCode','wlcRMsg','wlcRGo',true)})}
+/* this account was opened, linked or signed out somewhere else */
+addEventListener('bb-push',e=>{const m=e.detail||{};if(m.k==='elsewhere')staleShow(true);
+  if(m.k==='newdev'){toast('A new computer was linked to your account. If that wasn\'t you, open Settings now.','var(--lose)');acLoad()}});
+function acOut(){STALE=true;const keep={coins:fresh().coins,sens:S.sens,muted:S.muted,vol:S.vol,mode:S.mode,set:S.set,aim:S.aim};
+  try{localStorage.setItem(KEY,JSON.stringify(keep));localStorage.removeItem('bb-welcomed');sessionStorage.setItem('bb-restored','out')}catch(e){}window.bbAcct.fresh();location.reload()}
+if(AC_ON()){addEventListener('bb-signedout',acOut);if(window.bbSignedOut)acOut();
+  let how='';try{how=sessionStorage.getItem('bb-restored')||'';if(how&&how!=='new')sessionStorage.removeItem('bb-restored')}catch(e){}
+  const t=setInterval(()=>{if(!SYNCED)return;clearInterval(t);acLoad();
+    if(how==='old'||how==='done')toast(`Welcome back, <b>${esc(S.cos.name)}</b>. Your account is on this computer now.`,'var(--lime)');
+    if(how==='out')toast('This computer was signed out of its account. Use your recovery code to get back in.','var(--lose)')},300)}
 
 /* ---------- desktop app: friends with the Claude desktop app can install the game as its own app ---------- */
 let DESK=null,DESKST='';

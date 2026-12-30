@@ -53,7 +53,8 @@ rtp('tower easy 3 floors', 200000, .978, .02, () => { call('tower.go', { bet: B,
 rtp('tower hard 2 floors', 300000, .97, .03, () => { call('tower.go', { bet: B, mode: 'hard' }); for (let k = 0; k < 2; k++) if (call('tower.pick', { door: 1 }).done) return B; call('tower.out'); return B; });
 // video poker: hold pairs or better, else four to a flush, else nothing; checks every payout matches the hand
 let vpBad = 0;
-rtp('video poker (simple holds)', 100000, .95, .05, () => { const r = call('vp.deal', { bet: B }), h = r.hand;
+// (this simple strategy throws high cards away, so it returns about 90%; also keeping high cards gives about 95%, perfect play about 98%)
+rtp('video poker (simple holds)', 100000, .907, .035, () => { const r = call('vp.deal', { bet: B }), h = r.hand;
   const cnt = {}; h.forEach(x => cnt[x.r] = (cnt[x.r] || 0) + 1); const su = {}; h.forEach(x => su[x.su] = (su[x.su] || 0) + 1);
   const fl = Object.entries(su).find(e => e[1] >= 4);
   let hold = r.rank && r.rank !== 'jacks' && r.rank !== 'two' && r.rank !== 'three' && r.rank !== 'four' ? [1, 1, 1, 1, 1] : h.map(x => cnt[x.r] >= 2);

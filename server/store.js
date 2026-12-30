@@ -60,6 +60,8 @@ async function openStore() {
     kind,
     get: p => docs.get(p),
     set(p, data) { const ts = Date.now(); setDoc(p, { data, ts }); queue(p, () => put(p, data, ts)); },
+    // saved for certain: rejects if the database refused it, and nothing changes in memory until it has been written
+    async sure(p, data) { const ts = Date.now(); await put(p, data, ts); setDoc(p, { data, ts }); },
     delete(p) { delDoc(p); queue(p, () => del(p)); },
     // documents directly inside a collection, e.g. "lb" -> lb/<id>
     list(coll) {

@@ -23,12 +23,12 @@
   const rooms = new Map();       // room name -> room state
   const welcomeWait = [];
   const connWatch = new Set();
-  let build = null;
+  let build = null, stop = false, passive = false;
   let helloArgs = null;
 
   function connect() {
     try { ws = new WebSocket(WS_URL); } catch (e) { return retry(); }
-    ws.onopen = () => { ws.send(JSON.stringify({ t: 'hello', secret })); };
+    ws.onopen = () => { ws.send(JSON.stringify({ t: 'hello', secret, passive, again: !!uid })); };
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onMsg(m); };
     ws.onclose = () => {
       const was = up; up = false;
@@ -40,7 +40,7 @@
       retry();
     };
   }
-  function retry() { tries++; setTimeout(connect, Math.min(15000, 500 * 2 ** Math.min(tries, 5))); }
+  function retry() { if (stop) return; tries++; setTimeout(connect, Math.min(15000, 500 * 2 ** Math.min(tries, 5))); }
 
   function onMsg(m) {
     if (m.t === 'welcome') {
@@ -57,6 +57,8 @@
       connWatch.forEach(f => { try { f(true); } catch (e) { /* page handler */ } });
       return;
     }
+    // another computer on this account chose "sign out other computers"
+    if (m.t === 'signedout') { up = false; stop = true; window.bbSignedOut = true; try { window.dispatchEvent(new Event('bb-signedout')); } catch (e) { /* page handler */ } return; }
     if (m.t === 'banned') { up = false; return; }
     // results the server decides on its own clock (a crash round ending, an auto cash-out)
     if (m.t === 'push') { try { window.dispatchEvent(new CustomEvent('bb-push', { detail: m })); } catch (e) { /* page handler */ } return; }
@@ -233,6 +235,28 @@
   window.BULLSEYE_STANDALONE = true;
   // the wallet: every coin the game wins or spends goes through the server
   // admin requests: the server refuses them for every account but the owner's
+  // recovery codes: the key itself never leaves this file except to the game server
+  const PREV = KEY + '-prev';
+  const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), x => x.toString(16).padStart(2, '0')).join('');
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  Object.defineProperty(window, 'bbAcct', { value: Object.freeze({
+    status: () => req('acct', { op: 'status' }),
+    make: () => req('acct', { op: 'make' }),
+    others: () => req('acct', { op: 'others' }),
+    // links this computer to the code's account. keepOld remembers the account it was using, so the player can switch back
+    restore: async (code, keepOld) => {
+      try { localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); } catch (e) { throw Object.assign(new Error('storage'), { code: 'no_storage' }); }
+      const k = newKey(), r = await req('acct', { op: 'restore', code: String(code), key: k });
+      if (keepOld) localStorage.setItem(PREV, secret);
+      localStorage.setItem(KEY, k);
+      return r;
+    },
+    hasPrev: () => (lsGet(PREV) || '').length >= 32,
+    swap: () => { const p = lsGet(PREV); if (!p || p.length < 32) return false; localStorage.setItem(PREV, secret); localStorage.setItem(KEY, p); return true; },
+    // signed out: this computer starts again with a key of its own
+    fresh: () => { try { localStorage.setItem(KEY, newKey()); } catch (e) { /* storage blocked */ } },
+    passive: () => { passive = true; },
+  }), writable: false, configurable: false });
   Object.defineProperty(window, 'bbChat', { value: (op, a) => req('chat', Object.assign({}, a, { op })), writable: false, configurable: false });
   Object.defineProperty(window, 'bbSoc', { value: (op, a) => req('soc', Object.assign({}, a, { op })), writable: false, configurable: false });
   Object.defineProperty(window, 'bbTable', { value: (op, a) => req('tbl', Object.assign({}, a, { op })), writable: false, configurable: false });

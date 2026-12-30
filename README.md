@@ -49,7 +49,9 @@ your streak.
 **Progress and style.** Levels and XP, ranks, achievements, and a locker of original avatars, weapon skins and titles
 to unlock with coins.
 
-**Online.** Your progress is saved to your account on the server and follows you between the browser and the app.
+**Online.** Your progress is saved to your account on the server. Settings → Recovery code gives you a 16-character code
+that brings the account back on any computer, and links the browser and the desktop app (each starts with its own
+account until you do). You can see how many computers are linked and sign the others out.
 There are global leaderboards, a live players-online list, friends and parties, real-time duels and live
 multiplayer blackjack tables.
 
@@ -138,6 +140,13 @@ deploy, so saves go in a free [Neon](https://neon.tech) PostgreSQL database: put
 
 Pushing to `main` redeploys the server, and every player gets the new game the next time it loads
 (open windows show an "Update now" bar).
+
+### Accounts and recovery codes
+
+There are no passwords or emails. Each computer makes a random key, and the server only stores hashes of keys and
+recovery codes (`server/account.js`). Making a new code cancels the old one. A computer linked with a code has to wait
+7 days before it can change the code or sign others out, so a stolen code can't lock the owner out straight away. When
+one account is open in two places, the one opened last saves and the other says so. `node test/account.js` checks all of it.
 
 ## Making a new installer
 

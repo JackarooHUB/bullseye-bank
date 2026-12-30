@@ -14,6 +14,7 @@ const { openStore } = require('./store');
 const { createWallets } = require('./wallet');
 const { createTables } = require('./table');
 const { createWheel } = require('./wheel');
+const { createAccounts, okSecret } = require('./account');
 
 const PORT = Number(process.env.PORT) || 8080;
 const GAME_FILE = path.resolve(process.env.GAME_FILE || path.join(__dirname, '..', 'game', 'index.html'));
@@ -28,7 +29,7 @@ const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 // ---------- the game page ----------
 let GAME = { html: '', etag: '', version: '' };
-let wallets = null;
+let wallets = null, accounts = null;
 let NF = null;
 function loadGame() {
   let html = fs.readFileSync(GAME_FILE, 'utf8');
@@ -206,12 +207,24 @@ function handle(c, m) {
   if (!m || typeof m !== 'object') return;
   if (m.t === 'hello') {
     if (c.uid) return;
-    if (typeof m.secret !== 'string' || m.secret.length < 32 || m.secret.length > 200) return c.ws.close(4001, 'bad key');
-    c.uid = 'u_' + crypto.createHash('sha256').update('bullseye:' + m.secret).digest('hex').slice(0, 24);
+    if (!okSecret(m.secret)) return c.ws.close(4001, 'bad key');
+    const who = accounts.resolve(m.secret);
+    if (who.out) { send(c, { t: 'signedout' }); return c.ws.close(4005, 'signed out'); }
+    c.uid = who.uid; c.kh = who.kh;
     if (BANNED.has(c.uid) || bans().includes(c.uid)) { send(c, { t: 'banned' }); return c.ws.close(4003, 'banned'); }
     c.admin = ADMINS.has(c.uid);
     log('[join]', c.uid, c.admin ? '(admin)' : '', 'online:', conns.size);
-    return send(c, { t: 'welcome', uid: c.uid, admin: c.admin, build: GAME.version });
+    // One account open on two computers: the page opened last keeps saving, the other stops so it can't overwrite it.
+    // A page that only reconnected never takes over from one that is in use.
+    c.passive = !!m.passive;
+    if (!c.passive) for (const x of conns) if (x !== c && x.uid === c.uid && x.kh !== c.kh && !x.passive) {
+      const y = m.again ? c : x; y.passive = true;
+      if (y === c) break;
+      send(y, { t: 'push', k: 'elsewhere' });
+    }
+    send(c, { t: 'welcome', uid: c.uid, admin: c.admin, build: GAME.version });
+    if (c.passive && !m.passive) send(c, { t: 'push', k: 'elsewhere' });
+    return;
   }
   if (!c.uid) return;
   const id = m.id;
@@ -228,6 +241,7 @@ function handle(c, m) {
       const adminDel = m.t === 'del' && c.admin && r && r.kind !== 'save';
       if (!r || !(r.write || adminDel)) return reply(c, id, false, 'not_permitted');
       if (m.t === 'del') { store.delete(a.p); if (r.kind !== 'save') touched(r.kind); return reply(c, id, true); }
+      if (r.kind === 'save' && c.passive) return reply(c, id, false, 'elsewhere');
       const prev = store.get(a.p);
       const d = m.t === 'update' ? { ...(prev ? prev.data : {}), ...(a.d || {}) } : a.d;
       const why = r.kind === 'lb' ? checkLB(d, prev && prev.data) : r.kind === 'dc' ? checkDC(d) : checkSave(d, c.uid);
@@ -280,6 +294,13 @@ function handle(c, m) {
         try { reply(c, id, true, wallets.handle(c, String(a.op || ''), a)); }
         catch (e) { if (e.code) reply(c, id, false, e.code); else { log('[wallet error]', e.stack || e.message); reply(c, id, false, 'server_error'); } }
       });
+      return;
+    }
+    case 'acct': {
+      // recovery codes and linked computers
+      const op = String(a.op || '');
+      accounts.handle(c, op, a).then(r => { if (op !== 'status') log('[account]', op, c.uid, op === 'restore' ? '-> ' + r.uid : ''); reply(c, id, true, r); },
+        e => { if (!e.code || !/^[a-z_]+$/.test(e.code)) { log('[account error]', e.stack || e.message); return reply(c, id, false, 'server_error'); } if (op === 'restore') log('[account refused]', c.uid, e.code); reply(c, id, false, e.code); });
       return;
     }
     case 'leave': leaveRoom(c, a.room); return reply(c, id, true);
@@ -471,6 +492,12 @@ function chatPublic(c, a) {
   function jpSend(st, won) { jpSent = st.v; for (const c of conns) if (c.uid) send(c, { t: 'push', k: 'jp', v: st.v, last: st.last, won: won ? { n: won.n, v: won.v } : undefined, mine: won && won.u === c.uid ? 1 : 0 }); }
   setInterval(() => { if (!wallets) return; const st = wallets.jpState(); if (st.v !== jpSent) jpSend(st); }, 3000).unref();
   wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, onJp: jpSend, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
+  accounts = createAccounts({
+    store,
+    banned: u => BANNED.has(u) || bans().includes(u),
+    onLinked: u => { for (const x of conns) if (x.uid === u) send(x, { t: 'push', k: 'newdev', at: Date.now() }); },
+    onSignedOut: (u, hit) => { for (const x of conns) if (x.uid === u && hit(x.kh)) { send(x, { t: 'signedout' }); try { x.ws.close(4005, 'signed out'); } catch { /* closed */ } } },
+  });
   tables = createTables({ wallets, send, conns, nameOf, log, chat });
   wheel = createWheel({ wallets, send, conns, nameOf, log, chat });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });
