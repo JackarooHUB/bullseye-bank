@@ -52,6 +52,7 @@ your streak.
 
 **Progress and style.** Levels and XP, ranks, achievements, and a Shop of original avatars and titles to buy with
 coins. Epic ones are animated, and legendary ones get full scenes and their own unlock screen.
+Pick one you can't afford yet as your goal: Home shows how close you are, and you're told when you have enough.
 
 **Online.** Your progress is saved to your account on the server. Settings → Recovery code gives you a 16-character code
 that brings the account back on any computer, and links the browser and the desktop app (each starts with its own
@@ -81,7 +82,8 @@ amount, the daily challenge with today's top three on the podium, and duels with
 You can switch them off in Settings.
 
 **Comfortable to play.** Volume sliders for the casino, interface and mini games, a large-text option, reduced
-motion, and keyboard shortcuts (press `?`).
+motion, and keyboard shortcuts for the menu, the casino games and live blackjack (press `?`). The casino keeps your last five
+games at the top, and going back to a list returns you to where you were in it.
 
 **Smooth on fast screens.** The moving city and snow redraw in step with your monitor (about 60 times a second,
 evenly spaced on 144 Hz and 240+ Hz screens), and nothing measures the page inside an animation. Settings → Effects:

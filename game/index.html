@@ -2629,6 +2629,22 @@ button.vpC:not(:disabled){cursor:pointer}button.vpC:not(:disabled):hover .tbk{tr
 @media(max-height:860px){#tbRoom .tbRail{--kw:66px;--kw2:58px;height:clamp(480px,calc(100vh - var(--tt,150px) - 20px),900px);padding:12px}.tbSeat{--av:54px;gap:6px}.tbSeat.mine{--kw:72px;--av:58px;bottom:126px}.tbSeat.p0,.tbSeat.p4{top:22%}.tbSeat.p1,.tbSeat.p3{top:32%}.tbSeat.two.mine{--kw:58px}
   .tbDealer{top:34px}.tbShoe,.tbTray{transform:scale(.75)}.tbDock{bottom:12px;gap:7px}.tbDo{min-height:58px}.tbGoB{height:52px}.tbCoin{width:54px;height:54px;font-size:15px}.tbSit{width:88px;height:88px}}
 @media(max-width:1150px){.tbSeat:not(.mine) .tbBet{left:50%;top:calc(100% + 30px);transform:translateX(-50%)}#tbRoom .tbRail{--kw2:56px}.tbSeat.mine{width:420px;margin-left:-210px}.tbSeat.two.mine{--kw:52px}.tbDo{gap:8px}.tbGoB{padding:0 20px;min-width:120px}.tbDo .tbGoB.sm{min-width:96px;padding:0 16px}}
+.tbPromo[hidden],.tbWatch[hidden],.ovRes[hidden]{display:none}
+/* pop-up messages sit in the corner beside the friends button, not over the bet and deal buttons */
+@media(min-width:900px){body:not(.fs) .toasts,body:not(.fs) .invite{bottom:18px!important;right:88px}}
+.msg a{color:var(--cyan);font-weight:700}
+.keys div{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:baseline}.keys dd{text-align:left}
+#reset[hidden]{display:none}
+/* the Shop item you are saving for */
+.goal{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:6px 16px;margin:0 0 16px;padding:12px 18px 12px 12px;border-radius:16px;background:var(--panel);border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);color:#fff;text-decoration:none}.goal[hidden]{display:none}.goal:hover{background:color-mix(in srgb,var(--rc) 14%,#120c26)}
+.goal .gA{width:52px;height:52px;border-radius:13px;overflow:hidden;display:grid;place-items:center;background:#0c0720;color:var(--rc)}.goal .gA svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.goal b{font-size:calc(17px + var(--fz))}.goal .gN{color:var(--mute);font-size:calc(15.5px + var(--fz));font-variant-numeric:tabular-nums;text-align:right}.goal .gN b{color:#ffe28a;font-size:inherit}
+.goal .shBar{margin:6px 0 0}.goal.done{border-color:#ffc94a;box-shadow:0 0 24px -6px #ffc94a}.goal.done .gN{color:#241600;background:#ffc94a;font-weight:700;padding:8px 16px;border-radius:10px}
+.shGoal{margin-top:10px;width:100%}.shGoal[aria-pressed=true]{border-color:#ffc94a;color:#ffe28a}
+.shI .gFlag{position:absolute;z-index:3;left:8px;top:8px;padding:3px 9px;border-radius:9px;background:#ffc94a;color:#241600;font:700 13px/1.3 "Chakra Petch",sans-serif}
+.socCopy{margin-top:10px}
+.jback{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 16px}.jback[hidden]{display:none}.jback b{margin-right:4px;font:700 calc(17px + var(--fz)) "Chakra Petch",sans-serif;color:#fff}
+.jback a{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 16px 6px 10px;border-radius:12px;background:var(--panel);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);color:#fff;text-decoration:none;font-weight:600;font-size:calc(16px + var(--fz))}.jback a:hover{background:color-mix(in srgb,var(--c) 22%,#120c26)}.jback a svg{width:30px;height:30px;color:var(--c)}
 /* big screens: everything on the table grows with it */
 @media(min-height:1080px) and (min-width:1700px){#tbRoom{width:min(2100px,calc(100vw - 56px));margin-left:calc(min(2100px,calc(100vw - 56px)) / -2)}#tbRoom .tbRail{--kw:116px;--kw2:98px;height:clamp(500px,calc(100vh - var(--tt,150px) - 28px),1180px)}.tbSeat{--av:88px;width:300px;margin-left:-150px}.tbSeat.mine{--kw:120px;--av:98px;bottom:176px;width:760px;margin-left:-380px}.tbSeat.two.mine{--kw:104px}.tbSeat.two:not(.mine){--kw:54px}
   .tbNum{height:38px;min-width:52px;font-size:23px;border-radius:19px}.tbRes{height:38px;font-size:18px;border-radius:19px}.tbTags{bottom:-17px}.tbHand{margin-bottom:17px}.tbNm{font-size:20px;max-width:260px}.tbSeat.mine .tbNm{max-width:270px;bottom:calc(var(--av)/2 - 13px)}.tbAmt{font-size:25px}.tbChip{width:38px;height:38px}.tbBub{font-size:17px}.tbDHead span{font-size:18px}
@@ -3038,6 +3054,7 @@ body.rinOn{overflow:hidden}
       <div class="bnNav"><button type="button" class="bnAr" data-bn="-1" aria-label="Previous banner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bnSeg" id="fDots" role="group" aria-label="Choose a banner"><button type="button" aria-label="The range" title="The range" style="--fc:#22f2ff"><i></i></button><button type="button" aria-label="Live tables" title="Live tables" style="--fc:#3dffa8"><i></i></button><button type="button" aria-label="Jackpot" title="Jackpot" style="--fc:#ffc94a"><i></i></button><button type="button" aria-label="Daily challenge" title="Daily challenge" style="--fc:#b6ff3b"><i></i></button><button type="button" aria-label="Duels" title="Duels" style="--fc:#ff6fe0"><i></i></button></div><button type="button" class="bnAr" data-bn="1" aria-label="Next banner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="fPause" id="fPause" aria-pressed="false" aria-label="Pause the banners"><i></i></button></div>
     </div>
     <a class="lvHome" id="lvHome" href="#profile"></a>
+    <a class="goal" id="goal" href="#locker" hidden></a>
     <div class="stats" id="homeStats"></div>
     <div id="hmRecent" hidden><div class="rowH"><h3><svg class="rhI" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 3.5V8h4.5"/><path d="M12 7.5V12l3 2"/></svg>Jump back in</h3><span>The games you played last</span></div><div class="jb" id="jbRow"></div></div>
     <div class="rowH"><h3><svg class="rhI" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg>Shoot</h3><span>Earn coins on the range</span><a href="#range">Open the range →</a></div>
@@ -3268,6 +3285,7 @@ body.rinOn{overflow:hidden}
   </div>
 </section>
 <section id="casino" hidden>
+    <nav class="jback" id="jback" aria-label="Games you played last" hidden></nav>
     <div class="jpHero" id="jpHero">
       <div class="jpCoins jpCoinsL" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b>JP</b></div>
       <div class="jpL">
@@ -3550,7 +3568,7 @@ body.rinOn{overflow:hidden}
       </aside>
       <div class="shMain">
         <div class="shHead"><div><h2>Shop</h2><p>New faces and titles to show off. Looks only, they never change what you win.</p></div>
-          <div class="shF" id="shF" role="group" aria-label="Show"><button type="button" data-filt="all">All</button><button type="button" data-filt="own">Owned</button><button type="button" data-filt="not">Not owned</button></div></div>
+          <div class="shF" id="shF" role="group" aria-label="Show"><button type="button" data-filt="all">All</button><button type="button" data-filt="own">Owned</button><button type="button" data-filt="not">Not owned</button><button type="button" data-filt="can">Can afford</button></div></div>
         <div class="shTabs" id="shTabs" role="tablist" aria-label="What to browse"></div>
         <div id="shList"></div>
       </div>
@@ -3600,7 +3618,7 @@ addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue||STALE)return;if(TABC
 const save=()=>{if(STALE)return;if(!TS_HOLD)S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{pushLB()}catch(e){}try{achSoon()}catch(e){}};
 function coinRoll(v){const c=$('coins');cancelAnimationFrame(coinRoll.f);const from=+String(c.textContent).replace(/\D/g,'')||0;if(reduce||from===v||document.hidden){c.textContent=fmt(v);return}
   const t0=performance.now(),dur=Math.min(900,260+Math.log10(Math.abs(v-from)+1)*160),step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);c.textContent=fmt(Math.round(from+(v-from)*e));if(k<1)coinRoll.f=requestAnimationFrame(step)};coinRoll.f=requestAnimationFrame(step)}
-function setCoins(n){S.coins=Math.max(0,Math.round(n));chPush();const c=$('coins');coinRoll(S.coins);c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');betBtns();save();if(!$('locker').hidden)renderLocker();clearTimeout(setCoins.t);setCoins.t=setTimeout(()=>{try{duPresence();renderDuel()}catch(e){}},600)}
+function setCoins(n){S.coins=Math.max(0,Math.round(n));chPush();const c=$('coins');coinRoll(S.coins);c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');betBtns();save();if(!$('locker').hidden)renderLocker();clearTimeout(setCoins.t);setCoins.t=setTimeout(()=>{try{goalShow();const pc=$('homeStats').children[1];if(pc)pc.lastElementChild.textContent=fmt(S.coins)}catch(e){}try{duPresence();renderDuel()}catch(e){}},600)}
 function log(txt,amt){if(typeof SES==="object"&&Number.isFinite(+amt))SES.net+=+amt;const d=new Date();S.log.unshift({t:d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),txt,amt});S.log=S.log.slice(0,12);save();if(!$('shop').hidden)renderShop()}
 $('coins').textContent=fmt(S.coins);
 let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4485,7 +4503,7 @@ function renderHome(){const st=S.st,net=st.won-st.lost,sg=n=>(n>0?'+':n<0?'−':
   const rk=rankOf(S.rk.rr);
   $('homeStats').innerHTML=[['Rank',rk.n,rk.c],['Play coins',fmt(S.coins),'var(--lime)'],['Best round',fmt(st.best),'var(--cyan)'],['Earned on the range',fmt(st.earned),'var(--cyan)'],['Rounds played',fmt(st.rounds),'var(--mag)'],['Casino net',sg(net),net<0?'var(--lose)':'var(--lime)']]
     .map(([l,v,c])=>`<div class="stat" style="--c:${c}"><small>${l}</small><b>${v}</b></div>`).join('');
-  if(typeof renderDaily==='function')renderDaily();renderDC();try{homeExtras()}catch(e){}try{renderNext()}catch(e){}try{renderRecent()}catch(e){}
+  if(typeof renderDaily==='function')renderDaily();renderDC();try{homeExtras()}catch(e){}try{$('goal').hidden=true;goalShow()}catch(e){}try{renderNext()}catch(e){}try{renderRecent()}catch(e){}
   $('homeModes').innerHTML=Object.entries(MODES).map(([k,m])=>{const b=S.st.bestBy[k];return `<button type="button" class="poster" data-hm="${k}" style="--c:${MODE_UI[k].c}" aria-label="Play ${m.name}. ${MODE_UI[k].s} Your best: ${b?'+'+fmt(b):'none yet'}.">${['micro','multi','reflex','drift','orbit'].includes(k)&&!b?'<span class="pNew">New</span>':''}<span class="pArt" aria-hidden="true">${MODE_ART[k]||''}</span><strong>${m.name}</strong><span class="pDesc">${MODE_UI[k].s}</span><span class="pBest"><span>Your best</span><b>${b?'+'+fmt(b):'Play now'}</b></span></button>`}).join('')}
 const MODE_ART={
   micro:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="none" stroke="#ffc94a" stroke-width="2" stroke-dasharray="4 5" opacity=".6"/><circle cx="40" cy="44" r="6" fill="#ffc94a"/><circle cx="62" cy="58" r="4" fill="#ffc94a" opacity=".55"/><circle cx="57" cy="36" r="3" fill="#ffc94a" opacity=".35"/><path d="M40 30v8M40 50v8M26 44h8M46 44h8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>',
@@ -4551,12 +4569,14 @@ $('bnV').addEventListener('click',e=>{const b=e.target.closest('[data-bg],[data-
 featShow(0);featAuto();
 setInterval(()=>{if(!$('home').hidden&&!document.hidden)featShow(featI,true)},3000);
 const YOU=['profile','ranks','shop'];
-function route(nav){if(location.hash.slice(1).split('/')[0]==='admin'&&!(OWNER&&SRVW))history.replaceState(null,'','#home');const arriving=$('range').hidden;const [h,sub]=location.hash.slice(1).split('/'),game=h==='casino'&&GAMES.some(g=>g.id===sub)?sub:'',t=tabs.includes(h)?h:h==='duels'?'range':'home',key=YOU.includes(t)?'you':t==='type'||t==='mini'?'games':t==='tables'?'casino':t;if(t==='mini')miniOpen(sub);else miniClose();if(t==='admin')admOpen();if(t==='tables')tbOpen(sub);else tbClose();tbShowPromo();
+var WAY={at:'',y:{}};
+function wayBack(nav){const to=location.hash.slice(1)||'home',from=WAY.at,up=x=>x.startsWith('casino/')||x==='tables'?'casino':x.startsWith('tables/')?'tables':x==='type'||x.startsWith('mini/')?'games':'';if(nav===false){WAY.at=to;return 0}WAY.y[from]=WAY.now||0;WAY.at=to;return up(from)===to?WAY.y[to]||0:0}
+function route(nav){WAY.now=scrollY;const wayY=wayBack(nav);if(location.hash.slice(1).split('/')[0]==='admin'&&!(OWNER&&SRVW))history.replaceState(null,'','#home');const arriving=$('range').hidden;const [h,sub]=location.hash.slice(1).split('/'),game=h==='casino'&&GAMES.some(g=>g.id===sub)?sub:'',t=tabs.includes(h)?h:h==='duels'?'range':'home',key=YOU.includes(t)?'you':t==='type'||t==='mini'?'games':t==='tables'?'casino':t;if(t==='mini')miniOpen(sub);else miniClose();if(t==='admin')admOpen();if(t==='tables')tbOpen(sub);else tbClose();tbShowPromo();
   for(const id of tabs)$(id).hidden=id!==t;
   document.querySelectorAll('nav.dock a').forEach(a=>a.dataset.t===key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('subnav').hidden=key!=='you';document.querySelectorAll('#subnav a').forEach(a=>a.dataset.s===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('subnav').hidden=key!=='you';$('reset').hidden=t!=='profile';document.querySelectorAll('#subnav a').forEach(a=>a.dataset.s===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   /* a background re-route (a save loading or syncing) leaves your scroll position alone */
-  if(nav!==false)scrollTo(0,0);
+  if(nav!==false){scrollTo(0,0);if(wayY)requestAnimationFrame(()=>scrollTo(0,wayY))}
   if(t==='home'){featShow(featI,true);featAuto()}
   /* leaving the range mid-round: a duel or daily try counts as quitting, not as a finished score */
   if(t!=='range'&&R.on)endRound(R.kind?true:undefined);
@@ -4564,7 +4584,7 @@ function route(nav){if(location.hash.slice(1).split('/')[0]==='admin'&&!(OWNER&&
   if(game!=='crash'&&C.on){gCard('crash').hidden=true;$('cOut').click()}if(game!=='crash'&&C.fly)crashLand(true);if(t==='home'||t==='daily')renderHome();if(t==='locker')renderLocker();if(t==='ranks')renderRanks();if(t==='profile')renderProfile();if(t==='shop')renderShop();if(t==='range'){if((arriving||h==='duels')&&nav!==false&&!R.on&&!(DU.state&&DU.state!=='done'))pickShow(true);ensure3d();resize();frameGo();if(h==='duels'&&!$('rPick').hidden&&nav!==false)setTimeout(()=>$('duelsBox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),80)}if(t==='casino')showGame(game,nav);if(t==='games'){const b=S.ty&&num(S.ty.wpm);$('mgTyB').textContent=b?b+' WPM':'\u2013'}if(typeof TY==='object'&&TY){if(t==='type')tyRender();else if(TY.on)tyEnd(true)}}
 addEventListener('hashchange',route);
 const TTL={home:'',daily:'Daily',games:'Games',type:'Type Rush',range:'Play',casino:'Casino',locker:'Shop',profile:'Profile',ranks:'Ranks',shop:'Bankroll'};
-function tabTitle(){const [h,sub]=location.hash.slice(1).split('/'),g=h==='casino'&&GAMES.find(x=>x.id===sub),k=h==='duels'?'Duels':g?g.n:h==='mini'&&MINI[sub]?MINI[sub].name:TTL[h]||'';document.title=(k?k+' '+String.fromCharCode(183)+' ':'')+'Bullseye bank'}
+function tabTitle(){const [h,sub]=location.hash.slice(1).split('/'),g=h==='casino'&&GAMES.find(x=>x.id===sub),T=h==='tables'&&typeof TB==='object'&&TB?TB:0,k=T?(T.s&&T.id===sub&&T.s.me>=0&&T.s.phase==='play'&&T.s.turn===T.s.me?'● Your turn':sub==='wheel'?'Live roulette':T.s&&T.id===sub?T.s.name:'Live tables'):h==='duels'?'Duels':g?g.n:h==='mini'&&MINI[sub]?MINI[sub].name:TTL[h]||'';document.title=(k?k+' '+String.fromCharCode(183)+' ':'')+'Bullseye bank'}
 addEventListener('hashchange',tabTitle);
 /* tapping the dock item you're already on takes you back to the top of it */
 document.querySelector('nav.dock').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')===location.hash){e.preventDefault();route()}});
@@ -4584,10 +4604,11 @@ document.querySelectorAll('.betin input').forEach(i=>{i.addEventListener('focus'
 document.querySelectorAll('[data-bk]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.bi).value=betTo(b.dataset.bi,b.dataset.bk)||'';SFX.flip();betBtns()}));
 document.querySelectorAll('.betin input').forEach(i=>i.addEventListener('input',betBtns));
 betBtns();
+function brokeMsg(){return 'Out of coins. '+(bonusState().can?'<a href="#daily">Claim your daily bonus</a>':!fsDone()?'<a href="#casino">Take your free spin</a>':'<a href="#range">Earn more on the range</a>')}
 function takeBet(inp,msg){const v=Math.floor(+$(inp).value);const m=$(msg);
-  if(S.coins<1){m.className='msg lose';m.textContent='Out of coins. Head to the range to earn more.';return 0}
+  if(S.coins<1){m.className='msg lose';m.innerHTML=brokeMsg();return 0}
   if(!(v>=1)){m.className='msg lose';m.textContent='Enter a bet of at least 1 coin.';return 0}
-  if(v>S.coins){m.className='msg lose';m.textContent=S.coins?`You only have ${fmt(S.coins)} coins.`:'Out of coins. Head to the range to earn more.';return 0}
+  if(v>S.coins){m.className='msg lose';m.textContent=`You only have ${fmt(S.coins)} coins.`;return 0}
   if(!bigBetOK(inp,msg,v))return 0;betBtns.last[inp]=v;bmKeep(inp,v);setCoins(S.coins-v);takeBet.ok=performance.now();return v}
 function celebrate(msg,bet,ret){const card=$(msg).closest('.card');if(!card)return;card.classList.remove('won','lost');void card.offsetWidth;
   if(ret>bet){card.classList.add('won');const g=document.createElement('div');g.className='gain';g.textContent='+'+fmt(ret-bet);const at=card.querySelector('.gStage')||card;at.appendChild(g);setTimeout(()=>g.remove(),1400);
@@ -5395,7 +5416,7 @@ function luckyId(){const r=seeded('lucky-'+dayKey())();return GAMES[Math.floor(r
 function casinoExtras(bet,ret,msg){const id=MSGG[msg];let add=0,txt='';
   
   const tot=ret+add;
-  if(id){const g=S.gs[id]||(S.gs[id]={n:0,w:0,wag:0,ret:0,best:0});g.n++;if(tot>bet)g.w++;g.wag+=bet;g.ret+=tot;g.best=Math.max(num(g.best),tot-bet)}
+  if(id){const g=S.gs[id]||(S.gs[id]={n:0,w:0,wag:0,ret:0,best:0});g.n++;g.t=Date.now();if(tot>bet)g.w++;g.wag+=bet;g.ret+=tot;g.best=Math.max(num(g.best),tot-bet)}
   SES.bets++;
   if(bet>=BET_MIN&&!SRVW){S.jp=Math.max(JP0,num(S.jp))+bet*.005;const lk=id&&id===luckyId()?2:1;if(Math.random()<Math.min(.001,bet/1e6)*lk)setTimeout(jackpotWin,1500)}
   if(tot>=bet*10&&tot-bet>=100)setTimeout(()=>bigWin(tot,tot>=bet*50?'Mega win':tot>=bet*25?'Huge win':'Big win',`${fmt(bet)} became ${fmt(tot)}`),450);
@@ -5478,8 +5499,7 @@ function vpDrawCards(){if(VPK.busy||!VPK.on)return;VPK.busy=true;$('vpGo').disab
   W('vp.draw',{hold:VPK.hold.map(Boolean)}).then(r=>{WS.pend+=r.ret;fin(r.hand,r.ret)},e=>{VPK.busy=false;$('vpGo').disabled=false;wFail(e,'mV')})}
 $('vpGo').addEventListener('click',()=>VPK.on?vpDrawCards():vpDeal());
 addEventListener('keydown',e=>{if(gNow!=='poker'||$('casino').hidden||!e.target||(e.target.closest&&e.target.closest('input,textarea,select'))||e.ctrlKey||e.metaKey||e.altKey)return;
-  if(/^[1-5]$/.test(e.key)&&VPK.on&&!VPK.busy){const i=+e.key-1;VPK.hold[i]=VPK.hold[i]?0:1;SFX.flip();vpRender();e.preventDefault()}
-  else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('button,a'))){$('vpGo').click();e.preventDefault()}});
+  if(/^[1-5]$/.test(e.key)&&VPK.on&&!VPK.busy){const i=+e.key-1;VPK.hold[i]=VPK.hold[i]?0:1;SFX.flip();vpRender();e.preventDefault()}});
 
 /* ---- Neon Wheel: 34 segments sized by their real chance (200 slices); pays back 97% */
 const WHS=(()=>{const W=[1.5,2,1.5,3,1.5,5,1.5,2,1.5,10,1.5,2,1.5,3,1.5,50,2];return W.flatMap((m,i)=>[[0,i===15?9:8],[m,m===50?1:m===10?2:4]])})(),WHN=200;
@@ -5666,7 +5686,7 @@ function setDef(){S.set=Object.assign({theme:'neon',motion:'auto',big:true,confi
 function applySet(){const s=setDef(),t=THEMES[s.theme],r=document.documentElement;r.style.setProperty('--cyan',t[1]);r.style.setProperty('--mag',t[2]);r.style.setProperty('--lime',t[3]);COL.cyan=t[1];COL.mag=t[2];COL.lime=t[3];
   reduce=s.motion==='auto'?matchMedia('(prefers-reduced-motion: reduce)').matches:s.motion==='less';r.classList.toggle('lessMotion',s.motion==='less');r.classList.toggle('bigText',s.text==='l');try{fxApply()}catch(e){}
   try{drawWheel()}catch(e){}try{drawCrash()}catch(e){}if(!$('shop').hidden)drawBank()}
-const KEYS=[['?','Settings and shortcuts'],['1 2 3 4 5','Home, Casino, Play, Shop, You'],['Space','The main button in a casino game'],['Esc','Back to all casino games'],['H T','Coin flip: heads or tails'],['H S D','Blackjack: hit, stand, double'],['H L','Hi-Lo: higher or lower'],['C K','Hi-Lo: cash out, skip card'],['Q','Keno: quick pick'],['F','Range: full screen'],['R','Range: restart the round'],['Q','Range: quit the round']];
+const KEYS=[['?','Settings and shortcuts'],['1 – 7','Home, Daily, Casino, Games, Play, Shop, You (not while you are in a game)'],['Space','The main button in a casino game or at a live table'],['Esc','Back to all casino games'],['H T','Coin flip: heads or tails'],['H S D','Blackjack: hit, stand, double'],['H L','Hi-Lo: higher or lower'],['C K','Hi-Lo: cash out, skip card'],['Q','Keno: quick pick'],['1 – 5','Video poker: hold a card. Live blackjack: tap a chip'],['H S D P','Live blackjack: hit, stand, double, split'],['F','Range: full screen'],['R','Range: restart the round'],['Q','Range: quit the round']];
 function setHTML(){const s=setDef(),seg=(k,o)=>`<div class="seg setSeg" role="group">${o.map(([v,l])=>`<button type="button" data-set="${k}" data-v="${v}" aria-pressed="${String(s[k])===String(v)}">${l}</button>`).join('')}</div>`;
   return `<h3 class="setH" id="mdT">Settings</h3>
   <div class="setRow"><span>Theme<small>Changes the neon accent colours</small></span><div class="thSw">${Object.entries(THEMES).map(([k,t])=>`<button type="button" data-set="theme" data-v="${k}" aria-pressed="${s.theme===k}" style="--a:${t[1]};--b:${t[2]};--c:${t[3]}"><i></i>${t[0]}</button>`).join('')}</div></div>
@@ -5787,12 +5807,12 @@ document.querySelectorAll('.card.game').forEach(c=>{const g=c.id.slice(2),h=c.qu
   p.innerHTML='<div class="hiHd"><b>Last 20 bets</b><button type="button" class="hiTog hiX">Close</button></div><div class="hiList"></div><div class="hiTot"></div>';st.appendChild(p);
   const tog=open=>{p.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){const f=st.firstElementChild;p.style.height=(f&&f!==p&&f.offsetHeight?Math.min(f.offsetHeight,st.clientHeight):st.clientHeight)+'px';hisDraw(g)}SFX.flip()};
   b.addEventListener('click',()=>tog(p.hidden));p.querySelector('.hiX').addEventListener('click',()=>{tog(false);b.focus()})});
-const PRI={slots:'spin',crash:()=>!$('cOut').disabled?'cOut':'cGo',plinko:'pDrop',mines:()=>!$('mOut').disabled?'mOut':'mGo',roulette:'rSpin',blackjack:()=>!$('bjDeal').disabled?'bjDeal':'bjStand',dice:'dGo','hi-lo':()=>HL.on?(HL.n?'hlOut':null):'hlGo',keno:'kGo',scratch:()=>SC.on?'scAll':'scBuy'};
+const PRI={slots:'spin',crash:()=>!$('cOut').disabled?'cOut':'cGo',plinko:'pDrop',mines:()=>!$('mOut').disabled?'mOut':'mGo',roulette:'rSpin',blackjack:()=>!$('bjDeal').disabled?'bjDeal':'bjStand',dice:'dGo','hi-lo':()=>HL.on?(HL.n?'hlOut':null):'hlGo',keno:'kGo',scratch:()=>SC.on?'scAll':'scBuy',limbo:'lbGo',wheel:'whGo',nine:'nnGo',poker:'vpGo',tower:'twGo'};;
 const GKEY={'coin-flip':{h:'fH',t:'fT'},blackjack:{h:'bjHit',s:'bjStand',d:'bjDbl',p:'bjSplit',i:'bjInsY',n:'bjInsN'},'hi-lo':{h:'hlUp',l:'hlDn',c:'hlOut',k:'hlSkip'},keno:{q:'kRand'}};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,typing=t.closest&&t.closest('input,textarea,select,[contenteditable]');if(typing||R.on)return;
   if(e.key==='?'){e.preventDefault();if($('modal').hidden)openSettings();else closeModal();return}
   if(!$('modal').hidden||(!$('range').hidden&&$('rPick').hidden)||!$('mini').hidden||e.repeat)return;
-  if(/^[1-5]$/.test(e.key)){goHash(['home','casino','range','locker','profile'][+e.key-1]);return}
+  if(/^[1-7]$/.test(e.key)){if(!(gNow&&!$('casino').hidden)&&!(typeof TB==='object'&&TB.s&&TB.s.me>=0&&!$('tables').hidden))goHash(['home','daily','casino','games','range','locker','profile'][+e.key-1]);return}
   if(!gNow||$('casino').hidden)return;
   if(e.key==='Escape'){goHash('casino');return}
   const m=GKEY[gNow],k=e.key.toLowerCase();
@@ -5903,7 +5923,9 @@ GAMES.forEach((g,k)=>gCard(g.id).style.setProperty('--ac',gTint(k)));
 function renderGMenu(){$('gMenu').innerHTML=GSEC.map(([n,d,ids])=>`<div class="gSec"><h3>${n}</h3><p>${d}</p><div class="gRow" style="--n:${ids.length}">${ids.map(id=>{const k=GAMES.findIndex(g=>g.id===id),g=GAMES[k],live=g.on&&g.on();
   return `<a class="gTile" href="#casino/${id}" style="--c:${gTint(k)}">${$('shelf').children[k].querySelector('svg').outerHTML}<span><b>${g.n}</b><small>${g.d}</small><i class="${live?'live':''}">${live||g.p}</i>${id===luckyId()?'<em class="lucky">Lucky today · 2× jackpot odds</em>':''}</span></a>`}).join('')}</div></div>`).join('')+gExtras()}
 /* show the menu or one game; nav is false for background refreshes, which must not move focus */
-function showGame(id,nav){const was=gNow,moved=id!==was;gNow=id;betBtns();$('gMenu').hidden=$('jpHero').hidden=$('fsCard').hidden=!!id;$('gPage').hidden=!id;for(const g of GAMES)gCard(g.id).hidden=g.id!==id;
+function jumpBack(id){const L=id?[]:GAMES.filter(g=>S.gs[g.id]&&num(S.gs[g.id].t)).sort((a,b)=>S.gs[b.id].t-S.gs[a.id].t).slice(0,5),e=$('jback');e.hidden=!L.length;
+  e.innerHTML=L.length?'<b>Jump back in</b>'+L.map(g=>{const k=GAMES.indexOf(g);return '<a href="#casino/'+g.id+'" style="--c:'+gTint(k)+'">'+$('shelf').children[k].querySelector('svg').outerHTML+g.n+'</a>'}).join(''):''}
+function showGame(id,nav){jumpBack(id);const was=gNow,moved=id!==was;gNow=id;betBtns();$('gMenu').hidden=$('jpHero').hidden=$('fsCard').hidden=!!id;$('gPage').hidden=!id;for(const g of GAMES)gCard(g.id).hidden=g.id!==id;
   if(!id){renderGMenu();fsUI()}else{if(moved)bmFill(id);drawCrash();drawPlinko();gShow(id)}
   if(nav!==false&&moved){const el=id?$('gBack'):$('gMenu').querySelector(`[href="#casino/${was}"]`);if(el)el.focus({preventScroll:true})}}
 $('shelf').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)goHash('casino/'+GAMES[+b.dataset.g].id)});
@@ -6179,7 +6201,7 @@ function tbBar(){const s=TB.s;if(!s)return;const mine=s.seats[s.me],A=$('tbAct')
   else if(s.phase==='done'){const net=mine&&mine.hands.length?tbNet(mine):null;win=net>0;st=s.msg?esc(s.msg)+'. ':'';st+=net==null?'Next round soon.':net>0?'You won '+fmt(net)+' coins!':net<0?'You lost '+fmt(-net)+' coins.':'Your bet came back.'}
   if(s.me<0&&s.seats.every(Boolean)&&s.phase!=='wait')st+=" The table is full. You'll hear when a seat opens.";
   const L=$('tbLeave');L.hidden=!mine;if(mine){L.disabled=!!mine.leaving;L.textContent=mine.leaving?'Leaving after this round':'Leave seat'}
-  $('tbStat').classList.toggle('win',win);tbSet($('tbStat'),st);tbSet(A,act);tbFit();
+  $('tbStat').classList.toggle('win',win);tbSet($('tbStat'),st);tbSet(A,act);tbFit();tabTitle();
   tbTick()}
 /* chips you tap stack up next to your avatar until you place the bet */
 function tbPut(v){const s=TB.s;if(!s||s.phase!=='bet')return;TB.put=v;tbSeats(s,s.me>=0,false);tbBar();const g=$('tbAct').querySelector(v?'.tbGoB':'.tbCoin');if(g&&(document.activeElement===document.body))g.focus({preventScroll:true})}
@@ -6198,7 +6220,8 @@ $('tables').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.tbr){const v=Math.floor(+b.dataset.tbr);if(v>num(S.coins)){toast('Not enough coins for that.','var(--lose)');return}TB.last=v;tbDo('bet',{bet:v});return}
   if(b.dataset.tba){tbDo(b.dataset.tba);return}
   if(b.id==='tbLeave'){tbDo('leave')}});
-addEventListener('keydown',e=>{if($('tables').hidden||!TB.s||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;const s=TB.s;if(s.phase!=='play'||s.turn!==s.me)return;
+addEventListener('keydown',e=>{if($('tables').hidden||!TB.s||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;const s=TB.s;if(e.repeat||!$('modal').hidden)return;if(s.phase==='bet'&&s.me>=0){const go=e.key===' '||e.key==='Enter',b=go?!(e.target.closest&&e.target.closest('button,a'))&&$('tbAct').querySelector('.tbGoB'):/^[1-5]$/.test(e.key)&&$('tbAct').querySelectorAll('.tbCoin')[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}return}
+  if(s.phase!=='play'||s.turn!==s.me)return;
   const k={h:'hit',s:'stand',d:'dbl',p:'split'}[e.key.toLowerCase()];if(!k)return;const b=document.querySelector(`[data-tba="${k}"]`);if(b&&!b.disabled){e.preventDefault();b.click()}});
 tbShowPromo();if(SRVW)tbLobby();
 $('bnClaim').addEventListener('click',()=>{const b=bonusState();if(!b.can)return;S.bonus={last:dayKey(),n:b.n};setCoins(S.coins+b.rw);wClaim({k:'bonus'});log(`Daily bonus · day ${b.n}`,b.rw);
@@ -6263,7 +6286,7 @@ function renderShop(){$('ups').innerHTML=UP.map(u=>{const l=S.lv[u.k],full=l>=u.
 
 let armed=0;$('reset').addEventListener('click',()=>{const b=$('reset');if(Date.now()-armed>3000){armed=Date.now();b.textContent='Click again to wipe everything';setTimeout(()=>b.textContent='Reset progress',3000);return}
   /* a reset keeps today's challenge tries and any duel stake being held, so it can't hand out fresh tries or lose held coins */
-  const keep={sens:S.sens,muted:S.muted,vol:S.vol,mode:S.mode,uid:S.uid,dc:S.dc,set:S.set},esc0=S.du&&S.du.esc;S=fresh();Object.assign(S,keep);S.xp={t:0};normX();if(esc0)S.du.esc=esc0;S.st.bestBy={};save();$('coins').textContent=fmt(S.coins);b.textContent='Reset progress';renderShop();hud();applyCos();applyRank();if(!$('ranks').hidden)renderRanks();if(!$('locker').hidden)renderLocker();if(!$('home').hidden)renderHome()});
+  const keep={sens:S.sens,muted:S.muted,vol:S.vol,mode:S.mode,uid:S.uid,dc:S.dc,set:S.set},esc0=S.du&&S.du.esc;S=fresh();Object.assign(S,keep);S.xp={t:0};normX();if(esc0)S.du.esc=esc0;S.st.bestBy={};save();$('coins').textContent=fmt(S.coins);b.textContent='Reset progress';renderShop();hud();applyCos();applyRank();if(!$('ranks').hidden)renderRanks();if(!$('locker').hidden)renderLocker();if(!$('home').hidden)renderHome();if(SRVW){wShow();shopSync()}});
 
 /* ---------- locker: cosmetics bought with coins (looks only, never payouts) ---------- */
 /* pricing: see ng/shop.js. Common up to 1,200 · Rare 2,500-9,500 · Epic 20,000-65,000 · Legendary 125,000 and up. */
@@ -6393,13 +6416,24 @@ let shCat='av',shFilt='all',shTry={},shBusy='';
 const shOn=k=>shTry[k]||S.cos.eq[k],SH_TAB={av:['Avatars','Your picture on boards, duels and tables'],title:['Titles','The line under your name']};
 function shPrice(k,it){const own=owns(k,it),on=S.cos.eq[k]===it.id;
   return on?'<em class="on">Wearing</em>':own?'<em>Owned</em>':`<em class="pr${S.coins<it.p?' no':''}"><i class="cnI" aria-hidden="true"></i>${fmt(it.p)}</em>`}
+/* one item you can't afford yet can be your goal: Home shows how far along you are, and you're told once when you can buy it */
+function goalIt(){const g=S.goal;if(!g||typeof g!=='object'||!Object.hasOwn(COS,String(g.k)))return null;const it=COS[g.k].items.find(i=>i.id===g.id);return it&&it.p&&!owns(g.k,it)?it:null}
+function goalShow(){const it=goalIt(),e=$('goal');if(!it){e.hidden=true;return}const ok=S.coins>=it.p,k=S.goal.k,v=Math.min(1,S.coins/it.p);
+  if(ok&&!S.goal.hit){S.goal.hit=1;toast('You can afford <b>'+it.n+'</b> now. It\'s waiting in the Shop.','#ffc94a')}
+  if($('home').hidden&&!e.hidden)return;
+  e.hidden=false;e.className='goal'+(ok?' done':'');e.style.setProperty('--rc',RAR[it.r].c);const pic=k+it.id+reduce;
+  if(e.dataset.v!==pic){e.dataset.v=pic;e.innerHTML='<span class="gA">'+(k==='av'?avHTML(it,1):'<svg viewBox="0 0 24 24" aria-hidden="true">'+CAT_I.title+'</svg>')+'</span><span><b></b><span class="shBar"><i></i></span></span><span class="gN"></span>'}
+  e.querySelector('b').innerHTML=(ok?'You saved enough for ':'Saving for ')+(k==='title'?tiHTML(it):it.n);e.querySelector('.shBar i').style.transform='scaleX('+v.toFixed(3)+')';
+  e.querySelector('.gN').innerHTML=ok?'Go and buy it':'<b>'+fmt(S.coins)+'</b> of '+fmt(it.p)}
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-soclink]');if(!b)return;const u=SRVW?location.origin:'https://bullseye-bank.onrender.com';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{b.textContent='Copied. Send it to a friend'},()=>{b.textContent=u})});
+$('goal').addEventListener('click',()=>{const it=goalIt();if(it){shCat=S.goal.k;shTry[shCat]=it.id}});
 function shPanel(){const k=shCat,it=cosItem(k,shOn(k)),av=cosItem('av',shOn('av')),ti=cosItem('title',shOn('title')),r=RAR[it.r],own=owns(k,it),on=S.cos.eq[k]===it.id,pv=$('shPv'),me=rankOf(S.rk.rr);
   pv.className='card shPv r-'+it.r;pv.style.setProperty('--rc',r.c);
   const b=$('shBig');b.style.setProperty('--rc',RAR[av.r].c);if(b.dataset.v!==av.id+reduce){b.dataset.v=av.id+reduce;b.innerHTML=avHTML(av,1)}
   $('shTag').textContent=on?'Wearing now':own?'Yours':'Trying on';$('shTag').classList.toggle('try',!own);
   const need=it.p-S.coins,btn=on?'<button type="button" class="on" disabled>&#10003; Wearing</button>':own?`<button type="button" class="own" data-eq="${it.id}">Wear it</button>`
     :need<=0?`<button type="button" class="buy" data-buy="${it.id}"${shBusy?' disabled':''}>${shBusy?'Buying…':`Buy for <i class="cnI" aria-hidden="true"></i>${fmt(it.p)}`}</button>`:`<button type="button" class="locked" disabled><i class="cnI" aria-hidden="true"></i>${fmt(it.p)}</button>`;
-  const h=`<span class="rar">${gems(it.r)}${r.n}${it.p?'':' · Free'}</span><h3>${k==='title'?tiHTML(it):it.n}</h3><p>${it.d}</p>${btn}<small class="need">${own?'':need<=0?`You'll have ${fmt(S.coins-it.p)} coins left`:`${fmt(need)} more coins to go`}</small>${own||need<=0?'':`<span class="shBar" role="progressbar" aria-label="Coins saved" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(S.coins/it.p*100)}"><i style="transform:scaleX(${(S.coins/it.p).toFixed(3)})"></i></span>`}`;
+  const h=`<span class="rar">${gems(it.r)}${r.n}${it.p?'':' · Free'}</span><h3>${k==='title'?tiHTML(it):it.n}</h3><p>${it.d}</p>${btn}<small class="need">${own?'':need<=0?`You'll have ${fmt(S.coins-it.p)} coins left`:`${fmt(need)} more coins to go`}</small>${own||need<=0?'':`<span class="shBar" role="progressbar" aria-label="Coins saved" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(S.coins/it.p*100)}"><i style="transform:scaleX(${(S.coins/it.p).toFixed(3)})"></i></span><button type="button" class="alt shGoal" data-goal="${it.id}" aria-pressed="${goalIt()===it}">${goalIt()===it?'✓ Saving for this':'Save up for this'}</button>`}`;
   if(shPanel.h!==h)$('shInfo').innerHTML=shPanel.h=h;
   $('shSee').textContent=['av','title'].some(c=>shOn(c)!==S.cos.eq[c])?'How other players would see you':'How other players see you';
   $('shRow').innerHTML=`<span class="av" style="--ac:${av.c};--rc:${RAR[av.r].c}">${avHTML(av,1)}</span><span class="shWho"><b>${esc(S.cos.name||'Operator')}</b><small>${tiHTML(ti)}</small></span>${emblem(me)}`;
@@ -6407,9 +6441,9 @@ function shPanel(){const k=shCat,it=cosItem(k,shOn(k)),av=cosItem('av',shOn('av'
 function renderLocker(){const sel=shOn(shCat);
   $('shTabs').innerHTML=Object.keys(COS).map(k=>{const L=COS[k].items,o=L.filter(i=>owns(k,i)).length;return `<button type="button" role="tab" data-cat="${k}" aria-selected="${k===shCat}"><svg viewBox="0 0 24 24" aria-hidden="true">${CAT_I[k]}</svg><span><b>${SH_TAB[k][0]}</b><small>${SH_TAB[k][1]}</small></span><em>${o} / ${L.length}</em></button>`}).join('');
   for(const b of $('shF').children)b.setAttribute('aria-pressed',b.dataset.filt===shFilt);
-  const h=Object.keys(RAR_ORD).map(r=>{const all=COS[shCat].items.filter(i=>i.r===r),L=all.filter(i=>shFilt==='all'||(shFilt==='own')===owns(shCat,i)).sort(byRar);if(!L.length)return '';
+  const h=Object.keys(RAR_ORD).map(r=>{const all=COS[shCat].items.filter(i=>i.r===r),L=all.filter(i=>shFilt==='all'||(shFilt==='can'?!owns(shCat,i)&&i.p<=S.coins:(shFilt==='own')===owns(shCat,i))).sort(byRar);if(!L.length)return '';
     return `<div class="shSec r-${r}" style="--rc:${RAR[r].c}"><h3>${gems(r)}${RAR[r].n}<i></i><small>${all.filter(i=>owns(shCat,i)).length} of ${all.length} owned</small></h3><div class="shT ${shCat==='title'?'tt':''}">${L.map(it=>{const own=owns(shCat,it),on=S.cos.eq[shCat]===it.id;
-      return `<button type="button" class="shI${on?' eq':''}" data-id="${it.id}">${shCat==='av'?`<span class="shC"><span class="shA">${avHTML(it,1)}</span><span class="shN"><b>${it.n}</b>${shPrice(shCat,it)}</span></span>`:`<span class="shC">${tiFx(it)}<span class="shP"><i></i><span class="tW w-${it.id}">${tiHTML(it)}</span><i></i></span><span class="shN">${shPrice(shCat,it)}</span></span>`}</button>`}).join('')}</div></div>`}).join('')||`<p class="shNone">${shFilt==='own'?'Nothing here yet.':'You own everything here. Impressive.'}</p>`;
+      return `<button type="button" class="shI${on?' eq':''}" data-id="${it.id}">${goalIt()===it?'<span class="gFlag">Your goal</span>':''}${shCat==='av'?`<span class="shC"><span class="shA">${avHTML(it,1)}</span><span class="shN"><b>${it.n}</b>${shPrice(shCat,it)}</span></span>`:`<span class="shC">${tiFx(it)}<span class="shP"><i></i><span class="tW w-${it.id}">${tiHTML(it)}</span><i></i></span><span class="shN">${shPrice(shCat,it)}</span></span>`}</button>`}).join('')}</div></div>`}).join('')||`<p class="shNone">${shFilt==='own'?'Nothing here yet.':shFilt==='can'?'Nothing you can afford yet. Pick something to save up for.':'You own everything here. Impressive.'}</p>`;
   if(renderLocker.h!==h){shIO.disconnect();$('shList').innerHTML=renderLocker.h=h;for(const e of $('shList').querySelectorAll('.shSec'))shIO.observe(e)}
   /* picking one only moves the frame, so the moving pictures don't start over */
   for(const b of $('shList').querySelectorAll('.shI')){const o=b.dataset.id===sel;b.classList.toggle('sel',o);b.setAttribute('aria-pressed',o)}shPanel()}
@@ -6420,10 +6454,11 @@ $('shList').addEventListener('click',e=>{const b=e.target.closest('[data-id]');i
   for(const x of $('shList').querySelectorAll('.shI')){const o=x.dataset.id===id;x.classList.toggle('sel',o);x.setAttribute('aria-pressed',o)}shPanel();
   if(!reduce){const g=$('shBig');g.classList.remove('shIn');void g.offsetWidth;g.classList.add('shIn')}});
 function shWear(k,id){S.cos.eq[k]=id;delete shTry[k];save();applyCos();if(!$('locker').hidden)renderLocker();try{duPresence()}catch(e){}}
-$('shInfo').addEventListener('click',e=>{const b=e.target.closest('[data-buy],[data-eq]'),k=shCat;if(!b||b.disabled)return;
+$('shInfo').addEventListener('click',e=>{const gb=e.target.closest('[data-goal]');if(gb){const on=goalIt()&&S.goal.k===shCat&&S.goal.id===gb.dataset.goal;S.goal=on?null:{k:shCat,id:gb.dataset.goal};SFX.flip();save();renderLocker();if(!on)toast('Your progress shows on Home, and you\'ll hear when you can afford it.','#ffc94a');return}
+  const b=e.target.closest('[data-buy],[data-eq]'),k=shCat;if(!b||b.disabled)return;
   if(b.dataset.eq){if(owns(k,cosItem(k,b.dataset.eq))){SFX.flip();shWear(k,b.dataset.eq)}return}
   const it=cosItem(k,b.dataset.buy);if(shBusy||owns(k,it)||S.coins<it.p)return;
-  const got=()=>{shBusy='';S.cos.own[k+':'+it.id]=true;SFX.buy();if(it.r==='epic'||it.r==='legend')setTimeout(()=>SFX.win(true),160);log(`Bought ${it.n} (${COS[k].n.toLowerCase()})`,-it.p);shWear(k,it.id);if(it.r==='legend')shShow(k,it);else{toast(`<b>${esc(it.n)}</b> is yours`,RAR[it.r].c);if(it.r==='epic'&&!reduce){const f=$('shBig');f.classList.remove('shEp');void f.offsetWidth;f.classList.add('shEp')}}};
+  const got=()=>{shBusy='';if(S.goal&&S.goal.k===k&&S.goal.id===it.id)S.goal=null;S.cos.own[k+':'+it.id]=true;SFX.buy();if(it.r==='epic'||it.r==='legend')setTimeout(()=>SFX.win(true),160);log(`Bought ${it.n} (${COS[k].n.toLowerCase()})`,-it.p);shWear(k,it.id);if(it.r==='legend')shShow(k,it);else{toast(`<b>${esc(it.n)}</b> is yours`,RAR[it.r].c);if(it.r==='epic'&&!reduce){const f=$('shBig');f.classList.remove('shEp');void f.offsetWidth;f.classList.add('shEp')}}};
   if(!SRVW){setCoins(S.coins-it.p);got();return}
   shBusy=it.id;shPanel();W('shop.buy',{k,id:it.id}).then(r=>{if(r.own)WS.own=r.own;got();wShow()},err=>{shBusy='';const c=err&&err.code;if(c==='owned'){S.cos.own[k+':'+it.id]=true;shWear(k,it.id)}else{toast(esc(WERR[c]||"The shop didn't answer. Nothing was charged, try again in a moment."),'var(--lose)');W('bal').then(wShow).catch(()=>{});renderLocker()}})});
 /* buying a legendary: the room goes dark, then the prize drops in */
@@ -7202,7 +7237,7 @@ function socRender(){if(SOC.open&&SOC.tab==='party')SOC.unread=0;
       if(P.asked.size)h+=`<p class="socNote">Waiting on ${[...P.asked.keys()].map(pe=>{const q=socPeer(pe);return q?esc(pName(q)):''}).filter(Boolean).join(', ')} to answer…</p>`}
     if(!P||lead){const cand=others.filter(p=>!P||!P.mem.some(x=>x.peer===p.peer)).sort((a,b)=>isFr(b.by)-isFr(a.by)||pName(a).localeCompare(pName(b)));
       h+=`<div class="socSec"><h4>${P?'Invite players':'Start a party'}</h4>${P&&P.mem.length>=PT_MAX?'<p class="socNote">Your party is full.</p>':cand.length?`<ul class="socL">${cand.map(p=>`<li>${socAv(p.presence)}<span class="socWho" data-prof="${esc(p.by||'')}" data-pn="${esc(pName(p))}"><b>${esc(pName(p))}</b><small>${isFr(p.by)?'Friend · ':''}${socLine(p.presence)}</small></span>${invBtn(p)}</li>`).join('')}</ul>`
-        :'<p class="socEmpty"><b>Nobody else is online</b>Share the game with your friends. They show up here as soon as they open it.</p>'}</div>`}
+        :'<p class="socEmpty"><b>Nobody else is online</b>Share the game with your friends. They show up here as soon as they open it.<br><button type="button" class="alt socCopy" data-soclink="1">Copy the game link</button></p>'}</div>`}
     else h+='<p class="socNote">Only the party leader can invite players.</p>';
     if(!P&&!SOC.inv.size&&!SOC.joining)h='<p class="socNote">Invite players to a party to chat together and jump into duels with one click.</p>'+h}
   else{
@@ -7211,7 +7246,7 @@ function socRender(){if(SOC.open&&SOC.tab==='party')SOC.unread=0;
     const fr=frList().map(f=>({f,q:duPeerOf(f.u)})).sort((a,b)=>!!b.q-!!a.q||a.f.n.localeCompare(b.f.n)),on=fr.filter(x=>x.q).length;
     h+=`<div class="socSec"><h4>Friends <em>${on} online · ${fr.length}</em></h4>${fr.length?`<ul class="socL">${fr.map(({f,q})=>{const nm=esc(q?pName(q):f.n),sure=SOC.rm===f.u;
       return `<li>${socAv(q&&q.presence)}<span class="socWho" data-prof="${esc(f.u)}" data-pn="${nm}"><b>${nm}</b><small>${q?socLine(q.presence):'<span class="sd"></span>Offline'}</small></span>${q?invBtn(q):''}<button type="button" class="alt${sure?'':' ic'}" data-frm="${esc(f.u)}" aria-label="${sure?`Confirm removing ${nm}`:`Remove ${nm} from friends`}" title="Remove friend">${sure?'Remove?':'✕'}</button></li>`}).join('')}</ul>`
-      :'<p class="socEmpty"><b>No friends yet</b>Add players who are online below. Friends stay on your list, and you see when they come online.</p>'}</div>`;
+      :'<p class="socEmpty"><b>No friends yet</b>Add players who are online below. Friends stay on your list, and you see when they come online.<br><button type="button" class="alt socCopy" data-soclink="1">Copy the game link</button></p>'}</div>`;
     const add=others.filter(p=>p.by&&!isFr(p.by));
     if(add.length)h+=`<div class="socSec"><h4>Players online</h4><ul class="socL">${add.map(p=>{const nm=esc(pName(p)),req=SOC.out.has(p.by),inc=SOC.inc.has(p.by);
       return `<li>${socAv(p.presence)}<span class="socWho" data-prof="${esc(p.by||'')}" data-pn="${nm}"><b>${nm}</b><small>${socLine(p.presence)}</small></span><button type="button" ${inc?`data-facc="${esc(p.by)}"`:`data-fadd="${esc(p.peer)}"`} ${req?'disabled':''} aria-label="${inc?'Accept':req?'Request sent to':'Add'} ${nm}">${inc?'Accept':req?'Requested':'Add friend'}</button></li>`}).join('')}</ul></div>`}
