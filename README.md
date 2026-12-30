@@ -97,7 +97,8 @@ keep them at the top of the casino next to your latest ones, and going back to a
 **Smooth on fast screens.** The moving city and snow redraw in step with your monitor (about 60 times a second,
 evenly spaced on 144 Hz and 240+ Hz screens), and nothing measures the page inside an animation. Settings → Effects:
 *Auto* turns the background effects down by itself if your computer starts dropping frames, *Light* keeps them still,
-*Full* always runs everything.
+*Full* always runs everything. Pictures and sounds load a little at a time while nothing else is happening, so opening a page
+for the first time doesn't stall.
 
 ## Download (Windows)
 

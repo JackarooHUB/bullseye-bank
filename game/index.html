@@ -808,14 +808,14 @@ main>section{scroll-margin-top:100vh}
   .subnav{margin-top:0}
 }
 /* wide screens: everything on one row, always in view */
-@media(min-width:1320px){
+@media(min-width:1240px){
   .topbar{top:0;flex-wrap:nowrap;gap:0 22px;--w:min(100vw - 64px,1416px);width:var(--w);margin-left:calc(50% - var(--w)/2)}
   .topbar .dock{order:1;flex:0 1 auto}.topbar .right{order:2}
   .topbar .dock a:not(.dkPlay){height:70px;padding:0 13px}
 }
 @media(min-width:820px){.topbar .snd,.topbar .opChip,.topbar .wallet{flex:none}.topbar .snd button{white-space:nowrap}}
 /* not quite enough room for menu icons next to everything else */
-@media(min-width:1320px) and (max-width:1519px){.topbar{column-gap:12px}.topbar .dock a:not(.dkPlay) svg{display:none}}
+@media(min-width:1240px) and (max-width:1519px){.topbar{column-gap:12px}.topbar .dock a:not(.dkPlay) svg{display:none}}
 /* the dock is gone here, so the tables can use its space */
 @media(min-width:780px){.card.game{--sh:clamp(340px,calc(100vh - 280px),560px)}}
 @media(prefers-reduced-motion:reduce){.topbar .dock a::after,.topbar .snd input{transition:none}}
@@ -1077,7 +1077,7 @@ html.boot main>section{animation:none!important}@keyframes secIn{from{opacity:0}
   .topbar .dock a.dkPlay{height:46px;margin:0 8px;padding:0 26px;border-radius:12px;font-size:calc(16px + var(--fz));font-weight:800;letter-spacing:.06em;text-transform:uppercase;transition:transform .15s,box-shadow .15s,background .15s}
   .topbar .dock a.dkPlay:hover{transform:translateY(-1px);box-shadow:0 0 26px color-mix(in srgb,var(--cyan) 70%,transparent)}
 }
-@media(min-width:1320px){
+@media(min-width:1240px){
   .topbar .dock{flex:1 1 auto;gap:10px;padding:0}
   .topbar .dock a:not(.dkPlay){height:46px;padding:0 16px}
 }
@@ -1094,13 +1094,13 @@ html.boot main>section{animation:none!important}@keyframes secIn{from{opacity:0}
   .topbar .setB:hover,.topbar .snd button:hover{box-shadow:0 0 0 1px var(--cyan),0 0 14px color-mix(in srgb,var(--cyan) 40%,transparent)}
   .topbar .opChip>span:not([class]) b,.topbar .opChip>span:not([class]) small{display:block;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
-@media(min-width:1320px){
+@media(min-width:1240px){
   .topbar{gap:0 16px}
   .topbar .dock{gap:4px;min-width:0}
   .topbar .dock a:not(.dkPlay){padding:0 12px;gap:7px;font-size:calc(15px + var(--fz))}
   .topbar .dock a.dkPlay{padding:0 20px;margin:0 6px}
 }
-@media(min-width:1320px) and (max-width:1499px){.topbar .dock a:not(.dkPlay) svg{display:none}}
+@media(min-width:1240px) and (max-width:1499px){.topbar .dock a:not(.dkPlay) svg{display:none}}
 @media(min-width:1600px){
   .topbar .dock{gap:10px}
   .topbar .dock a:not(.dkPlay){padding:0 18px;gap:8px;font-size:calc(16px + var(--fz))}
@@ -1780,15 +1780,15 @@ body.fs .avI *,body.aim .avI *,body.fs .ti,body.aim .ti,.shSec.off *,.shSec.off 
 .mgSoon strong{color:var(--ink);font-size:calc(16px + var(--fz))}.mgQ{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;font:900 24px Orbitron,sans-serif;color:var(--mute);border:1px solid rgba(255,255,255,.14)}
 @media(max-width:700px){.mgHead h2{font-size:28px}.mgArt{height:120px}}
 /* six nav tabs on one row: spacing scales with the space there is, icons drop out before anything can touch */
-@media(min-width:1320px){
+@media(min-width:1240px){
   .topbar{--w:min(100vw - 48px,1680px);gap:0 14px}
   .topbar nav.dock{flex:1 1 0;min-width:0;justify-content:center;gap:clamp(2px,.3vw,6px)}
   .topbar nav.dock a:not(.dkPlay){padding:0 clamp(6px,.5vw,12px);gap:7px}
   .topbar nav.dock a.dkPlay{padding:0 clamp(14px,1.1vw,26px);margin:0 clamp(2px,.3vw,8px)}
 }
-@media(min-width:1320px) and (max-width:1799px){.topbar nav.dock a:not(.dkPlay) svg{display:none}}
-@media(min-width:1320px) and (max-width:1519px){.topbar{gap:0 10px}.topbar nav.dock{gap:1px}.topbar nav.dock a:not(.dkPlay){padding:0 6px}.topbar nav.dock a.dkPlay{padding:0 13px}}
-@media(min-width:1320px) and (max-width:1439px){.topbar .opChip>span:not([class]){display:none}}
+@media(min-width:1240px) and (max-width:1799px){.topbar nav.dock a:not(.dkPlay) svg{display:none}}
+@media(min-width:1240px) and (max-width:1519px){.topbar{gap:0 10px}.topbar nav.dock{gap:1px}.topbar nav.dock a:not(.dkPlay){padding:0 6px}.topbar nav.dock a.dkPlay{padding:0 13px}}
+@media(min-width:1240px) and (max-width:1439px){.topbar .opChip>span:not([class]){display:none}}
 /* ===== first-visit welcome ===== */
 body.wlcOn{overflow:hidden}
 .wlc{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;background:#05030c;overflow:hidden;animation:wlcIn .5s ease-out}
@@ -1879,7 +1879,7 @@ nav.dock a.dkOn[data-st=off]{--on:#7c86a8;border-color:rgba(124,134,168,.55);bac
 @media(prefers-reduced-motion:reduce){.onDot{animation:none}}
 .oaDot{flex:none;width:9px;height:9px;border-radius:50%;background:#39ff88;box-shadow:0 0 8px #39ff88}
 /* make room for the badge where the menu has its own row (820-1319px) and in the bottom bar on small tablets */
-@media(min-width:820px) and (max-width:1319px){.topbar nav.dock{gap:0}.topbar nav.dock a:not(.dkPlay):not(.dkOn){padding:0 clamp(7px,calc((100vw - 820px)/45 + 7px),15px)}.topbar nav.dock a.dkOn{margin-left:6px;padding:0 11px}}
+@media(min-width:820px) and (max-width:1239px){.topbar nav.dock{gap:0}.topbar nav.dock a:not(.dkPlay):not(.dkOn){padding:0 clamp(7px,calc((100vw - 820px)/45 + 7px),15px)}.topbar nav.dock a.dkOn{margin-left:6px;padding:0 11px}}
 @media(min-width:820px) and (max-width:1059px){.topbar nav.dock a:not(.dkPlay):not(.dkOn) svg{display:none}}
 @media(min-width:621px) and (max-width:819px){nav.dock a{width:68px}nav.dock a.dkPlay{width:78px}nav.dock a.dkOn{min-width:68px;padding:6px 6px 5px}}
 /* ---- friends and party: the round button bottom right and its panel ---- */
@@ -2360,8 +2360,8 @@ body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none
 }
 .ntB em[hidden]{display:none}
 /* mid-size screens: the online pill keeps just its dot and number (the full text is on hover), and below 1520 the player chip drops its title and rank badge */
-@media(min-width:1320px) and (max-width:1679px){#dkOnL{display:none}.topbar .dkOn{padding:0 11px;margin-left:4px}}
-@media(min-width:1320px) and (max-width:1519px){.topbar .opChip small,.topbar .opChip .rkMini{display:none}}
+@media(min-width:1240px) and (max-width:1679px){#dkOnL{display:none}.topbar .dkOn{padding:0 11px;margin-left:4px}}
+@media(min-width:1240px) and (max-width:1579px){.topbar .opChip small,.topbar .opChip .rkMini{display:none}}
 
 /* ---------- public chat and table chat ---------- */
 .pubLog{flex:1 1 auto;min-height:0}
@@ -2791,7 +2791,7 @@ button.vpC:not(:disabled){cursor:pointer}button.vpC:not(:disabled):hover .tbk{tr
   .topbar .soc svg{width:23px;height:23px}.topbar .soc[hidden]{display:grid;visibility:hidden}.topbar .soc .socN{top:-6px;right:-6px}
   .socP{top:78px;bottom:auto;height:min(560px,calc(100vh - 96px))}}
 /* room for it in the top bar */
-@media(min-width:1320px) and (max-width:1799px){.topbar .wallet b::after{display:none}.topbar .right{gap:6px}}@media(min-width:1320px) and (max-width:1599px){.topbar .dock a:not(.dkPlay){padding:0 10px}.topbar .dock a.dkPlay{padding:0 18px}}
+@media(min-width:1240px) and (max-width:1799px){.topbar .wallet b::after{display:none}.topbar .right{gap:6px}}@media(min-width:1240px) and (max-width:1599px){.topbar .dock a:not(.dkPlay){padding:0 10px}.topbar .dock a.dkPlay{padding:0 18px}}
 /* the casino lobby: a slim jackpot, tables and free spin side by side, then the games */
 @media(min-width:1000px){
   .jpHero{grid-template-columns:120px minmax(0,1fr);padding:14px 30px 14px 22px;margin-bottom:16px;gap:20px}.jpHero .jpCoins:not(.jpCoinsL){display:none}.jpHero .jpCoinsL{width:120px;height:104px;transform:scale(-.8,.8)}
@@ -2944,10 +2944,10 @@ html:not(.lessMotion) .bnS.on .bnFly,html:not(.lessMotion) .bnS.on .bnConf{anima
     <p class="wlcTag">Aim sharp. Bet bold.</p><p class="wlcPitch">Every hit earns play coins. Risk them in the casino, or duel a friend for the pot.</p>
   </div>
   <form class="wlcCard" id="wlcForm" novalidate autocomplete="off">
-    <span class="rpEye">New operator</span>
+    <span class="rpEye">New player</span>
     <h2 id="wlcH">Pick your name</h2>
     <p>This is how other players see you on the leaderboard and in duels. You can change it later in the shop.</p>
-    <label class="wlcIn"><span class="wlcAv" id="wlcAv" aria-hidden="true"></span><input id="wlcName" maxlength="16" placeholder="Your operator name" spellcheck="false" autocapitalize="off" aria-describedby="wlcMsg wlcRule" required></label>
+    <label class="wlcIn"><span class="wlcAv" id="wlcAv" aria-hidden="true"></span><input id="wlcName" maxlength="16" placeholder="Your player name" spellcheck="false" autocapitalize="off" aria-describedby="wlcMsg wlcRule" required></label>
     <div class="wlcMeta"><small id="wlcRule">3 to 16 letters, numbers, spaces, _ . or -. Keep it clean.</small><small class="wlcCnt" id="wlcCnt">0/16</small></div>
     <p class="wlcMsg" id="wlcMsg" role="alert"></p>
     <button type="submit" class="big wlcGo" id="wlcGo">Enter the bank <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
@@ -3027,6 +3027,22 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
 @keyframes rinUp{to{opacity:1;transform:none}}
 body.rinOn{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.rin{display:none}}
+
+#homeStats b{font-size:clamp(15px,1.36vw,22px);white-space:nowrap}
+@media(min-width:1240px) and (max-width:1379px){.topbar .logoTxt{display:none}}
+@media(min-width:1240px) and (max-width:1319px){.topbar{--w:calc(100vw - 32px);gap:0 8px}.topbar .right{gap:5px}.topbar nav.dock a:not(.dkPlay){padding:0 8px}.topbar nav.dock a.dkPlay{padding:0 12px;margin:0 4px}}
+/* the page no longer jumps sideways when a short page has no scrollbar */
+html{overflow-y:scroll}html:has(>body.fs){overflow-y:auto}
+/* a soft shade behind the page's own column: headings and notes read clearly over the city and the sun, which stay bright at the sides */
+main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:min(100vw,1620px);transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,rgba(7,5,15,0),rgba(7,5,15,.64) 3%,rgba(7,5,15,.64) 97%,rgba(7,5,15,0))}body.fs main.band::before{display:none}
+:root{--glass:rgba(16,10,33,.93)}
+/* Type Rush: the hint has its own line under the words */
+.tyBox{padding-bottom:58px}.tyHint{bottom:14px}
+@media(max-width:1399px){.jbGo{font-size:0;gap:0}.jbCard{gap:10px}}
+.topbar::before{background:rgba(9,6,21,.985)}
+.mgGo{margin-top:auto}.mgBody{padding-bottom:16px}
+.rkStats{grid-template-columns:1.35fr 1fr 1fr}.rkStats b{white-space:nowrap;font-size:calc(14px + var(--fz))}
+.lbTk span:last-child{transform:translateX(-50%)}
 </style>
 <div class="rin" id="rin" hidden aria-hidden="true">
   <div class="rinBg"></div><div class="rinFlash"></div>
@@ -3750,7 +3766,7 @@ body.rinOn{overflow:hidden}
         <div class="catTabs" id="lbTabs" role="tablist" aria-label="Leaderboard"></div>
         <p class="lbWarn" id="lbNote" hidden>You can see the board, but your access to this game is view-only, so your scores can't be posted. Ask the person who shared it for access that lets you interact.</p>
         <ol class="lbList" id="lbList"></ol>
-        <p class="note">Everyone who can open this game sees the board. It shows your operator name, avatar, title, rank and best scores, nothing else about you. Your progress is saved to your Claude account, so it follows you to any device.</p>
+        <p class="note">Everyone who can open this game sees the board. It shows your player name, avatar, title, rank and best scores, nothing else about you. Your progress is saved to your Claude account, so it follows you to any device.</p>
       </div>
     </div>
   </section>
@@ -5027,8 +5043,8 @@ $('spin').addEventListener('click',()=>{if(spinning)return;const bet=takeBet('bS
       settle(bet,sret,'mS',w)}},70)})});
 
 /* element sizes, kept up to date by a ResizeObserver: reading them never forces the page to lay itself out */
-const BOX=new WeakMap(),boxRO=typeof ResizeObserver==='function'?new ResizeObserver(es=>{for(const e of es){const b=e.borderBoxSize&&e.borderBoxSize[0];BOX.set(e.target,b?{width:b.inlineSize,height:b.blockSize}:{width:e.contentRect.width,height:e.contentRect.height})}}):null;
-function boxOf(el){let b=BOX.get(el);if(b)return b;if(!boxRO)return el.getBoundingClientRect();const r=el.getBoundingClientRect();b={width:r.width,height:r.height};BOX.set(el,b);boxRO.observe(el);return b}
+const BOX=new WeakMap(),boxRO=typeof ResizeObserver==='function'?new ResizeObserver(es=>{for(const e of es){const b=e.target.getBoundingClientRect();BOX.set(e.target,{width:b.width,height:b.height})}}):null;
+function boxOf(el){let b=BOX.get(el);if(b&&b.width)return b;if(!boxRO)return el.getBoundingClientRect();const r=el.getBoundingClientRect();b={width:r.width,height:r.height};BOX.set(el,b);boxRO.observe(el);return b}
 /* crash */
 const cc=$('cc'),ccx=cc.getContext('2d');const C={on:false,bet:0,t:0,point:1,m:1,pts:[],last:0,end:''};
 const mAt=t=>Math.exp(.12*t);
@@ -5153,10 +5169,10 @@ const PLS=(()=>{
   const big=()=>render(2.4,.2,1.2,.35,(c,o)=>{[[261.63,0,-.3],[329.63,.07,-.15],[392,.14,0],[523.25,.21,.15],[659.25,.3,.3]].forEach(([f,t,p],i)=>mar(c,o,f,.75+i*.06,t,p));
     mar(c,o,130.81,.5,0,0)},.5);
   function prep(){if(state||typeof OfflineAudioContext==='undefined')return;state=1;
-    const jobs=[];for(let i=0;i<6;i++)jobs.push(tick().then(b=>B.tick.push(b)));for(let i=0;i<2;i++)jobs.push(drop().then(b=>B.drop.push(b)));
-    for(let i=0;i<3;i++)jobs.push(thunk().then(b=>B.thunk.push(b)));
-    jobs.push(glock(523.25).then(b=>B.g0=b),glock(659.25).then(b=>B.g1=b),glock(783.99).then(b=>B.g2=b),mid().then(b=>B.mid=b),big().then(b=>B.big=b));
-    Promise.all(jobs).then(()=>{state=2},e=>{state=3;console.warn('plinko sounds',e)})}
+    const jobs=[];for(let i=0;i<6;i++)jobs.push(()=>tick().then(b=>B.tick.push(b)));for(let i=0;i<2;i++)jobs.push(()=>drop().then(b=>B.drop.push(b)));
+    for(let i=0;i<3;i++)jobs.push(()=>thunk().then(b=>B.thunk.push(b)));
+    jobs.push(()=>glock(523.25).then(b=>B.g0=b),()=>glock(659.25).then(b=>B.g1=b),()=>glock(783.99).then(b=>B.g2=b),()=>mid().then(b=>B.mid=b),()=>big().then(b=>B.big=b));
+    (async()=>{for(const j of jobs){await j();await new Promise(r=>setTimeout(r,0))}})().then(()=>{state=2},e=>{state=3;console.warn('plinko sounds',e)})}
   function chain(){if(bus||!AC)return bus;const cp=AC.createDynamicsCompressor();cp.threshold.value=-16;cp.knee.value=10;cp.ratio.value=3;cp.attack.value=.003;cp.release.value=.15;
     bus=AC.createGain();bus.gain.value=.95;bus.connect(cp).connect(catNode('cas'));return bus}
   function play(buf,{rate=1,gain=1,pan=0,at=0}={}){if(!buf||!on()||!chain())return 0;const t=AC.currentTime+at,s=AC.createBufferSource(),g=AC.createGain();
@@ -5173,6 +5189,14 @@ const PLS=(()=>{
       if(m>=10)play(B.big,{gain:.62,at:.02});else if(m>=3)play(B.mid,{gain:.5,at:.02,pan:pan*.5});
       else if(m>1)play(m>=1.5?B.g2:m>=1.3?B.g1:B.g0,{gain:m>=1.5?.36:m>=1.3?.3:.24,rate:R(.997,1.003),at:.015,pan})}}})();
 /* build the sound buffers while the page is idle, so opening Plinko or Blackjack doesn't stall */
+const WARM={L:[],q:null,start(){const u=new Set();for(const d of document.styleSheets){let R;try{R=d.cssRules}catch(e){continue}
+    for(const r of R)if(r.style&&r.cssText.includes('data:image/svg'))for(const m of r.cssText.matchAll(/url\("(data:image\/svg[^"]+)"\)/g))u.add(m[1])}
+    this.q=[...u];this.step()},
+  step(){const go=dl=>{if(inDrill()||document.hidden)return void setTimeout(()=>this.step(),1500);
+      const t=performance.now();do{if(!this.q.length)return;const i=new Image();i.src=this.q.shift();this.L.push(i)}while(performance.now()-t<4&&(!dl||dl.didTimeout||dl.timeRemaining()>3));
+      if(this.q.length)this.step()};
+    window.requestIdleCallback?requestIdleCallback(go,{timeout:400}):setTimeout(go,30)}};
+setTimeout(()=>{try{WARM.start()}catch(e){}},1800);
 {const ric=window.requestIdleCallback||(f=>setTimeout(f,1));setTimeout(()=>ric(()=>{try{PLS.prep()}catch(e){}}),2500);let bj=0;const bjp=()=>{if(bj||!AC)return;bj=1;setTimeout(()=>ric(()=>{try{BJS.prep()}catch(e){}}),400)};addEventListener('pointerdown',bjp,true);addEventListener('keydown',bjp,true)}
 /* the plinko bells replace the shared win and lose jingles for plinko results */
 /* recorded cards, chips and dice (Kenney's Casino Audio, CC0) from the game server. They take the place of the generated ones
@@ -5871,7 +5895,7 @@ var LB={busy:false};
 const lbT=()=>Math.min(1000,Math.max(1.01,Math.round((+$('lbT').value||2)*100)/100));
 /* where a multiplier sits on the bar: the share of rolls that end below it, so widths are real chances */
 const lbPos=v=>Math.max(0,1-.97/v);
-$('lbTk').innerHTML=[1.5,2,3,5,10,100].map(v=>'<span style="left:'+(lbPos(v)*100).toFixed(1)+'%">×'+v+'</span>').join('');
+$('lbTk').innerHTML=[1.5,2,3,5,10].map(v=>'<span style="left:'+(lbPos(v)*100).toFixed(1)+'%">×'+v+'</span>').join('');
 function lbUI(){const t=lbT(),ch=97/t;$('lbWin').style.transform='scaleX('+(.97/t).toFixed(5)+')';if(!LB.busy)$('lbPin').style.opacity=0;$('lbCh').textContent=(ch>=10?ch.toFixed(1):ch>=1?ch.toFixed(2):ch.toFixed(3)).replace(/\.?0+$/,'')+'%';$('lbPay').textContent='×'+t.toFixed(2);$('lbTgtL').textContent='Target ×'+t.toFixed(2)}
 $('lbT').addEventListener('input',lbUI);$('lbT').addEventListener('change',()=>{$('lbT').value=lbT();S.limbo=lbT();lbUI();save()});
 $('lbQ').addEventListener('click',e=>{const b=e.target.closest('[data-lq]');if(!b||LB.busy)return;$('lbT').value=b.dataset.lq;S.limbo=lbT();lbUI();SFX.flip();save()});
@@ -5987,7 +6011,7 @@ function drawBank(){const c=$('chC');if(!c)return;const b=boxOf(c);if(!b.width)r
   x.strokeStyle=col;x.lineWidth=2.5;x.lineJoin='round';x.shadowColor=col;x.shadowBlur=8;x.stroke(line);x.shadowBlur=0;
   const li=vs.length-1;x.fillStyle=col;x.beginPath();x.arc(X(li),Y(vs[li]),4,0,7);x.fill();
   x.fillStyle='rgba(238,240,255,.65)';x.font='600 12px "Chakra Petch", sans-serif';x.textAlign='left';x.fillText('High '+fmt(hi),L,12);x.fillText('Low '+fmt(lo),L,h-6);
-  const dv=vs[li]-vs[0];$('bankSum').innerHTML=`${chRange?'Last '+Math.min(chRange,(S.ch||[]).length)+' changes':'Everything since you started tracking'}: <b class="${dv>=0?'win':'lose'}">${dv>=0?'+':'−'}${fmt(Math.abs(dv))}</b>`}
+  const dv=vs[li]-vs[0];$('bankSum').innerHTML=`${chRange?(n=>n>1?'Last '+n+' changes':'Last change')(Math.min(chRange,(S.ch||[]).length)):'Everything since you started tracking'}: <b class="${dv>=0?'win':'lose'}">${dv>=0?'+':'−'}${fmt(Math.abs(dv))}</b>`}
 $('chR').addEventListener('click',e=>{const b=e.target.closest('[data-cr]');if(!b)return;chRange=+b.dataset.cr;$('chR').querySelectorAll('[data-cr]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawBank()});
 addEventListener('resize',()=>{if(!$('shop').hidden)drawBank()});
 function sessUpd(){if(SES.r0==null)SES.r0=S.st.rounds;const m=Math.floor((Date.now()-SES.t0)/60000),n=SES.net;
@@ -6609,7 +6633,7 @@ function renderShop(){$('ups').innerHTML=UP.map(u=>{const l=S.lv[u.k],full=l>=u.
     S.lv[u.k]++;SFX.buy();setCoins(S.coins-c);
     if(SRVW){const fix=r=>{Object.assign(S.lv,r.lv);wShow();renderShop();hud()};W('buy.up',{k:u.k}).then(fix,()=>W('bal').then(fix).catch(()=>{}))}log(`Bought ${u.name} (level ${S.lv[u.k]})`,-c);renderShop();hud()}));
   const st=S.st,net=st.won-st.lost;
-  $('stats').innerHTML=[['Earned on range',fmt(st.earned)],['Best round',fmt(st.best)],['Casino net',(net>=0?'+':'−')+fmt(Math.abs(net))],['Rounds',st.rounds]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
+  $('stats').innerHTML=[['Earned on range',fmt(st.earned)],['Best round',fmt(st.best)],['Casino net',(net>0?'+':net<0?'−':'')+fmt(Math.abs(net))],['Rounds',st.rounds]].map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
   $('log').innerHTML=S.log.length?S.log.map(r=>`<tr><td>${r.t}</td><td>${String(r.txt).replace(/[&<>]/g,'')}</td><td class="${r.amt>=0?'win':'lose'}">${r.amt>=0?'+':'−'}${fmt(Math.abs(r.amt))}</td></tr>`).join(''):'<tr><td>Nothing yet. Shoot a round to fill your wallet.</td><td></td></tr>';drawBank();sessUpd()}
 
 let armed=0;$('reset').addEventListener('click',()=>{const b=$('reset');if(Date.now()-armed>3000){armed=Date.now();b.textContent='Click again to wipe everything';setTimeout(()=>b.textContent='Reset progress',3000);return}
@@ -8214,7 +8238,7 @@ miniReg((function () {
       '<div class="mn-rush-hud">' +
       '<div class="mn-rush-hl"><div class="mn-rush-lab">Score</div><div class="mn-rush-score">0</div>' +
       '<div class="mn-rush-sub">Accuracy <b class="mn-rush-acc">100%</b></div></div>' +
-      '<div class="mn-rush-hc"><div class="mn-rush-mult">x1</div>' +
+      '<div class="mn-rush-hc"><div class="mn-rush-mult">×1</div>' +
       '<div class="mn-rush-meter"><i></i></div><div class="mn-rush-sub">Combo <b class="mn-rush-combo">0</b> <span class="mn-rush-next"></span></div></div>' +
       '<div class="mn-rush-hr"><div class="mn-rush-lab">Time</div><div class="mn-rush-time">30.0</div>' +
       '<div class="mn-rush-sub">Hits <b class="mn-rush-hits">0</b></div></div>' +
@@ -8247,7 +8271,7 @@ miniReg((function () {
       idle.innerHTML =
         '<div class="mn-rush-panel">' +
         '<div class="mn-rush-title">TARGET RUSH</div>' +
-        '<p>Click the neon rings before they fade. Chain hits to build your combo: <b>x2</b> at 10, <b>x3</b> at 25, <b>x4</b> at 50. ' +
+        '<p>Click the neon rings before they fade. Chain hits to build your combo: <b>×2</b> at 10, <b>×3</b> at 25, <b>×4</b> at 50. ' +
         'Bigger combos mean smaller, faster, drifting targets. A miss-click or a ring that fades breaks the combo.</p>' +
         '<div class="mn-rush-keys">' +
         '<span><i class="mn-rush-dot n"></i>Hit</span>' +
@@ -8406,7 +8430,7 @@ miniReg((function () {
       g.rings.push({ x: t.x, y: t.y, r: t.r, age: 0, life: 0.4, col: col });
       if (m > g.tier) {
         g.tier = m;
-        floatText(g.W / 2, g.H / 2, 'x' + m + ' MULTIPLIER!', tr.col, 40);
+        floatText(g.W / 2, g.H / 2, '×' + m + ' MULTIPLIER!', tr.col, 40);
         api.tone(523, 0.18, { type: 'sawtooth', vol: 0.03 });
         api.tone(659, 0.18, { type: 'sawtooth', vol: 0.03, at: 0.06 });
         api.tone(784, 0.3, { type: 'sawtooth', vol: 0.03, at: 0.12 });
@@ -8478,7 +8502,7 @@ miniReg((function () {
       for (var i = 0; i < TIERS.length; i++) if (TIERS[i].at > g.combo) { nx = TIERS[i]; break; }
       el.score.textContent = api.fmt(g.score);
       el.acc.textContent = (g.shots ? Math.round(100 * g.hits / g.shots) : 100) + '%';
-      el.mult.textContent = 'x' + tr.m;
+      el.mult.textContent = '×' + tr.m;
       el.mult.style.color = tr.col;
       el.mult.style.textShadow = '0 0 18px ' + tr.col;
       var pct = nx ? (g.combo - tr.at) / (nx.at - tr.at) : 1;
@@ -8728,7 +8752,7 @@ miniReg((function () {
     name: 'Target Rush',
     color: '#22f2ff',
     tags: ['Aim', 'Combo'],
-    sum: 'Click neon rings before they fade. Chain hits to climb to a x4 multiplier in 30 s.',
+    sum: 'Click neon rings before they fade. Chain hits to climb to a ×4 multiplier in 30 s.',
     desc: 'Click targets before they fade; combos raise your multiplier but shrink and speed up the rings, golden ones add +2 s and red decoys cost points. Every hit pays coins, more at higher multipliers.',
     art: '<svg viewBox="0 0 120 80"><defs><filter id="mnRushGl"><feGaussianBlur stdDeviation="1.6"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
       '<rect width="120" height="80" rx="10" fill="#0c0a1a"/>' +
@@ -9605,7 +9629,7 @@ miniReg({
 <div class="mn-stack-view"><canvas></canvas>
  <div class="mn-stack-hud off">
   <div class="mn-stack-chip floors"><small>Floors</small><b data-k="floors">0</b></div>
-  <div class="mn-stack-chip mult"><small>Multiplier</small><b data-k="mult">x1</b></div>
+  <div class="mn-stack-chip mult"><small>Multiplier</small><b data-k="mult">×1</b></div>
   <div class="mn-stack-chip streak"><small>Perfect streak</small><b data-k="streak">0</b></div>
   <div class="mn-stack-chip coins"><small>Coins</small><b data-k="coins">0</b></div>
   <div class="mn-stack-chip time"><small>Time</small><b data-k="time">90</b></div>
@@ -9613,7 +9637,7 @@ miniReg({
  <div class="mn-stack-panel" data-p="idle">
   <h2>STACK TOWER</h2>
   <p class="mn-stack-big">A neon block slides above the tower. <b style="color:#fff">Click</b> or press <kbd>Space</kbd> to drop it.</p>
-  <p>Overhangs get sliced off, so the tower narrows. Land within a hair for a <b style="color:#3dffc8">perfect</b>; 3 perfects in a row grow the block back. Multiplier climbs with height: x1.5 at 10, x2 at 20, x3 at 35. Rounds last up to 90 s.</p>
+  <p>Overhangs get sliced off, so the tower narrows. Land within a hair for a <b style="color:#3dffc8">perfect</b>; 3 perfects in a row grow the block back. Multiplier climbs with height: ×1.5 at 10, ×2 at 20, ×3 at 35. Rounds last up to 90 s.</p>
   <p data-k="idleBest"></p>
   <button data-b="start">Start</button>
   <p style="font-size:12px;margin-top:10px"><kbd>Enter</kbd> start &nbsp; <kbd>Esc</kbd> stop</p>
@@ -9699,7 +9723,7 @@ miniReg({
     }
     function updHud() {
       setHud('floors', String(floors), true);
-      setHud('mult', 'x' + multFor(floors), true);
+      setHud('mult', '×' + multFor(floors), true);
       setHud('streak', String(streak), true);
       setHud('coins', api.fmt(paid), false);
       setHud('time', String(Math.max(0, Math.ceil(ROUND - elapsed))), false);
@@ -9831,7 +9855,7 @@ miniReg({
         api.toast('Stack Tower: multiplier <b>x' + m + '</b>');
         [600, 800, 1000].forEach((f, i) => tone(f, .12, { type: 'square', vol: .025, at: i * .07 }));
         const t = tower[tower.length - 1];
-        popText.push({ x: t.x + t.w / 2, y: tower.length * BH + 44, s: 'x' + m + ' MULTIPLIER', t: 0, c: hex('#ffc94a') });
+        popText.push({ x: t.x + t.w / 2, y: tower.length * BH + 44, s: '×' + m + ' MULTIPLIER', t: 0, c: hex('#ffc94a') });
       }
       owed += api.rate * m * (1.1 + (perfect ? 0.7 + Math.min(streak, 5) * 0.1 : 0));
       flushPay(3.6);
@@ -10239,7 +10263,7 @@ miniReg((function () {
         if (!R) return;
         H.lv.textContent = (R.level + 1) + '/' + LEVELS.length;
         H.pl.textContent = R.left;
-        H.sk.textContent = R.streak > 1 ? 'x' + R.streak : R.streak;
+        H.sk.textContent = R.streak > 1 ? '×' + R.streak : R.streak;
         H.co.textContent = api.fmt(R.paid);
         var tl = Math.max(0, R.timeLeft);
         H.fill.style.width = Math.min(100, tl / START_TIME * 100) + '%';
@@ -10571,7 +10595,7 @@ miniReg({
   <div class="mn-attack-stat sc"><b data-k="score">0</b><span>Score</span></div>
   <div class="mn-attack-stat tm"><b data-k="time">60.0</b><span>Time</span></div>
   <div class="mn-attack-stat ln"><b data-k="len">4</b><span>Length</span></div>
-  <div class="mn-attack-stat mu"><b data-k="mult">x1</b><span>Multiplier</span><div class="mn-attack-bar"><i data-k="bar"></i></div></div>
+  <div class="mn-attack-stat mu"><b data-k="mult">×1</b><span>Multiplier</span><div class="mn-attack-bar"><i data-k="bar"></i></div></div>
 </div>
 <div class="mn-attack-fx" data-k="fx"></div>
 <div class="mn-attack-wrap">
@@ -10886,7 +10910,7 @@ miniReg({
       el.time.textContent = t.toFixed(1);
       tmBox.classList.toggle('low', t <= 10 && state === 'play');
       el.len.textContent = G.body.length;
-      el.mult.textContent = 'x' + G.mult;
+      el.mult.textContent = '×' + G.mult;
       el.bar.style.width = (G.combo > 0 ? Math.round(G.combo / G.comboMax * 100) : 0) + '%';
       let fx = '';
       if (G.slow > 0) fx += `<em style="color:#9d7bff">SLOW-MO ${G.slow.toFixed(1)}s</em>`;
