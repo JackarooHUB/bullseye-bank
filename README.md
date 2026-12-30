@@ -75,6 +75,9 @@ filter and rate limits). Click a name to open their profile, or hide a player yo
 every shot, plays the round again itself and works out the score. Drill boards show the best full 60-second round at the
 standard settings. Rounds with other lengths or bigger targets still pay coins, but don't count for the boards.
 
+**Music.** Two original tracks: *Lock In* plays around the game and *After Midnight* in the casino. They're made by code on your
+computer, so there's nothing extra to download. Music has its own volume and off switch, and pauses in mini games.
+
 **Home page.** Five illustrated banners built from the game itself: the range, the live tables, the jackpot with its real
 amount, the daily challenge with today's top three on the podium, and duels with your own avatar.
 
