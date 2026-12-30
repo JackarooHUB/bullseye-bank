@@ -102,7 +102,7 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/' || url.pathname === '/index.html') {
     return sendTextFile(req, res, GAME.html, GAME.etag, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ...sec });
   }
-  if (url.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, build: GAME.version, players: conns.size })); }
+  if (url.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, build: GAME.version, players: conns.size, addr: [process.env.RENDER ? 'render' : 'own', ...['cf-connecting-ip', 'true-client-ip', 'x-real-ip'].filter(h => req.headers[h]), 'xff' + String(req.headers['x-forwarded-for'] || '').split(',').filter(Boolean).length, /^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress) ? 'local' : 'net'].join(' ') })); }
   if (url.pathname === '/version') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }); return res.end(JSON.stringify({ build: GAME.version })); }
   const st = STATIC[url.pathname];
   if (st && fs.existsSync(st.file)) {
