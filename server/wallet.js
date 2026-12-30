@@ -1,15 +1,20 @@
 'use strict';
 // Server-side wallet: each player's coins live here, and every casino result, round payout, reward and
 // purchase is decided here. The game only shows what the server sends back.
+const crypto = require('node:crypto');
 const R = require('./rules');
+const RD = require('./rounds');
 
 const MAX_BET = 1e9;
 const RANGE_RATE = 15;   // most coins per second per (2 + "Heavier rounds" level) a range round can pay
 const TYPE_RATE = 12;    // same for Type Rush
+const BLIND_RATE = 3;   // same for a range round the server couldn't replay (no log, or a log that doesn't add up)
 const MINI_RATE = 5;     // same for the Games tab mini games (the page itself caps them at 4)
 const MINE_COUNTS = new Set([1, 3, 5, 10]);
 
-function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () => {}, nameOf = () => '' }) {
+const seededStr = RD.seeded;
+
+function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () => {}, nameOf = () => '', onDaily = () => {} }) {
   let T = R.load(html);
   const LVMAX = (() => { const m = /const LVMAX=(\d+)/.exec(html); return m ? +m[1] : 100; })();
   const levelOf = xp => Math.min(LVMAX, 1 + Math.floor((Math.sqrt(10000 + 80 * (Number(xp) || 0)) - 100) / 40));
@@ -17,7 +22,6 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
   // XP the server allows a player to have earned: what a real round or reward can give, counted as it happens
   const ROUND_XP = 130;  // most XP one 30-second round can give
   const CLAIM_XP = { bonus: 30, ct: 50, dc: 100, duelpay: 60 };
-  const DUEL_RATE = 2500; // most duel points a second (the daily challenge caps 30 seconds at 60,000)
   // what each achievement needs from the server's own counters before it can be paid
   const RANK_RUNS = { rank_silver: 3, rank_gold: 8, rank_plat: 15, rank_dia: 25, rank_master: 40 };
   const GAME_OF = { bj_natural: 'blackjack', bj_streak: 'blackjack', dice_sniper: 'dice', hilo_5: 'hi-lo', hilo_10: 'hi-lo', keno_6: 'keno', scratch_7: 'scratch' };
@@ -103,6 +107,31 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
     return w;
   }
   const put = (uid, w) => store.set(path(uid), w);
+
+  // ---------- leaderboard numbers: worked out here from replayed rounds, never taken from the page ----------
+  // w.rk = rank, w.vb = best checked score per drill (points per 60 seconds), w.tot = running totals.
+  // Ranks and totals from before rounds were replayed carry over once; the old drill bests don't (nothing could check them).
+  function ranked(uid, w) {
+    if (w.rk) return w;
+    const lb = store.get('lb/' + uid), d = lb && lb.data || {}, n = (v, max) => Math.max(0, Math.min(max, int(v) || 0));
+    const games = n(d.games, 1e5), peak = n(d.peak == null ? d.rr : d.peak, games * 35);
+    w.rk = { rr: n(d.rr, peak), peak, games }; w.vb = {};
+    w.tot = { rounds: Math.max(n(d.rounds, 1e6), w.cnt.runs), hits: n(d.hits, 1e8), bulls: n(d.bulls, 1e8), earned: n(d.earned, 1e9), dw: Math.max(n(d.dw, 1e6), w.cnt.dw), dl: n(d.dl, 1e6), dcN: Math.max(n(d.dcN, 1e6), w.cnt.dc) };
+    return w;
+  }
+  // a player always holds a few unused seeds, so a round can start without waiting for the server
+  function seeds(w) { if (!Array.isArray(w.ns)) w.ns = []; while (w.ns.length < 3) w.ns.push('s' + crypto.randomBytes(9).toString('hex')); return w.ns; }
+  const standing = w => ({ rk: w.rk, vb: w.vb, ns: seeds(w) });
+  // the server's half of a leaderboard entry
+  function lbOf(uid, xp) {
+    const w = ranked(uid, get(uid)), o = Object.assign({}, w.rk, w.tot, { xp: Math.min(int(xp) || 0, Math.floor(w.xb * 1.1)), achN: Object.keys(w.ach || {}).length });
+    for (const m of RD.MODES) o[m] = w.vb[m] || 0;
+    return o;
+  }
+  const dcOf = uid => { const w = get(uid); return w.dcs || null; };
+  const dailyOf = day => { const r = seededStr('bb-daily-' + day); return { mode: ['flick', 'grid', 'track'][Math.floor(r() * 3)], seed: 'bb-daily-' + day }; };
+  // a finished duel, counted once for each player
+  function duelDone(w, d, uid, r) { if (!d || !r || (d.told = d.told || {})[uid]) return; d.told[uid] = 1; if (r === 'w') { w.cnt.dw++; w.tot.dw++; } else if (r === 'l') w.tot.dl++; }
   const L = uid => { if (!live.has(uid)) live.set(uid, {}); return live.get(uid); };
 
   function take(w, bet) {
@@ -266,6 +295,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
         c.tz = w.tz;
         const away = settleAbandoned(uid, w, c.sess);
         o = { away, lv: w.lv, ach: Object.keys(w.ach), bonus: w.bonus, fs: w.fs || '', today: dayFor(c.tz), jpLast: jpLast() };
+        Object.assign(o, standing(ranked(uid, w)), { dc: w.dcs || null });
         break;
       }
       case 'bal': o = { lv: w.lv }; break;
@@ -468,29 +498,78 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
 
       // ---------- range and Type Rush rounds: what a round can pay depends on how long it really ran ----------
       case 'run.start': {
-        const k = a.k === 'type' ? 'type' : a.k === 'mini' ? 'mini' : 'range', len = Math.max(5, Math.min(120, int(a.len) || 30));
-        const now = Date.now();
-        for (const [id, r] of Object.entries(w.runs || {})) if (now - r.t0 > 600000) delete w.runs[id];
+        const k = a.k === 'type' ? 'type' : a.k === 'mini' ? 'mini' : 'range', len = Math.max(5, Math.min(150, Number(a.len) || 30));
+        const now = Date.now(), run = { k, len, t0: now };
+        for (const [id, r] of Object.entries(w.runs || {})) if (now - r.t0 > 1800000) delete w.runs[id];
+        if (k === 'range' && RD.MODES.has(a.mode)) {
+          run.mode = a.mode;
+          if (a.kind === 'daily') {
+            const day = dayFor(c.tz), q = dailyOf(day);
+            if (!w.dcs || w.dcs.day !== day) w.dcs = { day, n: 0, best: 0 };
+            if (w.dcs.n >= 3) fail('no_tries');
+            w.dcs.n++; Object.assign(run, { kind: 'daily', day, seed: q.seed, mode: q.mode, len: 30 });
+          } else if (a.kind === 'duel') {
+            // both players get the same targets, and each may start a duel's round once
+            const id = String(a.id || '').slice(0, 60), d = duels.get(id);
+            if (!d || !d.started[uid]) fail('no_duel');
+            if (!d.game) d.game = { mode: a.mode, len };
+            if (d.game.mode !== a.mode || d.game.len !== len) fail('other_game');
+            d.runs = d.runs || {}; if (d.runs[uid]) fail('already_played'); d.runs[uid] = 1;
+            Object.assign(run, { kind: 'duel', id, seed: 'du-' + id });
+          } else if (a.kind === 'party') Object.assign(run, { kind: 'party', seed: String(a.seed || '').slice(0, 80) });
+          else { const i = seeds(w).indexOf(a.seed); if (i >= 0) { run.seed = w.ns[i]; w.ns.splice(i, 1); } }
+        }
         if (Object.keys(w.runs).length >= 3) { const old = Object.entries(w.runs).sort((x, y) => x[1].t0 - y[1].t0)[0]; delete w.runs[old[0]]; }
         const tok = 'r' + R.rint(2 ** 40).toString(36);
-        w.runs[tok] = { k, len, t0: now };
-        o = { tok }; break;
+        w.runs[tok] = run;
+        o = { tok, ns: seeds(w) }; break;
       }
       case 'run.end': {
         const r = w.runs && w.runs[a.tok];
         if (!r) fail('no_round');
         delete w.runs[a.tok];
+        ranked(uid, w);
         // only time no other round has already been paid for counts: running three rounds at once pays like one
-        const now = Date.now(), from = Math.max(r.t0, w.rc || 0);
-        const secs = Math.max(0, Math.min(now - from, (r.len + 10) * 1000)) / 1000;
+        const now = Date.now(), from = Math.max(r.t0, w.rc || 0), real = Math.max(0, now - from) / 1000;
+        const secs = Math.min(real, r.len + 10);
         w.rc = now;
-        w.xb = (w.xb || 0) + ROUND_XP * Math.min(1, secs / 30);
+        // the round is replayed from its log; the page's own score is never used
+        let q = null, why = '';
+        if (r.k === 'range') {
+          const t = Number(a.t) || 0;
+          if (!r.seed) why = 'no_seed'; else if (!a.log) why = 'no_log'; else if (!(t >= 0 && t <= real + 1.5)) why = 'too_fast';
+          else { q = RD.replay({ mode: r.mode, seed: r.seed, dur: r.len, p: r.kind ? { shape: a.p && a.p.shape } : a.p, log: a.log, lv: w.lv }); if (!q.ok) { why = q.why; q = null; } else if (q.end > t + .1) { why = 'bad_time'; q = null; } }
+          if (why) log('[round not counted]', uid, r.mode || '?', r.kind || 'solo', why);
+        }
+        const full = !a.quit && (Number(a.t) || 0) >= r.len - .1;
+        w.xb = (w.xb || 0) + ROUND_XP * Math.min(1, secs / 30) * (why || r.k !== 'range' ? .5 : q && !q.hits && q.onT < 1 ? 0 : 1);
         if (secs >= r.len * .9) w.cnt.runs++;
-        const cap = Math.floor((r.k === 'type' ? TYPE_RATE : r.k === 'mini' ? MINI_RATE : RANGE_RATE) * (2 + w.lv.value) * secs);
-        const asked = Math.max(0, int(a.earned) || 0), paid = Math.min(asked, cap);
+        const cap = Math.floor((r.k === 'type' ? TYPE_RATE : r.k === 'mini' ? MINI_RATE : q ? RANGE_RATE : BLIND_RATE) * (2 + w.lv.value) * secs);
+        const asked = Math.max(0, q ? q.earned : int(a.earned) || 0), paid = Math.min(asked, cap);
         if (asked > cap) log('[capped]', uid, r.k, 'asked', asked, 'paid', paid, 'in', secs.toFixed(1), 's');
-        w.coins += paid;
-        o = { paid, capped: asked > cap }; break;
+        w.coins += paid; w.tot.rounds++;
+        o = { paid, capped: asked > cap };
+        if (q) {
+          w.tot.earned += paid; w.tot.hits += q.hits; w.tot.bulls += q.bulls;
+          // play no person can manage stays off the boards, and the owner sees it on the player's admin page
+          if (q.odd) { w.odd = { n: (w.odd ? w.odd.n : 0) + 1, last: q.odd, mode: r.mode, t: now }; log('[odd round]', uid, r.mode, q.odd, q.pts); }
+          o.pts = q.pts;
+          if (full && !q.odd) {
+            if (r.kind === 'daily') { if (w.dcs && w.dcs.day === r.day && q.pts > w.dcs.best) { w.dcs.best = q.pts; onDaily(uid, w.dcs); } }
+            // ranks and boards: solo rounds at the standard length and settings only
+            else if (!r.kind && !q.custom && !a.cu && Math.abs(r.len - Math.min(120, 60 + 5 * w.lv.time)) < .01) {
+              const g = RD.rankGain(w.rk.rr, r.mode, r.len, q);
+              w.rk.rr += g; w.rk.peak = Math.max(w.rk.peak, w.rk.rr); w.rk.games++;
+              const per60 = Math.round(q.pts * 60 / r.len);
+              if (per60 > (w.vb[r.mode] || 0)) w.vb[r.mode] = per60;
+              o.counted = 1;
+            }
+          }
+        }
+        if (r.kind === 'daily') { if (w.dcs && w.dcs.day === r.day) { if (full) w.dcs.done = 1; if (!full && (Number(a.t) || 0) < 1) w.dcs.n = Math.max(0, w.dcs.n - 1); o.dc = w.dcs; } }
+        if (r.kind === 'duel') { const d = duels.get(r.id); if (d) { d.rep = d.rep || {}; if (d.rep[uid] == null) d.rep[uid] = full && q && !q.odd ? q.pts : 0; } }
+        if (why) o.why = why; else if (q && q.odd) o.why = 'odd';
+        Object.assign(o, standing(w)); break;
       }
 
       // ---------- rewards: each one can only be claimed once, at the amount in the game's own tables ----------
@@ -529,6 +608,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
           w.gift = day; pay = 250;
         } else if (k === 'dc') {
           if (w.dc === day) fail('claimed');
+          if (!w.dcs || w.dcs.day !== day || !w.dcs.done) fail('not_yet');
           w.dc = day; pay = 150; w.cnt.dc++;
         } else if (k === 'duelpay') {
           const id = String(a.id || '').slice(0, 60), d = duels.get(id);
@@ -537,7 +617,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
           const r = duelResult(id, uid);
           w.du.ids = (w.du.ids || []).concat(id).slice(-40);
           if (r && w.du.paid < 10) { pay = r === 'w' ? 150 : r === 'd' ? 50 : 25; w.du.paid++; }
-          if (r === 'w') w.cnt.dw++;
+          ranked(uid, w); duelDone(w, d, uid, r);
           o = { res: r || 'nc' };
         } else fail('unknown');
         if (CLAIM_XP[k]) w.xb += CLAIM_XP[k];
@@ -549,7 +629,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
         const u = T.UP.find(x => x.k === a.k);
         if (!u) fail('unknown');
         if ((w.lv[u.k] || 0) >= u.max) fail('maxed');
-        const price = Math.round(u.base * 2 ** (w.lv[u.k] || 0));
+        const price = Math.round(u.base * 2.5 ** (w.lv[u.k] || 0));
         if (w.coins < price) fail('not_enough_coins');
         w.coins -= price; w.lv[u.k] = (w.lv[u.k] || 0) + 1;
         o = { price, lv: w.lv }; break;
@@ -581,24 +661,17 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
         if (!d.started[uid]) { d.started[uid] = Date.now(); w.cnt.du++; }
         o = {}; break;
       }
-      case 'esc.report': {
-        // each page reports its own final score once; the server compares the two
-        const id = String(a.id || ''), d = duels.get(id), sc = int(a.score);
-        if (!d || !d.started[uid]) fail('no_duel');
-        if (!(sc >= 0 && sc <= 1e7)) fail('bad_score');
-        // a score has to fit the time the round really ran: no instant finishes, no impossible totals
-        const ran = (Date.now() - (+d.started[uid] || Date.now())) / 1000;
-        if (ran < 10) fail('too_soon');
-        if (sc > ran * DUEL_RATE) { log('[duel capped]', uid, sc, 'in', ran.toFixed(1), 's'); fail('bad_score'); }
-        d.rep = d.rep || {};
-        if (d.rep[uid] == null) d.rep[uid] = sc;
-        o = {}; break;
-      }
+      // a duel score is only ever the one the server worked out when the round ended (run.end)
+      case 'esc.report': o = {}; break;
       case 'esc.settle': {
         // the server decides: won -> the whole pot, draw / no contest / never started -> your stake back, lost -> nothing
         const id = String(a.id || ''), d = duels.get(id), mine = d && d.stakes[uid];
         if (!mine) fail('no_stake');
-        const r = d.started[uid] ? duelResult(id, uid) : null;
+        ranked(uid, w);
+        let r = d.started[uid] ? duelResult(id, uid) : null;
+        // the other player finished and this one never sent a round: that is a loss, not a refund
+        if (r === null && d.started[uid] && d.rep && Object.keys(d.rep).some(u => u !== uid) && d.rep[uid] == null) r = 'l';
+        duelDone(w, d, uid, r);
         let pay = 0;
         if (!d.started[uid] || r === 'd' || r === null) pay = mine;
         else if (r === 'w' && !d.paid) { pay = Object.values(d.stakes).reduce((s, v) => s + v, 0); d.paid = true; if (Object.values(d.stakes).every(v => v >= 1000)) w.cnt.hs = 1; }
@@ -626,6 +699,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
     try {
       const s = JSON.parse(json), w = get(uid);
       s.coins = w.coins; s.lv = Object.assign({}, s.lv || {}, w.lv); s.jp = Math.floor(POT.v);
+      s.rk = Object.assign({}, ranked(uid, w).rk);
       return JSON.stringify(s);
     } catch { return json; }
   }
@@ -637,7 +711,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
   function adminView(uid) {
     if (!exists(uid)) return null;
     const w = get(uid);
-    return { coins: w.coins, lv: w.lv, made: w.made || 0, bonus: w.bonus, gift: w.gift || '', cnt: w.cnt, level: levelOf(w.xb) };
+    return { coins: w.coins, lv: w.lv, made: w.made || 0, bonus: w.bonus, gift: w.gift || '', cnt: w.cnt, level: levelOf(w.xb), odd: w.odd || null };
   }
   function adminCoins(uid, add) {
     if (!exists(uid)) fail('no_player');
@@ -676,7 +750,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
     return { lvl: levelOf(w.xb), made: w.made || 0, fav: Object.entries(gn).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([g, n]) => ({ g, n })),
       big: Array.isArray(w.bw) ? w.bw : [], bets: w.cnt ? w.cnt.bets : 0, wins: w.cnt ? w.cnt.wins : 0 };
   }
-  return { jpState, handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, tableBack, levelOf: levelOfUid, publicOf };
+  return { jpState, lbOf, dcOf, handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, tableBack, levelOf: levelOfUid, publicOf };
 }
 
 module.exports = { createWallets };

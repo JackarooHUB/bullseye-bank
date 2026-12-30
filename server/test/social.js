@@ -43,14 +43,14 @@ now += 86400000; W.get(A.uid).coins = 50;
 save(A, [B.uid, D.uid]); save(D, [A.uid]);
 expect('not enough coins', t(A, 'gift', { to: D.uid, amt: 100 }), 'refused not_enough_coins');
 // big wins: recorded and fed unless hidden
-W.get(A.uid).coins = 1e6;
-let tries = 0; while (!feed.length && tries++ < 4000) t(A, 'bet', { g: 'plinko', bet: 500, risk: 'high' });
+W.get(A.uid).coins = 1e8;
+let tries = 0; while (!feed.length && tries++ < 40000) t(A, 'bet', { g: 'plinko', bet: 500, risk: 'high' });
 expect('a big plinko win reached the feed', feed.length > 0 && feed[0][0] === A.uid && feed[0][1].r >= 5000 || feed[0] && feed[0][1].r >= feed[0][1].b * 10, true);
 expect('profile shows it', W.publicOf(A.uid), p => p.big.length > 0 && p.fav[0].g === 'plinko' && p.lvl > 1 && p.coins === undefined);
 t(A, 'prefs', { hideFeed: true }); const n = feed.length, big0 = W.get(A.uid).bw.length;
 tries = 0; while (W.get(A.uid).bw[0].t === now && tries < 1) { tries++; }
 now += 1000; tries = 0; const before = W.get(A.uid).bw[0].t;
-while (W.get(A.uid).bw[0].t === before && tries++ < 4000) t(A, 'bet', { g: 'plinko', bet: 500, risk: 'high' });
+while (W.get(A.uid).bw[0].t === before && tries++ < 40000) t(A, 'bet', { g: 'plinko', bet: 500, risk: 'high' });
 expect('hidden: profile still records', W.get(A.uid).bw[0].t !== before, true);
 expect('hidden: feed did not get it', feed.length, n);
 expect('inbox shows prefs', t(A, 'inbox').pf.hideFeed, true);

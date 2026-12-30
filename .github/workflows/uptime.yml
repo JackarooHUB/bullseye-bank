@@ -1,0 +1,21 @@
+# Checks once an hour that the live game answers. If it doesn't, the run fails and GitHub emails the repo owner.
+# (The server reports its own crashes, but it can't report that it's down.)
+name: Is the game up?
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Ask the server (a sleeping free server needs about a minute to wake)
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -fsS --max-time 60 https://bullseye-bank.onrender.com/health; then echo; exit 0; fi
+            sleep 30
+          done
+          echo "::error::The game server hasn't answered for several minutes"
+          exit 1

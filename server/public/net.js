@@ -28,23 +28,33 @@
 
   function connect() {
     try { ws = new WebSocket(WS_URL); } catch (e) { return retry(); }
-    ws.onopen = () => { ws.send(JSON.stringify({ t: 'hello', secret, passive, again: !!uid })); };
+    ws.onopen = () => { ws.send(JSON.stringify({ t: 'hello', v: 2, secret, passive, again: !!uid })); };
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onMsg(m); };
-    ws.onclose = () => {
+    ws.onclose = e => {
+      if (e.code === 4008) busy();
       const was = up; up = false;
       if (was) connWatch.forEach(f => { try { f(false); } catch (e) { /* page handler */ } });
       // requests in flight are failed so the game can retry them
       for (const [, p] of pending) p.reject(Object.assign(new Error('offline'), { code: 'offline' }));
       pending.clear();
-      for (const r of rooms.values()) r.peer = null;
+      for (const r of rooms.values()) { r.peer = null; r.raw = null; }
       retry();
     };
+  }
+  // the server turned this connection away because too many came from the same network: say so, and try again slowly
+  let busyBar = null;
+  function busy() {
+    tries = Math.max(tries, 6); if (busyBar || uid) return;
+    busyBar = document.createElement('div'); busyBar.setAttribute('role', 'status');
+    busyBar.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:100000;padding:10px 16px;border-radius:12px;background:#120c26;color:#fff;border:1px solid #ff4d6d;font:600 14px system-ui';
+    busyBar.textContent = 'The game server is limiting connections from your network. Trying again shortly.';
+    (document.body || document.documentElement).appendChild(busyBar);
   }
   function retry() { if (stop) return; tries++; setTimeout(connect, Math.min(15000, 500 * 2 ** Math.min(tries, 5))); }
 
   function onMsg(m) {
     if (m.t === 'welcome') {
-      uid = m.uid; admin = !!m.admin; up = true; tries = 0;
+      uid = m.uid; admin = !!m.admin; up = true; tries = 0; if (busyBar) { busyBar.remove(); busyBar = null; }
       // a newer build went live while this window was open: reload into it at the next quiet moment
       if (build && m.build && m.build !== build) updateReady();
       build = m.build;
@@ -73,9 +83,11 @@
       try { s.cb({ docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false } }); } catch (e) { console.error(e); }
       return;
     }
-    if (m.t === 'peers') {
+    if (m.t === 'peers' || m.t === 'pd') {
       const r = rooms.get(m.room); if (!r) return;
-      r.peer = m.you;
+      // 'peers' is the whole room; 'pd' only who changed (up) and who left (gone)
+      if (m.t === 'pd') { if (!r.raw) return; for (const k of m.gone) r.raw.delete(k); for (const p of m.up) r.raw.set(p.peer, p); m.peers = [...r.raw.values()]; }
+      else { r.peer = m.you; r.raw = new Map(m.peers.map(p => [p.peer, p])); }
       const prev = new Map(r.list.map(p => [p.peer, p]));
       r.list = Object.freeze(m.peers.map(p => Object.freeze({
         peer: p.peer, by: p.by, isMe: p.by === uid, sameTab: p.peer === r.peer, kind: 'viewer', guest: false,
@@ -262,5 +274,14 @@
   Object.defineProperty(window, 'bbTable', { value: (op, a) => req('tbl', Object.assign({}, a, { op })), writable: false, configurable: false });
   Object.defineProperty(window, 'bbAdmin', { value: (op, a) => req('adm', Object.assign({}, a, { op })), writable: false, configurable: false });
   Object.defineProperty(window, 'bbWallet', { value: (op, a) => { if (op === 'hello') helloArgs = { ...a }; return req('w', Object.assign({}, a, { op })); }, writable: false, configurable: false });
+  // errors on this page go to the server so the owner can see and fix them: the message and where it happened, nothing else
+  let oops = 0; const seen = new Set();
+  function report(m, w) {
+    m = String(m || '').slice(0, 300);
+    if (!m || oops >= 5 || seen.has(m) || /ResizeObserver loop|^Script error|offline/i.test(m)) return;
+    seen.add(m); oops++; req('oops', { m, w: String(w || '').replace(location.origin, '').slice(0, 300), b: build }).catch(() => {});
+  }
+  window.addEventListener('error', e => { if (e.message) report(e.message, (e.filename || '') + ':' + e.lineno + ':' + e.colno + ' on ' + location.hash.split('/')[0]); });
+  window.addEventListener('unhandledrejection', e => { const r = e.reason; if (r && r.code) return; report(r && r.message || r, String(r && r.stack || '').split('\n')[1]); });
   connect();
 })();

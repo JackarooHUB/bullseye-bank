@@ -3,7 +3,8 @@
 // - Serves the game itself at "/", so the desktop program and browsers always get the latest build.
 // - Gives the game the same database / account / live-room services it uses on claude.ai, over one WebSocket.
 // - Every write is checked here: players can only write their own records, names go through the
-//   name filter, scores must be possible, and messages are size- and rate-limited.
+//   name filter, scores come from rounds the server replays (rounds.js), and connections, messages and
+//   requests are limited (limits.js).
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -15,6 +16,11 @@ const { createWallets } = require('./wallet');
 const { createTables } = require('./table');
 const { createWheel } = require('./wheel');
 const { createAccounts, okSecret } = require('./account');
+const { createAlerts } = require('./alerts');
+const { createLimits } = require('./limits');
+const limits = createLimits();
+let alerts = null;
+const alertSoon = (k, m, w) => { if (alerts) alerts.add(k, m, w); };
 
 const PORT = Number(process.env.PORT) || 8080;
 const GAME_FILE = path.resolve(process.env.GAME_FILE || path.join(__dirname, '..', 'game', 'index.html'));
@@ -41,6 +47,8 @@ function loadGame() {
   NF = vm.runInNewContext(html.slice(a, b + endMark.length) + ';NF', { atob: s => Buffer.from(s, 'base64').toString('binary') });
   // three.js from this server instead of a CDN, and the network layer before the game's own script
   html = html.replace(/src="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js"/, 'src="/three.min.js"');
+  // the game's fonts from this server too
+  html = html.replace(/<link[^>]+fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*/g, '').replace(/<head>/i, '<head>\n<link rel="preload" href="/fonts/orbitron-700.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="stylesheet" href="/fonts/fonts.css">');
   html = html.replace(/<head>/i, '<head>\n<script src="/net.js"></script>');
   // wording written for claude.ai, reworded for the standalone game
   html = html.split('your Claude account').join('your Bullseye account')
@@ -52,33 +60,63 @@ function loadGame() {
   if (wallets) try { wallets.reload(GAME.raw); } catch (e) { log('[wallet] rules reload failed:', e.message); }
   log('[game] loaded build', version, '(' + Math.round(html.length / 1024) + ' KB)');
 }
+// Text is compressed here, once per version, so hosting that counts traffic counts the small size.
+const zlib = require('zlib');
+const packed = new Map();
+function pack(tag, text) {   // the compressed copy, or null until it's ready (then the plain one is sent)
+  if (!packed.has(tag)) {
+    packed.set(tag, null);
+    const q = { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9, [zlib.constants.BROTLI_PARAM_LGWIN]: 22 } };
+    zlib.brotliCompress(text, q, (e, b) => { if (!e) packed.set(tag, b); if (packed.size > 12) packed.delete(packed.keys().next().value); });
+  }
+  return packed.get(tag);
+}
+function sendTextFile(req, res, text, tag, head) {
+  if (req.headers['if-none-match'] === tag || req.headers['if-none-match'] === 'W/' + tag) { res.writeHead(304, { ETag: tag, ...head }); return res.end(); }
+  const small = /\bbr\b/.test(req.headers['accept-encoding'] || '') && pack(tag, text);
+  res.writeHead(200, { ...head, ETag: tag, Vary: 'Accept-Encoding', ...(small ? { 'Content-Encoding': 'br', 'Content-Length': small.length } : {}) });
+  res.end(req.method === 'HEAD' ? undefined : small || text);
+}
 loadGame();
+pack(GAME.etag, GAME.html);
 fs.watchFile(GAME_FILE, { interval: 2000 }, () => { try { loadGame(); } catch (e) { log('[game] reload failed:', e.message); } });
 
 const STATIC = {
   '/net.js': { file: path.join(__dirname, 'public', 'net.js'), type: 'text/javascript; charset=utf-8' },
   '/three.min.js': { file: path.join(__dirname, 'public', 'three.min.js'), type: 'text/javascript; charset=utf-8', cache: 'public, max-age=604800' },
+  '/fonts/fonts.css': { file: path.join(__dirname, 'public', 'fonts', 'fonts.css'), type: 'text/css; charset=utf-8', cache: 'public, max-age=86400' },
+  ...Object.fromEntries(['orbitron-700', 'orbitron-900', 'chakra-petch-400', 'chakra-petch-600', 'chakra-petch-700', 'chakra-petch-400-ext', 'chakra-petch-600-ext', 'chakra-petch-700-ext']
+    .map(n => ['/fonts/' + n + '.woff2', { file: path.join(__dirname, 'public', 'fonts', n + '.woff2'), type: 'font/woff2', cache: 'public, max-age=31536000, immutable' }])),
+  ...Object.fromEntries(fs.readdirSync(path.join(__dirname, 'public', 'snd')).filter(f => f.endsWith('.ogg'))
+    .map(f => ['/snd/' + f, { file: path.join(__dirname, 'public', 'snd', f), type: 'audio/ogg', cache: 'public, max-age=31536000, immutable' }])),
   '/icon.png': { file: path.join(__dirname, 'public', 'icon.png'), type: 'image/png', cache: 'public, max-age=86400' },
 };
 
+for (const st of Object.values(STATIC)) if (/^text/.test(st.type)) { st.text = fs.readFileSync(st.file); st.tag = '"' + crypto.createHash('sha256').update(st.text).digest('hex').slice(0, 12) + '"'; pack(st.tag, st.text); }
+
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://x');
-  const sec = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
+  let url; try { url = new URL(req.url, 'http://x'); } catch { res.writeHead(400); return res.end(); }
+  const sec = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "frame-ancestors 'none'" };
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+  if (url.pathname !== '/health' && !limits.http(limits.ipOf(req))) { res.writeHead(429, { 'Content-Type': 'text/plain', 'Retry-After': '60' }); return res.end('Too many requests. Try again in a minute.'); }
   if (url.pathname === '/' || url.pathname === '/index.html') {
-    if (req.headers['if-none-match'] === GAME.etag) { res.writeHead(304, { ETag: GAME.etag, ...sec }); return res.end(); }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ETag: GAME.etag, ...sec });
-    return res.end(GAME.html);
+    return sendTextFile(req, res, GAME.html, GAME.etag, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ...sec });
   }
   if (url.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, build: GAME.version, players: conns.size })); }
   if (url.pathname === '/version') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }); return res.end(JSON.stringify({ build: GAME.version })); }
   const st = STATIC[url.pathname];
   if (st && fs.existsSync(st.file)) {
+    if (/^text/.test(st.type)) {
+      return sendTextFile(req, res, st.text, st.tag, { 'Content-Type': st.type, 'Cache-Control': st.cache || 'no-cache', ...sec });
+    }
     res.writeHead(200, { 'Content-Type': st.type, 'Cache-Control': st.cache || 'no-cache', ...sec });
     return fs.createReadStream(st.file).pipe(res);
   }
   res.writeHead(404, { 'Content-Type': 'text/plain' });
   res.end('Not found');
 });
+// a visitor that opens a request and never finishes it is dropped
+server.headersTimeout = 15000; server.requestTimeout = 20000; server.maxHeadersCount = 60;
 
 // ---------- checks on what players write ----------
 const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : NaN);
@@ -86,39 +124,40 @@ const isNum = (v, max) => { const n = num(v); return n >= 0 && n <= max; };
 const shortStr = (v, max = 40) => v == null || (typeof v === 'string' && v.length <= max);
 const jsonSize = v => Buffer.byteLength(JSON.stringify(v));
 const cleanName = v => { const s = String(v || '').replace(/[\p{C}]/gu, '').trim().slice(0, 16); return !s || NF.bad(s) ? 'Operator' : s; };
-const MAXGAIN = 35;
 
-function checkLB(d, prev) {
+// The page chooses only how its row looks: name, avatar, title, weapon and pinned achievements.
+// Every number on a board comes from the server's own records of rounds it replayed (wallet.js, rounds.js).
+function look(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return 'bad_record';
   if (jsonSize(d) > 4096) return 'too_big';
   if (typeof d.name !== 'string' || d.name.length > 16) return 'bad_name';
   if (d.name !== 'Operator' && NF.check(d.name)) return 'name_not_allowed';
-  for (const k of ['rr', 'peak', 'games', 'flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex', 'drift', 'orbit', 'earned', 'achN', 'hits', 'bulls', 'rounds', 'xp', 'dw', 'dl', 'dcN'])
-    if (d[k] != null && !isNum(d[k], 1e10)) return 'bad_number:' + k;
-  for (const k of ['av', 'title', 'gun', 'wpn', 'tg', 'arena', 'fx']) if (!shortStr(d[k])) return 'bad_text:' + k;
+  for (const k of ['av', 'title', 'wpn']) if (!shortStr(d[k])) return 'bad_text:' + k;
   if (d.pins != null && (!Array.isArray(d.pins) || d.pins.length > 3 || d.pins.some(p => !shortStr(p, 30)))) return 'bad_pins';
-  const g = num(d.games) || 0, rr = num(d.rr) || 0, peak = d.peak == null ? rr : num(d.peak);
-  // the same limits the game itself uses when it reads the board
-  if (g >= 1e5 || rr > g * MAXGAIN || peak < rr || peak > g * MAXGAIN) return 'impossible_rank';
-  for (const k of ['flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex', 'drift', 'orbit']) if ((num(d[k]) || 0) >= 1e6) return 'impossible_score';
-  if ((num(d.earned) || 0) >= 1e9) return 'impossible_earnings';
-  if (d.xp != null && d.xp > (num(d.rounds) || 0) * 300 + 50000) return 'impossible_xp';
-  if (prev) {
-    // ranked rating can only move as fast as games are played
-    const dg = g - (num(prev.games) || 0);
-    if (dg < 0) return 'games_went_down';
-    if (rr - (num(prev.rr) || 0) > dg * MAXGAIN) return 'rank_jump';
-  }
-  return '';
+  const o = { name: d.name }; for (const k of ['av', 'title', 'wpn', 'pins']) if (d[k] != null) o[k] = d[k];
+  return o;
 }
-function checkDC(d) {
-  if (!d || typeof d !== 'object' || Array.isArray(d)) return 'bad_record';
-  if (jsonSize(d) > 2048) return 'too_big';
-  if (typeof d.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.day)) return 'bad_day';
-  if (!isNum(d.score, 60000)) return 'impossible_score';
-  if (typeof d.name !== 'string' || (d.name !== 'Operator' && NF.check(d.name))) return 'name_not_allowed';
-  for (const k of ['av', 'title', 'mode']) if (!shortStr(d[k])) return 'bad_text:' + k;
-  return '';
+const rowLB = (uid, d) => { const o = look(d); return typeof o === 'string' ? o : Object.assign(o, wallets.lbOf(uid, d.xp), { v: 2, ts: Date.now() }); };
+function rowDC(uid, d) {
+  const o = look(d), q = wallets.dcOf(uid); if (typeof o === 'string') return o;
+  if (!q || !(q.best > 0) || d.day !== q.day) return 'no_checked_score';
+  const n = wallets.lbOf(uid, 0);
+  return Object.assign(o, { day: q.day, score: q.best, mode: shortStr(d.mode) ? d.mode : '', rr: n.rr, peak: n.peak, games: n.games, ts: Date.now() });
+}
+// a better daily score goes on the board at once, with the look of the player's leaderboard row
+function dailyBest(uid) {
+  const lb = store.get('lb/' + uid), d = lb ? lb.data : { name: nameOf(uid) || 'Operator' }, q = wallets.dcOf(uid), r = rowDC(uid, Object.assign({}, d, { day: q && q.day }));
+  if (typeof r !== 'string') { store.set('dc/' + uid, r); touched('dc'); }
+}
+// Boards from before rounds were replayed: ranks and totals carry over, the drill bests nobody could check are cleared
+// (a copy is kept in sys/lb-old), and so are daily scores from before.
+function cleanBoards() {
+  if (store.get('sys/boards-v2')) return;
+  const old = {};
+  for (const x of store.list('lb')) { old[x.id] = x.data; wallets.lbOf(x.id, x.data.xp); store.set('lb/' + x.id, Object.assign(look(x.data).name ? look(x.data) : { name: 'Operator' }, wallets.lbOf(x.id, x.data.xp), { v: 2, ts: x.data.ts || 0 })); }
+  for (const x of store.list('dc')) store.delete('dc/' + x.id);
+  store.set('sys/lb-old', { at: Date.now(), rows: old }); store.set('sys/boards-v2', { at: Date.now() });
+  log('[boards] moved', Object.keys(old).length, 'players to checked scores');
 }
 function checkSave(d, uid) {
   if (!d || typeof d !== 'object' || typeof d.json !== 'string') return 'bad_save';
@@ -156,9 +195,16 @@ function touched(coll) {
   dirty.add(coll);
   if (!flushT) flushT = setTimeout(() => {
     flushT = null;
-    for (const c of dirty) for (const s of subs.get(c) || []) send(s.conn, { t: 'snap', sub: s.id, docs: runQuery(s.q) });
+    for (const c of dirty) {
+      const made = new Map();
+      for (const s of subs.get(c) || []) {
+        const k = JSON.stringify(s.q); if (!made.has(k)) made.set(k, JSON.stringify(runQuery(s.q)));
+        const text = made.get(k); if (s.sent === text) continue;   // nothing this page shows has changed
+        s.sent = text; sendText(s.conn, '{"t":"snap","sub":' + JSON.stringify(s.id) + ',"docs":' + text + '}');
+      }
+    }
     dirty.clear();
-  }, 250);
+  }, Math.min(15000, 250 + conns.size * 50));   // the more people watching, the less often a board is resent
 }
 
 // ---------- live rooms (who's online, duel invites, duel scores) ----------
@@ -175,9 +221,17 @@ function peersChanged(name) {
     peerT.delete(name);
     const r = rooms.get(name);
     if (!r) return;
-    const list = peersOf(name);
-    for (const [peer, c] of r) send(c, { t: 'peers', room: name, you: peer, peers: list });
-  }, 60));
+    // someone new to the room gets the whole list; everyone else only hears who changed or left
+    const nm = JSON.stringify(name), was = r.sent || new Map(), is = new Map(peersOf(name).map(p => [p.peer, JSON.stringify(p)]));
+    const up = [...is].filter(([k, v]) => was.get(k) !== v).map(x => x[1]), gone = [...was.keys()].filter(k => !is.has(k));
+    r.sent = is;
+    const full = '"peers":[' + [...is.values()].join(',') + ']}', part = '"up":[' + up.join(',') + '],"gone":' + JSON.stringify(gone) + '}';
+    for (const [peer, c] of r) {
+      const mine = c.rooms.get(name); if (!mine) continue;
+      if (mine.synced && c.v >= 2) { if (up.length || gone.length) sendText(c, '{"t":"pd","room":' + nm + ',' + part); }
+      else { mine.synced = 1; sendText(c, '{"t":"peers","room":' + nm + ',"you":"' + peer + '",' + full); }
+    }
+  }, Math.min(3000, 60 + Math.max(0, (rooms.get(name)?.size || 0) - 4) * 15)));   // duels stay instant; a busy lobby is sent less often
 }
 function leaveRoom(c, name) {
   const mine = c.rooms.get(name);
@@ -200,7 +254,13 @@ function cleanPresence(p) {
 
 // ---------- connections ----------
 const conns = new Set();
-function send(c, m) { if (c.ws.readyState === 1) c.ws.send(JSON.stringify(m)); }
+function sendText(c, x) {
+  if (c.ws.readyState !== 1) return;
+  // a page that stopped reading would pile messages up in memory until the server ran out
+  if (c.ws.bufferedAmount > 6e6) { c.ws.terminate(); return; }
+  c.ws.send(x);
+}
+const send = (c, m) => sendText(c, JSON.stringify(m));
 const reply = (c, id, ok, data) => send(c, ok ? { t: 'res', id, ok: true, data } : { t: 'res', id, ok: false, err: data });
 
 function handle(c, m) {
@@ -210,8 +270,10 @@ function handle(c, m) {
     if (!okSecret(m.secret)) return c.ws.close(4001, 'bad key');
     const who = accounts.resolve(m.secret);
     if (who.out) { send(c, { t: 'signedout' }); return c.ws.close(4005, 'signed out'); }
-    c.uid = who.uid; c.kh = who.kh;
+    c.uid = who.uid; c.kh = who.kh; c.v = Number(m.v) || 1;
     if (BANNED.has(c.uid) || bans().includes(c.uid)) { send(c, { t: 'banned' }); return c.ws.close(4003, 'banned'); }
+    if (!store.get('data/users/' + c.uid + '/wallet') && !limits.newAccount(c.ip)) { c.uid = null; return c.ws.close(4008, 'too many new accounts'); }
+    clearTimeout(c.helloT);
     c.admin = ADMINS.has(c.uid);
     log('[join]', c.uid, c.admin ? '(admin)' : '', 'online:', conns.size);
     // One account open on two computers: the page opened last keeps saving, the other stops so it can't overwrite it.
@@ -243,8 +305,13 @@ function handle(c, m) {
       if (m.t === 'del') { store.delete(a.p); if (r.kind !== 'save') touched(r.kind); return reply(c, id, true); }
       if (r.kind === 'save' && c.passive) return reply(c, id, false, 'elsewhere');
       const prev = store.get(a.p);
-      const d = m.t === 'update' ? { ...(prev ? prev.data : {}), ...(a.d || {}) } : a.d;
-      const why = r.kind === 'lb' ? checkLB(d, prev && prev.data) : r.kind === 'dc' ? checkDC(d) : checkSave(d, c.uid);
+      let d = m.t === 'update' ? { ...(prev ? prev.data : {}), ...(a.d || {}) } : a.d, why;
+      if (r.kind === 'save') why = checkSave(d, c.uid);
+      else {
+        const row = (r.kind === 'lb' ? rowLB : rowDC)(c.uid, d);
+        if (typeof row === 'string') why = row;
+        else { if (prev && JSON.stringify({ ...prev.data, ts: 0 }) === JSON.stringify({ ...row, ts: 0 })) return reply(c, id, true); d = row; }   // the same row again: nothing to save or send
+      }
       if (why) { log('[refused]', c.uid, a.p, why); return reply(c, id, false, 'invalid:' + why); }
       // a save's coins, upgrades and jackpot always come from the server wallet, whatever the page sent
       if (r.kind === 'save' && a.p.endsWith('/save')) d.json = wallets.patchSave(c.uid, d.json);
@@ -285,6 +352,7 @@ function handle(c, m) {
         if (!rooms.has(n)) rooms.set(n, new Map());
         rooms.get(n).set(peer, c);
       }
+      c.rooms.get(n).synced = 0;
       peersChanged(n);
       return reply(c, id, true, { peer: c.rooms.get(n).peer });
     }
@@ -292,7 +360,7 @@ function handle(c, m) {
       // wallet: casino bets, round payouts, rewards, purchases. Each player's requests run one at a time.
       c.wq = (c.wq || Promise.resolve()).then(() => {
         try { reply(c, id, true, wallets.handle(c, String(a.op || ''), a)); }
-        catch (e) { if (e.code) reply(c, id, false, e.code); else { log('[wallet error]', e.stack || e.message); reply(c, id, false, 'server_error'); } }
+        catch (e) { if (e.code) reply(c, id, false, e.code); else { log('[wallet error]', e.stack || e.message); alertSoon('Casino or wallet error', e.message, String(e.stack || '').split('\n')[1]); reply(c, id, false, 'server_error'); } }
       });
       return;
     }
@@ -300,7 +368,7 @@ function handle(c, m) {
       // recovery codes and linked computers
       const op = String(a.op || '');
       accounts.handle(c, op, a).then(r => { if (op !== 'status') log('[account]', op, c.uid, op === 'restore' ? '-> ' + r.uid : ''); reply(c, id, true, r); },
-        e => { if (!e.code || !/^[a-z_]+$/.test(e.code)) { log('[account error]', e.stack || e.message); return reply(c, id, false, 'server_error'); } if (op === 'restore') log('[account refused]', c.uid, e.code); reply(c, id, false, e.code); });
+        e => { if (!e.code || !/^[a-z_]+$/.test(e.code)) { log('[account error]', e.stack || e.message); alertSoon('Account error', e.message, String(e.stack || '').split('\n')[1]); return reply(c, id, false, 'server_error'); } if (op === 'restore') log('[account refused]', c.uid, e.code); reply(c, id, false, e.code); });
       return;
     }
     case 'leave': leaveRoom(c, a.room); return reply(c, id, true);
@@ -329,9 +397,14 @@ function handle(c, m) {
       else for (const [, o] of r) if (o !== c) send(o, ev);
       return reply(c, id, true);
     }
+    case 'oops': {
+      // an error on a player's page: at most 5 from one connection
+      if ((c.oops = (c.oops || 0) + 1) <= 5) alertSoon('Page error', a.m, String(a.w || '').slice(0, 300) + ' · build ' + String(a.b || '').slice(0, 12));
+      return reply(c, id, true);
+    }
     case 'chat': {
       try { return reply(c, id, true, chatPublic(c, a)); }
-      catch (e) { if (e.code) return reply(c, id, false, e.code); log('[chat error]', e.stack || e.message); return reply(c, id, false, 'server_error'); }
+      catch (e) { if (e.code) return reply(c, id, false, e.code); log('[chat error]', e.stack || e.message); alertSoon('Chat error', e.message, String(e.stack || '').split('\n')[1]); return reply(c, id, false, 'server_error'); }
     }
     case 'soc': {
       // profiles and the activity feed: read-only, open to every signed-in player
@@ -346,7 +419,7 @@ function handle(c, m) {
         if (a.op === 'list') return reply(c, id, true, Object.assign(tables.handle(c, a), { wheel: wheel.lobby() }));
         return reply(c, id, true, (a.id === 'wheel' ? wheel : tables).handle(c, a));
       }
-      catch (e) { if (e.code) return reply(c, id, false, e.code); log('[table error]', e.stack || e.message); return reply(c, id, false, 'server_error'); }
+      catch (e) { if (e.code) return reply(c, id, false, e.code); log('[table error]', e.stack || e.message); alertSoon('Live table error', e.message, String(e.stack || '').split('\n')[1]); return reply(c, id, false, 'server_error'); }
     }
     case 'adm': {
       // every admin request is checked here against the owner list, whatever the page shows
@@ -394,7 +467,7 @@ function admin(c, op, a) {
   switch (op) {
     case 'overview': {
       const ids = store.paths('data/users/').filter(p => p.endsWith('/wallet'));
-      return { online: online.size, players: ids.length, bans: bans().length, up: Date.now() - STARTED, build: GAME.version, store: store.kind };
+      return { problems: alerts.list().length, online: online.size, players: ids.length, bans: bans().length, up: Date.now() - STARTED, build: GAME.version, store: store.kind };
     }
     case 'players': {
       const q = String(a.q || '').toLowerCase().slice(0, 40), bl = new Set(bans());
@@ -438,6 +511,9 @@ function admin(c, op, a) {
     case 'unban': { const u = who(); store.set('sys/bans', { ids: bans().filter(x => x !== u) }); return { ok: 1 }; }
     case 'kick': { const u = who(); if (u === c.uid) bad('cannot_kick_self'); kick(u, 4004, 'kicked'); return { ok: 1 }; }
     case 'lbdel': { const u = who(); for (const k of ['lb', 'dc']) if (store.get(k + '/' + u)) { store.delete(k + '/' + u); touched(k); } return { ok: 1 }; }
+    case 'problems': return { list: alerts.list(), discord: alerts.discord };
+    case 'problems.clear': alerts.clear(); return { ok: 1 };
+    case 'problems.test': alerts.add('Test alert', 'If you can read this, alerts work. Sent ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'); return { discord: alerts.discord };
     case 'announce': {
       const text = String(a.text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
       if (!text) bad('empty');
@@ -484,14 +560,31 @@ function chatPublic(c, a) {
   }
   const e = new Error('unknown'); e.code = 'unknown'; throw e;
 }
+// the last thing a crashing server does is save what it can and report itself; Render then starts it again
+let dying = false;
+async function crash(e) {
+  if (dying) return; dying = true;
+  log('[crash]', e && e.stack || e);
+  setTimeout(() => process.exit(1), 9000).unref();
+  try { if (alerts) await alerts.add('Server crashed', e && e.message || e, String(e && e.stack || '').split('\n')[1], true); await store?.flush(); await store?.sure('sys/run', { up: 0, at: Date.now() }); } catch { /* going down */ }
+  process.exit(1);
+}
+process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
 (async () => {
-  store = await openStore();
+  store = await openStore({ log });
   log('[store]', store.kind, '-', store.count(), 'records');
+  alerts = createAlerts({ store, log, onNew: () => { for (const c of conns) if (c.admin) send(c, { t: 'push', k: 'problem' }); } });
+  store.onTrouble((m, back) => alertSoon(back ? 'Database is back' : 'Database trouble', m));
+  // a server that stopped properly says so on its way out; if this note is still here, it didn't
+  const was = store.get('sys/run');
+  if (was && was.data.up) alertSoon('Server stopped without warning', 'It was not shut down properly (crash, out of memory or a forced stop) and has started again.');
+  store.set('sys/run', { up: 1, at: Date.now() });
   // the shared jackpot: everyone online sees the pot grow (every 3 s if it changed) and hears at once when someone wins it
   let jpSent = -1;
   function jpSend(st, won) { jpSent = st.v; for (const c of conns) if (c.uid) send(c, { t: 'push', k: 'jp', v: st.v, last: st.last, won: won ? { n: won.n, v: won.v } : undefined, mine: won && won.u === c.uid ? 1 : 0 }); }
   setInterval(() => { if (!wallets) return; const st = wallets.jpState(); if (st.v !== jpSent) jpSend(st); }, 3000).unref();
-  wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, onJp: jpSend, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
+  wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, onDaily: dailyBest, onJp: jpSend, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
+  cleanBoards();
   accounts = createAccounts({
     store,
     banned: u => BANNED.has(u) || bans().includes(u),
@@ -502,22 +595,28 @@ function chatPublic(c, a) {
   wheel = createWheel({ wallets, send, conns, nameOf, log, chat });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });
   wss.on('connection', (ws, req) => {
-    const c = { ws, uid: null, admin: false, subs: new Map(), rooms: new Map(), emits: [], bucket: 60, last: Date.now(), alive: true };
+    const ip = limits.ipOf(req), no = limits.enter(ip, conns.size);
+    ws.on('error', () => {});
+    if (no) return ws.close(4008, no);
+    const c = { ws, uid: null, admin: false, subs: new Map(), rooms: new Map(), emits: [], bucket: 60, bytes: 3e6, drops: 0, ip, last: Date.now(), alive: true };
     conns.add(c);
+    c.helloT = setTimeout(() => { if (!c.uid) ws.close(4008, 'no hello'); }, 15000);
     ws.on('pong', () => { c.alive = true; });
     ws.on('message', buf => {
       // at most ~30 messages a second, with short bursts allowed
       const now = Date.now();
       c.bucket = Math.min(120, c.bucket + (now - c.last) * 0.03);
       c.last = now;
-      if (c.bucket < 1) return;
-      c.bucket -= 1;
+      c.bytes = Math.min(3e6, c.bytes + (now - c.lastB || 0) * 200); c.lastB = now;   // about 200 KB a second
+      // a page that keeps sending far too much is disconnected
+      if (c.bucket < 1 || c.bytes < buf.length) { if (++c.drops > 400) ws.close(4008, 'too many messages'); return; }
+      c.bucket -= 1; c.bytes -= buf.length;
       let m;
       try { m = JSON.parse(buf); } catch { return; }
-      try { handle(c, m); } catch (e) { log('[error]', e.stack || e.message); if (m && m.id) reply(c, m.id, false, 'server_error'); }
+      try { handle(c, m); } catch (e) { log('[error]', e.stack || e.message); alertSoon('Server error', e.message, String(e.stack || '').split('\n')[1]); if (m && m.id) reply(c, m.id, false, 'server_error'); }
     });
     ws.on('close', () => {
-      conns.delete(c);
+      conns.delete(c); limits.leave(ip); clearTimeout(c.helloT);
       for (const s of c.subs.values()) subs.get(s.q.c)?.delete(s);
       for (const n of [...c.rooms.keys()]) leaveRoom(c, n);
       if (tables) tables.drop(c);
@@ -529,4 +628,4 @@ function chatPublic(c, a) {
   server.listen(PORT, () => log('[ready] http://localhost:' + PORT));
 })().catch(e => { console.error(e); process.exit(1); });
 
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { log('[stop]', sig); try { await store?.flush(); await store?.close(); } catch { /* closing */ } process.exit(0); });
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { log('[stop]', sig); try { store?.set('sys/run', { up: 0, at: Date.now() }); await store?.flush(); await store?.close(); } catch { /* closing */ } process.exit(0); });

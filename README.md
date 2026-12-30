@@ -1,11 +1,14 @@
 # Bullseye bank
 
-**Aim sharp. Bet bold.** A neon aim trainer, arcade and play-coin casino in one, with online accounts,
-leaderboards and live duels against friends.
+**Aim sharp. Bet bold.** A free aim trainer where every hit earns play coins, and a neon casino to risk them in.
 
-**Play coins only:** they have no cash value and can't be bought or withdrawn.
+1. **Shoot.** Eight aim drills that grade your skill, move your rank and pay you for every hit.
+2. **Bet.** Sixteen casino games plus live blackjack and roulette tables with other players.
+3. **Beat someone.** Duel a friend on the same targets, winner takes the pot, or climb leaderboards the server checks shot by shot.
 
-▶ **Play in your browser:** https://bullseye-bank.onrender.com  ·  ⬇ **Windows app:** [latest release](../../releases/latest)
+▶ **Play now in your browser:** https://bullseye-bank.onrender.com  ·  ⬇ **Windows app:** [latest release](../../releases/latest)
+
+**Play coins only.** They have no cash value and can't be bought or withdrawn. No ads, no sign-up.
 
 ## What's in the game
 
@@ -66,6 +69,10 @@ and the bell in the top bar collects friend requests, party invites, missed duel
 **Chat.** The Everyone tab in the Friends panel is a public chat for all players online (from level 2, with a word
 filter and rate limits). Click a name to open their profile, or hide a player you don't want to see.
 
+**Leaderboards you can trust.** The server doesn't take the game's word for a score. It picks the targets, receives a log of
+every shot, plays the round again itself and works out the score. Drill boards show the best full 60-second round at the
+standard settings. Rounds with other lengths or bigger targets still pay coins, but don't count for the boards.
+
 **Seasonal themes.** Snow, lights and a daily gift through December; fireworks and a midnight countdown for New Year.
 You can switch them off in Settings.
 
@@ -99,8 +106,15 @@ bets or other players, and you can turn it off in Settings → Discord status.
 | `app/` | The Windows program (Electron). It opens the game from the server and updates itself from GitHub Releases. |
 
 Every player write goes through the server, which checks it: players can only write their own save and their own
-leaderboard rows, names go through the profanity and slur filter, impossible scores and rank jumps are refused,
-and messages are size- and rate-limited.
+leaderboard rows, names go through the profanity and slur filter, and messages are size- and rate-limited.
+
+### How scores are checked
+
+`server/rounds.js` replays each round from its seed and shot log (`node test/replay.mjs` plays all eight drills in a real
+browser and compares). A hit counts only if the aim was really on a target that was really there, seeds are single-use, and a
+60-second round takes 60 seconds. Coins, ranks, daily challenge and duel results all come from the replay. Rounds with
+superhuman speed or precision stay off the boards and show in the admin panel. The limit: a bot that aims like a good human
+can't be told apart from one, here or in any browser game.
 
 ## Run it on your own computer
 
@@ -137,9 +151,30 @@ deploy, so saves go in a free [Neon](https://neon.tech) PostgreSQL database: put
 | `DATA_DIR` | Folder for the SQLite file when there's no database. |
 | `ADMIN_IDS` | Extra player ids (comma-separated) who can open the admin panel: player lookup, coin adjustments, bans, kicks, leaderboard clean-up and announcements. The owner id is built into `server/server.js`. Player ids show in Settings and in the server log on join. |
 | `BANNED_IDS` | Player ids who can't connect. |
+| `ALERT_WEBHOOK` | Optional Discord webhook link for problem alerts (see below). Keep it secret. |
+| `MAX_CONNS`, `MAX_CONNS_PER_IP`, `MAX_JOINS_PER_MIN`, `MAX_NEW_PER_HOUR`, `MAX_HTTP_PER_MIN` | Connection limits: 1000 in all, and per address 20 open, 60 joins a minute, 15 new accounts an hour, 240 page requests a minute. Raise the per-address ones for a school or LAN. |
 
 Pushing to `main` redeploys the server, and every player gets the new game the next time it loads
 (open windows show an "Update now" bar).
+
+### When something breaks
+
+Server crashes, database trouble and errors in players' pages go to the Problems box in the admin panel, with ids, keys and
+addresses removed. To get them in Discord too: in a channel of your own server open **Edit Channel → Integrations →
+Webhooks → New Webhook → Copy Webhook URL**, add it on Render as `ALERT_WEBHOOK`, then press **Send a test alert** in the
+admin panel. `.github/workflows/uptime.yml` checks every hour that the server answers, and GitHub emails the repo owner when
+it doesn't. (GitHub pauses scheduled checks after 60 days without a commit.)
+
+### The database
+
+The connection is always encrypted and the server's certificate is always verified. All queries are parameterised, failed
+writes are retried, and a copy of the data is kept in `docs_backup` once a day for 7 days. It lives in the same database, so
+it protects against a bug or a bad edit, not against losing the database itself.
+
+### Tests
+
+`node test/<name>.js` for `engine`, `exploits`, `cheat`, `duel`, `social`, `tables`, `games`, `jackpot` and `account`.
+`node test/load.mjs` starts its own server and adds up to 300 simulated players. Never point a load test at the live server.
 
 ### Accounts and recovery codes
 
@@ -159,3 +194,8 @@ npm run dist       # builds app/dist/Bullseye-Bank-Setup-<version>.exe
 
 Build from a short folder path: the installer tool can't open files under very long paths.
 Upload the `.exe`, its `.blockmap` and `latest.yml` to a new GitHub release. Installed programs pick it up automatically.
+
+## Credits
+
+Card, chip and dice sounds: [Casino Audio](https://kenney.nl/assets/casino-audio) by Kenney (CC0). Fonts: Orbitron and Chakra
+Petch (SIL Open Font License, see `server/public/fonts/`). Both are served from the game's own server, not from other sites.
