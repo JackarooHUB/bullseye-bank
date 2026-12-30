@@ -2633,6 +2633,8 @@ button.vpC:not(:disabled){cursor:pointer}button.vpC:not(:disabled):hover .tbk{tr
 /* pop-up messages sit in the bottom corner */
 @media(min-width:900px){body:not(.fs) .toasts,body:not(.fs) .invite{bottom:18px!important;right:16px;margin-bottom:0}}
 .msg a{color:var(--cyan);font-weight:700}
+.tpRoom.nc i{background:linear-gradient(90deg,transparent 0 6%,#1b0e3c 6% 15%,transparent 15% 19%,#210f47 19% 31%,transparent 31% 66%,#210f47 66% 76%,#1b0e3c 76% 90%,transparent 90%) 0 100%/100% 46% no-repeat,linear-gradient(#120a2c,#23114c 45%,#5a1a6e);border-bottom:3px solid #8ff8ff;box-shadow:0 0 16px var(--cyan)}
+.tpRoom.nc b{background:linear-gradient(#7b3cff80 2px,transparent 2px) 0 0/100% 30px,linear-gradient(90deg,#7b3cff80 2px,transparent 2px) 50% 0/38px 100%,var(--f1)}
 /* live roulette */
 #lrRoom .lrMain{align-items:stretch}#lrRoom .lrWheel{justify-content:flex-start}#lrRoom .lrWheel canvas{flex:none}
 #lrRoom .lrSide{padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(12,48,34,.94),rgba(8,26,22,.96));border:1px solid rgba(61,255,168,.28)}
@@ -3775,7 +3777,7 @@ const AD={prof:'bb',sens:1,fovT:'h169',fov:103,ads:true,adsFov:50,adsMul:1,dpi:8
   gridN:3,area:'normal',trkSpd:'normal',trkHold:false,rfxLife:1,
   vol:.8,hitOn:true,hitSnd:'beep',hitVol:.6,hitCd:40,pace:false,bullOn:true,bullSnd:'ding',bullVol:.6,shotOn:true,shotVol:.45,missOn:true,missVol:.5,cdSnd:true,
   res:100,dyn:true,fpsCap:0,showFps:false,shadows:true,aniso:8,bright:1,
-  room:'lab',wall:'#ffffff',floor:'check',gun:true,gunSide:'right',sway:true,flash:true,tracer:true,holes:true,shake:true,pops:true,
+  look:2,room:'neon',wall:'#ffffff',floor:'check',gun:false,gunSide:'right',sway:true,flash:true,tracer:true,holes:true,shake:true,pops:true,
   hud:{pts:true,time:true,acc:true,streak:false,coins:true,bar:true},
   len:60,cdLen:3,focusPause:true,
   keys:{fire:'M0',ads:'M2',restart:'KeyR',quit:'KeyQ',fs:'KeyF',hud:'KeyH',set:'KeyO'}};
@@ -3786,7 +3788,8 @@ function aimFix(src){const o=aclone(AD);if(!src||typeof src!=='object')return o;
     if(d&&typeof d==='object'){if(typeof v==='object')for(const j in d)if(v[j]!=null&&typeof v[j]===typeof d[j])o[k][j]=v[j]}
     else if(typeof v===typeof d&&(typeof v!=='number'||Number.isFinite(v)))o[k]=v}
   return o}
-let A=aimFix(S.aim);if(!S.aim&&+S.sens)A.sens=+S.sens;let AS=aclone(A);
+const aimLoad=v=>{const o=aimFix(v);if(v&&typeof v==='object'&&!v.look){if(o.room==='lab'&&o.wall==='#ffffff'&&o.floor==='check')o.room='neon';o.gun=false}return o};
+let A=aimLoad(S.aim);if(!S.aim&&+S.sens)A.sens=+S.sens;let AS=aclone(A);
 function aimSave(){S.aim=aclone(A);AS=aclone(A);if(A.prof==='bb')S.sens=A.sens;save()}
 const aimDirty=()=>JSON.stringify(A)!==JSON.stringify(AS);
 /* yaw = degrees turned per mouse count at sensitivity 1, the same numbers the games use */
@@ -3904,26 +3907,36 @@ function skyTex(kind){return ctex(1024,512,(x,w,h)=>{const g=x.createLinearGradi
 const ROOMS={lab:{n:'Training room',bg:'#8d939c',wall:['#7c818a','#71767f'],floor:['#cfcfca','#bdbdb8'],ceil:['#62666e','#5a5d65'],hemi:[0xffffff,0x8e8e94,.82],sun:.95},
   sky:{n:'Open sky',bg:'#9cc7ee',wall:['#a6aac4','#9b9fb9'],floor:['#f4f4f4','#e4e4e4'],hemi:[0xe4f1ff,0xb5ad98,.88],sun:1.1,sky:'day'},
   night:{n:'Night',bg:'#0b1020',wall:['#2d3243','#282c3c'],floor:['#3c4152','#363b4b'],hemi:[0x8fa8ff,0x22263a,.8],sun:.55,sky:'night'},
-  neon:{n:'Neon arena',bg:'#07050f',wall:['#19152c','#151126'],floor:['#1b1630','#16122a'],ceil:['#0c0917','#0a0814'],hemi:[0x9a80ff,0x1a1230,.85],sun:.4,neon:true}};
+  neon:{n:'Neon city',bg:'#0a0618',wall:['#2b1a55','#241549'],floor:['#1d1338','#181030'],ceil:['#140c2b','#110a25'],hemi:[0xc4b4ff,0x4a2f8a,.6],sun:.32,neon:true}};
 const EYE=[0,1.6,0],WZ=-12,RX=13,RZ0=-16,RZ1=6;
 function tube(g,len,axis,x,y,z,c,role){const t=new T.Group(),d=a=>axis==='x'?[len,a,a]:axis==='y'?[a,len,a]:[a,a,len];
   const core=neon(new T.Color(c).lerp(new T.Color(0xffffff),.45)),h1=haze(c,.35),h2=haze(c,.1);
   t.add(new T.Mesh(new T.BoxGeometry(...d(.05)),core),new T.Mesh(new T.BoxGeometry(...d(.16)),h1),new T.Mesh(new T.BoxGeometry(...d(.42)),h2));
   G.tint.push({role,core:core.color,glow:[h1.color,h2.color]});t.position.set(x,y,z);g.add(t)}
-function buildRoom(){if(!scene)return;const rm=ROOMS[A.room]||ROOMS.lab;
-  if(G.roomG){scene.remove(G.roomG);G.roomG.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map){o.material.map.dispose();G.texs=G.texs.filter(t=>t!==o.material.map)}o.material.dispose()}})}
+function gridTex(c,rep){const t=ctex(128,128,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.strokeStyle=c;for(const[lw,a]of[[10,.12],[5,.25],[2,.9]]){x.lineWidth=lw;x.globalAlpha=a;x.strokeRect(0,0,w,h)}x.globalAlpha=1},rep);G.texs.push(t);return t}
+function cityTex(ar,side){const t=ctex(2048,Math.round(2048/ar),(x,w,h)=>{let sd=side?7:3;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,g=x.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,'#120a2c');g.addColorStop(.45,'#23114c');g.addColorStop(.8,'#3f1663');g.addColorStop(1,'#5a1a6e');x.fillStyle=g;x.fillRect(0,0,w,h);
+    const L=side?[[.62,'#2c1557',.0],[.44,'#1b0e3c',.55]]:[[.46,'#2e1459',0],[.3,'#210f47',.0]];
+    for(const[top,col,win]of L){let px=-20;while(px<w){const bw=50+rn()*110,bh=h*top*(.45+rn()*.55),y=h-bh;x.fillStyle=col;x.fillRect(px,y,bw,bh);if(rn()<.3)x.fillRect(px+bw/2-2,y-26,4,26);
+      if(win)for(let wy=y+14;wy<h-12;wy+=20)for(let wx=px+10;wx<px+bw-12;wx+=16)if(rn()<win*.45){x.fillStyle=rn()<.5?'rgba(34,242,255,.5)':'rgba(255,43,214,.45)';x.fillRect(wx,wy,6,8)}
+      px+=bw+(rn()<.3?14:0)}}
+    x.strokeStyle='rgba(150,110,255,.13)';x.lineWidth=2;const u=w/(side?11:13);for(let i=1;i*u<w;i++){x.beginPath();x.moveTo(i*u,0);x.lineTo(i*u,h);x.stroke()}for(let y=h-u;y>0;y-=u){x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}});G.texs.push(t);return t}
+function buildRoom(){if(!scene)return;const rm=ROOMS[A.room]||ROOMS.neon;
+  if(G.roomG){scene.remove(G.roomG);G.roomG.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map){o.material.map.dispose();G.texs=G.texs.filter(t=>t!==o.material.map)}if(o.material.emissiveMap){const e=o.material.emissiveMap;e.dispose();G.texs=G.texs.filter(t=>t!==e)}o.material.dispose()}})}
   const g=new T.Group();G.roomG=g;G.room=[];G.tint=[];scene.add(g);
   const H=rm.sky?6:9,tint=new T.Color(A.wall||'#ffffff'),W=2*RX,D=RZ1-RZ0,mz=(RZ0+RZ1)/2;
   const mat=(tex,col)=>new T.MeshStandardMaterial({map:tex,color:col||0xffffff,roughness:.93,metalness:0});
   const add=(geo,m,x,y,z,rx,ry)=>{const me=new T.Mesh(geo,m);me.position.set(x,y,z);me.rotation.set(rx||0,ry||0,0);me.receiveShadow=true;g.add(me);G.room.push(me);return me};
   const seam=rm.neon?'rgba(255,255,255,.05)':'rgba(0,0,0,.12)';
   add(new T.PlaneGeometry(W,D),mat(A.floor==='plain'?ctex(4,4,x=>{x.fillStyle=rm.floor[0];x.fillRect(0,0,4,4)}):checkTex(rm.floor[0],rm.floor[1],seam,[W/2,D/2])),0,0,mz,-Math.PI/2);
-  const wb=mat(checkTex(rm.wall[0],rm.wall[1],seam,[W/2,H/2]),tint),ws=mat(checkTex(rm.wall[0],rm.wall[1],seam,[D/2,H/2]),tint);
+  if(rm.neon&&A.floor!=='plain'){const m=G.room[0].material;m.emissiveMap=gridTex('#7b3cff',[W/2,D/2]);m.emissive.set(0xffffff);m.emissiveIntensity=.55}
+  const city=(ar,sd)=>new T.MeshBasicMaterial({map:cityTex(ar,sd),color:tint,toneMapped:false});
+  const wb=rm.neon?city(W/H,false):mat(checkTex(rm.wall[0],rm.wall[1],seam,[W/2,H/2]),tint),ws=rm.neon?city(D/H,true):mat(checkTex(rm.wall[0],rm.wall[1],seam,[D/2,H/2]),tint);
   add(new T.PlaneGeometry(W,H),wb,0,H/2,RZ0);add(new T.PlaneGeometry(W,H),wb,0,H/2,RZ1,0,Math.PI);
   add(new T.PlaneGeometry(D,H),ws,-RX,H/2,mz,0,Math.PI/2);add(new T.PlaneGeometry(D,H),ws,RX,H/2,mz,0,-Math.PI/2);
-  if(!rm.sky)add(new T.PlaneGeometry(W,D),mat(checkTex(rm.ceil[0],rm.ceil[1],seam,[W/2,D/2])),0,H,mz,Math.PI/2);
+  if(!rm.sky){const c=add(new T.PlaneGeometry(W,D),mat(checkTex(rm.ceil[0],rm.ceil[1],seam,[W/2,D/2])),0,H,mz,Math.PI/2);if(rm.neon){c.material.emissiveMap=gridTex('#5a2bd0',[W/2,D/2]);c.material.emissive.set(0xffffff);c.material.emissiveIntensity=.3}}
   /* a ledge along the back wall and two blocks on it, so the room has some depth to read distance from */
-  const shade=new T.Color(rm.wall[1]).multiply(tint),bm=std({color:shade.clone().multiplyScalar(.92),roughness:.95});
+  const shade=new T.Color(rm.neon?'#1c1038':rm.wall[1]).multiply(tint),bm=std({color:shade.clone().multiplyScalar(.92),roughness:.95});
   [[0,.65,RZ0+.8,W,1.3,1.6],[8.2,2.4,RZ0+.8,2.4,2.2,1.6],[10.5,2.05,RZ0+.8,1.6,1.5,1.6]].forEach(([x,y,z,w,h,d])=>{const b=add(new T.BoxGeometry(w,h,d),bm,x,y,z);b.castShadow=true});
   if(rm.sky){const sk=new T.Mesh(new T.SphereGeometry(120,32,16),new T.MeshBasicMaterial({map:skyTex(rm.sky),side:T.BackSide,fog:false,toneMapped:false,depthWrite:false}));sk.renderOrder=-1;g.add(sk)}
   if(rm.neon){const th=TH();for(const s of [-1,1]){tube(g,D,'z',s*(RX-.08),.05,mz,hex(th.b),'b');tube(g,D,'z',s*(RX-.08),H-.1,mz,hex(th.a),'a')}
@@ -3943,7 +3956,7 @@ function applyTarget(){if(G.bull)redraw(G.bull,drawBull)}
 function gfxApply(){if(!ren)return;PR.base=Math.min(2.5,(devicePixelRatio||1)*(+A.res||100)/100);if(!A.dyn||PR.cur>PR.base||!R.on)PR.cur=PR.base;ren.setPixelRatio(PR.cur);ren.toneMappingExposure=.95*(+A.bright||1);
   const sh=!!A.shadows;if(ren.shadowMap.enabled!==sh){ren.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}G.sun.castShadow=sh;
   const an=Math.min(+A.aniso||1,ren.capabilities.getMaxAnisotropy());G.texs.forEach(t=>{if(t.anisotropy!==an){t.anisotropy=an;t.needsUpdate=true}});resize()}
-function tgMat(){const c=new T.Color(A.tgCol);return std({color:c,emissive:c.clone().multiplyScalar(+A.tgGlow),roughness:.38,metalness:0})}
+function tgMat(){const c=new T.Color(A.tgCol);return std({color:c,emissive:c.clone().multiplyScalar(+A.tgGlow),roughness:.38,metalness:0,toneMapped:A.room!=='neon'})}
 function tgApply(){for(const t of R.tg)if(t.m.material&&t.m.material.isMeshStandardMaterial&&t.shape!=='disc'){t.m.material.color.set(A.tgCol);t.base=new T.Color(A.tgCol);t.m.material.emissive.set(A.tgCol).multiplyScalar(+A.tgGlow)}}
 function buildHand(){hand=new T.Group();const glove=std({color:0x24252b,roughness:.85}),cuff=std({color:0x3b3e48,roughness:.6,metalness:.2});
   const box=(w,h,d,x,y,z,rx,m)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m||glove);b.position.set(x,y,z);if(rx)b.rotation.x=rx;hand.add(b)};
@@ -4048,7 +4061,7 @@ function trackStep(dt){const t=R.tg[0];if(!t)return;const k=R.trk;let x,y;
   if(on){R.onT+=dt;if(R.bk)R.bk[bkI()]+=dt;R.off=0;R.tick+=dt;const lit=A.tgLit&&t.shape!=='disc';if(lit&&!t.lit){t.lit=1;t.m.material.emissive.set('#ffffff').multiplyScalar(.55)}
     while(R.tick>=.25){R.tick-=.25;R.combo++;R.maxC=Math.max(R.maxC,R.combo);R.pts+=25+Math.min(R.combo,40)*.625;if(!R.fp){const gain=Math.max(1,Math.round((2+S.lv.value)*.5*mult()));R.earned+=gain;S.coins+=gain;$('coins').textContent=fmt(S.coins)}
       if(R.combo%2===0&&A.hitOn)sfxAt(A.hitVol*.5,()=>(TSND[A.hitSnd]||TSND.beep)[1](A.pace?1+Math.min(R.combo,40)*.012:1));if(R.combo%8===0)popTxt('+'+Math.round(25*8+Math.min(R.combo,40)*5))}
-    if(A.tracer){const from=new T.Vector3();muzzle.getWorldPosition(from);setTracer(from,t.m.position);tracer.material.opacity=.35}}
+    if(A.tracer){setTracer(shotFrom(new T.Vector3()),t.m.position);tracer.material.opacity=.35}}
   else{R.off+=dt;if(t.lit){t.lit=0;if(t.m.material.emissive)t.m.material.emissive.copy(t.base).multiplyScalar(+A.tgGlow)}if(R.off>.15&&R.combo){R.combo=0;R.tick=0}}}
 function reflexStep(dt){const t=R.tg[0];if(t){t.life=R.fp?t.life-dt:t.max-(R.t-t.born);if(R.fp?t.life<=0:R.t>=t.born+t.max){kill(t);R.exp++;breakStreak();sfxAt(A.missVol,()=>SFX.expire());R.gap=.25+rnd()*.45;R.nx=t.born+t.max+R.gap;popTxt('Too slow','miss')}}
   else if(R.fp){R.gap-=dt;if(R.gap<=0)spawnReflex(R.t)}else if(R.t>=R.nx)spawnReflex(R.nx)}
@@ -4217,10 +4230,11 @@ function dashRender(track,full,plain,pts,oldBest,isPb){const card=$('trAna').clo
   DSEL.forEach(i=>$(i).hidden=false)}
 function streakUp(){if(MILE.includes(R.combo))popTxt(R.combo+' streak','big')}
 function breakStreak(){R.combo=0}
+const shotFrom=v=>A.gun?muzzle.getWorldPosition(v):cam.localToWorld(v.set(0,-.5,-.8));
 function shoot(){if(!R.on||R.paused||R.cd>0||!ren)return;if(isTrk(R.mode)){R.fire=true;return}
   aim();sndShot();R.shots++;if(R.fp)fpB().sh++;recoil=1;if(A.shake&&!reduce)kickV=.0045;xhKick();
-  if(A.flash){flash.intensity=2.4;muzzle.visible=true;muzzle.material.rotation=Math.random()*6;muzzle.scale.setScalar((.26+Math.random()*.12)*((G.wp&&G.wp.fl)||1))}
-  ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(R.tg.map(t=>t.m),false)[0];shotLog(h);const from=new T.Vector3();muzzle.getWorldPosition(from);let to;
+  if(A.flash&&A.gun){flash.intensity=2.4;muzzle.visible=true;muzzle.material.rotation=Math.random()*6;muzzle.scale.setScalar((.26+Math.random()*.12)*((G.wp&&G.wp.fl)||1))}
+  ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(R.tg.map(t=>t.m),false)[0];shotLog(h);const from=shotFrom(new T.Vector3());let to;
   if(h){const t=h.object.userData.t,bull=ray.ray.distanceToPoint(t.m.position)<t.m.scale.x*.38;to=h.point.clone();rsShot(t.id,bull);onHit(t,bull,h.point)}
   else{rsShot(-1,0);breakStreak();R.pts=Math.max(0,R.pts-25);const rh=ray.intersectObjects(G.room,false)[0];if(rh){hole(rh);to=rh.point.clone()}else to=ray.ray.at(60,new T.Vector3());sndMiss()}
   if(A.tracer){setTracer(from,to);tracer.material.opacity=.8}hud()}
@@ -4421,7 +4435,7 @@ function rows(tab,sub){const xl=false;A.xh.lk=false;switch(tab){
   case 'gfx':return[['h','Performance'],['res','Render scale','rng',rg(50,150,5,v=>v+'%')],['dyn','Lower resolution when frames drop','tog'],['fpsCap','Frame rate limit','sel',{o:[[0,'Unlimited'],[240,'240'],[165,'165'],[144,'144'],[120,'120'],[60,'60']]}],['showFps','Show frame rate','tog'],
       ['h','Quality'],['shadows','Shadows','tog'],['aniso','Texture filtering','sel',{o:[[1,'Off'],[4,'4×'],[8,'8×'],[16,'16×']]}],['bright','Brightness','rng',rg(.6,1.6,.05,pct)]];
   case 'vis':return[['h','Room'],['room','Room','sel',{o:Object.entries(ROOMS).map(([k,r])=>[k,r.n])}],['wall','Wall tint','col'],['floor','Floor','seg',{o:[['check','Checker'],['plain','Plain']]}],
-      ['h','Weapon'],['gun','Show weapon','tog'],['gunSide','Weapon side','seg',{o:[['left','Left'],['center','Centre'],['right','Right']],off:!A.gun}],['sway','Weapon sway','tog'],['flash','Muzzle flash','tog'],['tracer','Tracers','tog'],['holes','Bullet holes','tog'],['shake','Recoil kick','tog'],
+      ['h','Weapon'],['gun','Show weapon','tog'],['gunSide','Weapon side','seg',{o:[['left','Left'],['center','Centre'],['right','Right']],off:!A.gun}],['sway','Weapon sway','tog',{off:!A.gun}],['flash','Muzzle flash','tog',{off:!A.gun}],['tracer','Tracers','tog'],['holes','Bullet holes','tog'],['shake','Recoil kick','tog'],
       ['h','HUD'],['hud.pts','Points','tog'],['hud.time','Time','tog'],['hud.acc','Accuracy','tog'],['hud.streak','Streak','tog'],['hud.coins','Coins earned','tog'],['hud.bar','Time bar','tog'],['pops','Score pop-ups','tog'],['showFps','Frame rate','tog']];
   case 'game':return[['h','Rounds'],['len','Round length','seg',{o:[[30,'30 s'],[60,'60 s'],[90,'90 s'],[120,'120 s']],note:'60 s is the ranked length. Range upgrades add a few seconds on top.'}],
       ['cdLen','Countdown','seg',{o:[[0,'Off'],[3,'3 s'],[5,'5 s']]}],['fs','Full screen while playing','fs'],['focusPause','Pause when the window loses focus','tog']];
@@ -4458,7 +4472,7 @@ function setPrev(){const t=ST.tab,el=$('trPrev');let h='';
   if(t==='sens')h=ST.sub.sens==='pad'?`<div class="tpBig"><b>${A.pad?'On':'Off'}</b><small>${esc(padTxt())}</small></div>`:`<div class="tpBig"><b>${cm360().toFixed(1)}<i>cm</i></b><small>for a full 360° turn at ${A.dpi} DPI</small></div>${fovFan()}<dl class="tpKV"><dt>Game</dt><dd>${esc(gpf().n)}</dd><dt>Degrees per count</dt><dd>${(gpf().y*A.sens).toFixed(4)}°</dd><dt>Field of view</dt><dd>${esc(aovTxt(A.fov))}</dd><dt>Zoomed</dt><dd>${esc(aovTxt(A.adsFov))}</dd></dl>`;
   else if(t==='xh')h=`<div class="tpXh"><div>${xhMarkup(A.xh,1)}</div></div><small class="tpCap">Shown at 3× size</small><div class="tpXhS">${xhMarkup(A.xh)}</div><small class="tpCap">Actual size</small>`;
   else if(t==='tg')h=`<div class="tpTg ${A.tgShape}" style="--tc:${A.tgCol};--tg:${A.tgGlow}">${A.tgShape==='disc'?tgSVG(TGS()):''}</div><small class="tpCap">${A.tgShape==='disc'?'Bullseye disc':'Your targets'}</small>`;
-  else if(t==='vis'){const rm=ROOMS[A.room]||ROOMS.lab;h=`<div class="tpRoom" style="--w1:${rm.wall[0]};--w2:${rm.wall[1]};--f1:${rm.floor[0]};--f2:${rm.floor[1]};--tint:${A.wall};--bg:${rm.bg}"><i></i><b></b></div><small class="tpCap">${esc(rm.n)}</small>`}
+  else if(t==='vis'){const rm=ROOMS[A.room]||ROOMS.neon;h=`<div class="tpRoom${rm.neon?' nc':''}" style="--w1:${rm.wall[0]};--w2:${rm.wall[1]};--f1:${rm.floor[0]};--f2:${rm.floor[1]};--tint:${A.wall};--bg:${rm.bg}"><i></i><b></b></div><small class="tpCap">${esc(rm.n)}</small>`}
   else if(t==='gfx'){let gpu='';try{const gl=ren&&ren.getContext(),x=gl&&gl.getExtension('WEBGL_debug_renderer_info');gpu=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):''}catch(e){}
     h=`<div class="tpBig"><b>${PR.fps?Math.round(PR.fps):'–'}<i>FPS</i></b><small>${R.on?'right now':'in the menu (the menu runs at 30)'}</small></div><dl class="tpKV"><dt>Render size</dt><dd>${ren?Math.round(cv.width)+' × '+Math.round(cv.height):'–'}</dd>${gpu?`<dt>Graphics</dt><dd>${esc(gpu.replace(/^ANGLE \(|\)$/g,'').slice(0,80))}</dd>`:''}</dl>`}
   else h=`<div class="tpTip"><b>${esc(TABS.find(x=>x[0]===t)[1])}</b><p>${t==='aud'?'Press the play button next to a sound to hear it.':t==='bind'?'Each action can use any key or mouse button. Picking one that is already used swaps the two.':t==='game'?(isCustom()?'Your drill settings are custom, so rounds won\'t count for rank or records.':'Your settings are ranked: rounds count for rank and records.'):''}</p></div>`;

@@ -14,7 +14,7 @@
 
 **Aim trainer.** Eight drills (Gridshot, Flick, Precision, Cluster, Tracking, Drift, Orbit and Reflex), plus free play
 and routines like a quick warm-up, a full benchmark and a sensitivity finder. Copy your sensitivity and field of view
-from the game you play, build your own crosshair and pick target colours and hit sounds. Every drill grades eight
+from the game you play, build your own crosshair and pick target colours and hit sounds. You shoot in a neon city room by default; three other rooms and a visible gun are in the settings. Every drill grades eight
 skills into an Aim Score out of 1,000 and moves your rank, from Bronze up. Pop-ups and notification sounds wait while a drill is running and show quietly when it ends.
 
 **Casino.** Sixteen play-coin games: Blackjack, Roulette, Slots, Plinko, Crash, Mines, Dice, Hi-Lo, Keno, Coin flip,
