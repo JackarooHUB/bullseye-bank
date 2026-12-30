@@ -12,7 +12,7 @@ const TABLES = [
 ];
 const cv = c => (c.r === 'A' ? 11 : 'JQK'.includes(c.r) || c.r === '10' ? 10 : +c.r);
 
-function createTables({ wallets, send, conns, nameOf, avOf = () => '', log, chat = null }) {
+function createTables({ wallets, send, conns, nameOf, avOf = () => '', clOf = () => '', log, chat = null }) {
   const tables = new Map(TABLES.map(t => [t.id, { ...t, seats: Array(SEATS).fill(null), phase: 'wait', at: 0, d: [], shoe: null, turn: -1, n: 0, watch: new Set(), msg: '', chat: [] }]));
   // players watching without a seat (each player counts once, however many tabs they have open)
   const watchers = t => { const seated = new Set(t.seats.filter(Boolean).map(s => s.uid)), u = new Set(); for (const c of t.watch) if (c.uid && !seated.has(c.uid)) u.add(c.uid); return u.size; };
@@ -31,7 +31,7 @@ function createTables({ wallets, send, conns, nameOf, avOf = () => '', log, chat
       left: t.at ? Math.max(0, t.at - Date.now()) : 0, turn: t.turn, me, watching: watchers(t),
       d: hide && t.d.length ? [t.d[0], { r: '?', su: '?' }] : t.d, dv: hide ? null : (t.d.length ? val(t.d) : null),
       seats: t.seats.map(s => s && {
-        name: s.name, av: s.av, lvl: s.lvl, bet: s.bet, away: !online(s.uid), leaving: !!s.leaving, i: s.i,
+        name: s.name, av: s.av, cl: s.cl || '', lvl: s.lvl, bet: s.bet, away: !online(s.uid), leaving: !!s.leaving, i: s.i,
         ins: s.ins || 0, insAns: !!s.insAns, insRet: s.insRet || 0,
         hands: s.hands.map(h => ({ c: h.c, bet: h.bet, v: val(h.c), res: h.res || '', ret: h.ret || 0, even: !!h.even })),
       }),
@@ -44,7 +44,7 @@ function createTables({ wallets, send, conns, nameOf, avOf = () => '', log, chat
   function openBetting(t) {
     // seats whose player left, is gone, or sat out three rounds in a row stand up before the next round
     t.seats = t.seats.map(s => (s && (s.leaving || !online(s.uid) || s.out >= 3) ? null : s));
-    for (const s of t.seats) if (s) { s.bet = 0; s.hands = []; s.i = 0; s.ins = 0; s.insAns = false; s.insRet = 0; s.av = avOf(s.uid); }
+    for (const s of t.seats) if (s) { s.bet = 0; s.hands = []; s.i = 0; s.ins = 0; s.insAns = false; s.insRet = 0; s.av = avOf(s.uid); s.cl = clOf(s.uid); }
     t.d = []; t.turn = -1; t.msg = '';
     if (!t.seats.some(Boolean)) { t.phase = 'wait'; t.at = 0; push(t); return; }
     t.phase = 'bet'; t.at = Date.now() + BET_MS; push(t);
@@ -172,7 +172,7 @@ function createTables({ wallets, send, conns, nameOf, avOf = () => '', log, chat
         if (s) fail('already_seated');
         const [o] = seatOf(c.uid); if (o) fail('seated_elsewhere');
         if (t.seats[k]) fail('seat_taken');
-        t.seats[k] = { uid: c.uid, name: nameOf(c.uid) || 'Operator', av: avOf(c.uid), lvl: wallets.levelOf(c.uid), bet: 0, hands: [], i: 0, out: 0 };
+        t.seats[k] = { uid: c.uid, name: nameOf(c.uid) || 'Operator', av: avOf(c.uid), cl: clOf(c.uid), lvl: wallets.levelOf(c.uid), bet: 0, hands: [], i: 0, out: 0 };
         t.watch.add(c); c.tbl = t.id;
         if (t.phase === 'wait') openBetting(t); else push(t);
         return { seat: k };

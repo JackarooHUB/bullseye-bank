@@ -50,8 +50,10 @@ Bomb Defuse. Quick skill games that pay coins.
 **Every day.** A daily challenge with its own leaderboard, daily contracts and a daily login bonus that grows with
 your streak.
 
-**Progress and style.** Levels and XP, ranks, achievements, and a Shop of original avatars and titles to buy with
-coins. Epic ones are animated, and legendary ones get full scenes and their own unlock screen.
+**Progress and style.** Levels and XP, ranks, achievements, and a Shop to spend coins in: 33 original avatars, 24 titles,
+animated profile banners and win celebrations. Banners sit behind you on your profile, the leaderboards and before a
+duel. Celebrations play on your big wins, and at the live blackjack tables everyone sees yours. Looks only: nothing in
+the Shop changes your odds.
 Pick one you can't afford yet as your goal: Home shows how close you are, and you're told when you have enough.
 
 **Online.** Your progress is saved to your account on the server. Settings → Recovery code gives you a 16-character code

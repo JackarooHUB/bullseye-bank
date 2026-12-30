@@ -1,7 +1,7 @@
 // live tables with a stacked shoe: insurance, even money, the dealer peek, watcher counts and table chat
 const R = require('../rules');
 const { createTables } = require('../table');
-const coins = {}, sent = [], looks = { u_a: 'fox' };
+const coins = {}, sent = [], looks = { u_a: 'fox' }, wins = { u_a: 'flush' };
 const wallets = {
   tableTake(uid, b) { if (coins[uid] < b) { const e = new Error('not_enough_coins'); e.code = 'not_enough_coins'; throw e; } coins[uid] -= b; return b; },
   tablePay(uid, ret) { coins[uid] += ret; },
@@ -11,7 +11,7 @@ const conns = new Set();
 const mk = uid => { const c = { uid }; conns.add(c); coins[uid] = 10000; return c; };
 const A = mk('u_a'), B = mk('u_b'), W = mk('u_w');
 const chat = { n: 0, make: (c, a) => ({ id: ++chat.n, u: c.uid, n: c.uid, x: a.x || 'GG', t: Date.now() }) };
-const T = createTables({ wallets, send: (c, m) => sent.push([c.uid, m]), conns, nameOf: u => u, avOf: u => looks[u] || 'cadet', log: () => {}, chat });
+const T = createTables({ wallets, send: (c, m) => sent.push([c.uid, m]), conns, nameOf: u => u, avOf: u => looks[u] || 'cadet', clOf: u => wins[u] || 'classic', log: () => {}, chat });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const C = (r, su = '♠') => ({ r, su });
 let fails = 0;
@@ -27,7 +27,8 @@ const stack = order => { const real = R.bjShoe; R.bjShoe = () => { R.bjShoe = re
   t(A, 'sit', { seat: 0 }); t(B, 'sit', { seat: 2 });
   expect('watching count (W only)', state(W).watching, 1);
   expect('seats carry each avatar', state(W).seats.map(x => x && x.av), r => r[0] === 'fox' && r[2] === 'cadet');
-  looks.u_a = 'owl'; // changed in the shop: shows from the next round
+  expect('seats carry each win celebration', state(W).seats.map(x => x && x.cl), r => r[0] === 'flush' && r[2] === 'classic');
+  wins.u_a = 'nova'; looks.u_a = 'owl'; // changed in the shop: shows from the next round
   expect('chat from a watcher', t(W, 'say', { x: 'hello' }), r => r.m && r.m.x === 'hello' && r.m.seat === undefined);
   expect('chat from a seat carries the seat', t(A, 'say', { x: 'hi' }).m.seat, 0);
   expect('someone not at the table cannot chat', t(mk('u_x'), 'say', { x: 'x' }), 'refused not_here');
@@ -56,6 +57,7 @@ const stack = order => { const real = R.bjShoe; R.bjShoe = () => { R.bjShoe = re
   // round 2: dealer A + 6 (no blackjack). A insures again and loses it; B declines and gets 3:2
   s = await waitPhase(W, 'bet', 9000);
   expect('a new avatar shows next round', s.seats[0].av, 'owl');
+  expect('...and so does a new celebration', s.seats[0].cl, 'nova');
   stack([C('10'), C('A', '♥'), C('A'), C('6'), C('K', '♥'), C('6', '♦')]);
   const a1 = coins.u_a, b1 = coins.u_b;
   t(A, 'bet', { bet: 100 }); t(B, 'bet', { bet: 100 });

@@ -111,8 +111,8 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
   // ---------- the shop: w.own lists what the player bought here ----------
   const shopItem = (k, id) => { const c = Object.hasOwn(T.COS, k) && T.COS[k]; return c && typeof id === 'string' && Object.hasOwn(c, id) ? c[id] : null; };
   const ownsIt = (w, k, id) => { const it = shopItem(k, id); if (!it) return false; return !it.p || !!(w.own && w.own[k + ':' + id]); };
-  // what a player shows on the boards: an avatar or title they don't have turns into the free one
-  const wears = (uid, k, id) => (ownsIt(get(uid), k, id) ? id : Object.keys(T.COS[k])[0]);
+  // what a player shows on the boards: anything they don't have turns into the free one
+  const wears = (uid, k, id) => (ownsIt(get(uid), k, id) ? id : Object.keys(T.COS[k] || {})[0] || '');
   // The old locker's items are gone. Once, when this version first starts, everyone gets back what theirs cost,
   // read from the saves as they were at that moment, so nobody can add items to a save afterwards to be paid for them.
   function shopMove() {

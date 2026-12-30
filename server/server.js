@@ -147,6 +147,8 @@ function look(d, uid) {
   if (d.pins != null && (!Array.isArray(d.pins) || d.pins.length > 3 || d.pins.some(p => !shortStr(p, 30)))) return 'bad_pins';
   const o = { name: d.name }; if (d.pins != null) o.pins = d.pins;
   for (const k of ['av', 'title']) o[k] = wallets.wears(uid, k, d[k]);
+  // the profile banner is newer than the other two, so pages that don't send one are fine
+  if (shortStr(d.bn)) o.bn = wallets.wears(uid, 'bn', d.bn);
   return o;
 }
 const rowLB = (uid, d) => { const o = look(d, uid); return typeof o === 'string' ? o : Object.assign(o, wallets.lbOf(uid, d.xp), { v: 2, ts: Date.now() }); };
@@ -454,7 +456,7 @@ function feedAdd(uid, e) {
 function profileOf(u) {
   const lb = store.get('lb/' + u), d = lb ? lb.data : {}, pub = wallets.publicOf(u);
   if (!lb && !pub) return null;
-  const keep = ['rr', 'peak', 'games', 'flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex', 'drift', 'orbit', 'achN', 'rounds', 'dw', 'dl', 'av', 'title', 'pins'];
+  const keep = ['rr', 'peak', 'games', 'flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex', 'drift', 'orbit', 'achN', 'rounds', 'dw', 'dl', 'av', 'title', 'bn', 'pins'];
   const o = { uid: u, name: nameOf(u) || 'Operator' };
   for (const k of keep) if (d[k] != null) o[k] = d[k];
   return Object.assign(o, pub || {});
@@ -470,11 +472,13 @@ function nameOf(u) {
   try { const sv = store.get('data/users/' + u + '/save'), n = sv && JSON.parse(sv.data.json).cos.name; if (typeof n === 'string') return cleanName(n); } catch { /* no save yet */ }
   return '';
 }
-// the avatar a player is wearing: their save says which, and it only counts if they really have it
-function avOf(u) {
-  let id = ''; try { const sv = store.get('data/users/' + u + '/save'); id = JSON.parse(sv.data.json).cos.eq.av; } catch { /* no save yet */ }
-  return wallets.wears(u, 'av', id);
+// what a player is wearing: their save says which, and it only counts if they really have it
+function worn(u) {
+  let e = {}; try { const sv = store.get('data/users/' + u + '/save'); e = JSON.parse(sv.data.json).cos.eq || {}; } catch { /* no save yet */ }
+  return e;
 }
+const avOf = u => wallets.wears(u, 'av', worn(u).av);
+const clOf = u => wallets.wears(u, 'cl', worn(u).cl); // the win celebration the whole table sees
 function admin(c, op, a) {
   const bad = code => { const e = new Error(code); e.code = code; throw e; };
   const who = () => { const u = String(a.uid || ''); if (!UIDRE.test(u)) bad('bad_id'); return u; };
@@ -608,7 +612,7 @@ process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
     onLinked: u => { for (const x of conns) if (x.uid === u) send(x, { t: 'push', k: 'newdev', at: Date.now() }); },
     onSignedOut: (u, hit) => { for (const x of conns) if (x.uid === u && hit(x.kh)) { send(x, { t: 'signedout' }); hangUp(x.ws, 4005, 'signed out'); } },
   });
-  tables = createTables({ wallets, send, conns, nameOf, avOf, log, chat });
+  tables = createTables({ wallets, send, conns, nameOf, avOf, clOf, log, chat });
   wheel = createWheel({ wallets, send, conns, nameOf, log, chat });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });
   wss.on('connection', (ws, req) => {

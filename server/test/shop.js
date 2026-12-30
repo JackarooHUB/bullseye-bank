@@ -11,7 +11,7 @@ const t = (c, op, a) => { try { return W.handle(c, op, a); } catch (e) { return 
 const check = (name, ok, info = '') => { if (!ok) bad++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (info ? '  (' + info + ')' : '')); };
 const save = (u, own, coins = 100) => store.set('data/users/' + u + '/save', { json: JSON.stringify({ coins, cos: { own } }) });
 const COS = Object.values(require('../rules').load(html).COS);
-check('the page has a catalogue the server can read', COS.length === 2 && COS.every(c => Object.keys(c).length >= 20));
+check('the page has a catalogue the server can read', COS.length === 4 && COS.every(c => Object.keys(c).length >= 9));
 
 // refunds
 save('u_old', { 'av:viper': true, 'title:legend': true, 'wpn:rail': true, 'fx:mag': true });
@@ -36,6 +36,10 @@ check('free and made-up items cannot be bought', [['av', 'cadet'], ['title', 'ne
 // showing off
 check('bought items show on the boards', W.wears('u_old', 'av', 'fox') === 'fox');
 check('items a player does not own turn into the free one', W.wears('u_old', 'av', 'void') === 'cadet' && W.wears('u_old', 'title', 'house') === 'new' && W.wears('u_old', 'av', 'ronin') === 'cadet' && W.wears('u_old', 'av', undefined) === 'cadet');
+check('banners and celebrations follow the same rule', W.wears('u_old', 'bn', 'hole') === 'plain' && W.wears('u_old', 'cl', 'nova') === 'classic' && W.wears('u_old', 'bn', '__proto__') === 'plain' && W.wears('u_old', 'cl', { a: 1 }) === 'classic');
+W.get('u_old').coins = 550000;
+check('they are bought like anything else', t(old, 'shop.buy', { k: 'bn', id: 'hole' }).spent === 400000 && t(old, 'shop.buy', { k: 'cl', id: 'flush' }).spent === 150000 && W.get('u_old').coins === 0 && W.wears('u_old', 'bn', 'hole') === 'hole' && W.wears('u_old', 'cl', 'flush') === 'flush');
+check('an avatar id does not open a celebration with the same name', t(old, 'shop.buy', { k: 'av', id: 'thunder' }).err === 'not_enough_coins' && W.wears('u_old', 'cl', 'thunder') === 'classic');
 W.get('u_old').xb = 1e9;
 check('no level gives an item for free', W.wears('u_old', 'av', 'gem') === 'cadet');
 W.get('u_old').coins = 1000001;
@@ -44,5 +48,5 @@ const RAR = Object.fromEntries([...html.matchAll(/"id":"([a-z0-9]+)","n":"[^"]*"
 const span = r => { const p = Object.values(RAR).filter(x => x[0] === r && x[1] > 0).map(x => x[1]); return [Math.min(...p), Math.max(...p)]; };
 const S = ['common', 'rare', 'epic', 'legend'].map(span);
 check('every rarity costs more than the one below it', S.every((x, i) => !i || x[0] >= S[i - 1][1] * 1.9), JSON.stringify(S));
-check('only the starter items are free', Object.values(RAR).filter(x => !x[1]).length === 5);
+check('only the starter items are free', Object.values(RAR).filter(x => !x[1]).length === 7);
 console.log(bad ? bad + ' FAILED' : 'all passed'); process.exit(bad ? 1 : 0);
