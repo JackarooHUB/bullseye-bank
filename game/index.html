@@ -2378,7 +2378,7 @@ body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none
 .qEmo button:hover{border-color:var(--lime);color:var(--lime)}
 .qEmo[hidden],.pubLog[hidden],#pubForm[hidden],.pubNote[hidden],.socBody[hidden]{display:none}
 .pubNote{margin:0;padding:0 12px 10px;color:var(--mute);font-size:calc(12.5px + var(--fz))}
-.tbChat{margin-top:10px;padding-right:84px!important;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(240px,340px);gap:12px;align-items:stretch;padding:10px 14px;border-radius:16px;background:var(--panel);border:1px solid rgba(255,255,255,.1)}
+.tbChat{margin-top:10px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(240px,340px);gap:12px;align-items:stretch;padding:10px 14px;border-radius:16px;background:var(--panel);border:1px solid rgba(255,255,255,.1)}
 .tbChat .qEmo{border:0;padding:0;align-content:center;max-width:330px}
 .tbLog{height:64px;overflow:auto;font-size:calc(14px + var(--fz));line-height:1.35;padding-right:4px}
 .tbLog p{margin:0 0 3px}.tbLog p span.x{flex:0 1 auto}.tbLog .tbLogE{color:var(--mute);font-style:italic;margin:0}
@@ -2633,6 +2633,24 @@ button.vpC:not(:disabled){cursor:pointer}button.vpC:not(:disabled):hover .tbk{tr
 /* pop-up messages sit in the bottom corner */
 @media(min-width:900px){body:not(.fs) .toasts,body:not(.fs) .invite{bottom:18px!important;right:16px;margin-bottom:0}}
 .msg a{color:var(--cyan);font-weight:700}
+/* live roulette */
+#lrRoom .lrMain{align-items:stretch}#lrRoom .lrWheel{justify-content:flex-start}#lrRoom .lrWheel canvas{flex:none}
+#lrRoom .lrSide{padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(12,48,34,.94),rgba(8,26,22,.96));border:1px solid rgba(61,255,168,.28)}
+#lrRoom .lrBar{padding:0 2px 4px;border:0;background:none;min-height:0;gap:8px 14px}#lrRoom .tbBarT{height:6px;border-radius:3px}
+#lrRoom .lrBoard{grid-template-rows:repeat(3,50px) 46px}#lrRoom .lrO{background:#123a2b}#lrRoom .lrO.r{background:#a8142f}#lrRoom .lrO.k,#lrRoom .lrN.k{background:#15111f}
+#lrRoom .lrChipSeg{gap:8px;padding:0;background:none;border:0;box-shadow:none}#lrRoom .lrChipSeg button{width:52px;min-width:52px;height:52px;min-height:52px;padding:0;border-radius:50%;font:800 calc(14px + var(--fz)) Orbitron,sans-serif;color:#10081f;background:var(--c);border:4px dashed rgba(16,8,31,.4);opacity:.72;transition:transform .12s,opacity .12s}
+#lrRoom .lrChipSeg button:hover{opacity:1}#lrRoom .lrChipSeg button[aria-pressed=true]{opacity:1;transform:translateY(-3px);box-shadow:0 0 0 3px #fff,0 6px 14px rgba(0,0,0,.5)}#lrRoom .lrChipSeg button:disabled{opacity:.25;transform:none;box-shadow:none}
+#lrRoom #lrRe{margin-left:auto}#lrRoom .lrMine{color:#d5efe3;font-size:calc(16px + var(--fz))}
+#lrRoom .lrPlayers{margin:16px 0 0;min-height:60px;padding:10px 12px;align-items:center;border-radius:16px;background:var(--panel);border:1px solid rgba(255,255,255,.1)}#lrRoom .lrP .tbBub{z-index:4}
+@media(min-width:900px) and (max-height:820px){#lrRoom .lrWheel canvas{width:min(100%,300px)}#lrRoom .lrWheel .wRes{top:calc(16px + min(100%,300px)/2)}#lrRoom .lrBoard{grid-template-rows:repeat(3,42px) 40px}#lrRoom .lrSide{gap:9px;padding:12px 14px}}
+/* achievements in two columns, level rewards across the whole card */
+@media(min-width:1200px){.achList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}.lvTrack{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.achList li:not(.got){opacity:1}.achList li:not(.got) .medal{opacity:.6}.lvTrack .lvAt,.lvTrack .lvLock,.lvTrack small{font-size:calc(14px + var(--fz))}
+/* Daily: the card buttons line up */
+@media(min-width:900px){#daily .nx{grid-template-rows:1fr auto;align-content:stretch}}
+/* party results */
+.ovBtns #ovPr[hidden],.ovBtns:has(+#ovRes[hidden]) #ovPr{display:none}.ovBtns #ovPr{order:-1}
+.ovBtns:not(:has(+#ovRes[hidden])):has(#ovPr:not([hidden])) #go{background:rgba(255,255,255,.05);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(34,242,255,.4)}
 @media(min-width:820px){
   .topbar .soc,.topbar .soc:hover{position:relative;right:auto;bottom:auto;z-index:auto;width:44px;height:44px;border-radius:10px;transform:none}
   .topbar .soc:not([aria-expanded=true]){background:rgba(12,8,26,.6);color:var(--ink);border:1px solid rgba(255,255,255,.16);box-shadow:none}.topbar .soc:not([aria-expanded=true]):hover{box-shadow:0 0 0 1px var(--cyan),0 0 14px color-mix(in srgb,var(--cyan) 40%,transparent)}
@@ -2693,7 +2711,7 @@ button.vpC:not(:disabled){cursor:pointer}button.vpC:not(:disabled):hover .tbk{tr
 .tbStat{font:700 calc(17px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif}
 .tbTime{margin-left:auto;font:800 calc(22px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif;color:#ffd54a;font-variant-numeric:tabular-nums}
 .tbBarT{height:4px;border-radius:2px;background:rgba(255,255,255,.08);flex-basis:100%;overflow:hidden}.tbBarT i{display:block;height:100%;background:#ffd54a;transition:width .25s linear}
-@media(max-width:1700px){.tbBar{padding-right:86px}}
+
 .tbNote{color:var(--mute);font-size:calc(14px + var(--fz));margin-top:14px;padding:12px 16px;border-radius:14px;background:rgba(10,7,22,.82);border:1px solid rgba(255,255,255,.08)}
 #xLights,#xSnow,#xSnowF,#xTint,.xBanner{display:none}body.xmas #xLights,body.xmas #xSnow,body.xmas #xSnowF,body.xmas #xTint{display:block}body.xmas .xBanner{display:flex}
 .xBanner .xGift:disabled{background:rgba(255,255,255,.1);color:#ffe6ea;cursor:default}.xBanner .xGift:not(:disabled):hover{filter:brightness(1.08)}
@@ -3199,7 +3217,7 @@ body.rinOn{overflow:hidden}
           <div class="trPl" id="trPl" hidden></div>
           <div class="trAna" id="trAna" hidden></div>
           <div class="dP dSc" id="dSc" hidden></div><div class="dP dHi" id="dHi" hidden></div><div class="dP dPc" id="dPc" hidden></div><div class="dP dMp" id="dMp" hidden></div>
-          <div class="ovBtns"><button id="go" type="button">Start</button><button type="button" id="ovNext" class="alt" hidden>Next drill</button><button type="button" id="ovSet" class="alt">Settings</button><button type="button" id="ovPick" class="alt">All drills</button><button type="button" class="alt" id="ovRe" hidden>Rematch</button><a class="btn ghost" id="ovD" href="#duels" hidden>Back to duels</a></div><ul class="ovRes" id="ovRes" hidden></ul>
+          <div class="ovBtns"><button id="go" type="button">Start</button><button type="button" id="ovNext" class="alt" hidden>Next drill</button><button type="button" id="ovSet" class="alt">Settings</button><button type="button" id="ovPick" class="alt">All drills</button><button type="button" class="alt" id="ovRe" hidden>Rematch</button><button type="button" id="ovPr" hidden>Start another round</button><a class="btn ghost" id="ovD" href="#duels" hidden>Back to duels</a></div><ul class="ovRes" id="ovRes" hidden></ul>
           <p class="keyHint">Space to start · Esc pauses · R restarts · O settings · F full screen</p>
           <div id="modes" hidden></div>
         </div>
@@ -5642,7 +5660,7 @@ function lrBoard(){const mine={};for(const b of LR.mine)mine[b.kind==='num'?'n'+
   for(let r=0;r<3;r++)for(let c=0;c<12;c++){const n=c*3+3-r;h+=`<button type="button" class="lrN ${wCol(n)}" data-lk="num" data-lp="${n}" style="grid-row:${r+1};grid-column:${c+2}">${n}${chip('n'+n)}</button>`}
   h+=`<div class="lrOut">${['low','even','red','black','odd','high'].map(k=>`<button type="button" class="lrO ${k==='red'?'r':k==='black'?'k':''}" data-lk="${k}">${LRK[k]}${chip(k)}</button>`).join('')}</div>`;
   const B=$('lrBoard');B.innerHTML=h;B.classList.toggle('shut',!LR.s||LR.s.phase!=='bet')}
-function lrChips(){$('lrChip').innerHTML=LRCH.map(v=>`<button type="button" data-lc="${v}" aria-pressed="${v===LR.chip}" style="--c:${tbChipC(v)}">${lrShort(v)}</button>`).join('')}
+function lrChips(){lrChips.c=S.coins;$('lrChip').innerHTML=LRCH.map(v=>`<button type="button" data-lc="${v}" aria-pressed="${v===LR.chip}" style="--c:${tbChipC(v)}"${v>S.coins&&v>LRCH[0]?' disabled title="Not enough coins"':''}>${lrShort(v)}</button>`).join('')}
 $('lrChip').addEventListener('click',e=>{const b=e.target.closest('[data-lc]');if(!b)return;LR.chip=+b.dataset.lc;S.lrChip=LR.chip;lrChips();SFX.flip();save()});
 async function lrBet(kind,pick){if(!LR.s||LR.s.phase!=='bet'){toast(LRERR.not_betting,'var(--lose)');return false}
   try{await lrCall('bet',{kind,pick,amt:LR.chip});SFX.flip();return true}catch(e){toast(LRERR[e&&e.code]||WERR[e&&e.code]||"That bet didn't go through.",'var(--lose)');return false}}
@@ -5680,11 +5698,11 @@ function lrState(s){LR.s=s;LR.at=Date.now()+s.left;LR.mine=s.mine||[];
   $('lrStat').textContent=s.phase==='bet'?(s.myTot?`Your bets: ${fmt(s.myTot)}. Add more before the clock runs out`:'Place your bets'):s.phase==='spin'?'No more bets: the wheel is spinning':s.phase==='done'?(s.myTot?(s.myRet>s.myTot?`${s.num}! You won ${fmt(s.myRet)}`:s.myRet===s.myTot?`${s.num}: your bets are back`:`${s.num}: no luck this spin`):`The ball landed on ${s.num}`):'Waiting for players';
   $('lrMine').textContent=LR.mine.length?'Your bets: '+LR.mine.map(b=>`${b.kind==='num'?b.pick:LRK[b.kind]} ${fmt(b.amt)}`).join(' · ')+` (total ${fmt(s.myTot)})`:s.phase==='bet'?'Pick a chip, then click the board to bet.':'';
   lrBoard();lrPlayers();lrRe();lrTick()}
-function lrTick(){const s=LR.s;if(!s)return;const left=Math.max(0,LR.at-Date.now());$('lrTime').textContent=s.phase==='bet'?Math.ceil(left/1000)+'s':'';
+function lrTick(){const s=LR.s;if(!s)return;if(lrChips.c!==S.coins)lrChips();const left=Math.max(0,LR.at-Date.now());$('lrTime').textContent=s.phase==='bet'?Math.ceil(left/1000)+'s':'';
   const tb=$('lrTB');tb.style.width=(s.phase==='bet'&&s.span?left/s.span*100:0)+'%';tb.parentElement.style.visibility=s.phase==='bet'?'visible':'hidden'}
 async function lrWatch(){if(!LR.on)return;try{const r=await lrCall('watch');if(Array.isArray(r.chat)&&(r.chat.length||!LR.chat.length)){LR.chat=r.chat;lrChatRender()}lrState(r.s)}catch(e){}}
 function lrOpen(){$('tbLobby').hidden=true;$('tbRoom').hidden=true;$('lrRoom').hidden=false;
-  if(!LR.on){LR.on=true;LR.chat=[];LR.bub={};LR.s=null;LR.spun=LR.doneN=-1;LR.chip=LRCH.includes(+S.lrChip)?+S.lrChip:100;lrChatRender();lrQuick();lrChips();lrBoard();
+  if(!LR.on){LR.on=true;LR.chat=[];LR.bub={};LR.s=null;LR.spun=LR.doneN=-1;LR.chip=LRCH.includes(+S.lrChip)?+S.lrChip:LRCH.filter(v=>v<=S.coins/10).pop()||LRCH[0];lrChatRender();lrQuick();lrChips();lrBoard();
     if(!LR.drawn){LR.drawn=true;drawWheel('lrC')}}
   lrWatch();clearInterval(LR.t);LR.t=setInterval(lrWatch,8000);clearInterval(LR.tick);LR.tick=setInterval(lrTick,250)}
 function lrClose(){const r=$('lrRoom');if(r)r.hidden=true;if(!LR.on)return;LR.on=false;clearInterval(LR.t);clearInterval(LR.tick);lrCall('unwatch').catch(()=>{})}
@@ -6787,7 +6805,8 @@ function profHTML(r,mine){const av=cosItem('av',r.av),ti=cosItem('title',r.title
 function renderProfile(){$('profDot').hidden=true;renderLvCard();const me=clean({...myEntry(),id:UID||'me'});$('myProf').innerHTML=profHTML(me,true);
   const got=Object.keys(S.ach.got).length;$('achCount').textContent=`${got} of ${ACH.length}`;
   $('achTabs').innerHTML=ACH_G.map(([k,n])=>{const all=ACH.filter(a=>a.g===k),g=all.filter(a=>S.ach.got[a.id]).length;return `<button role="tab" data-ag="${k}" aria-selected="${k===achTab}">${n}<span>${g}/${all.length}</span></button>`}).join('');
-  $('achList').innerHTML=ACH.filter(a=>a.g===achTab).map(a=>{const on=!!S.ach.got[a.id],pinned=S.ach.pin.includes(a.id);let bar='';
+  const near=a=>{if(S.ach.got[a.id])return -1;if(!a.p)return 0;const[c,g]=a.p();return Math.min(1,num(c)/g)||0};
+  $('achList').innerHTML=ACH.filter(a=>a.g===achTab).map(a=>[near(a),a]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]).map(a=>{const on=!!S.ach.got[a.id],pinned=S.ach.pin.includes(a.id);let bar='';
     if(!on&&a.p){const [cur,goal]=a.p(),f=Math.min(1,num(cur)/goal);bar=`<div class="achBar"><i style="width:${f*100}%"></i></div><small class="achP">${fmt(Math.min(num(cur),goal))} / ${fmt(goal)}</small>`}
     return `<li class="${on?'got':''}">${medal(a,on)}<div class="achTxt"><b>${esc(a.n)}</b><span>${esc(a.d)}</span>${bar}</div><div class="achR"><span class="achRw">+${fmt(a.r)}</span>${on?`<button type="button" class="alt pinB" data-pin="${a.id}" aria-pressed="${pinned}">${pinned?'Pinned':'Pin'}</button>`:''}</div></li>`}).join('')}
 $('achTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ag]');if(!b)return;achTab=b.dataset.ag;renderProfile()});
@@ -7101,7 +7120,10 @@ function prFinish(score,quit){const r=PRD.r;if(!r)return;r.on=false;r.mine=quit?
 function prResults(){const r=PRD.r;if(!r)return;const rows=[...r.sc].map(([pe,v])=>({...v,me:pe===MYPEER})).sort((a,b)=>b.s-a.s),all=rows.every(x=>x.d);
   const html=rows.map((x,i)=>`<li class="${x.me?'me':''}"><span>${i+1}.</span><span>${esc(x.n)}${x.me?' (you)':''}</span>${x.d?'':'<small>playing…</small>'}<b>${fmt(x.s)}</b></li>`).join('');
   const tie=rows.length>1&&rows[0].s===rows[1].s;
-  if(r.mine!=null&&!R.on){$('ovT').textContent=!all?'Waiting for your party…':tie?'The party round is a tie':rows[0].me?'You won the party round!':`${rows[0].n} won the party round`;$('ovS').hidden=false;$('ovS').textContent=fmt(r.mine)+' pts';$('ovRes').innerHTML=html;$('ovRes').hidden=false}
+  if(r.mine!=null&&!R.on){$('ovT').textContent=!all?'Waiting for your party…':tie?'The party round is a tie':rows[0].me?'You won the party round!':`${rows[0].n} won the party round`;$('ovS').hidden=false;$('ovS').textContent=fmt(r.mine)+' pts';$('ovRes').innerHTML=html;$('ovRes').hidden=false;
+    const P=SOC.pt,lead=!!P&&P.lead===MYPEER&&P.mem.length>1;$('ovPr').hidden=!(all&&lead);$('go').textContent='Play solo';
+    if(all&&!lead&&P&&!r.hint){r.hint=1;$('ovP').textContent+=' The party leader can start another round.'}
+    if(all&&lead)setTimeout(()=>{const a=document.activeElement;if(!$('ov').hidden&&!R.on&&!$('ovPr').hidden&&!$('ovRes').hidden&&(a===$('go')||a===document.body))$('ovPr').focus({preventScroll:true})},150)}
   if(all&&!r.said){r.said=1;ptSys('Party round: '+rows.map((x,i)=>`${i+1}. ${x.n} ${fmt(x.s)}`).join(' · '));if(rows[0].me&&!tie)try{SFX.win(true)}catch(e){}}
   socRender()}
 /* while the round runs, keep the party posted every second */
@@ -7411,6 +7433,7 @@ function duResult(why){if(DU.state!=='waiting')return;DU.state='done';const me=D
       else setTimeout(()=>{if(SER===S2&&!DU.state){toast('The next game of your series never arrived, so the series is over.','var(--mute)');SER=null}},25000)}}
   const on=!next&&duPeerOf(DUL.uid);$('ovRe').hidden=!on;if(on){$('ovRe').textContent=`Rematch ${opName}`;$('go').textContent='Play solo';setTimeout(()=>{const a=document.activeElement;if(!$('ovRe').hidden&&!$('ov').hidden&&(a===$('go')||a===document.body))$('ovRe').focus({preventScroll:true})},120)}
   setTimeout(duReset,1500)}
+$('ovPr').addEventListener('click',()=>{const P=SOC.pt;if(!P||P.lead!==MYPEER||P.mem.length<2){toast('Everyone else has left the party.','var(--mute)');$('ovPr').hidden=true;return}if(PRD.r)PRD.pick={mode:PRD.r.mode,len:PRD.r.len};prStart()});
 $('ovRe').addEventListener('click',()=>{const L=DUL,p=L&&(LOBBY.find(x=>x.peer===L.peer&&!x.isMe)||duPeerOf(L.uid));if(!p){toast('Your opponent has gone offline.','var(--mute)');$('ovRe').hidden=true;return}
   if(!duCan()){toast('Finish your current duel first.','var(--mute)');return}$('ovRe').hidden=true;duChallenge(p.peer,{mode:L.mode,len:L.len,stake:L.stake<=S.coins?L.stake:0,bo:L.bo,re:true});
   toast(`Rematch sent to <b>${esc(L.name)}</b>.`,'var(--cyan)')});
