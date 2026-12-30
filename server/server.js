@@ -94,6 +94,14 @@ const STATIC = {
 
 for (const st of Object.values(STATIC)) if (/^text/.test(st.type)) { st.text = fs.readFileSync(st.file); st.tag = '"' + crypto.createHash('sha256').update(st.text).digest('hex').slice(0, 12) + '"'; pack(st.tag, st.text); }
 
+// Ends a connection. Render's proxy doesn't pass a close from this side on to the player, so the page is told in a normal
+// message first and hangs up itself; whatever is still open a few seconds later is cut.
+function hangUp(ws, code, why) {
+  if (ws.bye) return; ws.bye = 1;
+  try { ws.send(JSON.stringify({ t: 'bye', code, why })); } catch { /* closed */ }
+  setTimeout(() => { try { ws.close(code, why); } catch { /* closed */ } }, 1500).unref();
+  setTimeout(() => ws.terminate(), 5000).unref();
+}
 // how visitor addresses reach this server (the kind of header only, never the address)
 const addrKind = r => [process.env.RENDER ? 'render' : 'own', ...['cf-connecting-ip', 'true-client-ip'].filter(h => r.headers[h]), 'xff' + String(r.headers['x-forwarded-for'] || '').split(',').filter(Boolean).length].join(' ');
 let wsKind = '';
@@ -105,7 +113,7 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/' || url.pathname === '/index.html') {
     return sendTextFile(req, res, GAME.html, GAME.etag, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ...sec });
   }
-  if (url.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, build: GAME.version, players: conns.size, addr: addrKind(req), ws: wsKind, v: 3 })); }
+  if (url.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, build: GAME.version, players: conns.size, addr: addrKind(req), ws: wsKind, v: 4 })); }
   if (url.pathname === '/version') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }); return res.end(JSON.stringify({ build: GAME.version })); }
   const st = STATIC[url.pathname];
   if (st && fs.existsSync(st.file)) {
@@ -270,12 +278,12 @@ function handle(c, m) {
   if (!m || typeof m !== 'object') return;
   if (m.t === 'hello') {
     if (c.uid) return;
-    if (!okSecret(m.secret)) return c.ws.close(4001, 'bad key');
+    if (!okSecret(m.secret)) return hangUp(c.ws, 4001, 'bad key');
     const who = accounts.resolve(m.secret);
-    if (who.out) { send(c, { t: 'signedout' }); return c.ws.close(4005, 'signed out'); }
+    if (who.out) { send(c, { t: 'signedout' }); return hangUp(c.ws, 4005, 'signed out'); }
     c.uid = who.uid; c.kh = who.kh; c.v = Number(m.v) || 1;
-    if (BANNED.has(c.uid) || bans().includes(c.uid)) { send(c, { t: 'banned' }); return c.ws.close(4003, 'banned'); }
-    if (!store.get('data/users/' + c.uid + '/wallet') && !limits.newAccount(c.ip)) { c.uid = null; return c.ws.close(4008, 'too many new accounts'); }
+    if (BANNED.has(c.uid) || bans().includes(c.uid)) { send(c, { t: 'banned' }); return hangUp(c.ws, 4003, 'banned'); }
+    if (!store.get('data/users/' + c.uid + '/wallet') && !limits.newAccount(c.ip)) { c.uid = null; return hangUp(c.ws, 4008, 'too many new accounts'); }
     clearTimeout(c.helloT);
     c.admin = ADMINS.has(c.uid);
     log('[join]', c.uid, c.admin ? '(admin)' : '', 'online:', conns.size);
@@ -592,7 +600,7 @@ process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
     store,
     banned: u => BANNED.has(u) || bans().includes(u),
     onLinked: u => { for (const x of conns) if (x.uid === u) send(x, { t: 'push', k: 'newdev', at: Date.now() }); },
-    onSignedOut: (u, hit) => { for (const x of conns) if (x.uid === u && hit(x.kh)) { send(x, { t: 'signedout' }); try { x.ws.close(4005, 'signed out'); } catch { /* closed */ } } },
+    onSignedOut: (u, hit) => { for (const x of conns) if (x.uid === u && hit(x.kh)) { send(x, { t: 'signedout' }); hangUp(x.ws, 4005, 'signed out'); } },
   });
   tables = createTables({ wallets, send, conns, nameOf, log, chat });
   wheel = createWheel({ wallets, send, conns, nameOf, log, chat });
@@ -600,20 +608,20 @@ process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
   wss.on('connection', (ws, req) => {
     const ip = limits.ipOf(req), no = limits.enter(ip, conns.size); wsKind = addrKind(req) + ' ' + (limits.openOf(ip) || no);
     ws.on('error', () => {});
-    // a refusal sent in the same instant as the connection gets lost in the hosting proxy, so wait a moment
-    if (no) { setTimeout(() => { ws.close(4008, no); setTimeout(() => ws.terminate(), 3000).unref(); }, 500); return; }
+    if (no) return hangUp(ws, 4008, no);
     const c = { ws, uid: null, admin: false, subs: new Map(), rooms: new Map(), emits: [], bucket: 60, bytes: 3e6, drops: 0, ip, last: Date.now(), alive: true };
     conns.add(c);
-    c.helloT = setTimeout(() => { if (!c.uid) ws.close(4008, 'no hello'); }, 15000);
+    c.helloT = setTimeout(() => { if (!c.uid) hangUp(ws, 4008, 'no hello'); }, 15000);
     ws.on('pong', () => { c.alive = true; });
     ws.on('message', buf => {
+      if (ws.bye) return;
       // at most ~30 messages a second, with short bursts allowed
       const now = Date.now();
       c.bucket = Math.min(120, c.bucket + (now - c.last) * 0.03);
       c.last = now;
       c.bytes = Math.min(3e6, c.bytes + (now - c.lastB || 0) * 200); c.lastB = now;   // about 200 KB a second
       // a page that keeps sending far too much is disconnected
-      if (c.bucket < 1 || c.bytes < buf.length) { if (++c.drops > 400) ws.close(4008, 'too many messages'); return; }
+      if (c.bucket < 1 || c.bytes < buf.length) { if (++c.drops === 400) hangUp(ws, 4008, 'too many messages'); return; }
       c.bucket -= 1; c.bytes -= buf.length;
       let m;
       try { m = JSON.parse(buf); } catch { return; }

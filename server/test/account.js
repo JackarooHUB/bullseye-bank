@@ -12,6 +12,7 @@ const key = () => crypto.randomBytes(32).toString('hex');
 function join(secret, x = {}) { return new Promise((res, rej) => { const ws = new WebSocket(`ws://127.0.0.1:${PORT}/ws`), c = { ws, secret, push: [], out: false, closed: false }, wait = new Map(); let n = 0;
   c.req = (t, a) => new Promise(r => { if (c.closed) return r({ err: 'closed' }); const id = 'q' + ++n; wait.set(id, r); ws.send(JSON.stringify({ t, id, a })); });
   c.acct = async (op, a) => { const m = await c.req('acct', { op, ...a }); return m.ok ? m.data : 'refused ' + m.err; };
+  ws.on('message', b => { if (JSON.parse(b).t === 'bye') ws.close(); });   // as the page does
   ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', secret, ...x }))); ws.on('error', rej); ws.on('close', () => { c.closed = true; res(c); });
   ws.on('message', b => { const m = JSON.parse(b); if (m.t === 'welcome') { c.uid = m.uid; c.admin = m.admin; res(c); } if (m.t === 'signedout') c.out = true; if (m.t === 'push') c.push.push(m.k); if (m.t === 'res' && wait.has(m.id)) { wait.get(m.id)(m); wait.delete(m.id); } }); }); }
 const save = (c, name) => c.req('set', { p: `data/users/${c.uid}/save`, d: { json: JSON.stringify({ coins: 1, cos: { name } }), ts: Date.now() } });

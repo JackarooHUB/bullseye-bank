@@ -30,8 +30,9 @@
     try { ws = new WebSocket(WS_URL); } catch (e) { return retry(); }
     ws.onopen = () => { ws.send(JSON.stringify({ t: 'hello', v: 2, secret, passive, again: !!uid })); };
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onMsg(m); };
+    const me = ws;
     ws.onclose = e => {
-      if (e.code === 4008) busy();
+      if (e.code === 4008 || me.byeCode === 4008) busy();
       const was = up; up = false;
       if (was) connWatch.forEach(f => { try { f(false); } catch (e) { /* page handler */ } });
       // requests in flight are failed so the game can retry them
@@ -53,6 +54,7 @@
   function retry() { if (stop) return; tries++; setTimeout(connect, Math.min(15000, 500 * 2 ** Math.min(tries, 5))); }
 
   function onMsg(m) {
+    if (m.t === 'bye') { const w = ws; w.byeCode = m.code; w.close(); return; }   // the server is ending this connection
     if (m.t === 'welcome') {
       uid = m.uid; admin = !!m.admin; up = true; tries = 0; if (busyBar) { busyBar.remove(); busyBar = null; }
       // a newer build went live while this window was open: reload into it at the next quiet moment
