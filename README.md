@@ -49,8 +49,8 @@ Bomb Defuse. Quick skill games that pay coins.
 **Every day.** A daily challenge with its own leaderboard, daily contracts and a daily login bonus that grows with
 your streak.
 
-**Progress and style.** Levels and XP, ranks, achievements, and a locker of original avatars, weapon skins and titles
-to unlock with coins.
+**Progress and style.** Levels and XP, ranks, achievements, and a Shop of original avatars and titles to buy with
+coins. Epic ones are animated, and legendary ones get full scenes and their own unlock screen.
 
 **Online.** Your progress is saved to your account on the server. Settings → Recovery code gives you a 16-character code
 that brings the account back on any computer, and links the browser and the desktop app (each starts with its own

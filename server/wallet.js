@@ -108,6 +108,28 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
   }
   const put = (uid, w) => store.set(path(uid), w);
 
+  // ---------- the shop: w.own lists what the player bought here ----------
+  const shopItem = (k, id) => { const c = Object.hasOwn(T.COS, k) && T.COS[k]; return c && typeof id === 'string' && Object.hasOwn(c, id) ? c[id] : null; };
+  const ownsIt = (w, k, id) => { const it = shopItem(k, id); if (!it) return false; return !it.p || !!(w.own && w.own[k + ':' + id]); };
+  // what a player shows on the boards: an avatar or title they don't have turns into the free one
+  const wears = (uid, k, id) => (ownsIt(get(uid), k, id) ? id : Object.keys(T.COS[k])[0]);
+  // The old locker's items are gone. Once, when this version first starts, everyone gets back what theirs cost,
+  // read from the saves as they were at that moment, so nobody can add items to a save afterwards to be paid for them.
+  function shopMove() {
+    if (store.get('sys/shop-v2')) return;
+    const OLD = require('./old-prices.json'); let players = 0, coins = 0;
+    for (const p of store.paths('data/users/')) {
+      const m = /^data\/users\/([^/]+)\/save$/.exec(p); if (!m) continue;
+      let own; try { own = JSON.parse(store.get(p).data.json).cos.own; } catch { continue; }
+      if (!own || typeof own !== 'object') continue;
+      let back = 0; for (const k of Object.keys(OLD)) if (Object.hasOwn(own, k) && own[k]) back += OLD[k];
+      if (!back) continue;
+      const w = get(m[1]); w.coins += back; w.back = back; put(m[1], w); players++; coins += back;
+    }
+    store.set('sys/shop-v2', { at: Date.now(), players, coins });
+    log('[shop] refunded', coins, 'coins to', players, 'players for old locker items');
+  }
+
   // ---------- leaderboard numbers: worked out here from replayed rounds, never taken from the page ----------
   // w.rk = rank, w.vb = best checked score per drill (points per 60 seconds), w.tot = running totals.
   // Ranks and totals from before rounds were replayed carry over once; the old drill bests don't (nothing could check them).
@@ -295,7 +317,8 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
         c.tz = w.tz;
         const away = settleAbandoned(uid, w, c.sess);
         o = { away, lv: w.lv, ach: Object.keys(w.ach), bonus: w.bonus, fs: w.fs || '', today: dayFor(c.tz), jpLast: jpLast() };
-        Object.assign(o, standing(ranked(uid, w)), { dc: w.dcs || null });
+        Object.assign(o, standing(ranked(uid, w)), { dc: w.dcs || null, own: Object.keys(w.own || {}) });
+        if (w.back) { o.back = w.back; delete w.back; }
         break;
       }
       case 'bal': o = { lv: w.lv }; break;
@@ -634,6 +657,13 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
         w.coins -= price; w.lv[u.k] = (w.lv[u.k] || 0) + 1;
         o = { price, lv: w.lv }; break;
       }
+      case 'shop.buy': {
+        const it = shopItem(a.k, a.id); if (!it || !it.p) fail('unknown');
+        if (ownsIt(w, a.k, a.id)) fail('owned');
+        if (it.p > w.coins) fail('not_enough_coins');
+        w.coins -= it.p; w.own = Object.assign({}, w.own, { [a.k + ':' + a.id]: Date.now() });
+        o = { spent: it.p, own: Object.keys(w.own) }; break;
+      }
       case 'spend': {
         const amt = int(a.amt);
         if (!(amt >= 1) || amt > MAX_BET) fail('bad_amount');
@@ -750,7 +780,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
     return { lvl: levelOf(w.xb), made: w.made || 0, fav: Object.entries(gn).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([g, n]) => ({ g, n })),
       big: Array.isArray(w.bw) ? w.bw : [], bets: w.cnt ? w.cnt.bets : 0, wins: w.cnt ? w.cnt.wins : 0 };
   }
-  return { jpState, lbOf, dcOf, handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, tableBack, levelOf: levelOfUid, publicOf };
+  return { wears, shopMove, jpState, lbOf, dcOf, handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, tableBack, levelOf: levelOfUid, publicOf };
 }
 
 module.exports = { createWallets };

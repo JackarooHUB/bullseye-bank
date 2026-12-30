@@ -136,21 +136,22 @@ const shortStr = (v, max = 40) => v == null || (typeof v === 'string' && v.lengt
 const jsonSize = v => Buffer.byteLength(JSON.stringify(v));
 const cleanName = v => { const s = String(v || '').replace(/[\p{C}]/gu, '').trim().slice(0, 16); return !s || NF.bad(s) ? 'Operator' : s; };
 
-// The page chooses only how its row looks: name, avatar, title, weapon and pinned achievements.
+// The page chooses only how its row looks: name, avatar and title (ones the player really has) and pinned achievements.
 // Every number on a board comes from the server's own records of rounds it replayed (wallet.js, rounds.js).
-function look(d) {
+function look(d, uid) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) return 'bad_record';
   if (jsonSize(d) > 4096) return 'too_big';
   if (typeof d.name !== 'string' || d.name.length > 16) return 'bad_name';
   if (d.name !== 'Operator' && NF.check(d.name)) return 'name_not_allowed';
-  for (const k of ['av', 'title', 'wpn']) if (!shortStr(d[k])) return 'bad_text:' + k;
+  for (const k of ['av', 'title']) if (!shortStr(d[k])) return 'bad_text:' + k;
   if (d.pins != null && (!Array.isArray(d.pins) || d.pins.length > 3 || d.pins.some(p => !shortStr(p, 30)))) return 'bad_pins';
-  const o = { name: d.name }; for (const k of ['av', 'title', 'wpn', 'pins']) if (d[k] != null) o[k] = d[k];
+  const o = { name: d.name }; if (d.pins != null) o.pins = d.pins;
+  for (const k of ['av', 'title']) o[k] = wallets.wears(uid, k, d[k]);
   return o;
 }
-const rowLB = (uid, d) => { const o = look(d); return typeof o === 'string' ? o : Object.assign(o, wallets.lbOf(uid, d.xp), { v: 2, ts: Date.now() }); };
+const rowLB = (uid, d) => { const o = look(d, uid); return typeof o === 'string' ? o : Object.assign(o, wallets.lbOf(uid, d.xp), { v: 2, ts: Date.now() }); };
 function rowDC(uid, d) {
-  const o = look(d), q = wallets.dcOf(uid); if (typeof o === 'string') return o;
+  const o = look(d, uid), q = wallets.dcOf(uid); if (typeof o === 'string') return o;
   if (!q || !(q.best > 0) || d.day !== q.day) return 'no_checked_score';
   const n = wallets.lbOf(uid, 0);
   return Object.assign(o, { day: q.day, score: q.best, mode: shortStr(d.mode) ? d.mode : '', rr: n.rr, peak: n.peak, games: n.games, ts: Date.now() });
@@ -165,7 +166,7 @@ function dailyBest(uid) {
 function cleanBoards() {
   if (store.get('sys/boards-v2')) return;
   const old = {};
-  for (const x of store.list('lb')) { old[x.id] = x.data; wallets.lbOf(x.id, x.data.xp); store.set('lb/' + x.id, Object.assign(look(x.data).name ? look(x.data) : { name: 'Operator' }, wallets.lbOf(x.id, x.data.xp), { v: 2, ts: x.data.ts || 0 })); }
+  for (const x of store.list('lb')) { old[x.id] = x.data; wallets.lbOf(x.id, x.data.xp); store.set('lb/' + x.id, Object.assign(look(x.data, x.id).name ? look(x.data, x.id) : { name: 'Operator' }, wallets.lbOf(x.id, x.data.xp), { v: 2, ts: x.data.ts || 0 })); }
   for (const x of store.list('dc')) store.delete('dc/' + x.id);
   store.set('sys/lb-old', { at: Date.now(), rows: old }); store.set('sys/boards-v2', { at: Date.now() });
   log('[boards] moved', Object.keys(old).length, 'players to checked scores');
@@ -595,7 +596,7 @@ process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
   function jpSend(st, won) { jpSent = st.v; for (const c of conns) if (c.uid) send(c, { t: 'push', k: 'jp', v: st.v, last: st.last, won: won ? { n: won.n, v: won.v } : undefined, mine: won && won.u === c.uid ? 1 : 0 }); }
   setInterval(() => { if (!wallets) return; const st = wallets.jpState(); if (st.v !== jpSent) jpSend(st); }, 3000).unref();
   wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, onDaily: dailyBest, onJp: jpSend, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
-  cleanBoards();
+  cleanBoards(); wallets.shopMove();
   accounts = createAccounts({
     store,
     banned: u => BANNED.has(u) || bans().includes(u),
