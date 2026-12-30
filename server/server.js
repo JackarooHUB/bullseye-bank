@@ -470,6 +470,11 @@ function nameOf(u) {
   try { const sv = store.get('data/users/' + u + '/save'), n = sv && JSON.parse(sv.data.json).cos.name; if (typeof n === 'string') return cleanName(n); } catch { /* no save yet */ }
   return '';
 }
+// the avatar a player is wearing: their save says which, and it only counts if they really have it
+function avOf(u) {
+  let id = ''; try { const sv = store.get('data/users/' + u + '/save'); id = JSON.parse(sv.data.json).cos.eq.av; } catch { /* no save yet */ }
+  return wallets.wears(u, 'av', id);
+}
 function admin(c, op, a) {
   const bad = code => { const e = new Error(code); e.code = code; throw e; };
   const who = () => { const u = String(a.uid || ''); if (!UIDRE.test(u)) bad('bad_id'); return u; };
@@ -603,7 +608,7 @@ process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
     onLinked: u => { for (const x of conns) if (x.uid === u) send(x, { t: 'push', k: 'newdev', at: Date.now() }); },
     onSignedOut: (u, hit) => { for (const x of conns) if (x.uid === u && hit(x.kh)) { send(x, { t: 'signedout' }); hangUp(x.ws, 4005, 'signed out'); } },
   });
-  tables = createTables({ wallets, send, conns, nameOf, log, chat });
+  tables = createTables({ wallets, send, conns, nameOf, avOf, log, chat });
   wheel = createWheel({ wallets, send, conns, nameOf, log, chat });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });
   wss.on('connection', (ws, req) => {

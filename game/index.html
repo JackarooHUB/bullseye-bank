@@ -2387,7 +2387,6 @@ body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none
 .tbBub{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);max-width:220px;padding:6px 11px;border-radius:12px;background:#fff;color:#14102a;font:700 14px/1.25 'Segoe UI',Roboto,Arial,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45);z-index:5;pointer-events:none;animation:tbBub .25s ease-out;white-space:normal;text-align:center}
 .tbBub::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
 @keyframes tbBub{from{opacity:0;transform:translate(-50%,6px)}}
-.tbSeat>.tbBub{bottom:auto;top:-46px}
 .tbWatch{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font:700 calc(14px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif}.tbWatch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 .tbInsT{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:7px;background:rgba(255,213,74,.18);color:#ffd54a;font:800 11px 'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.04em}
 .tbRes.even{background:#ffd54a;color:#241600}
@@ -2399,8 +2398,7 @@ body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none
 .feedL li em{grid-area:a;justify-self:end}
 .feedL li small{grid-area:t;margin-left:0;justify-self:end}
 .feedL li.feedEmpty{display:block}
-#tbRoom .tbRail{height:clamp(420px,calc(100vh - 396px),760px)}
-@media(prefers-reduced-motion:reduce){.tbBub,.tbSit.open{animation:none}}
+@media(prefers-reduced-motion:reduce){.tbBub,.tbSit.open{animation:none}.tbRing circle{transition:none}}
 
 /* ---------- live blackjack tables ---------- */
 .tbPromo{display:flex;align-items:center;gap:18px;margin:0 0 18px;padding:16px 22px;border-radius:18px;text-decoration:none;color:var(--ink);border:1px solid rgba(61,255,168,.45);background:linear-gradient(100deg,rgba(14,90,60,.55),rgba(17,12,34,.85) 70%);transition:border-color .15s,transform .15s}
@@ -2576,43 +2574,71 @@ button.vpC:not(:disabled){cursor:pointer}button.vpC:not(:disabled):hover .tbk{tr
 .tbk.back{background:radial-gradient(circle at 50% 50%,#22f2ff 0 5%,transparent 6% 13%,#ff2bd6 14% 18%,transparent 19% 26%,#22f2ff 27% 29%,transparent 30%),repeating-linear-gradient(45deg,#3a1a5c 0 6px,#2a1146 6px 12px);border:4px solid #fff}
 .tbk.nw{animation:tbkIn .38s ease-out}
 @keyframes tbkIn{from{transform:translate(0,-70px) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
-/* seats */
+/* seats: cards, then the player's avatar with the bet beside it. Your own seat is bigger, front and centre */
+#tables:has(#tbRoom:not([hidden]))>.gBack{display:none}#tbRoom .tbRail{height:clamp(500px,calc(100vh - var(--tt,150px) - 24px),900px)}
 .tbSeats{position:absolute;inset:0}
-.tbSeat{position:absolute;width:250px;margin-left:-125px;display:flex;flex-direction:column;align-items:center;gap:7px;--kw:var(--kw2)}
-.tbSeat:nth-child(1){left:11%;top:34%}.tbSeat:nth-child(2){left:30%;top:44%}.tbSeat:nth-child(3){left:50%;top:48%}.tbSeat:nth-child(4){left:70%;top:44%}.tbSeat:nth-child(5){left:89%;top:34%}
-.tbHands{display:flex;justify-content:center;gap:14px;align-items:flex-end;min-height:calc(var(--kw)*1.4)}
-.tbHand{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px;border-radius:12px}
+.tbSeat{position:absolute;width:250px;margin-left:-125px;display:flex;flex-direction:column;align-items:center;gap:8px;--kw:var(--kw2);--av:64px}
+.tbSeat.p0{left:11%;top:27%}.tbSeat.p1{left:28%;top:39%}.tbSeat.p2{left:50%;bottom:84px}.tbSeat.p3{left:72%;top:39%}.tbSeat.p4{left:89%;top:27%}
+.tbSeat.mine{width:560px;margin-left:-280px;bottom:142px;--kw:88px;--av:72px;z-index:2}
+.tbHands{display:flex;justify-content:center;gap:16px;align-items:flex-end;min-height:calc(var(--kw)*1.4 + 14px)}
+/* a split: smaller cards, so two hands fit in one seat */
+.tbSeat.two:not(.mine){--kw:calc(var(--kw2)*.7)}.tbSeat.two.mine{--kw:78px}.tbSeat.two:not(.mine) .tbHand{min-width:92px}.tbSeat.two:not(.mine) .tbHands{gap:8px}.tbSeat.two:not(.mine) :is(.tbNum,.tbRes){height:28px;font-size:14px;min-width:0;padding:0 9px}
+.tbHand{position:relative;padding:4px 4px 0;border-radius:12px;margin-bottom:14px}
 .tbHand.cur{box-shadow:0 0 0 3px #ffd54a,0 0 22px rgba(255,213,74,.55)}
-.tbTags{display:flex;gap:6px;align-items:center}
-.tbRes{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:14px;font:800 14px/1 'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.04em}
-.tbRes.win,.tbRes.bj{background:#3dffa8;color:#03140c}.tbRes.lose,.tbRes.bust{background:#ff3b6b;color:#fff}.tbRes.push{background:rgba(255,255,255,.85);color:#111}
-/* the printed bet box on the cloth, with a chip and the amount */
-.tbSpot{display:flex;align-items:center;justify-content:center;gap:8px;min-width:120px;height:40px;padding:0 12px;border-radius:20px;border:2px solid rgba(255,213,74,.55);background:rgba(0,0,0,.18)}
-.tbSpot.empty{border-style:dashed;color:rgba(255,236,170,.6);font:700 13px 'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}
-.tbChip{width:26px;height:26px;border-radius:50%;flex:none;background:radial-gradient(circle,var(--c) 0 36%,#fff 37% 44%,var(--c) 45% 62%,transparent 63%),repeating-conic-gradient(#fff 0 20deg,var(--c) 20deg 45deg);box-shadow:0 2px 0 rgba(0,0,0,.45),0 0 0 2px rgba(0,0,0,.25)}
-.tbAmt{font:800 18px/1 'Segoe UI',Roboto,Arial,sans-serif;color:#ffe28a;font-variant-numeric:tabular-nums}
-.tbPl{display:flex;align-items:center;gap:10px;min-width:190px;max-width:250px;padding:8px 12px;border-radius:14px;background:rgba(6,9,16,.86);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 16px rgba(0,0,0,.4);position:relative;overflow:hidden}
-.tbAv{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font:900 16px/1 'Segoe UI',Roboto,Arial,sans-serif;color:#071018;background:var(--ac)}
-.tbPl div{min-width:0;text-align:left}
-.tbPl b{display:block;font:700 16px/1.2 'Segoe UI',Roboto,Arial,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbPl small{display:block;font:600 13px/1.3 'Segoe UI',Roboto,Arial,sans-serif;color:var(--mute)}
-.tbPl .tbPT{position:absolute;left:0;bottom:0;height:3px;background:#ffd54a;width:0}
-.tbSeat.turn .tbPl{border-color:#ffd54a;box-shadow:0 0 0 1px #ffd54a,0 0 22px rgba(255,213,74,.45)}
-.tbSeat.mine .tbPl{border-color:#3dffa8}
-.tbSit{margin-top:calc(var(--kw)*1.4 - 30px);min-height:44px;padding:0 20px;border-radius:22px;border:2px dashed rgba(255,236,170,.55);background:rgba(0,0,0,.25);color:#fff;font:700 16px 'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer}
-.tbSit:not(:disabled):hover{border-color:#3dffa8;color:#3dffa8;background:rgba(61,255,168,.08)}
-.tbSit:disabled{opacity:.5;cursor:default}
+.tbTags{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.tbTags .tbNum{background:#07120e}
+.tbRes{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:16px;font:800 15px/1 'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.03em;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.tbRes.win,.tbRes.bj{background:#3dffa8;color:#03140c}.tbRes.lose,.tbRes.bust{background:#ff3b6b;color:#fff}.tbRes.push{background:#fff;color:#111}
+.tbWho{position:relative;width:var(--av);height:var(--av);flex:none}
+.tbAv{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#0a0618;box-shadow:0 0 0 3px rgba(255,255,255,.55),0 6px 16px rgba(0,0,0,.5)}
+.tbAv .avI{border-radius:50%;box-shadow:none}
+.tbSeat.mine .tbAv{box-shadow:0 0 0 3px #3dffa8,0 6px 16px rgba(0,0,0,.5)}
+.tbSeat.away .tbAv{filter:grayscale(1) brightness(.6)}
+/* the clock is a ring around whoever has to act */
+.tbRing{position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px);transform:rotate(-90deg);fill:none;stroke:#ffd54a;stroke-width:5;stroke-linecap:round;stroke-dasharray:100;pointer-events:none;display:none}
+.tbRing circle{transition:stroke-dashoffset .25s linear}.tbSeat.clock .tbRing{display:block}.tbSeat.clock .tbAv{box-shadow:0 0 0 3px #0a0618,0 0 26px rgba(255,213,74,.6)}.tbSeat.clock.low .tbRing{stroke:#ff3b6b}
+.tbBet{position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.tbBet[hidden]{display:none}
+.tbChip{width:30px;height:30px;border-radius:50%;flex:none;background:radial-gradient(circle,var(--c) 0 36%,#fff 37% 44%,var(--c) 45% 62%,transparent 63%),repeating-conic-gradient(#fff 0 20deg,var(--c) 20deg 45deg);box-shadow:0 3px 0 rgba(0,0,0,.45),0 0 0 2px rgba(0,0,0,.25)}
+.tbAmt{font:800 20px/1 'Segoe UI',Roboto,Arial,sans-serif;color:#ffe28a;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tbNm{max-width:210px;font:700 16px/1.25 'Segoe UI',Roboto,Arial,sans-serif;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.tbNm small{font:600 14px/1.2 'Segoe UI',Roboto,Arial,sans-serif;color:#c4ecd9}
+.tbSeat.mine .tbNm{position:absolute;right:calc(50% + var(--av)/2 + 16px);bottom:calc(var(--av)/2 - 11px);max-width:200px;text-align:right}
+.tbSeat>.tbBub{bottom:calc(100% + 2px)}.tbSeat:not(.dealt)>.tbBub{bottom:calc(var(--av) + 48px)}.tbSeat.mine:not(.dealt)>.tbBub{bottom:calc(var(--av) + 14px)}
+.tbSit{width:104px;height:104px;margin-top:calc(var(--kw)*.7);padding:0;border-radius:50%;border:2px dashed rgba(255,236,170,.6);background:rgba(0,0,0,.25);color:#fff;font:700 16px 'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer;box-shadow:none}
+.tbSit:not(:disabled):hover{border-color:#3dffa8;color:#3dffa8;background:rgba(61,255,168,.1)}
+.tbSit:disabled{opacity:.28;cursor:default;border-color:rgba(255,255,255,.5);width:72px;height:72px;font-size:14px}
+/* on the felt in front of you: one line of text, then the buttons for this moment and nothing else */
+.tbDock{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;width:min(660px,94%);display:flex;flex-direction:column;align-items:center;gap:10px}
+.tbDock .tbStat{font:700 calc(17px + var(--fz))/1.3 'Segoe UI',Roboto,Arial,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.85);text-wrap:balance}
+.tbDock .tbStat b{color:#ffd54a;font-variant-numeric:tabular-nums}.tbDock .tbStat.win{color:#7dffc4;font-size:calc(22px + var(--fz))}
+.tbDo{display:flex;justify-content:center;align-items:center;gap:12px;min-height:64px}.tbDo:empty{display:none}
+.tbDo button{border:0;box-shadow:none}
+.tbGoB{min-width:150px;height:60px;padding:0 26px;border-radius:30px;--b:#3dffa8;background:var(--b)!important;color:#03140c;font:800 21px/1 'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer}
+.tbDo .tbGoB{box-shadow:0 5px 0 #13784d,0 10px 20px rgba(0,0,0,.4)}.tbDo .tbGoB.red{--b:#ff3b6b;color:#fff;box-shadow:0 5px 0 #96183a,0 10px 20px rgba(0,0,0,.4)}
+.tbDo .tbGoB.sm{min-width:112px;font-size:18px;--b:#ffd54a;color:#241600;box-shadow:0 5px 0 #96740f,0 10px 20px rgba(0,0,0,.4)}.tbDo .tbGoB.dk{--b:#173a2c;color:#fff;box-shadow:0 5px 0 #0a1f17,0 10px 20px rgba(0,0,0,.4)}
+.tbDo .tbGoB:hover:not(:disabled){filter:brightness(1.1)}.tbDo .tbGoB:active:not(:disabled){transform:translateY(4px)}.tbDo .tbGoB:disabled{opacity:.45;cursor:default}
+.tbCoin{width:62px;height:62px;padding:0;border-radius:50%;color:#fff;font:900 16px/1 'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer;background:radial-gradient(circle,#100a20 0 52%,#fff 53% 56%,transparent 57%),repeating-conic-gradient(from -11deg,#fff 0 22deg,var(--c) 22deg 60deg)}
+.tbDo .tbCoin{box-shadow:0 5px 0 rgba(0,0,0,.45),0 0 0 2px rgba(0,0,0,.35)}.tbDo .tbCoin:hover:not(:disabled){transform:translateY(-5px);background:radial-gradient(circle,#100a20 0 52%,#fff 53% 56%,transparent 57%),repeating-conic-gradient(from -11deg,#fff 0 22deg,var(--c) 22deg 60deg)}.tbDo .tbCoin:active:not(:disabled){transform:none}.tbDo .tbCoin:disabled{opacity:.3;cursor:default}
+.tbClr{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.4);color:#fff;font:700 20px/1 'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer}
+/* chat: tucked behind a button; what people say still pops up over their seat */
+#tbRoom .tbTop .tbBtn{margin:0;white-space:nowrap;padding:0 18px}#tbRoom .tbTop .tbSp{flex:1}
+.tbChB{position:relative}.tbChB i{position:absolute;right:-7px;top:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ff2bd6;color:#fff;font:800 13px/22px 'Segoe UI',Roboto,Arial,sans-serif;text-align:center}.tbChB i[hidden]{display:none}
+#tbRoom .tbChat{position:absolute;z-index:6;right:0;top:58px;width:360px;max-width:100%;margin:0;padding:14px!important;display:flex;flex-direction:column;gap:12px;background:#120c26;border-color:rgba(255,255,255,.22);box-shadow:0 20px 50px rgba(0,0,0,.6)}#tbRoom .tbChat[hidden]{display:none}
+#tbRoom .tbLog{height:220px}#tbRoom .tbChat .qEmo{max-width:none}
+@media(max-height:860px){#tbRoom .tbRail{--kw:66px;--kw2:58px;height:clamp(480px,calc(100vh - var(--tt,150px) - 20px),900px);padding:12px}.tbSeat{--av:54px;gap:6px}.tbSeat.mine{--kw:72px;--av:58px;bottom:126px}.tbSeat.p0,.tbSeat.p4{top:22%}.tbSeat.p1,.tbSeat.p3{top:32%}.tbSeat.two.mine{--kw:58px}
+  .tbDealer{top:34px}.tbShoe,.tbTray{transform:scale(.75)}.tbDock{bottom:12px;gap:7px}.tbDo{min-height:58px}.tbGoB{height:52px}.tbCoin{width:54px;height:54px;font-size:15px}.tbSit{width:88px;height:88px}}
+@media(max-width:1150px){.tbSeat:not(.mine) .tbBet{left:50%;top:calc(100% + 30px);transform:translateX(-50%)}#tbRoom .tbRail{--kw2:56px}.tbSeat.mine{width:420px;margin-left:-210px}.tbSeat.two.mine{--kw:52px}.tbDo{gap:8px}.tbGoB{padding:0 20px;min-width:120px}.tbDo .tbGoB.sm{min-width:96px;padding:0 16px}}
+/* big screens: everything on the table grows with it */
+@media(min-height:1080px) and (min-width:1700px){#tbRoom{width:min(2100px,calc(100vw - 56px));margin-left:calc(min(2100px,calc(100vw - 56px)) / -2)}#tbRoom .tbRail{--kw:116px;--kw2:98px;height:clamp(500px,calc(100vh - var(--tt,150px) - 28px),1180px)}.tbSeat{--av:88px;width:300px;margin-left:-150px}.tbSeat.mine{--kw:120px;--av:98px;bottom:176px;width:760px;margin-left:-380px}.tbSeat.two.mine{--kw:104px}.tbSeat.two:not(.mine){--kw:54px}
+  .tbNum{height:38px;min-width:52px;font-size:23px;border-radius:19px}.tbRes{height:38px;font-size:18px;border-radius:19px}.tbTags{bottom:-17px}.tbHand{margin-bottom:17px}.tbNm{font-size:20px;max-width:260px}.tbSeat.mine .tbNm{max-width:270px;bottom:calc(var(--av)/2 - 13px)}.tbAmt{font-size:25px}.tbChip{width:38px;height:38px}.tbBub{font-size:17px}.tbDHead span{font-size:18px}
+  .tbDock{bottom:22px;gap:14px;width:min(860px,94%)}.tbDock .tbStat{font-size:calc(22px + var(--fz))}.tbDock .tbStat.win{font-size:calc(28px + var(--fz))}.tbDo{gap:16px;min-height:78px}.tbGoB{height:74px;min-width:190px;font-size:26px;border-radius:37px}.tbDo .tbGoB.sm{min-width:140px;font-size:22px}.tbCoin{width:76px;height:76px;font-size:20px}.tbClr{width:48px;height:48px}.tbSit{width:128px;height:128px;font-size:19px}}
+#tbRoom .tbPrint{top:27%}@media(max-height:860px){#tbRoom .tbPrint{display:none}}
 /* the action bar */
 .tbBar{margin-top:14px;padding:16px 20px;border-radius:18px;background:var(--panel);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:78px}
 .tbStat{font:700 calc(17px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif}
 .tbTime{margin-left:auto;font:800 calc(22px + var(--fz)) 'Segoe UI',Roboto,Arial,sans-serif;color:#ffd54a;font-variant-numeric:tabular-nums}
-.tbAct{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.tbAct input{width:140px;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:var(--ink);font:700 18px 'Segoe UI',Roboto,Arial,sans-serif}
-.tbCh{min-height:46px;min-width:64px;padding:0 12px;border-radius:23px;border:2px solid #ffd54a;background:rgba(255,213,74,.1);color:#ffd54a;font:800 16px 'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer}
-.tbCh:hover{background:rgba(255,213,74,.22)}
 .tbBarT{height:4px;border-radius:2px;background:rgba(255,255,255,.08);flex-basis:100%;overflow:hidden}.tbBarT i{display:block;height:100%;background:#ffd54a;transition:width .25s linear}
-@media(max-height:900px){.tbRail{--kw:70px;--kw2:60px;height:clamp(440px,calc(100vh - 312px),820px);padding:12px}.tbPrint{top:34%}.tbSeat{width:230px;margin-left:-115px}.tbPrint .p2,.tbPrint .p3{display:none}.tbDealer{top:36px}
-  .tbShoe,.tbTray{transform:scale(.8)}.tbSeat:nth-child(1),.tbSeat:nth-child(5){top:33%}.tbSeat:nth-child(2),.tbSeat:nth-child(4){top:40%}.tbSeat:nth-child(3){top:43%}.tbSeat{gap:5px}.tbPl{padding:6px 10px}.tbAv{width:28px;height:28px}}
 @media(max-width:1700px){.tbBar{padding-right:86px}}
 .tbNote{color:var(--mute);font-size:calc(14px + var(--fz));margin-top:14px;padding:12px 16px;border-radius:14px;background:rgba(10,7,22,.82);border:1px solid rgba(255,255,255,.08)}
 #xLights,#xSnow,#xSnowF,#xTint,.xBanner{display:none}body.xmas #xLights,body.xmas #xSnow,body.xmas #xSnowF,body.xmas #xTint{display:block}body.xmas .xBanner{display:flex}
@@ -3210,24 +3236,20 @@ body.rinOn{overflow:hidden}
     <p class="tbSub">Play live against everyone online. Pick a game below: a shared roulette wheel, or a seat at a blackjack table. Play coins only.</p>
     <section class="lsSec" aria-labelledby="lsR"><div class="lsH"><svg class="lsIco" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#ff4d6d" stroke-width="3.5"/><circle cx="24" cy="24" r="9" fill="none" stroke="#ff4d6d" stroke-width="3"/><circle cx="24" cy="9" r="3" fill="#fff"/></svg><div><h3 id="lsR">Roulette</h3><p>One wheel for everyone. Bets are open for 20 seconds, then a single spin pays the whole table.</p></div><div class="lsRules"><span class="lsPill">Numbers <b>×36</b></span><span class="lsPill">Colours, odd/even, halves <b>×2</b></span></div></div><div id="lrSlot"></div></section>
     <section class="lsSec" aria-labelledby="lsB"><div class="lsH"><svg class="lsIco" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="9" width="20" height="28" rx="3" fill="none" stroke="#3dffa8" stroke-width="3" transform="rotate(-10 17 23)"/><rect x="21" y="10" width="20" height="28" rx="3" fill="#0b0719" stroke="#3dffa8" stroke-width="3" transform="rotate(8 31 24)"/><text x="31" y="30" fill="#3dffa8" font-size="12" font-family="Orbitron" text-anchor="middle" transform="rotate(8 31 24)">A</text></svg><div><h3 id="lsB">Blackjack</h3><p>Five seats, one dealer. Everyone plays their own hand against the dealer, so other players never cost you.</p></div><div class="lsRules"><span class="lsPill">Blackjack <b>3:2</b></span><span class="lsPill">Dealer stands on <b>17</b></span><span class="lsPill">Insurance &amp; even money</span></div></div><div class="tbList lsBj" id="tbList"></div></section>
-    <p class="tbNote">Blackjack: every round deals from a freshly shuffled six-deck shoe. You can double on any two cards and split once. Bets close after 15 seconds and each turn has 20 seconds; if time runs out, your hand stands. Insurance and even money are offered when the dealer shows an ace. You can open any table to watch, and you'll hear when a seat opens.</p>
+    <p class="tbNote">Blackjack: every round deals from a freshly shuffled six-deck shoe. You can double on any two cards and split once. Bets close after 15 seconds and each turn has 20 seconds; if time runs out, your hand stands. Keys on your turn: H hit, S stand, D double, P split. Insurance and even money are offered when the dealer shows an ace. You can open any table to watch, and you'll hear when a seat opens.</p>
   </div>
   <div id="tbRoom" hidden>
-    <div class="tbTop"><h2 id="tbName"></h2><span class="tbLim" id="tbLim"></span><span class="tbWatch" id="tbWatch" hidden></span><button type="button" class="tbBtn alt" id="tbBack">All tables</button></div>
+    <div class="tbTop"><h2 id="tbName"></h2><span class="tbLim" id="tbLim"></span><span class="tbWatch" id="tbWatch" hidden></span><span class="tbSp"></span><button type="button" class="tbBtn alt tbChB" id="tbChB" aria-expanded="false" aria-controls="tbChat">Chat<i id="tbChN" hidden></i></button><button type="button" class="tbBtn alt" id="tbLeave" hidden>Leave seat</button><button type="button" class="tbBtn alt" id="tbBack">All tables</button></div>
     <div class="tbRail" id="tbFelt"><div class="tbCloth">
-      <svg class="tbPrint" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><path id="tbA1" d="M140 70Q500 170 860 70"/><path id="tbA2" d="M190 112Q500 205 810 112"/><path id="tbA3" d="M150 168Q500 268 850 168"/></defs>
-        <path class="ln" d="M120 128Q500 238 880 128"/><path class="ln" d="M110 186Q500 300 890 186"/>
-        <text class="p1"><textPath href="#tbA1" startOffset="50%">BLACKJACK PAYS 3 TO 2</textPath></text>
-        <text class="p2"><textPath href="#tbA2" startOffset="50%">DEALER STANDS ON ALL 17s</textPath></text>
-        <text class="p3"><textPath href="#tbA3" startOffset="50%">DOUBLE ON ANY TWO · SPLIT ONCE</textPath></text></svg>
+      <svg class="tbPrint" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs><path id="tbA1" d="M140 70Q500 170 860 70"/></defs>
+        <text class="p1"><textPath href="#tbA1" startOffset="50%">BLACKJACK PAYS 3 TO 2</textPath></text></svg>
       <div class="tbRack" aria-hidden="true"><i style="--c:#22f2ff"></i><i style="--c:#ff2bd6"></i><i style="--c:#b6ff3b"></i><i style="--c:#ffd54a"></i><i style="--c:#ff8a3d"></i><i style="--c:#ffd54a"></i><i style="--c:#b6ff3b"></i><i style="--c:#ff2bd6"></i><i style="--c:#22f2ff"></i></div>
       <div class="tbTray" aria-hidden="true"></div><div class="tbShoe" aria-hidden="true"></div>
       <div class="tbDealer"><div class="tbDHead"><span>DEALER</span><b class="tbNum" id="tbDV" hidden></b></div><div class="tbRow" id="tbD"></div></div>
       <div class="tbSeats" id="tbSeats"></div>
+      <div class="tbDock"><span class="tbStat" id="tbStat" aria-live="polite"></span><div class="tbDo" id="tbAct"></div></div>
     </div></div>
-    <div class="tbBar" id="tbBar" aria-live="polite"><span class="tbStat" id="tbStat"></span><div class="tbAct" id="tbAct"></div><span class="tbTime" id="tbTime"></span><div class="tbBarT"><i id="tbTB"></i></div></div>
-    <div class="tbChat" id="tbChat"><div class="qEmo" id="tbQ" role="group" aria-label="Quick messages"></div><div class="tbLog" id="tbLog" role="log" aria-label="Table chat"></div><form id="tbChatF"><input id="tbChatIn" maxlength="200" autocomplete="off" placeholder="Chat with the table" aria-label="Chat with the table"><button type="submit" class="tbBtn alt">Send</button></form></div>
-    <p class="tbNote">Keys on your turn: H hit · S stand · D double · P split. When the dealer shows an ace you can take insurance (half your bet, pays 2 to 1), or even money if you have blackjack. Other players' names and messages are shown as they wrote them.</p>
+    <div class="tbChat" id="tbChat" hidden><div class="tbLog" id="tbLog" role="log" aria-label="Table chat"></div><div class="qEmo" id="tbQ" role="group" aria-label="Quick messages"></div><form id="tbChatF"><input id="tbChatIn" maxlength="200" autocomplete="off" placeholder="Say something" aria-label="Chat with the table"><button type="submit" class="tbBtn alt">Send</button></form></div>
   </div>
   <div id="lrRoom" hidden>
     <div class="tbTop"><h2>Live roulette</h2><span class="tbLim">One wheel for everyone · 10 to 50,000 a spot</span><span class="tbWatch" id="lrWatch" hidden></span><button type="button" class="tbBtn alt" id="lrBack">All tables</button></div>
@@ -6058,17 +6080,18 @@ TB.chat=[];TB.bub={};TB.full=false;
 var TBQ=['Nice!','Unlucky','GG','Good luck!','Wow!','Thanks!'];
 function tbQuick(){const q=$('tbQ');if(q)q.innerHTML=TBQ.slice(0,4).map((x,i)=>`<button type="button" data-tq="${i}">${esc(x)}</button>`).join('')}
 function tbChatRender(){const el=$('tbLog');if(!el)return;const near=el.scrollHeight-el.scrollTop-el.clientHeight<30;const L=(TB.chat||[]).filter(m=>!chMuted(m.u));
-  el.innerHTML=L.length?L.map(m=>chLine(m,false)).join(''):'<p class="tbLogE">Table chat: say hi, or tap a quick message.</p>';if(near||L.length<3)el.scrollTop=el.scrollHeight}
-function tbBubble(m){const k=m.seat;clearTimeout((TB.bub[k]||{}).tm);TB.bub[k]={x:String(m.e!=null?m.x:m.x).slice(0,90),tm:setTimeout(()=>{delete TB.bub[k];if(TB.s)tbState(TB.s)},4500)};if(TB.s)tbState(TB.s)}
+  el.innerHTML=L.length?L.map(m=>chLine(m,false)).join(''):'<p class="tbLogE">No messages yet. Say hi.</p>';if(near||L.length<3)el.scrollTop=el.scrollHeight}
+function tbBubble(m){const k=m.seat;clearTimeout((TB.bub[k]||{}).tm);TB.bub[k]={x:String(m.e!=null?m.x:m.x).slice(0,90),tm:setTimeout(()=>{delete TB.bub[k];if(TB.s)tbSeats(TB.s,TB.s.me>=0,false)},4500)};if(TB.s)tbSeats(TB.s,TB.s.me>=0,false)}
 async function tbSay(a){try{await tbCall('say',Object.assign({id:TB.id},a));return true}catch(e){const c=e&&e.code;toast(CHERR[c]||"That message didn't send.",'var(--lose)');return false}}
 $('tbChatF').addEventListener('submit',async e=>{e.preventDefault();const i=$('tbChatIn'),x=i.value.trim();if(!x||!TB.id)return;if(await tbSay({x}))i.value=''});
-$('tbChatIn').addEventListener('keydown',e=>e.stopPropagation());
+$('tbChatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){tbChatOpen(false);$('tbChB').focus()}});
+function tbChatOpen(on){$('tbChat').hidden=!on;$('tbChB').setAttribute('aria-expanded',on);if(on){TB.unseen=0;tbChatN();const l=$('tbLog');l.scrollTop=l.scrollHeight;$('tbChatIn').focus({preventScroll:true})}}
+function tbChatN(){const n=$('tbChN');n.hidden=!TB.unseen;n.textContent=TB.unseen>9?'9+':String(TB.unseen||'')}
 $('tbQ').addEventListener('click',e=>{const b=e.target.closest('[data-tq]');if(b&&TB.id)tbSay({e:+b.dataset.tq})});
 $('tbLog').addEventListener('click',chClick);
 /* a card: rank and suit in two corners, a big suit in the middle, or a framed letter on a face card */
 function tbCard(c,nw){if(!c||c.r==='?')return `<div class="tbk back${nw?' nw':''}" aria-label="Face-down card"></div>`;const red=c.su==='♥'||c.su==='♦',r=esc(c.r),su=esc(c.su),cor=`<i>${su}</i>`;
   return `<div class="tbk${red?' red':''}${nw?' nw':''}" role="img" aria-label="${r}${su}"><span class="c">${r}${cor}</span>${'JQK'.includes(c.r)?`<b class="f">${r}</b>`:`<b class="m">${su}</b>`}<span class="c b">${r}${cor}</span></div>`}
-const TBCOL=['#22f2ff','#ff2bd6','#b6ff3b','#ffd54a','#ff8a3d'];
 const tbChipC=v=>v>=5000?'#ffd54a':v>=500?'#b6ff3b':v>=50?'#ff2bd6':'#22f2ff';
 const tbNumCls=v=>v>21?' bust':v===21?' t21':'';
 /* cards dealt since the last update slide in; the rest stay put */
@@ -6084,14 +6107,33 @@ async function tbLobby(){if(!SRVW)return;try{const r=await tbCall('list');const 
 function tbOpen(sub){if(!SRVW){history.replaceState(null,'','#casino');route();return}
   clearInterval(TB.lobbyT);
   if(sub==='wheel'){if(TB.id)tbClose();lrOpen();return}lrClose();
-  if(sub){if(TB.id!==sub){TB.id=sub;TB.s=null;TB.seen={};TB.n=-1;TB.chat=[];TB.bub={};$('tbSeats').innerHTML='';$('tbD').innerHTML='';tbChatRender();tbQuick()}$('tbLobby').hidden=true;$('tbRoom').hidden=false;tbWatch();TB.lobbyT=setInterval(tbWatch,8000)}
+  if(sub){if(TB.id!==sub){TB.id=sub;TB.s=null;TB.seen={};TB.n=-1;TB.chat=[];TB.bub={};TB.unseen=0;TB.put=0;tbChatOpen(false);tbChatN();$('tbSeats').innerHTML='';$('tbD').innerHTML='';tbChatRender();tbQuick()}$('tbLobby').hidden=true;$('tbRoom').hidden=false;tbFit();tbWatch();TB.lobbyT=setInterval(tbWatch,8000)}
   else{if(TB.id)tbCall('unwatch',{id:TB.id}).catch(()=>{});TB.id=null;$('tbLobby').hidden=false;$('tbRoom').hidden=true;tbLobby();TB.lobbyT=setInterval(tbLobby,5000)}}
 function tbClose(){if(typeof lrClose==='function'&&!(location.hash.slice(1)==='tables/wheel'))lrClose();clearInterval(TB.lobbyT);if(TB.id){const id=TB.id,s=TB.s;TB.id=null;
   /* walking away from the table leaves your seat (a bet in play still finishes and pays) */
   if(s&&s.me>=0)tbCall('leave',{id}).catch(()=>{});tbCall('unwatch',{id}).catch(()=>{})}}
 async function tbWatch(){if(!TB.id)return;try{const r=await tbCall('watch',{id:TB.id});if(Array.isArray(r.chat)&&(r.chat.length||!TB.chat.length)){TB.chat=r.chat;tbChatRender()}tbState(r.s)}catch(e){if(e&&e.code==='no_table'){toast('That table does not exist.','var(--lose)');location.hash='#tables'}}}
 addEventListener('bb-push',e=>{const m=e.detail;if(m&&m.k==='tbl'&&m.s&&m.s.id===TB.id)tbState(m.s)});
-function tbState(s){const old=TB.s;TB.s=s;
+/* seats are kept between updates and only the parts that changed are redrawn, so animated avatars never restart.
+   Everyone sees themselves front and centre; the others keep their order around the table */
+/* the table fills what is left of the window under the menu */
+function tbFit(){const r=$('tbFelt');if(r.offsetParent)r.style.setProperty('--tt',Math.round(r.getBoundingClientRect().top+scrollY)+'px')}
+addEventListener('resize',tbFit);
+const tbSet=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
+function tbSeats(s,meSeated,opened){const R=$('tbSeats');
+  if(!R.children.length)R.innerHTML=s.seats.map(()=>'<div class="tbSeat"><span class="tbBub" hidden></span><div class="tbHands"></div><div class="tbWho"><span class="tbAv"></span><svg class="tbRing" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="100"/></svg><span class="tbBet" hidden></span></div><div class="tbNm"></div><button type="button" class="tbSit">Sit here</button></div>').join('');
+  s.seats.forEach((x,i)=>{const el=R.children[i],[bub,hands,who,nmE,sit]=el.children,me=i===s.me,turn=s.phase==='play'&&s.turn===i,
+    clock=turn||(me&&s.phase==='bet'&&x&&!x.bet)||(s.phase==='ins'&&x&&x.hands.length&&!x.insAns);
+    el.className='tbSeat p'+(meSeated?(i-s.me+7)%5:i)+(me?' mine':'')+(clock?' clock':'')+(x&&x.away?' away':'')+(x&&x.hands.length?' dealt':'')+(x&&x.hands.length>1?' two':'');
+    hands.hidden=who.hidden=nmE.hidden=!x;hands.style.display=who.style.display=nmE.style.display=x?'':'none';sit.hidden=!!x;sit.style.display=x?'none':'';
+    const b=x&&TB.bub[i];bub.hidden=!b;bub.style.display=b?'':'none';if(b)tbSet(bub,esc(b.x));
+    if(!x){sit.dataset.tbs=i;sit.disabled=meSeated;sit.textContent=meSeated?'Empty':'Sit here';sit.className='tbSit'+(opened?' open':'');who.firstChild.dataset.v='';return}
+    const sm=x.hands.length>1;tbSet(hands,x.hands.map((h,k)=>'<div class="tbHand'+(turn&&x.i===k?' cur':'')+'"><div class="tbRow">'+tbCards(i+'-'+k,h.c)+'</div><div class="tbTags">'+(sm&&TBRES[h.res]?'':'<b class="tbNum'+tbNumCls(h.v)+'">'+num(h.v)+'</b>')+(TBRES[h.res]?'<span class="tbRes '+h.res+'">'+(sm?num(h.v)+' ':'')+TBRES[h.res]+(h.ret>h.bet&&!sm?' +'+fmt(h.ret-h.bet):'')+'</span>':'')+'</div></div>').join(''));
+    const av=cosItem('av',me?S.cos.eq.av:x.av),ae=who.firstChild,v=av.id+reduce;if(ae.dataset.v!==v){ae.dataset.v=v;ae.innerHTML=avHTML(av,1)}
+    const tot=x.hands.length?x.hands.reduce((a,h)=>a+h.bet,0):x.bet||(me&&s.phase==='bet'?TB.put:0),be=who.lastChild;be.hidden=!tot;if(tot)tbSet(be,'<i class="tbChip" style="--c:'+tbChipC(tot)+'"></i><span class="tbAmt">'+fmt(tot)+'</span>');
+    const note=x.away?'away':x.leaving?'leaving':x.ins?(s.phase==='done'?(x.insRet?'insurance +'+fmt(x.insRet-x.ins):'insurance lost'):'insured'):'';
+    tbSet(nmE,esc(String(x.name||'?'))+(note?' <small>'+note+'</small>':''))})}
+function tbState(s){const old=TB.s;TB.s=s;if(s.phase!=='bet'||s.me<0||(s.seats[s.me]||{}).bet)TB.put=0;
   if(s.n!==TB.n&&(s.phase==='deal'||s.phase==='ins'||s.phase==='play'||s.phase==='dealer'||s.phase==='done')){TB.n=s.n;TB.seen={}}
   /* watching: how many, and a seat opening at a full table */
   const wn=num(s.watching),we=$('tbWatch');we.hidden=!wn;we.innerHTML=wn?`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>${fmt(wn)} watching`:'';
@@ -6103,13 +6145,7 @@ function tbState(s){const old=TB.s;TB.s=s;
   if(mineBet(s))TB.last=mineBet(s);
   $('tbD').innerHTML=tbCards('d',s.d);const dv=$('tbDV'),dvv=s.dv!=null?s.dv:+tbVal1(s.d[0]);dv.hidden=!s.d.length;dv.textContent=dvv?String(dvv):'';dv.className='tbNum'+tbNumCls(s.dv||0);
   const meSeated=s.me>=0;
-  $('tbSeats').innerHTML=s.seats.map((x,i)=>{
-    if(!x)return `<div class="tbSeat"><button type="button" class="tbSit${opened?' open':''}" data-tbs="${i}" ${meSeated?'disabled':''}>${meSeated?'Empty seat':'Sit here'}</button></div>`;
-    const hands=x.hands.map((h,k)=>`<div class="tbHand${s.phase==='play'&&s.turn===i&&x.i===k?' cur':''}"><div class="tbRow">${tbCards(i+'-'+k,h.c)}</div><div class="tbTags"><b class="tbNum${tbNumCls(h.v)}">${h.v}</b>${h.res?`<span class="tbRes ${h.res}">${TBRES[h.res]}${h.ret>h.bet?' +'+fmt(h.ret-h.bet):''}</span>`:''}</div></div>`).join('');
-    const tot=x.hands.length?x.hands.reduce((a,h)=>a+h.bet,0):x.bet,nm=String(x.name||'?');
-    return `<div class="tbSeat${s.phase==='play'&&s.turn===i?' turn':''}${i===s.me?' mine':''}">${TB.bub[i]?`<span class="tbBub">${esc(TB.bub[i].x)}</span>`:''}<div class="tbHands">${hands}</div>
-      ${tot?`<div class="tbSpot"><i class="tbChip" style="--c:${tbChipC(tot)}"></i><span class="tbAmt">${fmt(tot)}</span></div>`:`<div class="tbSpot empty">${s.phase==='bet'?'Betting…':'No bet'}</div>`}
-      <div class="tbPl"><span class="tbAv" style="--ac:${TBCOL[i]}">${esc(nm.slice(0,1).toUpperCase())}</span><div><b>${esc(nm)}${i===s.me?' (you)':''}</b><small>Level ${fmt(x.lvl||1)}${x.away?' · away':x.leaving?' · leaving':''}${x.ins?`<span class="tbInsT">${s.phase==='done'?(x.insRet?'INS +'+fmt(x.insRet-x.ins):'INS lost'):'INSURED'}</span>`:''}</small></div>${s.phase==='play'&&s.turn===i?'<i class="tbPT" id="tbPT"></i>':''}</div></div>`}).join('');
+  tbSeats(s,meSeated,opened);
   /* sounds: your turn, and how your hand ended */
   const mine=s.seats[s.me];
   if(s.phase==='play'&&s.turn===s.me&&!(old&&old.phase==='play'&&old.turn===s.me))try{SFX.start()}catch(e){}
@@ -6120,46 +6156,48 @@ const mineBet=s=>{const m=s&&s.seats[s.me];return m&&m.bet?m.bet:0};
 /* what a round came to for one seat, insurance included */
 const tbNet=x=>x.hands.reduce((a,h)=>a+h.ret-h.bet,0)+(x.ins?num(x.insRet)-x.ins:0);
 function tbVal1(c){if(!c||c.r==='?')return '';return c.r==='A'?'11':'JQK'.includes(c.r)?'10':c.r}
-function tbBar(){const s=TB.s;if(!s)return;const mine=s.seats[s.me],A=$('tbAct'),who=s.seats[s.turn];let st='',act='';
-  const cur=mine&&mine.hands[mine.i];
-  if(s.phase==='wait')st='Nobody is playing yet. Take a seat to start a round.';
-  else if(s.phase==='bet'){if(!mine)st=s.me>=0?'':'Bets are open. Take an empty seat to join this round.';
-    else if(!mine.bet){st='Place your bet';const m=s.min,pick=Math.min(s.max,Math.max(m,TB.last||m));
-      const lb=TB.last&&TB.last>=m&&TB.last<=s.max?TB.last:0,coins=num(S.coins);
-      act=(lb?`<button type="button" class="tbBtn" data-tbr="${lb}" ${lb>coins?'disabled':''}>Rebet ${fmt(lb)}</button>${lb*2<=s.max?`<button type="button" class="tbBtn alt" data-tbr="${lb*2}" ${lb*2>coins?'disabled':''}>2× ${fmt(lb*2)}</button>`:''}`:'')+`${[m,m*5,m*10,m*50].filter(v=>v<=s.max).map(v=>`<button type="button" class="tbCh" data-tbc="${v}">${fmt(v)}</button>`).join('')}<input type="number" id="tbIn" min="${m}" max="${s.max}" step="1" value="${pick}" aria-label="Bet amount"><button type="button" class="tbBtn" id="tbBetB">Place bet</button>`}
-    else st=`Your bet of ${fmt(mine.bet)} is in. Waiting for the others.`}
-  else if(s.phase==='play'){if(s.turn===s.me&&cur){const two=cur.c.length===2,pair=mine.hands.length===1&&two&&tbCV(cur.c[0])===tbCV(cur.c[1]);st=`Your turn: ${cur.v}`;
-      act=`<button type="button" class="tbBtn" data-tba="hit">Hit</button><button type="button" class="tbBtn" data-tba="stand">Stand</button><button type="button" class="tbBtn alt" data-tba="dbl" ${two?'':'disabled'}>Double</button><button type="button" class="tbBtn alt" data-tba="split" ${pair?'':'disabled'}>Split</button>`}
-    else st=who?`${esc(who.name)} is playing${who.away?' (away: their hand stands soon)':''}`:'Dealing'}
+function tbBar(){const s=TB.s;if(!s)return;const mine=s.seats[s.me],A=$('tbAct'),who=s.seats[s.turn],coins=num(S.coins);let st='',act='',win=false;
+  const cur=mine&&mine.hands[mine.i],go=(k,t,c,off)=>'<button type="button" class="tbGoB'+(c?' '+c:'')+'" data-tba="'+k+'"'+(off?' disabled':'')+'>'+t+'</button>';
+  if(s.phase==='wait')st='Take a seat to start a round.';
+  else if(s.phase==='bet'){if(!mine)st='Take a seat to join this round. <b id="tbTime"></b>';
+    else if(mine.bet)st="You're in. Waiting for the others. <b id=\"tbTime\"></b>";
+    else if(coins<s.min)st='You need at least '+fmt(s.min)+' coins to play at this table.';
+    else{const lb=TB.last>=s.min?Math.min(TB.last,s.max):0;st=(TB.put?'Add more, or place your bet. ':'Tap the chips to bet. ')+'<b id="tbTime"></b>';
+      act=[1,5,10,50,100].map(k=>k*s.min).map((v,i)=>'<button type="button" class="tbCoin" data-tbc="'+v+'" style="--c:'+['#1fb6ff','#ff2bd6','#2fc25b','#ff7a1a','#e0a800'][i]+'" aria-label="Add '+fmt(v)+'"'+(TB.put+v>Math.min(coins,s.max)?' disabled':'')+'>'+lrShort(v)+'</button>').join('')+
+        (TB.put?'<button type="button" class="tbClr" id="tbClr" aria-label="Clear the bet">✕</button><button type="button" class="tbGoB" data-tbr="'+TB.put+'">Bet '+fmt(TB.put)+'</button>':lb&&lb<=coins?'<button type="button" class="tbGoB" data-tbr="'+lb+'">Bet '+fmt(lb)+' again</button>':'')}}
+  else if(s.phase==='play'){if(s.turn===s.me&&cur){const two=cur.c.length===2,pair=mine.hands.length===1&&two&&tbCV(cur.c[0])===tbCV(cur.c[1]),can=cur.bet<=coins;st='Your turn. <b id="tbTime"></b>';
+      act=(two&&can?go('dbl','Double','sm'):'')+go('hit','Hit')+go('stand','Stand','red')+(pair&&can?go('split','Split','sm'):'')}
+    else st=who?esc(who.name)+(who.away?' is away. Their hand stands soon.':' is playing. <b id="tbTime"></b>'):'Dealing'}
   else if(s.phase==='ins'){const h=mine&&mine.hands[0];
-    if(!h)st='The dealer shows an ace: players are deciding on insurance.';
-    else if(mine.insAns)st=mine.ins?`You took insurance for ${fmt(mine.ins)}. Waiting for the others…`:h.even?'You took even money. Waiting for the others…':'No insurance. Waiting for the others…';
-    else if(h.v===21&&h.c.length===2){st=`You have blackjack and the dealer shows an ace. Take even money (${fmt(h.bet)} now, paid 1 to 1) or play on for 3 to 2?`;
-      act=`<button type="button" class="tbBtn" data-tba="even">Even money</button><button type="button" class="tbBtn alt" data-tba="noins">No thanks</button>`}
-    else{const cost=Math.floor(mine.bet/2);st=`The dealer shows an ace. Insurance costs ${fmt(cost)} and pays 2 to 1 if the dealer has blackjack.`;
-      act=`<button type="button" class="tbBtn" data-tba="ins" ${cost>num(S.coins)?'disabled':''}>Take insurance</button><button type="button" class="tbBtn alt" data-tba="noins">No insurance</button>`}}
-  else if(s.phase==='dealer'||s.phase==='deal')st='Dealer plays';
-  else if(s.phase==='done'){const net=mine&&mine.hands.length?tbNet(mine):null;st=s.msg?esc(s.msg)+'. ':'';st+=net==null?'Round over. Next round soon.':net>0?`You won ${fmt(net)} coins!`:net<0?`You lost ${fmt(-net)} coins.`:'Your bet came back.'}
-  if(s.me<0&&s.seats.every(Boolean)&&s.phase!=='wait')st=(st?st+' ':'')+"The table is full: you're watching, and you'll hear when a seat opens.";
-  if(mine)act+=`<button type="button" class="tbBtn alt" id="tbLeave">${mine.hands.length?'Leave after this round':'Leave seat'}</button>`;
-  const key=s.phase+s.turn+s.me+(mine?mine.bet+'-'+(cur?cur.c.length+'-'+cur.v:0)+'-'+mine.hands.length+'-'+mine.insAns+'-'+(TB.last||0):'');
-  $('tbStat').innerHTML=st;if(A.dataset.k!==key){A.dataset.k=key;A.innerHTML=act}
+    if(!h)st='The dealer shows an ace. Players are choosing insurance.';
+    else if(mine.insAns)st='Waiting for the others.';
+    else if(h.v===21&&h.c.length===2){st='You have blackjack, but the dealer shows an ace. Take '+fmt(h.bet)+' now, or play on for '+fmt(Math.floor(h.bet*1.5))+'?';
+      act=go('even','Take '+fmt(h.bet))+go('noins','Play on','dk')}
+    else{const cost=Math.floor(mine.bet/2);st='The dealer shows an ace. Insurance pays 2 to 1 if they have blackjack.';
+      act=go('ins','Insure for '+fmt(cost),'sm',cost<1||cost>coins)+go('noins','No thanks','dk')}}
+  else if(s.phase==='dealer'||s.phase==='deal')st="Dealer's turn.";
+  else if(s.phase==='done'){const net=mine&&mine.hands.length?tbNet(mine):null;win=net>0;st=s.msg?esc(s.msg)+'. ':'';st+=net==null?'Next round soon.':net>0?'You won '+fmt(net)+' coins!':net<0?'You lost '+fmt(-net)+' coins.':'Your bet came back.'}
+  if(s.me<0&&s.seats.every(Boolean)&&s.phase!=='wait')st+=" The table is full. You'll hear when a seat opens.";
+  const L=$('tbLeave');L.hidden=!mine;if(mine){L.disabled=!!mine.leaving;L.textContent=mine.leaving?'Leaving after this round':'Leave seat'}
+  $('tbStat').classList.toggle('win',win);tbSet($('tbStat'),st);tbSet(A,act);tbFit();
   tbTick()}
+/* chips you tap stack up next to your avatar until you place the bet */
+function tbPut(v){const s=TB.s;if(!s||s.phase!=='bet')return;TB.put=v;tbSeats(s,s.me>=0,false);tbBar();const g=$('tbAct').querySelector(v?'.tbGoB':'.tbCoin');if(g&&(document.activeElement===document.body))g.focus({preventScroll:true})}
 const tbCV=c=>c.r==='A'?11:'JQK'.includes(c.r)||c.r==='10'?10:+c.r;
-function tbTick(){const s=TB.s;if(!s||!TB.id)return;const left=Math.max(0,TB.end-performance.now()),timed=s.phase==='bet'||s.phase==='play'||s.phase==='done';
-  $('tbTime').textContent=timed&&left>0?Math.ceil(left/1000)+'s':'';const pt=$('tbPT');if(pt)pt.style.width=Math.min(100,left/TB.span*100)+'%';$('tbTB').style.width=timed?Math.min(100,left/TB.span*100)+'%':'0%'}
+function tbTick(){const s=TB.s;if(!s||!TB.id)return;const left=Math.max(0,TB.end-performance.now()),f=Math.min(1,left/TB.span),t=$('tbTime'),x=left>0?Math.ceil(left/1000)+'s':'';if(t&&t.textContent!==x)t.textContent=x;
+  for(const e of document.querySelectorAll('#tbSeats .clock')){e.classList.toggle('low',left<5000);e.querySelector('circle').style.strokeDashoffset=(100-f*100).toFixed(1)}}
 setInterval(()=>{if(TB.id&&!$('tables').hidden)tbTick()},250);
 async function tbDo(op,a){if(TB.busy)return;TB.busy=true;try{await tbCall(op,Object.assign({id:TB.id},a))}catch(e){const c=e&&e.code;toast(c==='not_enough_coins'?'Not enough coins for that.':c==='seat_taken'?'Someone just took that seat.':c==='seated_elsewhere'?'You already have a seat at another table.':c==='bad_bet'?`Bets here are ${fmt(TB.s.min)} to ${fmt(TB.s.max)}.`:c==='not_betting'?'Bets for this round are closed.':c==='not_your_turn'?'It is not your turn.':c==='no_insurance'||c==='already_answered'?'Insurance is closed for this round.':'That did not go through. Try again.','var(--lose)')}finally{TB.busy=false}}
 $('tables').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tbj){location.hash='#tables/'+b.dataset.tbj;return}
   if(b.id==='tbBack'){location.hash='#tables';return}
   if(b.dataset.tbs!=null){tbDo('sit',{seat:+b.dataset.tbs});return}
-  if(b.dataset.tbc){const i=$('tbIn');if(i)i.value=b.dataset.tbc;return}
+  if(b.dataset.tbc){SFX.flip();tbPut(TB.put+ +b.dataset.tbc);return}
+  if(b.id==='tbClr'){tbPut(0);return}
+  if(b.id==='tbChB'){tbChatOpen($('tbChat').hidden);return}
   if(b.dataset.tbr){const v=Math.floor(+b.dataset.tbr);if(v>num(S.coins)){toast('Not enough coins for that.','var(--lose)');return}TB.last=v;tbDo('bet',{bet:v});return}
-  if(b.id==='tbBetB'){const v=Math.floor(+$('tbIn').value);if(v>num(S.coins)){toast('Not enough coins for that.','var(--lose)');return}TB.last=v;tbDo('bet',{bet:v});return}
   if(b.dataset.tba){tbDo(b.dataset.tba);return}
   if(b.id==='tbLeave'){tbDo('leave')}});
-$('tables').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tbIn'){e.preventDefault();$('tbBetB')&&$('tbBetB').click()}});
 addEventListener('keydown',e=>{if($('tables').hidden||!TB.s||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;const s=TB.s;if(s.phase!=='play'||s.turn!==s.me)return;
   const k={h:'hit',s:'stand',d:'dbl',p:'split'}[e.key.toLowerCase()];if(!k)return;const b=document.querySelector(`[data-tba="${k}"]`);if(b&&!b.disabled){e.preventDefault();b.click()}});
 tbShowPromo();if(SRVW)tbLobby();
@@ -7018,7 +7056,7 @@ addEventListener('bb-push',e=>{const m=e.detail;if(!m)return;
       toast(`<b>${esc(cleanName(x.n))}</b> mentioned you in chat: ${esc(String(x.x).slice(0,80))}`,'var(--cyan)');
     pubRender()}
   else if(m.k==='chatdel'){PUB.list=PUB.list.filter(y=>y.id!==m.id);TB.chat=(TB.chat||[]).filter(y=>y.id!==m.id);pubRender();tbChatRender()}
-  else if(m.k==='tchat'&&m.m&&m.id===TB.id){TB.chat=[...(TB.chat||[]).filter(y=>y.id!==m.m.id),m.m].slice(-30);tbChatRender();if(m.m.seat!=null&&!chMuted(m.m.u))tbBubble(m.m)}});
+  else if(m.k==='tchat'&&m.m&&m.id===TB.id){TB.chat=[...(TB.chat||[]).filter(y=>y.id!==m.m.id),m.m].slice(-30);if($('tbChat').hidden&&m.m.u!==UID&&!chMuted(m.m.u)){TB.unseen=(TB.unseen||0)+1;tbChatN()}tbChatRender();if(m.m.seat!=null&&!chMuted(m.m.u))tbBubble(m.m)}});
 
 /* ================= friends and parties =================
    They live in the same lobby as duels and travel on the same "duel" topic: every message here has a type starting with "_"

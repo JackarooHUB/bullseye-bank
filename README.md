@@ -39,7 +39,8 @@ big wins pop up as speech bubbles and in the table chat.
 **Live blackjack tables.** Three public tables (Neon Lounge, High Voltage and Midnight, with bets from 10 up to
 500,000) where up to five players sit with one dealer run by the server. Pick a seat, bet, then hit, stand, double or
 split on your turn while everyone watches. When the dealer shows an ace you can take insurance (half your bet, pays
-2 to 1), or even money if you hold blackjack. Rebet and 2× buttons repeat your last bet. Each table has its own chat
+2 to 1), or even money if you hold blackjack. Everyone sits behind their own avatar with you front and
+centre, and you bet by tapping chips and play with the buttons on the table itself. One tap repeats your last bet. Each table has its own chat
 with quick messages ("Nice!", "Unlucky", "GG") that pop up over the speaker's seat. Anyone can drop in to watch: the
 table shows how many are watching, and you hear when a seat opens.
 
