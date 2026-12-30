@@ -962,7 +962,7 @@ main>section{scroll-margin-top:100vh}
 .gStatT th:first-child,.gStatT td:first-child{text-align:left}.gStatT th{color:var(--mute);font-weight:600;font-size:calc(11px + var(--fz));text-transform:uppercase;letter-spacing:.05em}
 .gStatT td.up{color:var(--lime)}.gStatT td.dn{color:var(--lose)}
 @media(max-width:620px){.gExtra{grid-template-columns:1fr}.gStatT .hs{display:none}.gStatT th,.gStatT td{padding:7px 4px}}
-.gTile em.lucky{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:99px;font-style:normal;font-size:calc(11px + var(--fz));font-weight:800;background:#ffc94a;color:#140c00}
+.gTile:has(em.lucky){position:relative;overflow:visible;border-color:#ffc94a}.gTile em.lucky{position:absolute;z-index:1;top:-11px;left:14px;margin:0;white-space:nowrap;line-height:1.45;padding:2px 10px;border-radius:99px;font-style:normal;font-size:calc(11px + var(--fz));font-weight:800;background:#ffc94a;color:#140c00}
 .gSt{margin:0;color:var(--mute);font-size:calc(13px + var(--fz))}.gSt b{color:var(--ink)}.gSt .lk{color:#ffc94a;font-weight:800}
 .jpPill{display:inline-flex;align-items:baseline;gap:8px;margin-top:10px;padding:6px 16px;border-radius:99px;background:rgba(255,201,74,.12);border:1px solid rgba(255,201,74,.5)}
 .jpPill small{color:#ffc94a;font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:calc(11px + var(--fz))}.jpPill b{font:900 calc(18px*var(--ft)) Orbitron,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
@@ -3043,6 +3043,7 @@ main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50
 .mgGo{margin-top:auto}.mgBody{padding-bottom:16px}
 .rkStats{grid-template-columns:1.35fr 1fr 1fr}.rkStats b{white-space:nowrap;font-size:calc(14px + var(--fz))}
 .lbTk span:last-child{transform:translateX(-50%)}
+@media(min-width:901px) and (max-width:1399px){.gRow:has(>:nth-child(4)) .gTile{flex-direction:column;align-items:flex-start;gap:8px}.gRow:has(>:nth-child(4)) .gTile>svg{width:42px;height:42px}.gRow:has(>:nth-child(4)) em.lucky span{display:none}}
 </style>
 <div class="rin" id="rin" hidden aria-hidden="true">
   <div class="rinBg"></div><div class="rinFlash"></div>
@@ -6263,7 +6264,7 @@ const gCard=id=>$('g-'+id),gTint=k=>$('shelf').children[k].style.getPropertyValu
 let gNow='';
 GAMES.forEach((g,k)=>gCard(g.id).style.setProperty('--ac',gTint(k)));
 function renderGMenu(){$('gMenu').innerHTML=GSEC.map(([n,d,ids])=>`<div class="gSec"><h3>${n}</h3><p>${d}</p><div class="gRow" style="--n:${ids.length}">${ids.map(id=>{const k=GAMES.findIndex(g=>g.id===id),g=GAMES[k],live=g.on&&g.on();
-  return `<a class="gTile" href="#casino/${id}" style="--c:${gTint(k)}">${$('shelf').children[k].querySelector('svg').outerHTML}<span><b>${g.n}</b><small>${g.d}</small><i class="${live?'live':''}">${live||g.p}</i>${id===luckyId()?'<em class="lucky">Lucky today · 2× jackpot odds</em>':''}</span><span class="favM" aria-hidden="true">${STAR}</span></a>`}).join('')}</div></div>`).join('')+gExtras()}
+  return `<a class="gTile" href="#casino/${id}" style="--c:${gTint(k)}">${$('shelf').children[k].querySelector('svg').outerHTML}<span><b>${g.n}</b><small>${g.d}</small><i class="${live?'live':''}">${live||g.p}</i>${id===luckyId()?'<em class="lucky">Lucky today<span> · 2× jackpot odds</span></em>':''}</span><span class="favM" aria-hidden="true">${STAR}</span></a>`}).join('')}</div></div>`).join('')+gExtras()}
 /* show the menu or one game; nav is false for background refreshes, which must not move focus */
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const favL=()=>Array.isArray(S.fav)?S.fav.filter((x,i,a)=>GAMES.some(g=>g.id===x)&&a.indexOf(x)===i):[];
