@@ -105,7 +105,7 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/' || url.pathname === '/index.html') {
     return sendTextFile(req, res, GAME.html, GAME.etag, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ...sec });
   }
-  if (url.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, build: GAME.version, players: conns.size, addr: addrKind(req), ws: wsKind })); }
+  if (url.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, build: GAME.version, players: conns.size, addr: addrKind(req), ws: wsKind, v: 3 })); }
   if (url.pathname === '/version') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }); return res.end(JSON.stringify({ build: GAME.version })); }
   const st = STATIC[url.pathname];
   if (st && fs.existsSync(st.file)) {
@@ -600,7 +600,8 @@ process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
   wss.on('connection', (ws, req) => {
     const ip = limits.ipOf(req), no = limits.enter(ip, conns.size); wsKind = addrKind(req) + ' ' + (limits.openOf(ip) || no);
     ws.on('error', () => {});
-    if (no) return ws.close(4008, no);
+    // a refusal sent in the same instant as the connection gets lost in the hosting proxy, so wait a moment
+    if (no) { setTimeout(() => { ws.close(4008, no); setTimeout(() => ws.terminate(), 3000).unref(); }, 500); return; }
     const c = { ws, uid: null, admin: false, subs: new Map(), rooms: new Map(), emits: [], bucket: 60, bytes: 3e6, drops: 0, ip, last: Date.now(), alive: true };
     conns.add(c);
     c.helloT = setTimeout(() => { if (!c.uid) ws.close(4008, 'no hello'); }, 15000);
