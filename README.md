@@ -173,7 +173,7 @@ it protects against a bug or a bad edit, not against losing the database itself.
 
 ### Tests
 
-`node test/<name>.js` for `engine`, `exploits`, `cheat`, `duel`, `social`, `tables`, `games`, `jackpot` and `account`.
+`node test/<name>.js` for `engine`, `exploits`, `cheat`, `limits`, `duel`, `social`, `tables`, `games`, `jackpot` and `account`.
 `node test/load.mjs` starts its own server and adds up to 300 simulated players. Never point a load test at the live server.
 
 ### Accounts and recovery codes

@@ -94,6 +94,9 @@ const STATIC = {
 
 for (const st of Object.values(STATIC)) if (/^text/.test(st.type)) { st.text = fs.readFileSync(st.file); st.tag = '"' + crypto.createHash('sha256').update(st.text).digest('hex').slice(0, 12) + '"'; pack(st.tag, st.text); }
 
+// how visitor addresses reach this server (the kind of header only, never the address)
+const addrKind = r => [process.env.RENDER ? 'render' : 'own', ...['cf-connecting-ip', 'true-client-ip'].filter(h => r.headers[h]), 'xff' + String(r.headers['x-forwarded-for'] || '').split(',').filter(Boolean).length].join(' ');
+let wsKind = '';
 const server = http.createServer((req, res) => {
   let url; try { url = new URL(req.url, 'http://x'); } catch { res.writeHead(400); return res.end(); }
   const sec = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "frame-ancestors 'none'" };
@@ -102,7 +105,7 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/' || url.pathname === '/index.html') {
     return sendTextFile(req, res, GAME.html, GAME.etag, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ...sec });
   }
-  if (url.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, build: GAME.version, players: conns.size, addr: [process.env.RENDER ? 'render' : 'own', ...['cf-connecting-ip', 'true-client-ip', 'x-real-ip'].filter(h => req.headers[h]), 'xff' + String(req.headers['x-forwarded-for'] || '').split(',').filter(Boolean).length, /^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress) ? 'local' : 'net'].join(' ') })); }
+  if (url.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, build: GAME.version, players: conns.size, addr: addrKind(req), ws: wsKind })); }
   if (url.pathname === '/version') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }); return res.end(JSON.stringify({ build: GAME.version })); }
   const st = STATIC[url.pathname];
   if (st && fs.existsSync(st.file)) {
@@ -595,7 +598,7 @@ process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
   wheel = createWheel({ wallets, send, conns, nameOf, log, chat });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });
   wss.on('connection', (ws, req) => {
-    const ip = limits.ipOf(req), no = limits.enter(ip, conns.size);
+    const ip = limits.ipOf(req), no = limits.enter(ip, conns.size); wsKind = addrKind(req) + ' ' + (limits.openOf(ip) || no);
     ws.on('error', () => {});
     if (no) return ws.close(4008, no);
     const c = { ws, uid: null, admin: false, subs: new Map(), rooms: new Map(), emits: [], bucket: 60, bytes: 3e6, drops: 0, ip, last: Date.now(), alive: true };
