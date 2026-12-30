@@ -73,6 +73,9 @@ filter and rate limits). Click a name to open their profile, or hide a player yo
 every shot, plays the round again itself and works out the score. Drill boards show the best full 60-second round at the
 standard settings. Rounds with other lengths or bigger targets still pay coins, but don't count for the boards.
 
+**Home page.** Five illustrated banners built from the game itself: the range, the live tables, the jackpot with its real
+amount, the daily challenge with today's top three on the podium, and duels with your own avatar.
+
 **Seasonal themes.** Snow, lights and a daily gift through December; fireworks and a midnight countdown for New Year.
 You can switch them off in Settings.
 
