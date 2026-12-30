@@ -45,7 +45,8 @@ with quick messages ("Nice!", "Unlucky", "GG") that pop up over the speaker's se
 table shows how many are watching, and you hear when a seat opens.
 
 **Mini games.** Type Rush, Target Rush, Reaction Duel, Stack Tower, Memory Flip, Score Attack, Penalty Shootout and
-Bomb Defuse. Quick skill games that pay coins.
+Bomb Defuse. Quick skill games that pay coins. Penalty Shootout has a crowd that reacts to every kick, and
+Reaction Duel builds up to its DRAW signal in sound.
 
 **Every day.** A daily challenge with its own leaderboard, daily contracts and a daily login bonus that grows with
 your streak.
@@ -61,6 +62,9 @@ that brings the account back on any computer, and links the browser and the desk
 account until you do). You can see how many computers are linked and sign the others out.
 There are global leaderboards, a live players-online list, friends and parties, real-time duels and live
 multiplayer blackjack tables.
+
+**Your profile.** Your banner, avatar and level up top, the next level rewards, your numbers, your best score in every
+drill (click one to play it), pinned achievements, and the achievements you're closest to.
 
 **Social.** Click any player to see their profile: level, rank, favourite games, best scores and recent big wins
 (never their coins). Duels can be a single game or best of 3, with Rematch as the main button at the end. A party leader can
