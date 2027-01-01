@@ -2,7 +2,7 @@
 
 **Aim sharp. Bet bold.** A free aim trainer where every hit earns play coins, and a neon casino to risk them in.
 
-1. **Shoot.** Eight aim drills that grade your skill, move your rank and pay you for every hit.
+1. **Shoot.** Twelve aim drills that grade your skill, move your rank and pay you for every hit.
 2. **Bet.** Sixteen casino games plus live blackjack and roulette tables with other players.
 3. **Beat someone.** Duel a friend on the same targets, winner takes the pot, or climb leaderboards the server checks shot by shot.
 
@@ -12,10 +12,12 @@
 
 ## What's in the game
 
-**Aim trainer.** Eight drills (Gridshot, Flick, Precision, Cluster, Tracking, Drift, Orbit and Reflex), plus free play
+**Aim trainer.** Twelve drills (Gridshot, Flick, Precision, Cluster, Tracking, Drift, Orbit, Reflex, Side to Side, Dart, Fade and Sweep), plus free play
 and routines like a quick warm-up, a full benchmark and a sensitivity finder. Copy your sensitivity and field of view
-from the game you play, build your own crosshair and pick target colours and hit sounds. You shoot in a neon city room by default; three other rooms and a visible gun are in the settings. Every drill grades eight
-skills into an Aim Score out of 1,000 and moves your rank, from Bronze up. Pop-ups and notification sounds wait while a drill is running and show quietly when it ends.
+from the game you play, build your own crosshair and pick target colours and hit sounds. You shoot in a neon city room by default; three other rooms and a visible gun are in the settings. Every drill moves your rank, and the eight core drills grade eight
+skills into an Aim Score out of 1,000, from Bronze up. Pop-ups and notification sounds wait while a drill is running and show quietly when it ends.
+Watch any of your last rounds again with replays: slow them down, jump to each miss and see where your aim went. Replays stay on
+your computer. Give a drill its own sensitivity, crosshair or targets, and save up to eight setups to switch between.
 New players choose how fast their mouse turns before the first round, a number in the Points box shows how far you are ahead of or behind
 your best round, and the clock waits for a 3-2-1 after a pause.
 
@@ -53,9 +55,13 @@ Reaction Duel builds up to its DRAW signal in sound.
 **Opening.** Neon rings lock into a target, one shot lands, and the camera flies through the bullseye into the game while it loads behind.
 Any click or key skips it, Settings can turn it off, and it stays off for anyone who asks their device for less motion.
 
+**Made for new players.** After choosing a name you can take a short tour, and Home shows four first steps. Settings can start the tour again.
+
+**Colour-blind mode.** Red-green and blue-yellow options change wins, losses, roulette and your aim targets to colours that are easier to tell apart.
+
 **Weekly tournament.** One drill a week with the same targets for everyone, Monday to Monday (UTC). Three 60-second tries a day, your best one
 counts, and the server checks every shot. The top three win up to 5,000 play coins and a gold, silver or bronze trophy on their profile,
-and everyone who finishes a try wins something. The eight drills take turns.
+and everyone who finishes a try wins something. The eight core drills take turns.
 
 **Every day.** A daily challenge with its own leaderboard, daily contracts and a daily login bonus that grows with
 your streak.
@@ -154,7 +160,7 @@ leaderboard rows, names go through the profanity and slur filter, and messages a
 
 ### How scores are checked
 
-`server/rounds.js` replays each round from its seed and shot log (`node test/replay.mjs` plays all eight drills in a real
+`server/rounds.js` replays each round from its seed and shot log (`node test/replay.mjs` plays all twelve drills in a real
 browser and compares). A hit counts only if the aim was really on a target that was really there, seeds are single-use, and a
 60-second round takes 60 seconds. Coins, ranks, daily challenge and duel results all come from the replay. Rounds with
 superhuman speed or precision stay off the boards and show in the admin panel. The limit: a bot that aims like a good human

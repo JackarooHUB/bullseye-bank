@@ -38,4 +38,12 @@ ok(!(W.dcOf(c.uid).best > 0), 'an unchecked daily score is never posted'); c = P
 { const a = P('dC'), b = P('dD'), id = 'duelsilent'; for (const x of [a, b]) { call(x, 'esc.take', { id, stake: 40 }); call(x, 'esc.start', { id }); }
   const s = call(a, 'run.start', { k: 'range', len: 30, mode: 'micro', kind: 'duel', id }); now += 30000; call(a, 'run.end', { tok: s.tok, t: 30, log: { s: micro('du-' + id, 20) } }); ok(call(b, 'esc.settle', { id }).paid === 0, 'the loser can\'t get the stake back by staying silent'); }
 { const s = JSON.parse(W.patchSave('u_nolog', JSON.stringify({ coins: 9e9, rk: { rr: 9999, peak: 9999, games: 1 } }))); ok(s.rk.rr === 0 && s.coins < 1e6, 'an edited save can\'t raise a rank'); }
+// Fade: a target shrinks, so a wide shot only counts while it is still big, and a target that ran out can't be hit
+{
+  const seed = 'fade-check', r = RD.seeded(seed), x = (r() - .5) * 10, y = Math.max(.5, 2.2 + (r() - .5) * 4.2), life = 1.6 + r() * 1.2, L = { value: 0, combo: 0 };
+  const shot = (t, off) => { const tx = x, ty = y - 1.6 + off, tz = -12, yaw = Math.atan2(-tx, -tz), pitch = Math.asin(ty / Math.hypot(tx, ty, tz)); return RD.replay({ mode: 'fade', seed, dur: 60, p: {}, log: { s: [[Math.round(t * 1e4), Math.round(yaw * 1e5), Math.round(pitch * 1e5), 0, 0]] }, lv: L }); };
+  const a = shot(.1, .3), b = shot(life * .95, .3), c = shot(life * .95, .05), d = shot(life + .05, 0);
+  for (const [n, good] of [['a wide shot at a full-size Fade target counts', a.ok && a.hits === 1], ['the same shot is refused once it has shrunk', !b.ok && b.why === 'missed'], ['a close shot at the small target counts', c.ok && c.hits === 1], ['a Fade target that ran out is refused', !d.ok && d.why === 'no_target']]) { console.log(good ? 'PASS' : 'FAIL', n); if (!good) bad++; }
+}
+
 console.log(bad ? bad + ' BAD' : 'all refused'); process.exit(bad ? 1 : 0);

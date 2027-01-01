@@ -456,7 +456,7 @@ function feedAdd(uid, e) {
 function profileOf(u) {
   const lb = store.get('lb/' + u), d = lb ? lb.data : {}, pub = wallets.publicOf(u);
   if (!lb && !pub) return null;
-  const keep = ['rr', 'peak', 'games', 'flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex', 'drift', 'orbit', 'achN', 'rounds', 'dw', 'dl', 'av', 'title', 'bn', 'pins', 'tr'];
+  const keep = ['rr', 'peak', 'games', 'flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex', 'drift', 'orbit', 'sides', 'dart', 'fade', 'sweep', 'achN', 'rounds', 'dw', 'dl', 'av', 'title', 'bn', 'pins', 'tr'];
   const o = { uid: u, name: nameOf(u) || 'Operator' };
   for (const k of keep) if (d[k] != null) o[k] = d[k];
   return Object.assign(o, pub || {});

@@ -8,9 +8,9 @@
 // Times are whole ticks of 1/10,000 s; angles are in 1/100,000 rad.
 
 const TK = 1e4, AN = 1e5, D2R = Math.PI / 180, EY = 1.6, WZ = -12, STEP = 1 / 240;
-const MODES = new Set(['grid', 'flick', 'micro', 'multi', 'track', 'drift', 'orbit', 'reflex']);
-const isTrk = m => m === 'track' || m === 'orbit';
-const MF = { grid: .7, multi: .7, flick: 1.2, micro: 1.2, reflex: 1.4, drift: 1 };
+const MODES = new Set(['grid', 'flick', 'micro', 'multi', 'track', 'drift', 'orbit', 'reflex', 'sides', 'dart', 'fade', 'sweep']);
+const isTrk = m => m === 'track' || m === 'orbit' || m === 'sweep', isFast = m => m === 'flick' || m === 'reflex' || m === 'sides';
+const MF = { grid: .7, multi: .7, flick: 1.2, micro: 1.2, reflex: 1.4, drift: 1, sides: 1.2, dart: 1.3, fade: .8 };
 const SHAPE = { sphere: 1.01, disc: 1.03, cube: 1.26 }; // how far past its radius each target shape can be hit
 const AREA = { tight: .75, normal: 1, wide: 1.3 }, TRK = { slow: 2.4, normal: 3.6, fast: 5 };
 
@@ -79,6 +79,23 @@ function shotRound(mode, rnd, P, dur, log, lv) {
       put({ r: .34 * sz, born: t, at: n => [bounce(p.x, vx, n - t, -hw, hw), bounce(p.y, vy, n - t, y0, y1), WZ] });
     },
     reflex(t) { put({ r: .45 * sz, born: t, at: still(...dir((rnd() - .5) * 90 * a, -6 + rnd() * 28 * a, 11)) }); },
+    sides(t) { const sd = fc++ % 2 === 0 ? -1 : 1; put({ r: .42 * sz, born: t, at: still(...dir(sd * (15 + rnd() * 25) * a, -3 + rnd() * 13 * a, 12)) }); },
+    dart(t) {
+      const w = 10 * a, h = 4.2 * a, x0 = (rnd() - .5) * w, y0 = Math.max(.5, 2.2 + (rnd() - .5) * h), sp = (3.6 + rnd() * 1.8) * (.9 + Math.min(.35, t / dur * .35)), vx = (rnd() < .5 ? -1 : 1) * sp, vy = (rnd() - .5) * sp * .6;
+      put({ r: .27 * sz, born: t, at: n => [bounce(x0, vx, n - t, -5 * a, 5 * a), bounce(y0, vy, n - t, Math.max(.5, 2.2 - 2.1 * a), 2.2 + 2.1 * a), WZ] });
+    },
+    // the target shrinks to a third of its size over its life
+    fade(t) {
+      const p = wall(t, 1.4), life = (1.6 + rnd() * 1.2) * P.life;
+      put({ r: .46 * sz, born: t, end: t + life, k: n => .3 + .7 * Math.max(0, (life - (n - t)) / life), at: still(p.x, p.y, WZ) });
+    },
+  };
+  // targets that ran out by time t are replaced at the moment they ran out, oldest first
+  const fadeTo = t => {
+    for (;;) {
+      let x = null; for (const g of tg.values()) if (!x || g.end < x.end) x = g;
+      if (t < x.end) return; tg.delete(x.id); exp++; combo = 0; spawn.fade(x.end);
+    }
   };
   let next = .5, exp = 0; // reflex: when the next target appears
   let combo = 0, maxC = 0, hits = 0, shots = 0, pts = 0, bulls = 0, earned = 0, lastT = 0, centred = 0;
@@ -91,31 +108,32 @@ function shotRound(mode, rnd, P, dur, log, lv) {
       else { if (t < next) return; spawn.reflex(next); any = true; }
     }
   };
-  if (mode !== 'reflex') { const n = { grid: P.gridN, multi: 6, drift: 3 }[mode] || 1; for (let i = 0; i < n; i++) spawn[mode](0); }
+  if (mode !== 'reflex') { const n = { grid: P.gridN, multi: 6, drift: 3, fade: 3 }[mode] || 1; for (let i = 0; i < n; i++) spawn[mode](0); }
   if (!Array.isArray(log.s) || log.s.length > 4000) bad('bad_log');
   for (const s of log.s) {
     if (!Array.isArray(s) || s.length !== 5 || s.some(v => !Number.isInteger(v))) bad('bad_log');
     const t = s[0] / TK, yaw = s[1] / AN, pitch = s[2] / AN;
     if (t < lastT || t > dur + .06) bad('bad_time');
     lastT = t; shots++;
-    if (mode === 'reflex') reflexTo(t);
+    if (mode === 'reflex') reflexTo(t); else if (mode === 'fade') fadeTo(t);
     if (s[3] < 0) { combo = 0; pts = Math.max(0, pts - 25); continue; }
     const g = tg.get(s[3]);
     if (!g) bad('no_target');
     const q = g.at(t), off = offLine(yaw, pitch, q[0], q[1], q[2]);
-    if (!(off <= g.r * SHAPE[P.shape] + .004)) bad('missed');
-    const bull = s[4] === 1 && off <= g.r * .39 + .002, react = Math.max(0, t - g.born);
-    hits++; combo++; maxC = Math.max(maxC, combo); if (bull) bulls++; if (off < g.r * .03) centred++;
+    const r = g.r * (g.k ? g.k(t) : 1);
+    if (!(off <= r * SHAPE[P.shape] + .004)) bad('missed');
+    const bull = s[4] === 1 && off <= r * .39 + .002, react = Math.max(0, t - g.born);
+    hits++; combo++; maxC = Math.max(maxC, combo); if (bull) bulls++; if (off < r * .03) centred++;
     reacts.push(react); hitT.push(t);
     earned += Math.max(1, Math.round((2 + lv.value) * Math.min(1 + combo * .1, maxM) * (MF[mode] || 1) * (bull ? 1.3 : 1)));
-    pts += 100 + (bull ? 50 : 0) + Math.min(combo, 20) * 5 + (mode === 'flick' || mode === 'reflex' ? Math.max(0, Math.round(150 - react * 200)) : 0);
+    pts += 100 + (bull ? 50 : 0) + Math.min(combo, 20) * 5 + (isFast(mode) ? Math.max(0, Math.round(150 - react * 200)) : 0);
     if (mode === 'grid') lastCell = g.cell;
     tg.delete(g.id);
     if (mode === 'reflex') next = t + .2 + rnd() * .4; else spawn[mode](t);
   }
   // faster than any person: hitting a brand-new target in under a tenth of a second, or 14 hits a second for 5 seconds
   let odd = '';
-  if (hits >= 8 && (mode === 'flick' || mode === 'reflex' || mode === 'micro')) { const m = reacts.slice().sort((x, y) => x - y)[hits >> 1]; if (m < .1) odd = 'reaction'; }
+  if (hits >= 8 && (isFast(mode) || mode === 'micro')) { const m = reacts.slice().sort((x, y) => x - y)[hits >> 1]; if (m < .1) odd = 'reaction'; }
   for (let i = 70; i < hitT.length; i++) if (hitT[i] - hitT[i - 70] < 5) { odd = 'speed'; break; }
   if (hits >= 20 && centred >= hits * .9) odd = odd || 'dead_centre';
   return { hits, shots, pts: Math.round(pts), bulls, earned, maxC, onT: 0, exp, odd, end: lastT };
@@ -132,6 +150,11 @@ function trackPath(mode, rnd, P, dur) {
       if (k.next <= 0) { k.next = .7 + rnd() * 1.1; k.tr = (1 + rnd() * 1.5) * Math.min(1.2, a); k.tcx = (rnd() - .5) * 6 * a; k.tcy = 1.9 + rnd() * .9; if (rnd() < .4) k.dir = -k.dir; }
       const e = Math.min(1, dt * 1.6); k.r += (k.tr - k.r) * e; k.cx += (k.tcx - k.cx) * e * .6; k.cy += (k.tcy - k.cy) * e * .6; k.th += k.dir * sp * .85 / Math.max(.6, k.r) * dt;
       k.x = k.cx + Math.cos(k.th) * k.r; k.y = Math.max(.7, Math.min(3.9, k.cy + Math.sin(k.th) * k.r * .75));
+    } else if (mode === 'sweep') {
+      if (k.th == null) Object.assign(k, { th: 0, w: 0, tw: 1, cy: 2.2, tcy: 2.2 });
+      if (k.next <= 0) { k.next = 1.1 + rnd() * 1.6; k.tw = .75 + rnd() * .6; k.tcy = 1.6 + rnd() * 1.5; }
+      const e = Math.min(1, dt * 1.4); k.w += (k.tw - k.w) * e; k.cy += (k.tcy - k.cy) * e; k.th += sp * k.w * .24 * dt;
+      k.x = Math.sin(k.th) * 6.4 * a; k.y = Math.max(.7, Math.min(3.9, k.cy + Math.sin(k.th * 2) * .35));
     } else {
       if (k.next <= 0) { k.next = .4 + rnd() * .9; k.tx = (rnd() < .5 ? -1 : 1) * sp * (.55 + rnd() * .45); k.ty = (rnd() - .5) * sp * .5; }
       const e = Math.min(1, dt * 5); k.vx += (k.tx - k.vx) * e; k.vy += (k.ty - k.vy) * e; k.x += k.vx * dt; k.y += k.vy * dt;
@@ -192,7 +215,7 @@ function replay({ mode, seed, dur, p, log, lv }) {
 
 // rank points for one full round: the same sums the page shows
 function rankGain(rr, mode, dur, o) {
-  const a = o.acc / 100, top = { grid: 55, multi: 45, micro: 20, flick: 22, reflex: 22, drift: 40 }[mode] || 22;
+  const a = o.acc / 100, top = { grid: 55, multi: 45, micro: 20, flick: 22, reflex: 22, drift: 40, sides: 22, dart: 20, fade: 38 }[mode] || 22;
   const s = isTrk(mode) ? Math.min(100, o.acc * (.85 + .15 * Math.min(1, o.maxC / 40))) : Math.min(100, o.hits / dur * 30 / top * 100 * (.55 + .45 * a));
   const exp = 25 + rr / 25; let d = Math.max(-20, Math.min(35, Math.round((s - exp) * .8)));
   if (d === 0) d = s >= exp ? 1 : -1;
