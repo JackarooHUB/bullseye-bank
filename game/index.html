@@ -2462,7 +2462,7 @@ body.nyear .nyBanner{display:flex}.nyBanner svg{width:44px;height:44px;flex:none
 .vpC{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;background:none;border:0;color:var(--ink);cursor:default}
 button.vpC:not(:disabled){cursor:pointer}button.vpC:not(:disabled):hover .tbk{transform:translateY(-4px)}
 .vpC .tbk{margin:0;transition:transform .15s}.vpC.held .tbk{transform:translateY(-8px);box-shadow:0 0 0 3px #ffd54a,0 10px 22px rgba(0,0,0,.5)}
-.vpC span{min-height:22px;font:800 13px/22px Orbitron,sans-serif;letter-spacing:.1em;color:var(--mute)}.vpC.held span{color:#ffd54a}
+.vpC>span{min-height:22px;font:800 13px/22px Orbitron,sans-serif;letter-spacing:.1em;color:var(--mute)}.vpC.held>span{color:#ffd54a}
 .vpTip{margin:0;color:var(--mute)}
 .whStage canvas{transition-timing-function:cubic-bezier(.1,.7,.12,1)}
 .whKey{display:flex;flex-wrap:wrap;gap:6px}.whKey span{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:13px;color:var(--mute)}
@@ -3139,6 +3139,53 @@ main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50
 .spRow{display:flex;align-items:end;flex-wrap:wrap;gap:14px;margin-top:18px}.spGame{display:flex;gap:14px;flex-wrap:wrap}.spGame[hidden]{display:none}.spRow label{display:grid;gap:6px;margin:0;color:#e9e4fa;font-weight:600;font-size:calc(14.5px + var(--fz))}.spRow input,.spRow select{box-sizing:border-box;height:44px;min-width:0;width:130px;margin:0;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:10px;background:#1b1436;color:#fff;font:600 calc(16px + var(--fz)) "Chakra Petch",sans-serif;color-scheme:dark}.spRow input:focus-visible,.spRow select:focus-visible{outline:2px solid #22f2ff;outline-offset:1px}.spRow select{width:250px}#spS{width:180px}.spRow [aria-invalid]{border-color:#ff7a98}.spTip{padding-bottom:12px;color:#c4bbe3;font-size:calc(14px + var(--fz))}
 .spErr{min-height:1.4em;margin:10px 0 0;color:#ff9db4;font-weight:600}.spBtns{display:flex;justify-content:flex-end;gap:12px;margin-top:6px}.spBtns button{min-height:48px;padding:0 24px}
 @media(max-width:720px){.spOpts{grid-template-columns:1fr 1fr}}
+
+/* ===== large screens: --zr scales the aim trainer, --zg scales an open casino game ===== */
+:root{--zr:1;--zg:var(--zs);--shM:560px}
+@media(min-width:1440px){:root{--zr:1.06}}
+@media(min-width:1700px){:root{--zr:1.18}}
+@media(min-width:2100px){:root{--zr:1.35}}
+@media(min-width:2400px){:root{--zr:1.45}}
+@media(min-width:1700px) and (min-height:1020px){:root{--zg:1.28}}
+@media(min-width:2100px) and (min-height:1100px){:root{--zg:1.42;--shM:630px}}
+@media(min-width:2400px) and (min-height:1200px){:root{--zg:1.5;--shM:640px}}
+@media(min-width:1200px){
+  #gPage{zoom:calc(var(--zg)/var(--zc))}
+  main.band:has(>#casino:not([hidden]) #gPage:not([hidden])){max-width:calc(1480px*var(--zg))}
+}
+@media(min-width:1700px) and (min-height:1020px){#casino .card.game{--sh:clamp(320px,calc((100vh - 270px)/var(--zg)),var(--shM))}}
+/* these four had a small play area beside tall controls: now they fill it */
+@media(min-width:1200px) and (min-height:821px){
+  .nnStage{height:var(--sh);--kw:clamp(74px,6.2vw,104px);gap:14px;padding:20px}.nnHand{height:min(100%,400px);display:flex;flex-direction:column;justify-content:center;gap:22px}.nnHand h4{font-size:20px}.nnMid{font-size:26px}
+  .vpStage{height:var(--sh);grid-template-columns:1fr;align-content:space-evenly;--kw:clamp(84px,calc(var(--sh)*.19),124px)}.vpStage .vpCards{order:-1;gap:14px}.vpPay{font-size:16px;max-width:560px;margin:0 auto}.vpPay th{font-size:14px}.vpPay td,.vpPay th{padding:calc(var(--sh)*.0055) 12px}
+  .twStage{height:var(--sh)}.twGrid{height:100%;max-width:620px;gap:8px}.twRow{flex:1;grid-template-columns:96px 1fr;font-size:18px}.twDoors{align-self:stretch}.twD{height:auto;min-height:34px}.twD svg{width:28px;height:28px}.twM{font-size:17px}
+  .hlStage{--ch:min(330px,calc(var(--sh)*.54))}.hlEmpty{font-size:20px}
+}
+/* live tables */
+@media(min-width:2100px) and (min-height:1100px){
+  #tbRoom{zoom:1.25}#lrRoom{zoom:1.4}#tbRoom{width:min(1760px,calc(80vw - 56px));margin-left:calc(min(1760px,calc(80vw - 56px)) / -2)}
+  #tbRoom .tbRail{height:clamp(500px,calc((100vh - var(--tt,150px) - 24px)/1.25),900px)}
+  main.band:has(#lrRoom:not([hidden])):has(>#tables:not([hidden])){max-width:2070px}
+}
+@media(min-width:1100px){.trStage{height:clamp(460px,calc(100vh - 110px),1400px)}.trRes{place-items:safe center}}
+@media(min-width:1440px){
+  main.band:has(>#range:not([hidden])){max-width:calc(1480px*var(--zr))}
+  #rPick,.trResCard,.trHud,.trFp,.chHud,.trHint,.trPops,.trFps,.trCustom,.trPauseIn,.trSetBox,.spDlg{zoom:var(--zr)}
+  .spDlg{max-height:calc(100vh / var(--zr) - 32px)}.trFpSet{max-height:calc(86vh / var(--zr))}
+}
+/* ===== results: larger type, and the card fills the space it has ===== */
+@media(min-width:1100px){
+.trResCard.dash{gap:12px 16px;padding:20px 24px 18px}
+.trResCard.dash>#ovE{font-size:16px}.dChips i{font-size:14px;padding:6px 11px}
+.trResCard.dash>#ovR{font-size:18px;line-height:1.25}
+.dP{padding:14px 16px}.dLeg{white-space:nowrap;flex-wrap:nowrap}.dH small,.dScN small{font-size:14px;letter-spacing:.07em;color:rgba(255,255,255,.8)}
+.dH>span,.dVs,.dLad small,.dEmpty,.dNote{font-size:16px;color:#dcd6f2}.dHk,.dMk,.dLeg{font-size:15px;color:#dcd6f2}.dLadL{font-size:14px;color:rgba(255,255,255,.65)}.dLadBar{height:9px}
+.dNew{font-size:14px}
+.dPace .yl,.dPace .xl{font-size:13px;fill:rgba(255,255,255,.72)}.dPace .pkl{font-size:14px}
+.trResCard.dash .ovBtns button,.trResCard.dash .ovBtns .btn{min-height:52px;padding:0 22px;font-size:17px}.trResCard.dash>.keyHint{font-size:15px;color:#cfc8e8;white-space:normal;text-wrap:balance;line-height:1.35}
+.trResCard.dash #rStats small,.trResCard.dash #rStats span{font-size:13.5px;color:rgba(255,255,255,.8)}.trResCard.dash #rStats b{font-size:25px}
+.dMini small{font-size:14px;color:#dcd6f2}.dMini b{font-size:21px}.trResCard.dash>#ovX{font-size:16px}
+}
 </style>
 <canvas id="floor" aria-hidden="true"></canvas>
 <script>
@@ -3485,7 +3532,7 @@ main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50
           <div class="trAna" id="trAna" hidden></div>
           <div class="dP dSc" id="dSc" hidden></div><div class="dP dHi" id="dHi" hidden></div><div class="dP dPc" id="dPc" hidden></div><div class="dP dMp" id="dMp" hidden></div>
           <div class="ovBtns"><button id="go" type="button">Start</button><button type="button" id="ovNext" class="alt" hidden>Next drill</button><button type="button" id="ovSet" class="alt">Settings</button><button type="button" id="ovPick" class="alt">All drills</button><button type="button" class="alt" id="ovRe" hidden>Rematch</button><button type="button" id="ovPr" hidden>Start another round</button><a class="btn ghost" id="ovD" href="#duels" hidden>Back to duels</a></div><ul class="ovRes" id="ovRes" hidden></ul>
-          <p class="keyHint">Space to start · Esc pauses · R restarts · O settings · F full screen</p>
+          <p class="keyHint">Space to start · Esc pauses · R restarts · O settings · F full screen</p>
           <div id="modes" hidden></div>
         </div>
       </div>
@@ -4585,14 +4632,14 @@ function dashRender(track,full,plain,pts,oldBest,isPb){const card=$('trAna').clo
   const segs=Math.max(1,Math.min(BK,Math.ceil(R.t/R.dur*BK-.01))),a=bkRate().slice(0,segs),pbA=pbBkOf(m),cmp=isPb?null:pbA;let note='';
   if(segs>=6){const hf=Math.floor(segs/2),av=x=>x.reduce((s,v)=>s+v,0)/x.length,f=av(a.slice(0,hf)),l=av(a.slice(segs-hf,full?segs:Math.max(hf+1,segs-1)));note=f>0&&l<f*.82?'You slowed down towards the end.':f>0&&l>f*1.18?'You got faster as the round went on.':'Steady pace all round.'}
   if(cmp){const ah=a.filter((v,i)=>v>=cmp[i]).length;note+=` Ahead of your best round's pace in <b>${ah} of ${a.length}</b> parts.`}else if(isPb)note+=' This is now the pace to beat.';
-  $('dPc').innerHTML=`<div class="dH"><small>${track?'Time on target':'Hits per 5 seconds'} across the round</small><span class="dLeg"><i class="ln"></i>This run${cmp?'<i class="pb"></i>Best round':''}</span></div><p class="dNote">${note||'Play a longer round to see your pace.'}</p>${paceSVG(a,cmp,track)}`;
+  $('dPc').innerHTML=`<div class="dH"><small>${track?'Time on target':'Hits per 5 seconds'}</small><span class="dLeg"><i class="ln"></i>This run${cmp?'<i class="pb"></i>Best round':''}</span></div><p class="dNote">${note||'Play a longer round to see your pace.'}</p>${paceSVG(a,cmp,track)}`;
   /* where the shots went */
   const sh=R.sh||[];
   if(track){const r=34,cf=2*Math.PI*r;$('dMp').innerHTML=`<div class="dH"><small>Tracking</small></div><svg viewBox="0 0 120 120" class="dGauge" aria-hidden="true"><circle cx="60" cy="60" r="${r}" class="bg"/><circle cx="60" cy="60" r="${r}" class="fg" style="stroke-dasharray:${(cf*Math.min(1,R.t?R.onT/R.t:0)).toFixed(1)} ${cf.toFixed(1)}"/><text x="60" y="66" text-anchor="middle">${R.t?Math.round(R.onT/R.t*100):0}%</text></svg>
     <p class="dNote">of the round with your crosshair on the target. Longest lock: <b>${(R.maxC/4).toFixed(2)} s</b>.</p>`}
   else if(sh.length>=3){const g=mapSVG(sh),t=.12,dir=[g.my<-t?'low':g.my>t?'high':'',g.mx<-t?'left':g.mx>t?'right':''].filter(Boolean).join('-'),strong=Math.hypot(g.mx,g.my)>.35;
     const ms=sh.filter(s=>!s[2]);let mn='';if(ms.length>=3){const ax=ms.reduce((s,v)=>s+v[0],0)/ms.length,ay=ms.reduce((s,v)=>s+v[1],0)/ms.length,v=ay>.45?'high':ay<-.45?'low':'',hz=ax>.45?'right':ax<-.45?'left':'';mn=v||hz?`mostly ${[v,hz].filter(Boolean).join('-')}`:'spread evenly'}
-    $('dMp').innerHTML=`<div class="dH"><small>Shot map · ${sh.length} shot${sh.length>1?'s':''}</small><span>against the nearest target</span></div>${g.svg}
+    $('dMp').innerHTML=`<div class="dH"><small>Shot map · ${sh.length} shot${sh.length>1?'s':''}</small><span>vs nearest target</span></div>${g.svg}
     <div class="dMk"><span><i class="b"></i>Bullseye</span><span><i class="h"></i>Hit</span><span><i class="m"></i>Miss</span><span><i class="gc"></i>Group centre</span></div>
     <p class="dNote">${dir?`You tend to shoot <b>${strong?'':'slightly '}${dir}</b> of centre.`:'Your shots are centred, with no pull to one side.'}</p>
     <div class="dMini"><div><b>${fmt(R.bulls)}</b><small>Bullseyes</small></div><div><b>${Math.round(g.sp*100)}%</b><small>Group spread</small></div><div><b>${fmt(ms.length)}</b><small>${ms.length&&mn?'Misses, '+mn:'Misses'}</small></div>${m==='reflex'?`<div><b>${fmt(R.exp)}</b><small>Got away</small></div>`:''}</div>`}
