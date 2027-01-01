@@ -90,6 +90,9 @@ filter and rate limits). Click a name to open their profile, or hide a player yo
 every shot, plays the round again itself and works out the score. Drill boards show the best full 60-second round at the
 standard settings. Rounds with other lengths or bigger targets still pay coins, but don't count for the boards.
 
+**Casino sounds.** Roulette has a ball that rolls round the rim, slows with the wheel and clicks into its pocket, solo and live. Scratch cards
+have a foil sound that follows your mouse. Both are made by code and follow your casino volume.
+
 **Music.** Two original tracks: *Lock In* plays around the game and *After Midnight* in the casino. They're made by code on your
 computer, so there's nothing extra to download. Music has its own volume and off switch, and pauses in mini games.
 
@@ -99,7 +102,7 @@ amount, the daily challenge with today's top three on the podium, and duels with
 **Seasonal themes.** Snow, lights and a daily gift through December; fireworks and a midnight countdown for New Year.
 You can switch them off in Settings.
 
-**Comfortable to play.** On large monitors the aim trainer, its results page, every casino game and the live tables scale up so they're easy to read. Volume sliders for the casino, interface and mini games, a large-text option, reduced
+**Comfortable to play.** On large monitors aim rounds, the results page, every casino game and the live tables scale up so they're easy to read. Volume sliders for the casino, interface and mini games, a large-text option, reduced
 motion, and keyboard shortcuts for the menu, the casino games and live blackjack (press `?`). Star your favourite casino games to
 keep them at the top of the casino next to your latest ones, and going back to a list returns you to where you were in it.
 
@@ -117,6 +120,9 @@ Windows may say **"Windows protected your PC"** the first time, because the prog
 Click **More info**, then **Run anyway**.
 
 The game always loads the newest version from the server, so you only install once.
+
+**Full screen (1.0.4 and later).** The app opens in full screen at your monitor's own resolution, on the monitor you last
+used. F11 switches to a window and back. Settings lets you choose how it opens, and has Minimise and Exit game buttons.
 
 **Discord status (1.0.3 and later).** While Discord is open on the same PC, your Discord profile shows what you're
 playing (the drill, casino game or live table), with a timer and a "Play Bullseye bank" button. It never shows coins,

@@ -3169,10 +3169,12 @@ main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50
 }
 @media(min-width:1100px){.trStage{height:clamp(460px,calc(100vh - 110px),1400px)}.trRes{place-items:safe center}}
 @media(min-width:1440px){
-  main.band:has(>#range:not([hidden])){max-width:calc(1480px*var(--zr))}
-  #rPick,.trResCard,.trHud,.trFp,.chHud,.trHint,.trPops,.trFps,.trCustom,.trPauseIn,.trSetBox,.spDlg{zoom:var(--zr)}
+  main.band:has(>#range:not([hidden])>#rPick[hidden]){max-width:calc(1480px*var(--zr))}
+  .trResCard,.trHud,.trFp,.chHud,.trHint,.trPops,.trFps,.trCustom,.trPauseIn,.trSetBox,.spDlg{zoom:var(--zr)}
   .spDlg{max-height:calc(100vh / var(--zr) - 32px)}.trFpSet{max-height:calc(86vh / var(--zr))}
 }
+/* drill cards: the little trend line gives way, so it never squeezes the coins text */
+.rpBest>b{flex:none}.rpBest>.rpTrend{flex:0 1 96px;min-width:0;margin-left:auto}.rpTrend .anaSpark{display:block;width:100%;max-width:96px}
 /* ===== results: larger type, and the card fills the space it has ===== */
 @media(min-width:1100px){
 .trResCard.dash{gap:12px 16px;padding:20px 24px 18px}
@@ -3186,6 +3188,7 @@ main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50
 .trResCard.dash #rStats small,.trResCard.dash #rStats span{font-size:13.5px;color:rgba(255,255,255,.8)}.trResCard.dash #rStats b{font-size:25px}
 .dMini small{font-size:14px;color:#dcd6f2}.dMini b{font-size:21px}.trResCard.dash>#ovX{font-size:16px}
 }
+#scrWay{position:fixed;top:14px;right:16px;display:flex;gap:8px;z-index:2}#scrWay[hidden]{display:none}#scrWay button{min-height:38px;padding:0 14px;font-size:14px}
 </style>
 <canvas id="floor" aria-hidden="true"></canvas>
 <script>
@@ -4772,11 +4775,33 @@ function kbUnlock(){const k=navigator.keyboard;if(k&&k.unlock)try{k.unlock()}cat
 function enterFS(){if(!fsWant())return;document.body.classList.add('fs');rangeEl.appendChild($('toasts'));
   if(!document.fullscreenElement&&rangeEl.requestFullscreen){try{const p=rangeEl.requestFullscreen({navigationUI:'hide'});if(p&&p.then)p.then(kbLock,()=>{})}catch(e){}}else kbLock();requestAnimationFrame(resize)}
 function fsGone(){kbUnlock();document.body.classList.remove('fs');document.body.appendChild($('toasts'));requestAnimationFrame(resize)}
-function exitFS(){fsGone();if(document.fullscreenElement){try{const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
+function exitFS(){fsGone();if(document.fullscreenElement===rangeEl){try{const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){if(R.on&&!R.paused)pause();if(!R.on)fsGone()}requestAnimationFrame(resize)});
 /* full screen is for the round only: it ends with the round, and leaving the page mid-round ends both */
-addEventListener('hashchange',()=>setTimeout(()=>{if(rangeSec.hidden){if(R.on)endRound(true);if(document.fullscreenElement||document.body.classList.contains('fs'))exitFS()}},0));
-function fsToggle(){const on=!!document.fullscreenElement||document.body.classList.contains('fs');S.fs=!on;save();if(R.on){if(on)exitFS();else enterFS()}if(!$('trSet').hidden)setRender()}
+addEventListener('hashchange',()=>setTimeout(()=>{if(rangeSec.hidden){if(R.on)endRound(true);if(document.fullscreenElement===rangeEl||document.body.classList.contains('fs'))exitFS()}},0));
+/* ---------- full screen for the whole game ----------
+   The Windows app (new enough to have bbDesktop.screen) opens in full screen and remembers how to open. In a browser, or an
+   older app, the same row asks the browser for full screen, which it only allows from a click. */
+const SCRA=(()=>{try{const d=window.bbDesktop&&window.bbDesktop.screen;return d&&typeof d.get==='function'?d:null}catch(e){return null}})(),SCR={full:false,open:'full'};
+const scrFull=()=>SCRA?SCR.full:!!document.fullscreenElement;
+function scrSeg(k,o,cur){return `<div class="seg setSeg" role="group">${o.map(([v,l])=>`<button type="button" data-scr="${k}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`}
+function scrRows(){if(!SCRA&&!(document.fullscreenEnabled&&document.documentElement.requestFullscreen))return '';
+  return `<div class="setRow"><span>Full screen<small>${SCRA?'Fills your monitor at its own resolution. F11 switches too':'Fills your monitor. F11 works too'}</small></span>${scrSeg('now',[['on','On'],['off','Off']],scrFull()?'on':'off')}</div>${SCRA?`
+  <div class="setRow"><span>Open the game in</span>${scrSeg('open',[['full','Full screen'],['window','A window'],['last','How I left it']],SCR.open)}</div>
+  <div class="setRow"><span>Leave the game</span><div class="seg setSeg"><button type="button" data-scr="min">Minimise</button><button type="button" data-scr="exit">Exit game</button></div></div>`:''}`}
+function scrUI(){const m=$('mdBody');if(!m)return;m.querySelectorAll('[data-scr][data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===(b.dataset.scr==='now'?(scrFull()?'on':'off'):SCR.open))))}
+function scrWay(){const w=$('wlc');if(!w)return;let n=$('scrWay');if(!SCR.full){if(n)n.hidden=true;return}if(!n){n=document.createElement('div');n.id='scrWay';n.innerHTML='<button type="button" class="alt">Minimise</button><button type="button" class="alt">Exit game</button>';n.firstChild.onclick=()=>SCRA.minimise();n.lastChild.onclick=()=>SCRA.exit();w.appendChild(n)}n.hidden=false}
+function scrSet(x){if(x&&typeof x==='object'){SCR.full=x.full===true;if(['full','window','last'].includes(x.open))SCR.open=x.open;scrUI();scrWay()}}
+$('mdBody').addEventListener('click',e=>{const b=e.target.closest('button[data-scr]');if(!b)return;const k=b.dataset.scr,v=b.dataset.v;
+  if(SCRA){const ok=p=>p&&p.then&&p.then(scrSet,()=>{});if(k==='now')ok(SCRA.full(v==='on'));else if(k==='open')ok(SCRA.openIn(v));else if(k==='min')SCRA.minimise();else if(k==='exit'){try{save()}catch(x){}SCRA.exit()}}
+  else if(k==='now'){try{const p=v==='on'?document.fullscreenElement?null:document.documentElement.requestFullscreen({navigationUI:'hide'}):document.fullscreenElement?document.exitFullscreen():null;if(p&&p.then)p.then(scrUI,scrUI)}catch(x){}}});
+document.addEventListener('fullscreenchange',scrUI);
+if(SCRA){try{SCRA.onChange(scrSet);SCRA.get().then(scrSet,()=>{})}catch(e){}
+  /* once, the first time the game opens full screen: how to get out of it */
+  const t=setInterval(()=>{const w=$('wlc');if((w&&w.checkVisibility())||document.querySelector('.spl')&&document.querySelector('.spl').checkVisibility())return;clearInterval(t);SCRA.tell().then(y=>{if(y)toast('You\'re in full screen. <b>F11</b> switches to a window. Minimise and Exit are in Settings.')},()=>{})},3000)}
+/* moved to a monitor with a different scale: draw at its real pixels straight away */
+(function dprWatch(){matchMedia(`(resolution: ${devicePixelRatio||1}dppx)`).addEventListener('change',()=>{dprWatch();try{gfxApply()}catch(e){}try{drawWheel();if(LR.drawn)drawWheel('lrC');whDraw()}catch(e){}dispatchEvent(new Event('resize'));try{drawCrash()}catch(e){}},{once:true})})();
+function fsToggle(){const on=R.on?document.body.classList.contains('fs'):fsWant();S.fs=!on;save();if(R.on){if(on)exitFS();else enterFS()}if(!$('trSet').hidden)setRender()}
 /* ---------- mouse: raw pointer lock where the browser allows it, otherwise the mouse still turns the view ---------- */
 function lock(){if(touchDev()){touchOn();return}touchOff();free=false;fig.classList.remove('free');
   const fail=()=>{if(R.on&&!R.paused&&!locked)goFree()};
@@ -5570,8 +5595,150 @@ mInfo();
 /* roulette: single-zero wheel; even-money bets pay ×2, a number pays ×36 */
 const WO=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26],
   REDS=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]),wCol=n=>n===0?'g':REDS.has(n)?'r':'k';
+/* ---------- roulette and scratch card sounds ----------
+   Everything here is worked out from scratch, sample by sample, on this computer: a small hard ball on a wooden rim and metal frets,
+   clay chips, struck wooden and metal bars, and a coin dragged over foil. Each sound has a few different takes, so repeats never sound
+   the same. A spin is planned from the wheel's own motion (its length, distance and easing), so each click is a pocket really going
+   past the pointer and the ball drops in as the wheel comes to rest. Quiet on purpose; follows mute, master and casino volume. */
+const WSD=(()=>{
+  const PI2=Math.PI*2,rn=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rn(a,b+1)),clamp=(v,a,b)=>v<a?a:v>b?b:v;
+  /* --- drawing kit (plain numbers in, one Float32Array out) --- */
+  function filt(type,f,q,sr){const w=PI2*Math.min(f,sr*.45)/sr,c=Math.cos(w),al=Math.sin(w)/(2*q),n=1+al;let b0,b1,b2;
+    if(type==='lp'){b1=1-c;b0=b2=b1/2}else if(type==='hp'){b1=-(1+c);b0=b2=-b1/2}else{b0=al;b1=0;b2=-al}
+    b0/=n;b1/=n;b2/=n;const a1=-2*c/n,a2=(1-al)/n;let x1=0,x2=0,y1=0,y2=0;
+    return x=>{const y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;return y}}
+  const kit=sr=>{
+    const nz=(o,t,pk,tau,chain,a=.0006,hold=0)=>{const i0=t*sr|0,n=Math.min(o.length-i0,(a+hold+tau*8)*sr|0);if(n<=0)return;const fs=chain.map(c=>filt(c[0],c[1],c[2]||.7,sr)),b=new Float32Array(n);let m=1e-9;
+      for(let i=0;i<n;i++){let x=Math.random()*2-1;for(const f of fs)x=f(x);const s=i/sr,e=s<a?s/a:s<a+hold?1:Math.exp(-(s-a-hold)/tau);b[i]=x*e;const v=Math.abs(b[i]);if(v>m)m=v}
+      const g=pk/m;for(let i=0;i<n;i++)o[i0+i]+=b[i]*g};
+    const md=(o,t,f,amp,tau,f2=0,a=.0008)=>{const i0=t*sr|0,n=Math.min(o.length-i0,(a+tau*9)*sr|0);let p=0;/* a steady note: a ringing two-step recurrence, much cheaper than sin and exp for every sample */
+      if(!f2){const r=Math.exp(-1/(tau*sr)),w=PI2*f/sr,c=2*r*Math.cos(w),rr=r*r,A=a*sr;let y1=0,y2=-amp*Math.sin(w)/r;for(let i=0;i<n;i++){const y=i?c*y1-rr*y2:0;y2=i?y1:y2;y1=y;o[i0+i]+=i<A?y*i/A:y}return}
+      for(let i=0;i<n;i++){const s=i/sr;p+=PI2*(f2?f2+(f-f2)*Math.exp(-s/(tau*1.5)):f)/sr;o[i0+i]+=Math.sin(p)*amp*(s<a?s/a:Math.exp(-(s-a)/tau))}};
+    /* a few soft early reflections, so nothing sounds like it's inside your head */
+    const room=(o,w)=>{const d=[.0113,.0171,.0237,.0319,.0433,.0571].map(x=>x*sr|0),src=o.slice();let lp=0;const q=new Float32Array(o.length);for(let i=0;i<q.length;i++){lp+=(src[i]-lp)*.35;q[i]=lp}
+      d.forEach((k,j)=>{const g=w*Math.pow(.74,j)*(j%2?-1:1);for(let i=k;i<o.length;i++)o[i]+=q[i-k]*g})};
+    return{nz,md,room}};
+  /* fade the last few ms, set the peak */
+  const fin=(o,pk,sr)=>{let m=1e-9;for(const v of o)if(Math.abs(v)>m)m=Math.abs(v);const g=pk/m,f=Math.min(o.length,.012*sr|0),L=o.length;for(let i=0;i<L;i++)o[i]*=g;for(let i=0;i<f;i++)o[L-1-i]*=i/f;return o};
+  /* turn a strip into a loop: its tail is blended into its head */
+  const loopy=(o,x)=>{const L=o.length-x,r=o.slice(0,L);for(let i=0;i<x;i++){const k=i/x;r[i]=o[i]*Math.sin(k*Math.PI/2)+o[L+i]*Math.cos(k*Math.PI/2)}return r};
+  const D=(sr,s,fn,pk)=>{const o=new Float32Array(s*sr|0);fn(o,kit(sr));return fin(o,pk,sr)};
+  const fret=(k,o,t,a,br=1)=>{k.nz(o,t,a*.55,.0011,[['hp',2600]],.0002);k.md(o,t,rn(2250,2900),a*.42*br,.0042);k.md(o,t,rn(4300,5400),a*.24*br,.0022);k.md(o,t,rn(880,1080),a*.34,.006);k.nz(o,t,a*.5,.0075,[['lp',rn(620,820)]],.0005)};
+  const clay=(k,o,t,a)=>{k.nz(o,t,a*.45,.0009,[['hp',3200]],.0002);k.nz(o,t,a,rn(.003,.0045),[['bp',rn(2100,2800),5]],.0003);k.nz(o,t,a*.5,.002,[['bp',rn(4400,5600),5]],.0003);k.nz(o,t,a*.25,.006,[['lp',900]],.0005)};
+  const bar=(k,o,t,f,a,tau)=>{k.md(o,t,f,a,tau,0,.002);k.md(o,t,f*2.003,a*.13,tau*.55,0,.0015);k.md(o,t,f*3.93,a*.16,tau*.22);k.nz(o,t,a*.1,.004,[['bp',f*2.2,1]])};
+  const tine=(k,o,t,f,a,tau)=>{k.md(o,t,f,a,tau,0,.0012);k.md(o,t,f*2.01,a*.22,tau*.5);k.md(o,t,f*5.4,a*.1,tau*.1);k.nz(o,t,a*.08,.003,[['hp',5000]])};
+  const shim=(k,o,t,len,a,n)=>{for(let i=0;i<n;i++){const u=i/n;k.md(o,t+u*len+rn(0,.03),rn(3200,7200),a*(1-u*.8)*rn(.5,1),rn(.05,.13))}};
+  const seq=(k,o,v,hz,t,gap,a,tau,rise=1)=>hz.forEach((f,i)=>v(k,o,t+i*gap,f,a*Math.pow(rise,i),i===hz.length-1?tau*1.7:tau));
+  const MAKE={
+    /* roulette */
+    roll:[1,sr=>{const X=.25*sr|0,o=new Float32Array(3.1*sr+X|0),a=filt('bp',260,.8,sr),b=filt('lp',520,.7,sr),c=filt('bp',1250,.9,sr),d=filt('bp',2900,2.2,sr);let r=0,rt=1,g=1;
+      for(let i=0;i<o.length;i++){if(--r<=0){r=sr*rn(.004,.013);rt=rn(.55,1)}g+=(rt-g)*.012;const x=Math.random()*2-1;o[i]=(b(a(x))*3.2+c(x)*.62+d(x)*.2)*g}
+      return fin2(loopy(o,X),.5)}],
+    launch:[3,sr=>D(sr,.5,(o,k)=>{k.nz(o,.002,.5,.006,[['bp',rn(1700,2100),1.5]]);k.md(o,.002,rn(700,800),.3,.008);k.nz(o,.01,.42,.09,[['bp',820,1],['lp',2200]],.05);k.room(o,.25)},.5)],
+    fret:[8,sr=>D(sr,.12,(o,k)=>{fret(k,o,.001,1);if(Math.random()<.45)fret(k,o,rn(.017,.03),rn(.2,.34),.7);k.room(o,.22)},.55)],
+    defl:[4,sr=>D(sr,.3,(o,k)=>{fret(k,o,.001,1,1.2);k.md(o,.001,rn(3100,3500),.2,.03);k.md(o,.001,rn(5600,6300),.1,.02);k.nz(o,.001,.4,.014,[['lp',480]]);fret(k,o,rn(.045,.07),.35);k.room(o,.3)},.55)],
+    seat:[4,sr=>D(sr,.42,(o,k)=>{fret(k,o,.001,.7,.6);k.md(o,.001,rn(185,205),.8,.032,128);k.nz(o,.001,.5,.018,[['lp',420]]);let t=.001,g=rn(.05,.062),a=.34;for(let i=0;i<3;i++){t+=g;fret(k,o,t,a,.55);g*=.62;a*=.5}k.room(o,.28)},.6)],
+    chip:[6,sr=>D(sr,.16,(o,k)=>{k.nz(o,.001,.45,.01,[['lp',560]],.0008);clay(k,o,.002,.9);let t=.002,g=rn(.014,.02),a=.36;for(let i=0;i<ri(1,2);i++){t+=g;clay(k,o,t,a);g*=.7;a*=.5}k.room(o,.15)},.5)],
+    rake:[2,sr=>D(sr,.5,(o,k)=>{k.nz(o,.01,.16,.1,[['bp',1500,.8]],.06,.06);let t=.03;for(let i=0;i<9;i++){t+=rn(.018,.045);clay(k,o,t,rn(.25,.7)*(1-i*.07))}k.room(o,.2)},.45)],
+    pay:[2,sr=>D(sr,.62,(o,k)=>{let t=.004,g=.05;k.nz(o,.004,.4,.012,[['lp',600]]);for(let i=0;i<9;i++){clay(k,o,t,rn(.55,.95)*(1-i*.05));t+=g*rn(.8,1.2);g*=.9}k.room(o,.2)},.42)],
+    bellr:[1,sr=>D(sr,.9,(o,k)=>{bar(k,o,.002,739.99,.8,.16);k.room(o,.3)},.4)],
+    bellk:[1,sr=>D(sr,.9,(o,k)=>{bar(k,o,.002,587.33,.8,.17);k.room(o,.3)},.4)],
+    bellg:[1,sr=>D(sr,1.2,(o,k)=>{bar(k,o,.002,880,.7,.17);bar(k,o,.09,1174.66,.6,.24);k.room(o,.3)},.4)],
+    rwin:[1,sr=>D(sr,1.5,(o,k)=>{seq(k,o,bar,[440,587.33,739.99,880],.002,.095,.6,.2,1.04);bar(k,o,.287,293.66,.35,.3);k.room(o,.32)},.5)],
+    rbig:[1,sr=>D(sr,2.6,(o,k)=>{seq(k,o,bar,[440,587.33,739.99,880,1108.73,1174.66,1479.98],.002,.1,.5,.24,1.03);[293.66,440,587.33].forEach((f,i)=>bar(k,o,.602+i*.012,f,.34,.5));shim(k,o,.62,.9,.06,26);k.room(o,.34)},.55)],
+    rlose:[2,sr=>D(sr,.85,(o,k)=>{bar(k,o,.002,220,.7,.11);bar(k,o,.15,174.61,.62,.16);k.room(o,.22)},.4)],
+    reven:[1,sr=>D(sr,.8,(o,k)=>{bar(k,o,.002,587.33,.6,.11);bar(k,o,.12,587.33,.45,.14);k.room(o,.28)},.34)],
+    /* scratch card */
+    foil:[1,sr=>{const X=.2*sr|0,o=new Float32Array(2.9*sr+X|0),a=filt('bp',5200,.7,sr),b=filt('bp',2100,.8,sr),h=filt('hp',3000,.7,sr),w=filt('bp',700,.9,sr);let r=0,rt=1,g=1,c=0;
+      for(let i=0;i<o.length;i++){if(--r<=0){r=sr*rn(.0015,.009);rt=rn(.3,1)}g+=(rt-g)*.03;if(Math.random()<520/sr)c=rn(.5,1.6)*(Math.random()<.5?-1:1);else c*=.82;const x=Math.random()*2-1;o[i]=(a(x)*.9+b(x)*.55+w(x)*.35)*g+h(c)*.42}
+      return fin2(loopy(o,X),.5)}],
+    zip:[7,sr=>D(sr,.13,(o,k)=>{const f=rn(2600,4200),L=rn(.018,.04);k.nz(o,.001,.8,L*.5,[['bp',f,.8],['hp',900]],L*.35);k.nz(o,.001,.3,L*.4,[['hp',5600]],L*.2);for(let i=0;i<5;i++)k.nz(o,rn(.002,L*1.6),rn(.1,.4),.0009,[['hp',3800]],.0002)},.5)],
+    tap:[3,sr=>D(sr,.08,(o,k)=>{k.nz(o,.001,.5,.005,[['lp',900]]);k.nz(o,.001,.5,.0018,[['bp',3600,1.4]],.0003)},.4)],
+    buy:[2,sr=>D(sr,.75,(o,k)=>{k.nz(o,.002,.5,.045,[['bp',1900,.7],['hp',700]],.05,.035);for(let i=0;i<16;i++)k.nz(o,rn(.01,.15),rn(.05,.2),.0015,[['hp',3000]],.0003);k.nz(o,.185,.6,.011,[['lp',700]]);k.nz(o,.185,.3,.003,[['bp',2500,1]]);
+      [[.3,1],[.352,.5]].forEach(([t,a])=>{k.md(o,t,rn(3150,3250),.16*a,.055);k.md(o,t,rn(5080,5220),.12*a,.04);k.md(o,t,rn(7300,7500),.06*a,.022);k.nz(o,t,.2*a,.001,[['hp',4000]],.0002)});k.room(o,.18)},.45)],
+    peek1:[1,sr=>D(sr,.4,(o,k)=>{tine(k,o,.001,1174.66,.7,.05);k.room(o,.2)},.3)],
+    peek2:[1,sr=>D(sr,.45,(o,k)=>{tine(k,o,.001,1479.98,.7,.06);k.room(o,.2)},.32)],
+    peek3:[1,sr=>D(sr,.6,(o,k)=>{tine(k,o,.001,1760,.7,.1);tine(k,o,.055,2349.32,.4,.1);k.room(o,.24)},.36)],
+    clear:[3,sr=>D(sr,.34,(o,k)=>{k.nz(o,.002,.7,.06,[['bp',3300,.7],['hp',1100]],.02);for(let i=0;i<14;i++)k.nz(o,rn(.01,.2),rn(.06,.28)*.9,.001,[['hp',4200]],.0002)},.4)],
+    sweep:[2,sr=>D(sr,.62,(o,k)=>{[0,.13,.26].forEach((t,i)=>{k.nz(o,t+.002,.75-.08*i,.032,[['bp',2500+i*650,.75],['hp',900]],.045,.03);for(let j=0;j<8;j++)k.nz(o,t+rn(.01,.11),rn(.08,.25),.001,[['hp',4000]],.0002)});k.room(o,.1)},.45)],
+    seven:[1,sr=>D(sr,.1,()=>{},0)],
+    s1:[1,sr=>D(sr,.75,(o,k)=>{seq(k,o,tine,[783.99,783.99],.002,.12,.6,.1,.8);k.room(o,.26)},.32)],
+    s2:[1,sr=>D(sr,1.1,(o,k)=>{seq(k,o,tine,[783.99,987.77,1174.66],.002,.085,.6,.14,1);k.room(o,.28)},.42)],
+    s3:[1,sr=>D(sr,1.6,(o,k)=>{seq(k,o,tine,[783.99,987.77,1174.66,1567.98,1975.53],.002,.085,.55,.18,1);tine(k,o,.342,392,.35,.3);shim(k,o,.36,.5,.045,12);k.room(o,.3)},.46)],
+    s4:[1,sr=>D(sr,2.9,(o,k)=>{seq(k,o,tine,[587.33,783.99,987.77,1174.66,1567.98,1975.53,2349.32,3135.96],.002,.088,.5,.26,.98);[196,392,587.33,783.99].forEach((f,i)=>tine(k,o,.618+i*.014,f,.32,.55));shim(k,o,.62,1.3,.05,34);k.room(o,.34)},.52)],
+    slose:[2,sr=>D(sr,.5,(o,k)=>{k.nz(o,.002,.5,.03,[['bp',1300,.8],['lp',3000]],.02,.02);k.nz(o,.085,.6,.02,[['lp',420]],.002);k.md(o,.085,174,.35,.04,140)},.34)]};
+  delete MAKE.seven;
+  /* loops are set by loudness, not peak */
+  function fin2(o,r){let s=0;for(const v of o)s+=v*v;const g=r*.25/Math.sqrt(s/o.length);for(let i=0;i<o.length;i++)o[i]=clamp(o[i]*g,-1,1);return o}
+  const SETS={r:['roll','launch','fret','defl','seat','chip','rake','pay','bellr','bellk','bellg','rwin','rbig','rlose','reven'],s:['foil','zip','tap','buy','peek1','peek2','peek3','clear','sweep','s1','s2','s3','s4','slose']};
+  const B={},last={},busy={};let bus=null,voices=0;
+  const make=k=>{if(B[k])return B[k];const[n,f]=MAKE[k],sr=AC.sampleRate,v=[];for(let i=0;i<n;i++){const d=f(sr),b=AC.createBuffer(1,d.length,sr);b.copyToChannel(d,0);v.push(b)}return B[k]=v};
+  /* made once, a sound at a time between frames, when you first touch a page that uses them */
+  function prep(set){if(!AC||busy[set])return;busy[set]=1;const L=SETS[set].filter(k=>!B[k]),go=()=>{const k=L.shift();if(!k)return;try{make(k)}catch(e){}setTimeout(go,12)};go()}
+  const early=()=>{if(AC&&!inDrill())setTimeout(()=>{const h=location.hash;if(/roulette|tables\/wheel/.test(h))prep('r');else if(/scratch/.test(h))prep('s')},40)};
+  addEventListener('pointerdown',early,true);addEventListener('keydown',early,true);addEventListener('hashchange',early);
+  const ok=()=>!!AC&&AC.state==='running'&&!S.muted&&+S.vol>0&&catLv('cas')>0&&!inDrill()&&!document.hidden;
+  const out=()=>{if(!bus){bus=AC.createGain();bus.gain.value=1;bus.connect(catNode('cas'))}return bus};
+  const VOL={launch:.3,fret:.26,defl:.22,seat:.34,chip:.42,rake:.36,pay:.3,bellr:.2,bellk:.2,bellg:.24,rwin:.19,rbig:.24,rlose:.17,reven:.2,zip:.13,tap:.2,buy:.36,peek1:.2,peek2:.22,peek3:.24,clear:.24,sweep:.3,s1:.2,s2:.21,s3:.25,s4:.3,slose:.3};
+  /* one take of a sound, at an exact time. Returns the source so a spin can take it back. */
+  function shot(name,{t=0,vol=1,pan=0,rate=1,to=null}={}){if(voices>90)return null;const v=make(name);let i=Math.random()*v.length|0;if(v.length>1&&i===last[name])i=(i+1)%v.length;last[name]=i;
+    const s=AC.createBufferSource(),g=AC.createGain(),p=pan&&AC.createStereoPanner?AC.createStereoPanner():null;s.buffer=v[i];s.playbackRate.value=rate*rn(.975,1.025);g.gain.value=VOL[name]*vol;s.connect(g);if(p){p.pan.value=pan;g.connect(p)}(p||g).connect(to||out());
+    voices++;s.onended=()=>{voices--;s.disconnect();g.disconnect();if(p)p.disconnect()};s.start(Math.max(AC.currentTime,t));return s}
+  const play=(name,o)=>{if(!ok())return;try{shot(name,Object.assign({},o,{t:AC.currentTime+((o&&o.at)||0)}))}catch(e){}};
+  /* --- the spin --- */
+  let SP=null;
+  function stop(fade=.05){spinN++;const s=SP;if(!s)return;SP=null;clearTimeout(s.tm);try{const t=AC.currentTime;s.g.gain.cancelScheduledValues(t);s.g.gain.setTargetAtTime(0,t,fade/3);for(const n of s.src)try{n.stop(t+fade*1.5)}catch(e){}}catch(e){}setTimeout(()=>{try{s.g.disconnect()}catch(e){}},fade*1500+120)}
+  /* the wheel's easing, read from the page: how far round it is at each moment */
+  function easeOf(el){const m=/cubic-bezier\(([^)]+)\)/.exec(getComputedStyle(el).transitionTimingFunction),[a,b,c,d]=m?m[1].split(',').map(Number):[.12,.7,.15,1],P=(u,p,q)=>3*(1-u)*(1-u)*u*p+3*(1-u)*u*u*q+u*u*u;
+    return x=>{let lo=0,hi=1;for(let i=0;i<26;i++){const k=(lo+hi)/2;if(P(k,a,c)<x)lo=k;else hi=k}return P((lo+hi)/2,b,d)}}
+  /* plan(el, from, to, ms): every moment that matters, in seconds from the start of the turn */
+  function plan(el,from,to,ms){const e=easeOf(el),T=ms/1000,D0=to-from,seg=360/37,N=400,pos=[],cr=[];for(let i=0;i<=N;i++)pos.push(from+D0*e(i/N));
+    const at=deg=>{let lo=0,hi=1;for(let i=0;i<30;i++){const k=(lo+hi)/2;if(from+D0*e(k)<deg)lo=k;else hi=k}return(lo+hi)/2*T};
+    for(let k=Math.ceil((from-seg/2)/seg);k*seg+seg/2<to-.02;k++){const d=k*seg+seg/2;if(d>from)cr.push(d)}
+    const sp=i=>Math.max(0,(pos[Math.min(N,i+1)]-pos[Math.max(0,i-1)])/((Math.min(N,i+1)-Math.max(0,i-1))*T/N)/seg),when=v=>{for(let i=2;i<=N;i++)if(sp(i)<v)return i*T/N;return T};
+    const rest=at(to-.4),drop=when(42),slow=when(11),ticks=[];let t0=drop,gap=rn(.035,.05);
+    /* off the rim: short uneven hops between pockets, then, as the wheel crawls, every fret it meets */
+    for(const d of cr){const t=at(d);if(t<drop||t>rest-.03)continue;if(t>=slow||t-t0>=gap){ticks.push(t);t0=t;gap=rn(.034,.062)*(1+.25*(t-drop)/(slow-drop||1))}}
+    return{T,N,sp,v0:sp(1),drop,slow,rest,ticks}}
+  /* waits for the browser to say exactly when the turn began (the next frame), then sets every sound against that */
+  let spinN=0;
+  function spin(el,from,to,ms){stop();const my=++spinN;if(!ok()||!el.offsetParent)return;let done=0;const go=()=>{if(done||my!==spinN)return;done=1;const b=an&&an.startTime;begin(el,from,to,ms,b==null?0:(performance.now()-b)/1000)};
+    let an=null;try{an=el.getAnimations().find(a=>a.transitionProperty==='transform')||null}catch(e){}if(an)an.ready.then(go,()=>{});setTimeout(go,an?250:0)}
+  function begin(el,from,to,ms,gone){if(!ok()||!el.offsetParent||gone>.6)return null;
+    try{const P=plan(el,from,to,ms),lag=Math.min(.06,AC.outputLatency||0),t0=AC.currentTime-gone,G=AC.createGain(),src=[],L=lag,t1=AC.currentTime+.004,off=t1-t0;G.connect(out());
+    const n=Math.ceil((P.drop+.55-off)*50),vg=new Float32Array(n+1),vr=new Float32Array(n+1),vp=new Float32Array(n+1),vf=new Float32Array(n+1);let ph=rn(0,1),pk=0;
+    for(let i=0;i<=n;i++){const t=i/50+off,k=clamp(P.sp(Math.round(t/P.T*P.N))/P.v0,0,1),q=Math.pow(k,.42),fade=t<P.drop?1:Math.max(0,1-(t-P.drop)/.5);ph+=(1.1+1.9*q)/50;
+      vg[i]=Math.min(1,i/8)*fade*fade*(.3+.7*q)*(1+.26*Math.sin(ph*PI2));vr[i]=.62+.62*q;vp[i]=.38*Math.sin(ph*PI2+1.2)*fade;vf[i]=900+5200*q}
+    vg[n]=0;const rl=AC.createBufferSource(),rg=AC.createGain(),rf=AC.createBiquadFilter(),rp=AC.createStereoPanner?AC.createStereoPanner():null,dur=n/50;rl.buffer=make('roll')[0];rl.loop=true;rf.type='lowpass';rf.Q.value=.5;rg.gain.value=0;for(let i=0;i<=n;i++)vg[i]*=.25;
+    rl.connect(rf).connect(rg);if(rp)rg.connect(rp);(rp||rg).connect(G);rg.gain.setValueCurveAtTime(vg,t1,dur);rl.playbackRate.setValueCurveAtTime(vr,t1,dur);rf.frequency.setValueCurveAtTime(vf,t1,dur);if(rp)rp.pan.setValueCurveAtTime(vp,t1,dur);
+    rl.start(t1,Math.random()*2);rl.stop(t1+dur+.02);rl.onended=()=>{rl.disconnect();rf.disconnect();rg.disconnect();if(rp)rp.disconnect()};src.push(rl);
+    const put=(k,t,o)=>{const s=shot(k,Object.assign({t:Math.max(t1,t0+t-L),to:G},o));if(s)src.push(s)};
+    put('launch',0,{});put('defl',P.drop-rn(.1,.16),{vol:.8,pan:.25});put('defl',P.drop+rn(.02,.05),{vol:1,pan:-.2});
+    P.ticks.forEach((t,i)=>{const u=clamp((t-P.drop)/(P.rest-P.drop),0,1);put('fret',t,{vol:(1-.62*u)*rn(.72,1.08),pan:rn(-.3,.3)*(1-u),rate:1.06-.16*u+rn(-.05,.05)})});
+    put('seat',P.rest,{});
+    SP={g:G,src,el,plan:P,t0,tm:setTimeout(()=>{if(SP&&SP.g===G){SP=null;G.disconnect()}},P.T*1000+900)};return P}catch(e){return null}}
+  const away=()=>setTimeout(()=>{if(SP&&!SP.el.offsetParent)stop();if(SC.on&&F&&!scC.offsetParent)rub(0)},0);addEventListener('hashchange',away);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();rub(0)}});
+  /* the number shows, then how you did. mult: what the bet paid per coin (0 lost, 1 returned, 36 a number) */
+  function number(col,seen=true){if(seen)play('bell'+col)}
+  function ending(mult,at=.2){if(mult>=5){play('rbig',{at});play('pay',{at:at+.75})}else if(mult>1){play('rwin',{at});play('pay',{at:at+.42,vol:.8})}else if(mult===1)play('reven',{at});else play('rlose',{at})}
+  /* --- scratching: one foil loop whose loudness, brightness and pitch follow how fast you're moving --- */
+  let F=null,rubT=0,fdx=0,zipAt=0,px=0;
+  function foilOff(){const f=F;if(!f)return;F=null;clearTimeout(rubT);try{const t=AC.currentTime;f.g.gain.cancelScheduledValues(t);f.g.gain.setTargetAtTime(0,t,.012);f.s.stop(t+.09)}catch(e){}}
+  function foilOn(){if(F)return F;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),p=AC.createStereoPanner?AC.createStereoPanner():null;s.buffer=make('foil')[0];s.loop=true;f.type='lowpass';f.Q.value=.6;f.frequency.value=3000;g.gain.value=0;s.connect(f).connect(g);if(p)g.connect(p);(p||g).connect(out());
+    s.onended=()=>{s.disconnect();f.disconnect();g.disconnect();if(p)p.disconnect()};s.start(0,Math.random()*2.6);return F={s,f,g,p,v:0,w:1}}
+  /* speed: card widths a second; x: 0 left to 1 right; dx: which way */
+  function rub(speed,x=.5,dx=0){if(!(speed>0)){if(F){clearTimeout(rubT);F.v=0;const t=AC.currentTime;F.g.gain.cancelScheduledValues(t);F.g.gain.setTargetAtTime(0,t,.014);rubT=setTimeout(foilOff,260)}return}
+    if(!ok())return foilOff();try{const f=foilOn(),t=AC.currentTime,s=clamp(speed/5,0,1);f.v+=(s-f.v)*.5;f.w=clamp(f.w+rn(-.05,.05),.9,1.1);const q=Math.pow(f.v,.65);
+    f.g.gain.cancelScheduledValues(t);f.g.gain.setTargetAtTime(.27*q,t,.014);f.f.frequency.setTargetAtTime(1900+7600*q,t,.02);f.s.playbackRate.setTargetAtTime((.78+.42*q)*f.w,t,.03);if(f.p)f.p.pan.setTargetAtTime((x-.5)*.5,t,.03);
+    /* a little catch of the coin each time you change direction */
+    if(dx&&fdx&&Math.sign(dx)!==fdx&&t-zipAt>.07){zipAt=t;shot('zip',{t,vol:.45+.55*q,pan:(x-.5)*.5,rate:.9+.25*q,to:null})}if(dx)fdx=Math.sign(dx);
+    clearTimeout(rubT);rubT=setTimeout(()=>rub(0),70)}catch(e){}}
+  function card(mult,at=.3){play(mult>=50?'s4':mult>=5?'s3':mult>1?'s2':mult===1?'s1':'slose',{at:mult?at:at*.6})}
+  return{play,prep,spin,stop,number,ending,rub,foilOff,card,plan,MAKE,VOL,get sp(){return SP},get voices(){return voices},get foil(){return F}}})();
 let wRot=0,wSpin=false,rBet='red';
-function drawWheel(id){const c=$(typeof id==='string'?id:'wc'),x=c.getContext('2d'),R=220,a=Math.PI*2/37;x.setTransform(2,0,0,2,0,0);/* drawn at twice its 440 size so the wheel stays sharp on big screens */x.clearRect(0,0,2*R,2*R);x.translate(R,R);
+function wSharp(c){const k=(devicePixelRatio||1)>1.2?3:2;if(c.width!==440*k){c.width=440*k;c.height=440*k}return k}
+function drawWheel(id){const c=$(typeof id==='string'?id:'wc'),x=c.getContext('2d'),R=220,a=Math.PI*2/37,z=wSharp(c);x.setTransform(z,0,0,z,0,0);/* drawn larger than its 440 size so the wheel stays sharp on big screens */x.clearRect(0,0,2*R,2*R);x.translate(R,R);
   WO.forEach((n,i)=>{const s=-Math.PI/2+i*a-a/2;x.beginPath();x.moveTo(0,0);x.arc(0,0,R-6,s,s+a);x.closePath();
     x.fillStyle=n===0?'#1f9e4a':REDS.has(n)?'#c4173f':'#14101f';x.fill();x.strokeStyle='rgba(255,215,120,.55)';x.lineWidth=1.5;x.stroke();
     x.save();x.rotate(i*a);x.fillStyle='#fff';x.font='700 17px Orbitron,sans-serif';x.textAlign='center';x.fillText(n,0,-R+30);x.restore()});
@@ -5579,7 +5746,7 @@ function drawWheel(id){const c=$(typeof id==='string'?id:'wc'),x=c.getContext('2
   x.beginPath();x.arc(0,0,R-58,0,7);x.fillStyle='#0b0818';x.fill();x.strokeStyle='rgba(255,215,120,.5)';x.lineWidth=2;x.stroke()}
 drawWheel();if(document.fonts)document.fonts.ready.then(drawWheel);
 /* the bet is locked while the wheel turns: it is the bet you spun with that pays, never one changed mid-spin */
-$('rBets').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||wSpin)return;rBet=b.dataset.r;$('rN').value='';
+$('rBets').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||wSpin)return;WSD.play('chip');rBet=b.dataset.r;$('rN').value='';
   $('rBets').querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('rBets').querySelector('.rNum').classList.remove('on')});
 $('rN').addEventListener('input',()=>{if(wSpin)return;const on=$('rN').value!=='';rBet=on?'num':'red';$('rBets').querySelector('.rNum').classList.toggle('on',on);
   $('rBets').querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',!on&&x.dataset.r==='red'))});
@@ -5590,12 +5757,12 @@ $('rSpin').addEventListener('click',()=>{if(wSpin)return;let pick=null;
   const bet=takeBet('bR','mR');if(!bet)return;const kind=rBet;wSpin=true;$('rSpin').disabled=true;$('rN').disabled=true;$('rBets').classList.add('locked');$('mR').textContent='';$('mR').className='msg';$('wRes').textContent='…';$('wRes').style.removeProperty('--rc');
   wBet({g:'roulette',bet,kind,pick},'mR',()=>{wSpin=false;$('rSpin').disabled=false;$('rN').disabled=false;$('rBets').classList.remove('locked');$('wRes').textContent=''},r=>{
   const idx=r?r.idx:Math.floor(Math.random()*37),n=WO[idx];openBet('mR','Roulette',bet,rWins(kind,n,pick)?bet*(kind==='num'?36:2):0);const seg=360/37,jit=(Math.random()-.5)*seg*.6,target=((-idx*seg+jit)%360+360)%360,
-    dur=reduce?300:4000;wRot=wRot-(wRot%360)+360*(reduce?1:6)+target;const c=$('wc');c.style.transitionDuration=dur+'ms';c.style.transform=`rotate(${wRot}deg)`;
-  if(!reduce){let t=0,g=40;const tk=()=>{if(t>dur-300)return;SFX.tick();t+=g;g*=1.09;setTimeout(tk,g)};tk()}
+    dur=reduce?300:4000,r0=wRot;wRot=wRot-(wRot%360)+360*(reduce?1:6)+target;const c=$('wc');c.style.transitionDuration=dur+'ms';c.style.transform=`rotate(${wRot}deg)`;
+  if(!reduce)WSD.spin(c,r0,wRot,dur);
   setTimeout(()=>{wSpin=false;$('rSpin').disabled=false;$('rN').disabled=false;$('rBets').classList.remove('locked');const col=wCol(n),cc={g:'#1f9e4a',r:'#ff4d6d',k:'#cfd6e6'}[col];$('wRes').textContent=n;$('wRes').style.setProperty('--rc',cc);
-    const h=$('wHist'),s=document.createElement('span');s.className='r'+col;s.textContent=n;h.prepend(s);while(h.children.length>10)h.lastChild.remove();SFX.land();
+    const h=$('wHist'),s=document.createElement('span');s.className='r'+col;s.textContent=n;h.prepend(s);while(h.children.length>10)h.lastChild.remove();const here=!!$('wc').offsetParent;WSD.number(col,here);
     const win=rWins(kind,n,pick),ret=win?bet*(kind==='num'?36:2):0,label=`${n} ${col==='g'?'green':col==='r'?'red':'black'}.`;
-    settle(bet,ret,'mR',kind==='num'?`${label} You picked ${pick}.`:`${label} You bet ${rName[kind]}.`)},dur+80)})});
+    settle(bet,ret,'mR',kind==='num'?`${label} You picked ${pick}.`:`${label} You bet ${rName[kind]}.`);/* its own ending, in place of the shared win and lose tunes */pHush=performance.now();if(here)WSD.ending(ret/bet)},dur+80)})});
 
 /* ---------- blackjack: six-deck shoe, dealer stands on all 17s, natural pays 3:2, double on two cards ---------- */
 /* BJ.hands: the hands you're playing (two after a split), each with its own bet; BJ.i is the one being played */
@@ -5924,20 +6091,24 @@ function scPaint(label){const b=boxOf(scC);if(!b.width)return false;const d=Math
   scx.fillStyle='rgba(30,22,60,.75)';scx.font=`900 ${Math.round(b.width/14)}px Orbitron, sans-serif`;scx.fillText(label,b.width/2,b.height/2+b.width/40);return true}
 function scAt(e){const b=scC.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]}
 function scLine(a,b){const w=scC.getBoundingClientRect().width;scx.globalCompositeOperation='destination-out';scx.lineCap='round';scx.lineWidth=Math.max(26,w/9);scx.beginPath();scx.moveTo(a[0],a[1]);scx.lineTo(b[0]+.01,b[1]);scx.stroke();
-  if(++scMoves%4===0)hiss(.05,{vol:.04,freq:4200,q:1.2});if(scMoves%8===0)scCheck()}
-function scCheck(){if(!SC.on||SC.done)return;const w=scC.width,h=scC.height;if(!w||!h)return;const d=scx.getImageData(0,0,w,h).data,st=Math.max(6,Math.round(w/40));let n=0,c=0;
-  for(let y=st>>1;y<h;y+=st)for(let x=st>>1;x<w;x+=st){n++;if(d[(y*w+x)*4+3]<60)c++}if(c/n>.6)scReveal()}
-scC.addEventListener('pointerdown',e=>{if(!SC.on||SC.done)return;scDown=true;try{scC.setPointerCapture(e.pointerId)}catch(_){}scLast=scAt(e);scLine(scLast,scLast)});
-scC.addEventListener('pointermove',e=>{if(!scDown)return;const p=scAt(e);scLine(scLast,p);scLast=p});
-['pointerup','pointercancel'].forEach(k=>scC.addEventListener(k,()=>{if(!scDown)return;scDown=false;scCheck()}));
-function scReveal(){if(!SC.on||SC.done)return;SC.done=true;SC.on=false;scC.classList.add('gone');$('scAll').disabled=true;$('scBuy').disabled=false;
+  if(++scMoves%8===0)scCheck()}
+function scCheck(){if(!SC.on||SC.done)return;const w=scC.width,h=scC.height;if(!w||!h)return;const d=scx.getImageData(0,0,w,h).data,st=Math.max(6,Math.round(w/40));let n=0,c=0;const cn=new Uint16Array(9),cc9=new Uint16Array(9);
+  for(let y=st>>1;y<h;y+=st)for(let x=st>>1;x<w;x+=st){n++;const k=(y*3/h|0)*3+(x*3/w|0);cn[k]++;if(d[(y*w+x)*4+3]<60){c++;cc9[k]++}}
+  if(c/n>.6)return scReveal();scSeen(cn,cc9)}
+/* a symbol has come clear: a small note, higher for the second and third of the same kind you've found */
+function scSeen(n,c){const E=$('scGrid').children,T=scSeen.t;for(let k=0;k<9;k++)if(!scSeen.s[k]&&c[k]/n[k]>.62&&E[k]){scSeen.s[k]=1;const y=E[k].textContent;T[y]=(T[y]||0)+1;WSD.play('peek'+Math.min(3,T[y]),{pan:(k%3-1)*.25})}}
+scSeen.s=[];scSeen.t={};let scT=0;
+scC.addEventListener('pointerdown',e=>{if(!SC.on||SC.done)return;scDown=true;try{scC.setPointerCapture(e.pointerId)}catch(_){}scLast=scAt(e);scT=performance.now();WSD.play('tap');scLine(scLast,scLast)});
+scC.addEventListener('pointermove',e=>{if(!scDown)return;const p=scAt(e),t=performance.now(),w=boxOf(scC).width||1;if(SC.on)WSD.rub(Math.hypot(p[0]-scLast[0],p[1]-scLast[1])/w/Math.max(.004,(t-scT)/1000),p[0]/w,p[0]-scLast[0]);scT=t;scLine(scLast,p);scLast=p});
+['pointerup','pointercancel'].forEach(k=>scC.addEventListener(k,()=>{if(!scDown)return;scDown=false;WSD.rub(0);scCheck()}));
+function scReveal(e){if(!SC.on||SC.done)return;SC.done=true;SC.on=false;WSD.foilOff();const all=!!(e&&e.type);WSD.play(all?'sweep':'clear');scC.classList.add('gone');$('scAll').disabled=true;$('scBuy').disabled=false;
   if(SC.w)$('scGrid').querySelectorAll('span').forEach(s=>{if(s.textContent===SC.w[0])s.classList.add('win')});
-  if(SC.w&&SC.w[0]==='7'&&SC.bet>=BET_MIN)achGive('scratch_7');settle(SC.bet,SC.ret,'mX',SC.w?`Three ${SC.w[0]}!`:'No match.')}
+  if(SC.w&&SC.w[0]==='7'&&SC.bet>=BET_MIN)achGive('scratch_7');settle(SC.bet,SC.ret,'mX',SC.w?`Three ${SC.w[0]}!`:'No match.');pHush=performance.now();WSD.card(SC.w?SC.w[1]:0,all?.46:.3)}
 $('scAll').addEventListener('click',scReveal);
 $('scBuy').addEventListener('click',()=>{if(SC.on||SC.wait)return;const bet=takeBet('bX','mX');if(!bet)return;SC.wait=1;
   wBet({g:'scratch',bet},'mX',()=>{SC.wait=0},sr=>{SC.wait=0;
   const {w,cells}=sr?{w:sr.w?SCS.find(x=>x[0]===sr.w):null,cells:sr.cells}:scDeal(),ret=sr?sr.ret:w?coinPay(bet*w[1]):0;Object.assign(SC,{on:true,done:false,bet,ret,w});
-  openBet('mX','Scratch card',bet,ret);$('mX').textContent='';$('mX').className='msg';SFX.buy();
+  openBet('mX','Scratch card',bet,ret);$('mX').textContent='';$('mX').className='msg';WSD.play('buy');scSeen.s=[];scSeen.t={};
   $('scGrid').innerHTML=cells.map(s=>{const k=SCS.find(x=>x[0]===s)[3];return `<span class="${k}">${s}</span>`}).join('');
   scC.classList.remove('gone');scMoves=0;scPaint('SCRATCH ME');$('scBuy').disabled=true;$('scAll').disabled=false})});
 function scIdle(){if(SC.on)return;if(!SC.bet){$('scGrid').innerHTML='<span>?</span>'.repeat(9);scC.classList.remove('gone');scPaint('BUY A CARD')}}
@@ -6046,7 +6217,7 @@ addEventListener('keydown',e=>{if(gNow!=='poker'||$('casino').hidden||!e.target|
 const WHS=(()=>{const W=[1.5,2,1.5,3,1.5,5,1.5,2,1.5,10,1.5,2,1.5,3,1.5,50,2];return W.flatMap((m,i)=>[[0,i===15?9:8],[m,m===50?1:m===10?2:4]])})(),WHN=200;
 const WHC={0:'#17112b',1.5:'#1f9fc0',2:'#6fbf1c',3:'#cf2aa2',5:'#7b5cff',10:'#ff7a2e',50:'#ffd54a'};
 var WH={busy:false,rot:0};
-function whDraw(){const c=$('whC'),x=c.getContext('2d'),R=220,a=Math.PI*2/WHN;x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,2*R,2*R);x.translate(R,R);let u=0;
+function whDraw(){const c=$('whC'),x=c.getContext('2d'),R=220,a=Math.PI*2/WHN,z=wSharp(c);x.setTransform(z,0,0,z,0,0);x.clearRect(0,0,2*R,2*R);x.translate(R,R);let u=0;
   for(const [m,n] of WHS){const s=-Math.PI/2+u*a;x.beginPath();x.moveTo(0,0);x.arc(0,0,R-6,s,s+n*a);x.closePath();x.fillStyle=WHC[m];x.fill();x.strokeStyle='rgba(255,215,120,.45)';x.lineWidth=1.2;x.stroke();
     if(m){x.save();x.rotate(s+n*a/2+Math.PI/2);x.fillStyle=m===50?'#2a1600':'#fff';x.font=`800 ${m===50?10:n<4?12:14}px Orbitron,sans-serif`;x.textAlign='center';x.translate(0,-R+(m===50?44:40));x.rotate(Math.PI/2);x.fillText((m===50?'':'×')+m,0,5);x.restore()}
     u+=n}
@@ -6145,11 +6316,11 @@ function lrBoard(){const mine={};for(const b of LR.mine)mine[b.kind==='num'?'n'+
   h+=`<div class="lrOut">${['low','even','red','black','odd','high'].map(k=>`<button type="button" class="lrO ${k==='red'?'r':k==='black'?'k':''}" data-lk="${k}">${LRK[k]}${chip(k)}</button>`).join('')}</div>`;
   const B=$('lrBoard');B.innerHTML=h;B.classList.toggle('shut',!LR.s||LR.s.phase!=='bet')}
 function lrChips(){lrChips.c=S.coins;$('lrChip').innerHTML=LRCH.map(v=>`<button type="button" data-lc="${v}" aria-pressed="${v===LR.chip}" style="--c:${tbChipC(v)}"${v>S.coins&&v>LRCH[0]?' disabled title="Not enough coins"':''}>${lrShort(v)}</button>`).join('')}
-$('lrChip').addEventListener('click',e=>{const b=e.target.closest('[data-lc]');if(!b)return;LR.chip=+b.dataset.lc;S.lrChip=LR.chip;lrChips();SFX.flip();save()});
+$('lrChip').addEventListener('click',e=>{const b=e.target.closest('[data-lc]');if(!b)return;LR.chip=+b.dataset.lc;S.lrChip=LR.chip;lrChips();WSD.play('chip',{vol:.6,rate:1.12});save()});
 async function lrBet(kind,pick){if(!LR.s||LR.s.phase!=='bet'){toast(LRERR.not_betting,'var(--lose)');return false}
-  try{await lrCall('bet',{kind,pick,amt:LR.chip});SFX.flip();return true}catch(e){toast(LRERR[e&&e.code]||WERR[e&&e.code]||"That bet didn't go through.",'var(--lose)');return false}}
+  try{await lrCall('bet',{kind,pick,amt:LR.chip});WSD.play('chip');return true}catch(e){toast(LRERR[e&&e.code]||WERR[e&&e.code]||"That bet didn't go through.",'var(--lose)');return false}}
 $('lrBoard').addEventListener('click',e=>{const b=e.target.closest('[data-lk]');if(!b)return;lrBet(b.dataset.lk,b.dataset.lp!=null?+b.dataset.lp:null)});
-$('lrClr').addEventListener('click',()=>{if(!LR.mine.length)return;lrCall('clear').then(()=>SFX.flip(),e=>toast(LRERR[e&&e.code]||"Couldn't clear your bets.",'var(--lose)'))});
+$('lrClr').addEventListener('click',()=>{if(!LR.mine.length)return;lrCall('clear').then(()=>WSD.play('rake'),e=>toast(LRERR[e&&e.code]||"Couldn't clear your bets.",'var(--lose)'))});
 /* repeat last spin's bets, chip by chip (paced, so the server's message limit is never hit) */
 $('lrRe').addEventListener('click',async()=>{if(!LR.last.length||!LR.s||LR.s.phase!=='bet')return;$('lrRe').disabled=true;const keep=LR.chip;
   try{outer:for(const b of LR.last){let left=b.amt;while(left>=10){const v=LRCH.slice().reverse().find(x=>x<=left)||10;LR.chip=v;if(!await lrBet(b.kind,b.pick))break outer;left-=v;await new Promise(r=>setTimeout(r,60))}}}finally{LR.chip=keep;lrRe()}});
@@ -6168,14 +6339,14 @@ $('lrBack').addEventListener('click',()=>{location.hash='#tables'});
 function lrPlayers(){const s=LR.s,el=$('lrPlayers');if(!el||!s)return;
   el.innerHTML=s.players.length?s.players.map(p=>{const b=LR.bub[p.k];return `<div class="lrP${p.me?' me':''}${p.ret!=null&&p.ret>p.tot?' won':''}">${b?`<span class="tbBub${b.big?' big':''}">${esc(b.x)}</span>`:''}<b>${esc(p.name)}${p.me?' (you)':''}</b><small>Lv ${p.lvl|0} · ${fmt(p.tot)}${p.ret!=null?p.ret>p.tot?` · <em>+${fmt(p.ret-p.tot)}</em>`:' · lost':''}</small></div>`}).join('')
     :'<p class="lrNone">No bets yet this spin. Be the first.</p>'}
-function lrSpin(idx,ms){const seg=360/37,target=((-idx*seg)%360+360)%360,c=$('lrC');LR.rot=LR.rot-(LR.rot%360)+360*(ms>1500?5:1)+target;c.style.transitionDuration=ms+'ms';c.style.transform=`rotate(${LR.rot}deg)`;
-  if(!reduce&&ms>1500){let t=0,g=45;const tk=()=>{if(t>ms-300||!LR.on)return;SFX.tick();t+=g;g*=1.08;setTimeout(tk,g)};tk()}}
+function lrSpin(idx,ms){const seg=360/37,target=((-idx*seg)%360+360)%360,c=$('lrC'),r0=LR.rot;LR.rot=LR.rot-(LR.rot%360)+360*(ms>1500?5:1)+target;c.style.transitionDuration=ms+'ms';c.style.transform=`rotate(${LR.rot}deg)`;
+  if(!reduce&&ms>1500&&LR.on)WSD.spin(c,r0,LR.rot,ms)}
 function lrState(s){LR.s=s;LR.at=Date.now()+s.left;LR.mine=s.mine||[];
   const w=$('lrWatch');w.hidden=!s.watching;w.textContent=`${s.watching} watching`;
   if(s.phase==='spin'&&LR.spun!==s.n){LR.spun=s.n;$('lrRes').textContent='…';$('lrRes').style.removeProperty('--rc');lrSpin(s.idx,reduce?300:Math.max(300,Math.min(5600,s.left-900)))}
-  if(s.phase==='done'&&LR.doneN!==s.n){LR.doneN=s.n;if(LR.spun!==s.n){LR.spun=s.n;lrSpin(s.idx,0)}const n=s.num,col=wCol(n);$('lrRes').textContent=n;$('lrRes').style.setProperty('--rc',{g:'#1f9e4a',r:'#ff4d6d',k:'#cfd6e6'}[col]);SFX.land();
-    if(s.myTot){LR.last=LR.mine.map(b=>({kind:b.kind,pick:b.pick,amt:b.amt}));const r=s.myRet||0,net=r-s.myTot;
-      if(net>0){SFX.win(r>=s.myTot*5);toast(`<b>Live roulette</b> · ${n} ${col==='g'?'green':col==='r'?'red':'black'}: you won ${fmt(r)} coins.`,'var(--lime)')}else if(net===0)toast(`<b>Live roulette</b> · ${n}: your ${fmt(s.myTot)} is back.`,'var(--mute)');else SFX.lose();
+  if(s.phase==='done'&&LR.doneN!==s.n){LR.doneN=s.n;const saw=LR.spun===s.n;if(LR.spun!==s.n){LR.spun=s.n;lrSpin(s.idx,0)}const n=s.num,col=wCol(n);$('lrRes').textContent=n;$('lrRes').style.setProperty('--rc',{g:'#1f9e4a',r:'#ff4d6d',k:'#cfd6e6'}[col]);WSD.number(col,saw);
+    if(s.myTot){LR.last=LR.mine.map(b=>({kind:b.kind,pick:b.pick,amt:b.amt}));const r=s.myRet||0,net=r-s.myTot;WSD.ending(net===0?1:r/s.myTot);
+      if(net>0){toast(`<b>Live roulette</b> · ${n} ${col==='g'?'green':col==='r'?'red':'black'}: you won ${fmt(r)} coins.`,'var(--lime)')}else if(net===0)toast(`<b>Live roulette</b> · ${n}: your ${fmt(s.myTot)} is back.`,'var(--mute)');
       log('Live roulette, '+n,net)}
     for(const x of s.wins||[])lrBubble({k:x.k,x:`+${fmt(x.net)}!`},true)}
   $('lrHist').innerHTML=(s.hist||[]).slice(0,12).map((n,i)=>`<span class="r${wCol(n)}${i===0&&s.phase==='done'?' new':''}">${n}</span>`).join('');
@@ -6189,7 +6360,7 @@ function lrOpen(){$('tbLobby').hidden=true;$('tbRoom').hidden=true;$('lrRoom').h
   if(!LR.on){LR.on=true;LR.chat=[];LR.bub={};LR.s=null;LR.spun=LR.doneN=-1;LR.chip=LRCH.includes(+S.lrChip)?+S.lrChip:LRCH.filter(v=>v<=S.coins/10).pop()||LRCH[0];lrChatRender();lrQuick();lrChips();lrBoard();
     if(!LR.drawn){LR.drawn=true;drawWheel('lrC')}}
   lrWatch();clearInterval(LR.t);LR.t=setInterval(lrWatch,8000);clearInterval(LR.tick);LR.tick=setInterval(lrTick,250)}
-function lrClose(){const r=$('lrRoom');if(r)r.hidden=true;if(!LR.on)return;LR.on=false;clearInterval(LR.t);clearInterval(LR.tick);lrCall('unwatch').catch(()=>{})}
+function lrClose(){const r=$('lrRoom');if(r)r.hidden=true;if(!LR.on)return;LR.on=false;if(WSD.sp&&WSD.sp.el===$('lrC'))WSD.stop();clearInterval(LR.t);clearInterval(LR.tick);lrCall('unwatch').catch(()=>{})}
 addEventListener('bb-push',e=>{const m=e.detail;if(!m||!LR.on)return;
   if(m.k==='lr'&&m.s)lrState(m.s);
   else if(m.k==='lrchat'&&m.m){LR.chat.push(m.m);if(LR.chat.length>30)LR.chat.shift();lrChatRender();if(m.m.k&&!m.m.sys&&!chMuted(m.m.u))lrBubble(m.m)}});
@@ -6230,9 +6401,10 @@ function setDef(){S.set=Object.assign({theme:'neon',motion:'auto',big:true,confi
 function applySet(){const s=setDef(),t=THEMES[s.theme],r=document.documentElement;r.style.setProperty('--cyan',t[1]);r.style.setProperty('--mag',t[2]);r.style.setProperty('--lime',t[3]);COL.cyan=t[1];COL.mag=t[2];COL.lime=t[3];
   reduce=s.motion==='auto'?matchMedia('(prefers-reduced-motion: reduce)').matches:s.motion==='less';r.classList.toggle('lessMotion',s.motion==='less');r.classList.toggle('bigText',s.text==='l');try{fxApply()}catch(e){}
   try{drawWheel()}catch(e){}try{drawCrash()}catch(e){}if(!$('shop').hidden)drawBank()}
-const KEYS=[['?','Settings and shortcuts'],['1 – 7','Home, Daily, Casino, Games, Play, Shop, You (not while you are in a game)'],['Space','The main button in a casino game or at a live table'],['Esc','Back to all casino games'],['H T','Coin flip: heads or tails'],['H S D','Blackjack: hit, stand, double'],['H L','Hi-Lo: higher or lower'],['C K','Hi-Lo: cash out, skip card'],['Q','Keno: quick pick'],['1 – 5','Video poker: hold a card. Live blackjack: tap a chip'],['H S D P','Live blackjack: hit, stand, double, split'],['F','Range: full screen'],['R','Range: restart the round'],['Q','Range: quit the round']];
+const KEYS=[['?','Settings and shortcuts'],['F11','Full screen on or off'],['1 – 7','Home, Daily, Casino, Games, Play, Shop, You (not while you are in a game)'],['Space','The main button in a casino game or at a live table'],['Esc','Back to all casino games'],['H T','Coin flip: heads or tails'],['H S D','Blackjack: hit, stand, double'],['H L','Hi-Lo: higher or lower'],['C K','Hi-Lo: cash out, skip card'],['Q','Keno: quick pick'],['1 – 5','Video poker: hold a card. Live blackjack: tap a chip'],['H S D P','Live blackjack: hit, stand, double, split'],['F','Range: full screen'],['R','Range: restart the round'],['Q','Range: quit the round']];
 function setHTML(){const s=setDef(),seg=(k,o)=>`<div class="seg setSeg" role="group">${o.map(([v,l])=>`<button type="button" data-set="${k}" data-v="${v}" aria-pressed="${String(s[k])===String(v)}">${l}</button>`).join('')}</div>`;
   return `<h3 class="setH" id="mdT">Settings</h3>
+  ${scrRows()}
   <div class="setRow"><span>Theme<small>Changes the neon accent colours</small></span><div class="thSw">${Object.entries(THEMES).map(([k,t])=>`<button type="button" data-set="theme" data-v="${k}" aria-pressed="${s.theme===k}" style="--a:${t[1]};--b:${t[2]};--c:${t[3]}"><i></i>${t[0]}</button>`).join('')}</div></div>
   <div class="setRow"><span>Motion</span>${seg('motion',[['auto','Match device'],['less','Reduced'],['full','Full']])}</div>
   <div class="setRow"><span>Opening animation<small>Plays when the game opens. Click or press any key to skip it</small></span>${seg('intro',[[true,'On'],[false,'Off']])}</div>
