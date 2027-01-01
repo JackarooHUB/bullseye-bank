@@ -106,6 +106,9 @@ You can switch them off in Settings.
 motion, and keyboard shortcuts for the menu, the casino games and live blackjack (press `?`). Star your favourite casino games to
 keep them at the top of the casino next to your latest ones, and going back to a list returns you to where you were in it.
 
+**A detailed neon city behind every page.** Seven kinds of building, a Bullseye tower, lit windows, rooftop clutter, glowing
+signs, changing billboards and shops along a wet street. It's laid out differently each time you open the game.
+
 **Smooth on fast screens.** The moving city and snow redraw in step with your monitor (about 60 times a second,
 evenly spaced on 144 Hz and 240+ Hz screens), and nothing measures the page inside an animation. Settings → Effects:
 *Auto* turns the background effects down by itself if your computer starts dropping frames, *Light* keeps them still,
