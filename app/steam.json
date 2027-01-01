@@ -1,0 +1,30 @@
+{
+  "appId": "bank.bullseye.game",
+  "productName": "Bullseye bank",
+  "electronVersion": "39.8.10",
+  "extraMetadata": {
+    "steam": true
+  },
+  "files": [
+    "main.js",
+    "preload.js",
+    "discord.js",
+    "connecting.html",
+    "config.json",
+    "build/icon.png",
+    "steam-game/**",
+    "!node_modules/**"
+  ],
+  "electronLanguages": [
+    "en-US"
+  ],
+  "directories": {
+    "output": "dist-steam",
+    "buildResources": "build"
+  },
+  "win": {
+    "target": "dir",
+    "icon": "build/icon.png"
+  },
+  "publish": null
+}

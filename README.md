@@ -120,6 +120,12 @@ The game always loads the newest version from the server, so you only install on
 playing (the drill, casino game or live table), with a timer and a "Play Bullseye bank" button. It never shows coins,
 bets or other players, and you can turn it off in Settings → Discord status.
 
+## Steam version
+
+`npm run steam` in `app/` builds a version for Steam into `app/dist-steam/win-unpacked/`. It carries the whole game inside (page, 3D engine, fonts
+and sounds), doesn't update itself, and uses the server only for accounts, saves, leaderboards, duels and live tables. Steam delivers its updates, so
+run it again and upload the result after each change to the game.
+
 ## How it fits together
 
 | Folder | What it is |

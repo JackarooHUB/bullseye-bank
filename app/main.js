@@ -9,6 +9,9 @@ const fs = require('node:fs');
 const CONFIG = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8')); } catch { return {}; } })();
 const SERVER = (process.env.BULLSEYE_SERVER || CONFIG.server || 'http://localhost:8080').replace(/\/+$/, '');
 const ORIGIN = new URL(SERVER).origin;
+// The Steam build (npm run steam) is installed and updated by Steam, so it never updates itself. It carries the whole
+// game inside (steam-game/) and uses the server only for accounts, saves, tables and duels.
+const STEAM = !!require('./package.json').steam;
 
 // a separate profile folder for testing a build next to the installed program (never set in the installed program)
 if (process.env.BULLSEYE_USERDATA) app.setPath('userData', process.env.BULLSEYE_USERDATA);
@@ -37,6 +40,7 @@ function createWindow() {
   ses.setPermissionRequestHandler((wc, perm, cb) => cb(ALLOWED.has(perm)));
   ses.setPermissionCheckHandler((wc, perm) => ALLOWED.has(perm));
   // open the connection to the game server while the connecting screen is still up
+  if (STEAM) serveGame(ses);
   try { ses.preconnect({ url: SERVER, numSockets: 2 }); } catch { /* older Electron */ }
   Menu.setApplicationMenu(null);
   win.once('ready-to-show', () => win.show());
@@ -59,6 +63,18 @@ function createWindow() {
     if (isMain && url.startsWith(ORIGIN)) showConnecting('Could not reach the game server.');
   });
   showConnecting();
+}
+
+// Steam build: the page and its files come from inside the program, at the same address as on the server, so sign-in and
+// saves work the same. Anything that isn't one of the packed files goes to the server as usual.
+function serveGame(ses) {
+  const dir = path.join(__dirname, 'steam-game'), list = JSON.parse(fs.readFileSync(path.join(dir, 'files.json'), 'utf8'));
+  ses.protocol.handle(ORIGIN.split(':')[0], async req => {
+    const u = new URL(req.url), f = u.origin === ORIGIN && req.method === 'GET' && Object.hasOwn(list, u.pathname) ? list[u.pathname] : null;
+    if (!f) return ses.fetch(req, { bypassCustomProtocolHandlers: true });
+    return new Response(await fs.promises.readFile(path.join(dir, f[0])), { headers: { 'Content-Type': f[1], 'Cache-Control': 'no-cache',
+      'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "frame-ancestors 'none'" } });
+  });
 }
 
 function showConnecting(msg) {
@@ -89,8 +105,8 @@ app.on('before-quit', () => presence.stop());
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => {
   createWindow();
-  // program updates from GitHub Releases (only in the installed program)
-  if (app.isPackaged) {
+  // program updates from GitHub Releases (only in the installed program, not in the Steam build)
+  if (app.isPackaged && !STEAM) {
     try {
       const { autoUpdater } = require('electron-updater');
       autoUpdater.checkForUpdatesAndNotify().catch(() => {});
