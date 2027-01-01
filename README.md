@@ -57,6 +57,8 @@ Any click or key skips it, Settings can turn it off, and it stays off for anyone
 
 **Made for new players.** After choosing a name you can take a short tour, and Home shows four first steps. Settings can start the tour again.
 
+**Settings in six short sections.** Look, Screen, Sound, Play, Account and Shortcuts sit in a menu on the left, with one section open at a time. Press ? for the keyboard shortcuts.
+
 **Colour-blind mode.** Red-green and blue-yellow options change wins, losses, roulette and your aim targets to colours that are easier to tell apart.
 
 **Weekly tournament.** One drill a week with the same targets for everyone, Monday to Monday (UTC). Three 60-second tries a day, your best one

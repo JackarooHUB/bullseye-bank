@@ -3235,6 +3235,28 @@ body.rvon #toasts{bottom:170px!important}body.rvon :is(#lvUp,.lvUp){display:none
 .gdL i{grid-row:span 2;width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.35);display:grid;place-items:center}.gdL svg{width:16px;height:16px;fill:none;stroke:#0b0718;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}.gdL b{font-size:17px;line-height:1.25}.gdL em{font:500 14px/1.35 "Chakra Petch",sans-serif;color:var(--mute)}
 .gdL .ok{opacity:1;cursor:default}.gdL .ok i{background:var(--lime);border-color:var(--lime)}.gdL .ok svg{visibility:visible}.gdL .ok b{color:var(--mute);text-decoration:line-through}
 @media(max-width:1000px){.gdL{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){.gtHole{transition:none}}
+/* Settings: menu on the left, one section on the right */
+#modal .modal:has(#mdBody[data-set="1"]){width:min(1120px,calc(100vw - 48px));height:min(660px,calc(100vh - 48px));max-height:none;padding:0;overflow:hidden;background:#110c22;border:1px solid rgba(255,255,255,.13);border-radius:18px;box-shadow:0 40px 110px rgba(0,0,0,.7)}
+#modal .modal:has(#mdBody[data-set="1"]) .mdX{top:20px;right:24px;width:42px;min-height:42px;font-size:17px;border-radius:10px}
+#mdBody[data-set="1"]{display:grid;grid-template-columns:246px minmax(0,1fr);height:100%}#mdBody[data-set="1"]>:first-child{padding-right:16px}
+.stN{padding:28px 16px;background:#0c0818;border-right:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:5px;overflow:auto}.stN h2{margin:0;padding:0 12px 20px;font:800 24px/1 Orbitron,sans-serif;letter-spacing:0;text-transform:none}
+.stN button{display:flex;align-items:center;justify-content:flex-start;gap:13px;min-height:50px;padding:0 14px;border-radius:11px;border:0;background:none;box-shadow:none;color:#b4aecb;font:600 calc(18px + var(--fz))/1.2 "Chakra Petch",sans-serif;letter-spacing:0;text-transform:none;text-align:left}.stN button:hover{background:rgba(255,255,255,.06);color:#fff;box-shadow:none;transform:none}
+.stN button[aria-current="true"]{background:color-mix(in srgb,var(--cyan) 15%,transparent);color:#fff}.stN svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.stN button[aria-current="true"] svg{color:var(--cyan)}.stN em{margin-left:auto;width:9px;height:9px;border-radius:50%;background:var(--gold,#ffd35a)}
+#mdBody .stP{margin:0;padding:0;display:flex;flex-direction:column;min-width:0;min-height:0}#mdBody .stP>h3{margin:0;padding:30px 90px 16px 34px;font:800 21px/1.15 Orbitron,sans-serif;letter-spacing:0;text-transform:none}.stL{flex:1;min-height:0;overflow:auto;padding:0 34px 24px}
+.stL .setRow{flex-wrap:nowrap;gap:24px;min-height:65px;padding:8px 0;border-top:1px solid rgba(255,255,255,.075)}.stL>.setRow:first-child,.stL #acRows:first-child>.setRow:first-child{border-top:0}
+.stL .setRow>span:first-child{flex:1 1 auto;min-width:0;font-weight:600;font-size:calc(18px + var(--fz));line-height:1.3}.stL .setRow small{margin-top:2px;font-size:calc(15px + var(--fz));line-height:1.4;color:#b0aac8}.stL .setRow>:last-child{flex:none}
+.stL .setRow button.alt,.stL .setRow [data-ac],.stL .stB button{min-height:42px;padding:0 18px;font-size:calc(16px + var(--fz));letter-spacing:0;text-transform:none;white-space:nowrap}.stL .stB{display:flex;gap:8px}.stL .setRow .acId{gap:10px}.stL .acId code{font-size:15px;color:#dcd7ee}
+.stL .seg{flex-wrap:nowrap;gap:2px;padding:4px;border-radius:11px;background:#1d1733}.stL .seg button{min-height:37px;padding:0 15px;border:0;border-radius:8px;background:none;box-shadow:none;color:#bdb7d3;font:600 calc(16px + var(--fz))/1 "Chakra Petch",sans-serif;white-space:nowrap}.stL .seg button:hover{color:#fff;background:rgba(255,255,255,.06)}.stL .seg button[aria-pressed="true"]{background:#3a3158;color:#fff;box-shadow:inset 0 -2px 0 var(--cyan)}
+.stL .stS,.stL .stS:hover{position:relative;width:54px;min-width:54px;min-height:30px;height:30px;padding:0;border:0;border-radius:15px;background:#3a3353;box-shadow:none;transform:none;transition:background .16s}.stS::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .16s,background .16s}.stL .stS[aria-checked="true"]{background:var(--cyan)}.stS[aria-checked="true"]::after{transform:translateX(24px);background:#0b0718}.lessMotion .stL .stS,.lessMotion .stS::after{transition:none}
+.stN button:focus-visible,.stL button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.stL .thSw{flex-wrap:nowrap;gap:10px}.stL .thSw button{display:block;width:88px;min-height:0;padding:8px 8px 9px;border:0;border-radius:11px;background:#1d1733;box-shadow:none;color:#bdb7d3;font:600 calc(15px + var(--fz))/1.2 "Chakra Petch",sans-serif;text-align:center}.stL .thSw i{display:block;width:auto;height:26px;border-radius:6px;margin-bottom:7px;background:linear-gradient(90deg,var(--a) 0 34%,var(--b) 34% 67%,var(--c) 67%)}.stL .thSw button:hover{color:#fff;background:#282043}.stL .thSw button[aria-pressed="true"]{color:#fff;background:#1d1733;box-shadow:0 0 0 2px var(--a)}
+.stL .volSl{display:flex;align-items:center;gap:16px}.stL .volSl input{width:270px}.stL .volSl output{min-width:54px;font:600 calc(16px + var(--fz)) "Chakra Petch",sans-serif;color:#dcd7ee}.stT{margin:10px 0 0;color:#b0aac8;font-size:calc(15px + var(--fz));line-height:1.45}
+.stL .cbKey{font-size:calc(15px + var(--fz))}
+.stK{display:grid;grid-template-columns:1fr 1fr;gap:0 34px;margin:0}.stK div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center;min-height:57px;border-top:1px solid rgba(255,255,255,.075)}.stK div:nth-child(-n+2){border-top:0}.stK dt{display:flex;align-items:center;gap:5px;white-space:nowrap;color:#b0aac8}.stK dd{margin:0;font-size:calc(16px + var(--fz));line-height:1.35;color:#dcd7ee}.stK kbd{min-width:27px;padding:5px 7px;text-align:center;font-size:14px}
+.stX{display:inline}
+@media(min-width:2200px) and (min-height:1100px){#modal .modal:has(#mdBody[data-set="1"]){zoom:1.25}}
+@media(max-width:1060px){#mdBody[data-set="1"]{grid-template-columns:196px minmax(0,1fr)}.stL .setRow{flex-wrap:wrap}.stK{grid-template-columns:1fr}.stK div:nth-child(2){border-top:1px solid rgba(255,255,255,.075)}.stL .volSl input{width:200px}}
+@media(max-width:700px){#mdBody[data-set="1"]{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.stN{flex-direction:row;flex-wrap:wrap;padding:16px!important}.stN h2{width:100%;padding-bottom:8px}.stN button{min-height:44px}.stL .thSw,.stL .seg{flex-wrap:wrap}}
 </style>
 <canvas id="floor" aria-hidden="true"></canvas>
 <script>
@@ -4411,7 +4433,7 @@ function fpPanel(){const el=$('trFp');let sh=0,h=0,rt=0,on=0,tt=0;for(const b of
   const trk=isTrk(R.mode),rows=trk?[['On target',tt>.5?Math.round(on/tt*100)+'%':'–'],['Longest lock',(R.maxC/4).toFixed(1)+' s']]:[['Hits',fmt(h)],['Accuracy',sh?Math.round(h/sh*100)+'%':'–'],['Avg time to hit',h?Math.round(rt/h*1000)+' ms':'–']];
   const k=R.mode+'|'+A.keys.restart+'|'+rows.map(r=>r[1]).join('|');if(k===fpPanel.k)return;fpPanel.k=k;el.style.setProperty('--fpc',(MODE_UI[R.mode]||{c:'#22f2ff'}).c);
   el.innerHTML=`<div class="fpH"><span>${esc(modeName(R.mode))}</span><small>Last 30 s</small></div><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
-  <div class="fpK"><kbd>1</kbd>–<kbd>8</kbd> drill · <kbd>${esc(keyName(A.keys.restart))}</kbd> reset · <kbd>Esc</kbd> settings</div>`}
+  <div class="fpK"><kbd>1</kbd>–<kbd>9</kbd> drill · <kbd>${esc(keyName(A.keys.restart))}</kbd> reset · <kbd>Esc</kbd> settings</div>`}
 function fpApply(){clearTargets();Object.assign(R,{fc:0,gap:.5,prev:null,lastCell:-1,trk:null,fire:false})}
 function fpReset(){fpApply();Object.assign(R,{t:0,fb:[],hits:0,shots:0,combo:0,maxC:0,onT:0,pts:0,rtSum:0,rtN:0,bulls:0,exp:0});fpPanel.k='';lastHud='';hud();popTxt('Stats reset','big')}
 function fpMode(k){if(!Object.prototype.hasOwnProperty.call(MODES,k))return;FP.mode=k;fpSave();if(!R.fp||!R.on)return;drUse(k);
@@ -5074,10 +5096,10 @@ const SCRA=(()=>{try{const d=window.bbDesktop&&window.bbDesktop.screen;return d&
 const scrFull=()=>SCRA?SCR.full:!!document.fullscreenElement;
 function scrSeg(k,o,cur){return `<div class="seg setSeg" role="group">${o.map(([v,l])=>`<button type="button" data-scr="${k}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`}
 function scrRows(){if(!SCRA&&!(document.fullscreenEnabled&&document.documentElement.requestFullscreen))return '';
-  return `<div class="setRow"><span>Full screen<small>${SCRA?'Fills your monitor at its own resolution. F11 switches too':'Fills your monitor. F11 works too'}</small></span>${scrSeg('now',[['on','On'],['off','Off']],scrFull()?'on':'off')}</div>${SCRA?`
+  return `<div class="setRow"><span>Full screen<small>${SCRA?'Fills your monitor at its own resolution. F11 switches too':'Fills your monitor. F11 works too'}</small></span>${setSw('now',scrFull(),'Full screen',1)}</div>${SCRA?`
   <div class="setRow"><span>Open the game in</span>${scrSeg('open',[['full','Full screen'],['window','A window'],['last','How I left it']],SCR.open)}</div>
-  <div class="setRow"><span>Leave the game</span><div class="seg setSeg"><button type="button" data-scr="min">Minimise</button><button type="button" data-scr="exit">Exit game</button></div></div>`:''}`}
-function scrUI(){const m=$('mdBody');if(!m)return;m.querySelectorAll('[data-scr][data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===(b.dataset.scr==='now'?(scrFull()?'on':'off'):SCR.open))))}
+  <div class="setRow"><span>Leave the game</span><div class="stB"><button type="button" class="alt" data-scr="min">Minimise</button><button type="button" class="alt" data-scr="exit">Exit game</button></div></div>`:''}`}
+function scrUI(){const m=$('mdBody');if(!m)return;m.querySelectorAll('[data-scr][data-v]').forEach(b=>b.classList.contains('stS')?(b.setAttribute('aria-checked',String(scrFull())),b.dataset.v=scrFull()?'off':'on'):b.setAttribute('aria-pressed',String(b.dataset.v===(b.dataset.scr==='now'?(scrFull()?'on':'off'):SCR.open))))}
 const scrOld=()=>!SCRA&&!!window.bbDesktop&&innerHeight>=screen.height-1;
 function scrLeave(){try{save()}catch(e){}if(SCRA)SCRA.exit();else window.close()}
 function scrBar(){const on=!!(SCRA?SCR.full:scrOld()),R0=document.querySelector('.topbar .right');let b=$('scrB');if(!b){if(!on||!R0)return;b=document.createElement('div');b.id='scrB';b.className='scrB';b.innerHTML=(SCRA?'<button type="button" class="alt" aria-label="Minimise" title="Minimise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14"/></svg></button>':'')+'<button type="button" class="alt x" aria-label="Close the game" title="Close the game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';if(SCRA)b.firstChild.onclick=()=>SCRA.minimise();b.lastChild.onclick=scrLeave;R0.append(b)}b.hidden=!on;dispatchEvent(new Event('resize'))}
@@ -6794,40 +6816,55 @@ function cbTargets(v){const mine=![...Object.values(CBT).map(x=>x[0])].includes(
 function applySet(){const s=setDef(),t=THEMES[s.theme],r=document.documentElement;r.style.setProperty('--cyan',t[1]);r.style.setProperty('--mag',t[2]);r.style.setProperty('--lime',t[3]);COL.cyan=t[1];COL.mag=t[2];COL.lime=t[3];COL.lose='#ff4d6d';{const c=CBC[s.cb];if(c){r.dataset.cb=s.cb;r.style.setProperty('--lime',c[0]);COL.lime=c[0];COL.lose=c[1]}else delete r.dataset.cb}
   reduce=s.motion==='auto'?matchMedia('(prefers-reduced-motion: reduce)').matches:s.motion==='less';r.classList.toggle('lessMotion',s.motion==='less');r.classList.toggle('bigText',s.text==='l');try{fxApply()}catch(e){}
   try{drawWheel()}catch(e){}try{drawWheel('lrC')}catch(e){}try{drawCrash()}catch(e){}if(!$('shop').hidden)drawBank()}
-const KEYS=[['?','Settings and shortcuts'],['F11','Full screen on or off'],['1 – 7','Home, Daily, Casino, Games, Play, Shop, You (not while you are in a game)'],['Space','The main button in a casino game or at a live table'],['Esc','Back to all casino games'],['H T','Coin flip: heads or tails'],['H S D','Blackjack: hit, stand, double'],['H L','Hi-Lo: higher or lower'],['C K','Hi-Lo: cash out, skip card'],['Q','Keno: quick pick'],['1 – 5','Video poker: hold a card. Live blackjack: tap a chip'],['H S D P','Live blackjack: hit, stand, double, split'],['F','Range: full screen'],['R','Range: restart the round'],['Q','Range: quit the round']];
-function setHTML(){const s=setDef(),seg=(k,o)=>`<div class="seg setSeg" role="group">${o.map(([v,l])=>`<button type="button" data-set="${k}" data-v="${v}" aria-pressed="${String(s[k])===String(v)}">${l}</button>`).join('')}</div>`;
-  return `<h3 class="setH" id="mdT">Settings</h3>
-  ${scrRows()}
-  <div class="setRow"><span>Theme<small>Changes the neon accent colours</small></span><div class="thSw">${Object.entries(THEMES).map(([k,t])=>`<button type="button" data-set="theme" data-v="${k}" aria-pressed="${s.theme===k}" style="--a:${t[1]};--b:${t[2]};--c:${t[3]}"><i></i>${t[0]}</button>`).join('')}</div></div>
-  <div class="setRow"><span>Colour-blind mode<small>${s.cb==='off'?'Changes wins, losses, roulette and your aim targets to colours that are easier to tell apart':`<span class="cbKey"><i style="color:${CBC[s.cb][0]}">+ Win</i><i style="color:${CBC[s.cb][1]}">\u2212 Loss</i><i style="color:${CBT[s.cb][0]}">\u25CF Targets</i></span>`}</small></span>${seg('cb',[['off','Off'],['rg','Red-green'],['by','Blue-yellow']])}</div>
-  <div class="setRow"><span>Motion</span>${seg('motion',[['auto','Match device'],['less','Reduced'],['full','Full']])}</div>
-  <div class="setRow"><span>Opening animation<small>Plays when the game opens. Click or press any key to skip it</small></span>${seg('intro',[[true,'On'],[false,'Off']])}</div>
-  <div class="setRow"><span>Effects<small>${s.fx==='light'?'Light: the city, snow and glowing decorations hold still so everything else runs as smoothly as possible.':s.fx==='full'?'Full: every effect stays on, even if your computer starts to struggle.':'Auto: everything on. If the game starts dropping frames, it turns the background effects down by itself.'+(FXG.lvl?' Turned down right now to keep things smooth.':'')}</small></span>${seg('fx',[['auto','Auto'],['full','Full'],['light','Light']])}</div>
-  <div class="setRow"><span>Show me around<small>A quick tour of the main parts of the game</small></span><button type="button" class="alt" data-tour>Start the tour</button></div>
-  <div class="setRow"><span>Text size</span>${seg('text',[['n','Normal'],['l','Large']])}</div>
-  <div class="setRow"><span>Music<small>Pauses in mini games and while the window is hidden</small></span>${seg('mus',[[true,'On'],[false,'Off']])}</div>
-  <div class="setRow"><span>Interface sounds<small>Clicks, page swooshes and coin sounds</small></span>${seg('ui',[['full','All'],['clicks','No hover'],['off','Off']])}</div>
-  ${volRows()}
-${xmSeason()||nySeason()?`<div class="setRow"><span>Holiday theme<small>${xmSeason()?'Snow, lights and the daily gift, until 28 December':'Fireworks and the countdown, until 2 January'}</small></span>${seg('xmas',[[true,'On'],[false,'Off']])}</div>`:''}${SRVW&&UID?`<div class="setRow"><span>Account ID<small>Your player ID on this server. It cannot be used to sign in as you.</small></span><span class="acId"><code>${esc(UID)}</code><button type="button" class="alt" data-copyid>Copy</button></span></div><div id="acRows">${acHTML()}</div>`:''}<div class="setRow"><span>Big win banners</span>${seg('big',[[true,'On'],[false,'Off']])}</div>
-  <div class="setRow"><span>Check big bets<small>Asks for a second click before you bet half your coins or more</small></span>${seg('confirm',[[true,'On'],[false,'Off']])}</div>
-  <div class="setRow"><span>Player online alerts<small>A note when another player comes online</small></span>${seg('onl',[[true,'On'],[false,'Off']])}</div>
-  ${window.bbDesktop?`<div class="setRow"><span>Discord status<small>Shows what you're playing on your Discord profile while Discord is open. Never shows coins, bets or other players.</small></span>${seg('discord',[[true,'On'],[false,'Off']])}</div>`:''}
-  <div class="setRow"><span>Play-time reminder</span>${seg('remind',[[0,'Off'],[30,'Every 30 min'],[60,'Every hour']])}</div>
-  ${deskRow()}<h3 class="setH">Keyboard shortcuts</h3><dl class="keys">${KEYS.map(([k,d])=>`<div><dt>${k.split(' ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</dt><dd>${d}</dd></div>`).join('')}</dl>`}
-function openSettings(){openModal(setHTML());$('mdBody').dataset.set='1';acSeen();acLoad()}
+const KEYS=[['?','This list of shortcuts'],['F11','Full screen on or off'],['1 – 7','Home, Daily, Casino, Games, Play, Shop, You (not while you are in a game)'],['Space','The main button in a casino game or at a live table'],['Esc','Back to all casino games'],['H T','Coin flip: heads or tails'],['H S D','Blackjack: hit, stand, double'],['H L','Hi-Lo: higher or lower'],['C K','Hi-Lo: cash out, skip card'],['Q','Keno: quick pick'],['1 – 5','Video poker: hold a card. Live blackjack: tap a chip'],['H S D P','Live blackjack: hit, stand, double, split'],['F','Range: full screen'],['R','Range: restart the round'],['Q','Range: quit the round']];
+let setSec='look';
+const SET_I={look:'<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.9 0-1.6-1.3-1.7-1.3-3 0-1 .8-1.6 1.9-1.6H17a4 4 0 0 0 4-4C21 6.300 17 3 12 3z"/><path d="M7.500 11h.01M11 7.200h.01M16 8.500h.01"/>',screen:'<rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M9 20.5h6M12 16.5v4"/>',sound:'<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',play:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',acc:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',keys:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.500 10h.01M10 10h.01M14 10h.01M17.500 10h.01M8 14h8"/>'};
+const setSw=(k,on,t,scr)=>'<button type="button" class="stS" role="switch" aria-label="'+t+'" aria-checked="'+!!on+'" '+(scr?'data-scr="'+k+'" data-v="'+(on?'off':'on')+'"':'data-set="'+k+'" data-v="'+!on+'"')+'></button>';
+function setNote(k){const s=setDef();
+  if(k==='cb')return s.cb==='off'?'Easier colours for wins, losses and targets':'<span class="cbKey"><i style="color:'+CBC[s.cb][0]+'">+ Win</i><i style="color:'+CBC[s.cb][1]+'">\u2212 Loss</i><i style="color:'+CBT[s.cb][0]+'">\u25CF Targets</i></span>';
+  return s.fx==='light'?'Light: the city and glowing decorations hold still, so the game runs as smoothly as possible':s.fx==='full'?'Full: everything stays on, even if your computer starts to struggle':'Auto: everything on, turned down by itself if the game starts to lag'+(FXG.lvl?'. Turned down right now':'')}
+function setSecs(){const o=[['look','Look'],['screen','Screen'],['sound','Sound'],['play','Play']];if((SRVW&&UID)||acHTML())o.push(['acc','Account']);o.push(['keys','Shortcuts']);return o}
+function setRows(sec){const s=setDef(),row=(t,d,c)=>'<div class="setRow"><span>'+t+(d?'<small>'+d+'</small>':'')+'</span>'+c+'</div>',
+  seg=(k,t,o)=>'<div class="seg setSeg" role="group" aria-label="'+t+'">'+o.map(([v,l])=>'<button type="button" data-set="'+k+'" data-v="'+v+'" aria-pressed="'+(String(s[k])===String(v))+'">'+l+'</button>').join('')+'</div>',
+  sw=(k,t,d)=>row(t,d,setSw(k,s[k]!==false,t));
+  if(sec==='look')return row('Theme','','<div class="thSw" role="group" aria-label="Theme">'+Object.entries(THEMES).map(([k,t])=>'<button type="button" data-set="theme" data-v="'+k+'" aria-pressed="'+(s.theme===k)+'" style="--a:'+t[1]+';--b:'+t[2]+';--c:'+t[3]+'"><i></i>'+t[0]+'</button>').join('')+'</div>')
+    +row('Colour-blind mode','<span class="stX" data-note="cb">'+setNote('cb')+'</span>',seg('cb','Colour-blind mode',[['off','Off'],['rg','Red-green'],['by','Blue-yellow']]))
+    +row('Text size','',seg('text','Text size',[['n','Normal'],['l','Large']]))
+    +row('Effects','<span class="stX" data-note="fx">'+setNote('fx')+'</span>',seg('fx','Effects',[['auto','Auto'],['full','Full'],['light','Light']]))
+    +row('Motion','Reduced turns off most movement',seg('motion','Motion',[['auto','Match device'],['less','Reduced'],['full','Full']]))
+    +sw('big','Big win banners','')
+    +(xmSeason()||nySeason()?sw('xmas','Holiday theme',xmSeason()?'Snow, lights and the daily gift, until 28 December':'Fireworks and the countdown, until 2 January'):'');
+  if(sec==='screen')return scrRows()+sw('intro','Opening animation','Plays when the game opens. Any click or key skips it')+deskRow();
+  if(sec==='sound')return sw('mus','Music','Pauses in mini games and while the window is hidden')+volRows()+row('Interface sounds','',seg('ui','Interface sounds',[['full','All'],['clicks','No hover'],['off','Off']]))+'<p class="stT">The speaker in the top bar turns everything up or down together. The aim trainer has its own volume in its settings.</p>';
+  if(sec==='play')return sw('confirm','Check big bets','Asks for a second click before you bet half your coins or more')
+    +row('Play-time reminder','Suggests a break while you play',seg('remind','Play-time reminder',[[0,'Off'],[30,'30 min'],[60,'1 hour']]))
+    +sw('onl','Player online alerts','A note when another player comes online')
+    +(window.bbDesktop?sw('discord','Discord status','Shows what you\'re playing on your profile. Never coins, bets or other players'):'')
+    +(Array.isArray(S.chm)&&S.chm.length?row('Hidden players','You don\'t see chat messages from '+(S.chm.length===1?'1 player':S.chm.length+' players'),'<button type="button" class="alt" data-unhide>Show them again</button>'):'')
+    +row('Show me around','A quick tour of the main parts of the game','<button type="button" class="alt" data-tour>Start the tour</button>');
+  if(sec==='acc')return '<div id="acRows">'+acHTML()+'</div>'+(SRVW&&UID?row('Player ID','Can\'t be used to sign in as you','<span class="acId"><code>'+esc(UID)+'</code><button type="button" class="alt" data-copyid>Copy</button></span>'):'');
+  return '<dl class="stK">'+KEYS.map(([k,d])=>'<div><dt>'+k.split(' ').map(x=>x==='\u2013'?x:'<kbd>'+x+'</kbd>').join('')+'</dt><dd>'+d+'</dd></div>').join('')+'</dl>'}
+function setHTML(){const L=setSecs();if(!L.some(x=>x[0]===setSec))setSec='look';
+  return '<nav class="stN" aria-label="Settings sections"><h2 id="mdT">Settings</h2>'+L.map(([k,n])=>'<button type="button" data-sec="'+k+'" aria-current="'+(k===setSec)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+SET_I[k]+'</svg>'+n+(k==='acc'&&ACC.st&&!ACC.st.made?'<em title="You have no recovery code yet"></em>':'')+'</button>').join('')+'</nav><section class="stP"><h3>'+L.find(x=>x[0]===setSec)[1]+'</h3><div class="stL">'+setRows(setSec)+'</div></section>'}
+/* a changed setting updates the controls where they are, so focus, scroll and the switch animation are kept */
+function setUI(){const s=setDef(),m=$('mdBody');m.querySelectorAll('button[data-set]').forEach(b=>{const v=s[b.dataset.set];if(b.classList.contains('stS')){const on=v!==false;b.setAttribute('aria-checked',String(on));b.dataset.v=String(!on)}else b.setAttribute('aria-pressed',String(String(v)===b.dataset.v))});
+  m.querySelectorAll('[data-note]').forEach(n=>{n.innerHTML=setNote(n.dataset.note)})}
+$('mdBody').addEventListener('click',e=>{const b=e.target.closest('button[data-sec]');if(!b||b.dataset.sec===setSec)return;setSec=b.dataset.sec;$('mdBody').innerHTML=setHTML();const f=$('mdBody').querySelector('[data-sec="'+setSec+'"]');if(f)f.focus()});
+function openSettings(sec){if(typeof sec==='string')setSec=sec;openModal(setHTML());$('mdBody').dataset.set='1';acSeen();acLoad()}
 /* one slider per sound group: applied live while sliding, saved and sampled when you let go */
-function volRows(){const s=setDef();return `<div class="setRow volTop"><span>Sound levels<small>Each group sits under the master volume in the top bar. Range sounds use the Trainer volume in the range's own settings.</small></span></div>`+
-  CATS.map(([key,k,n,d])=>{const v=Math.round(Math.max(0,Math.min(100,Number.isFinite(+s[key])?+s[key]:key==='vMus'?20:100)));
-    return `<div class="setRow volRow"><span>${n}<small>${d}</small></span><label class="volSl"><input type="range" min="0" max="100" step="1" value="${v}" data-vol="${key}" aria-label="${n} volume"><output>${v}%</output></label></div>`}).join('')}
+function volRows(){const s=setDef(),N={vMus:['Music volume',''],vCas:['Casino','Cards, chips, slots, wins and losses'],vMini:['Mini games','The Games tab and Type Rush'],vUi:['Interface','Clicks, page sounds, notes and coins']};
+  return ['vMus','vCas','vMini','vUi'].map(key=>{const [n,d]=N[key],v=Math.round(Math.max(0,Math.min(100,Number.isFinite(+s[key])?+s[key]:key==='vMus'?20:100)));
+    return `<div class="setRow"><span>${n}${d?`<small>${d}</small>`:''}</span><label class="volSl"><input type="range" min="0" max="100" step="1" value="${v}" data-vol="${key}" aria-label="${n.replace(' volume','')} volume"><output>${v}%</output></label></div>`}).join('')}
 $('mdBody').addEventListener('input',e=>{const el=e.target.closest('[data-vol]');if(!el)return;const v=Math.max(0,Math.min(100,Math.round(+el.value)||0));
   setDef()[el.dataset.vol]=v;const o=el.parentNode.querySelector('output');if(o)o.textContent=v+'%';if(AC)catSync();if(el.dataset.vol==='vMus')musTick()});
 $('mdBody').addEventListener('change',e=>{const el=e.target.closest('[data-vol]');if(!el)return;save();if(!audio())return;
   const k=(CATS.find(c=>c[0]===el.dataset.vol)||[])[1];if(k==='ui')UIS.tap();else if(k==='cas')sndAs('cas',()=>SFX.win());else if(k==='mini')sndAs('mini',()=>SFX.start())});
 $('setB').addEventListener('click',openSettings);
+$('mdBody').addEventListener('click',e=>{if(!e.target.closest('[data-unhide]'))return;S.chm=[];save();pubRender();tbChatRender();$('mdBody').innerHTML=setHTML();const f=$('mdBody').querySelector('[data-sec=play]');if(f)f.focus();toast('You can see everyone in chat again.')});
 $('mdBody').addEventListener('click',e=>{const b=e.target.closest('[data-copyid]');if(!b||!UID)return;(navigator.clipboard?navigator.clipboard.writeText(UID):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Select it'})});
 $('mdBody').addEventListener('click',e=>{if(e.target.closest('[data-tour]')){if(R.on){toast('Finish your round first.');return}closeModal();gtOpen(false)}});
 $('mdBody').addEventListener('click',e=>{const b=e.target.closest('button[data-set]');if(!b)return;let v=b.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;
-  const k=b.dataset.set;setDef()[k]=v;if(k==='cb')cbTargets(CBT[v]?v:'off');if(k==='remind')SES.nag=Math.floor((Date.now()-SES.t0)/60000/(v||1));applySet();if(k==='xmas'){xmApply();nyApply()}if(k==='mus')musTick();save();$('mdBody').innerHTML=setHTML();const f=$('mdBody').querySelector(`[data-set="${k}"][data-v="${b.dataset.v}"]`);if(f)f.focus()});
+  const k=b.dataset.set;setDef()[k]=v;if(k==='cb')cbTargets(CBT[v]?v:'off');if(k==='remind')SES.nag=Math.floor((Date.now()-SES.t0)/60000/(v||1));applySet();if(k==='xmas'){xmApply();nyApply()}if(k==='mus')musTick();save();setUI()});
 /* a second click is needed for a bet of half your coins or more (100+), when that setting is on */
 let bigArm={k:'',t:0};
 function bigBetOK(inp,msg,v){if(AUTO_CLICK||!setDef().confirm||v<100||v<S.coins*.5)return true;const k=inp+':'+v;if(bigArm.k===k&&Date.now()-bigArm.t<5000){bigArm.k='';return true}
@@ -6924,7 +6961,7 @@ document.querySelectorAll('.card.game').forEach(c=>{const g=c.id.slice(2),h=c.qu
 const PRI={slots:'spin',crash:()=>!$('cOut').disabled?'cOut':'cGo',plinko:'pDrop',mines:()=>!$('mOut').disabled?'mOut':'mGo',roulette:'rSpin',blackjack:()=>!$('bjDeal').disabled?'bjDeal':'bjStand',dice:'dGo','hi-lo':()=>HL.on?(HL.n?'hlOut':null):'hlGo',keno:'kGo',scratch:()=>SC.on?'scAll':'scBuy',limbo:'lbGo',wheel:'whGo',nine:'nnGo',poker:'vpGo',tower:'twGo'};;
 const GKEY={'coin-flip':{h:'fH',t:'fT'},blackjack:{h:'bjHit',s:'bjStand',d:'bjDbl',p:'bjSplit',i:'bjInsY',n:'bjInsN'},'hi-lo':{h:'hlUp',l:'hlDn',c:'hlOut',k:'hlSkip'},keno:{q:'kRand'}};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,typing=t.closest&&t.closest('input,textarea,select,[contenteditable]');if(typing||R.on)return;
-  if(e.key==='?'){e.preventDefault();if($('modal').hidden)openSettings();else closeModal();return}
+  if(e.key==='?'){e.preventDefault();if($('modal').hidden)openSettings('keys');else closeModal();return}
   if(!$('modal').hidden||(!$('range').hidden&&$('rPick').hidden)||!$('mini').hidden||e.repeat)return;
   if(/^[1-7]$/.test(e.key)){if(!(gNow&&!$('casino').hidden)&&!(typeof TB==='object'&&TB.s&&TB.s.me>=0&&!$('tables').hidden))goHash(['home','daily','casino','games','range','locker','profile'][+e.key-1]);return}
   if(!gNow||$('casino').hidden)return;
@@ -8027,7 +8064,7 @@ $('profile').addEventListener('click',e=>{const b=e.target.closest('[data-ag],[d
 function findRow(id){for(const k in LBD){const r=(LBD[k]||[]).find(x=>x.id===id);if(r)return r}return null}
 /* the dialog keeps keyboard focus inside while open, and hands it back to whatever opened it */
 let mdBack=null;
-function openModal(html){mdBack=document.activeElement;$('mdBody').innerHTML=html;$('modal').hidden=false;$('mdX').focus();BNR.scan()}
+function openModal(html){mdBack=document.activeElement;delete $('mdBody').dataset.set;$('mdBody').innerHTML=html;$('modal').hidden=false;$('mdX').focus();BNR.scan()}
 function closeModal(){if($('modal').hidden)return;$('modal').hidden=true;{const c=$('acCode');if(c)$('mdBody').innerHTML=''}/* a recovery code doesn't stay in the page */if(mdBack&&mdBack.isConnected&&mdBack.focus)mdBack.focus({preventScroll:true});mdBack=null}
 $('modal').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...$('modal').querySelectorAll('button,a[href],input,select,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];
   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
@@ -8370,7 +8407,7 @@ $('ntX').addEventListener('click',()=>{ntToggle(false);$('ntB').focus()});$('ntA
 $('ntP').addEventListener('click',e=>{const pf=e.target.closest('[data-prof]');const b=e.target.closest('button,a');
   if(!b&&pf){profOpen(pf.dataset.prof,pf.dataset.pn);return}if(!b)return;const d=b.dataset;
   if(d.ntgo){ntToggle(false);return}
-  if(d.ntac){ntToggle(false);openSettings();const r=$('acRows');if(r)r.scrollIntoView({block:'center'});return}
+  if(d.ntac){ntToggle(false);openSettings('acc');return}
   if(d.ntre){const x=NT.missed[+d.ntre],on=x&&duPeerOf(x.u);if(on){x.seen=1;ntToggle(false);duChallenge(on.peer,{mode:x.m,len:x.l,stake:x.s<=S.coins?x.s:0,bo:x.bo});location.hash='#duels'}return}
   if(d.facc)frAccept(d.facc);else if(d.fdec)frDecline(d.fdec);else if(d.pj){ptJoin(d.pj);ntToggle(false);socToggle(true)}else if(d.pn)ptDecline(d.pn);
   socRender();ntRender()});
@@ -8407,7 +8444,7 @@ setInterval(()=>{if(R.on&&R.kind==='party')prPush(false)},1000);
    Messages are filtered on the server; every name and message is escaped here. You can hide any player (kept in your save by id). */
 const PUB={list:[],quick:['Nice!','Unlucky','GG','Good luck!','Wow!','Thanks!'],loaded:false,unseen:0};
 const chMuted=u=>Array.isArray(S.chm)&&S.chm.includes(u);
-function chHide(u,n){if(!uidOk(u)||u===UID)return;S.chm=[...(Array.isArray(S.chm)?S.chm:[]).filter(x=>x!==u),u].slice(-200);save();pubRender();tbChatRender();toast(`Hidden: you won't see messages from <b>${esc(cleanName(n))}</b>. Undo in Settings › Reset hidden players, or from their profile.`,'var(--mute)')}
+function chHide(u,n){if(!uidOk(u)||u===UID)return;S.chm=[...(Array.isArray(S.chm)?S.chm:[]).filter(x=>x!==u),u].slice(-200);save();pubRender();tbChatRender();toast(`Hidden: you won't see messages from <b>${esc(cleanName(n))}</b>. Undo in Settings, under Play.`,'var(--mute)')}
 function chLine(m,mod){const me=m.u===UID,nm=esc(cleanName(m.n)),t=new Date(num(m.t)).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   return `<p class="${me?'me':''}${m.e!=null?' emo':''}" data-mid="${num(m.id)}"><b ${me?'':`data-prof="${esc(m.u)}" data-pn="${nm}" title="Open profile"`}>${nm}</b>${m.lv?`<span class="lv">Lv ${fmt(num(m.lv))}</span>`:''}${mod?`<time>${t}</time>`:''}${mod&&!me?`<span class="mod"><button type="button" class="alt" data-chide="${esc(m.u)}" data-pn="${nm}">Hide</button>${OWNER?`<button type="button" class="alt" data-cdel="${num(m.id)}">Delete</button><button type="button" class="alt" data-cmute="${esc(m.u)}" data-pn="${nm}">Mute 1 h</button>`:''}</span>`:''}<span class="x">${esc(m.x)}</span></p>`}
 function pubRender(force){const el=$('pubLog');if(!el)return;const near=el.scrollHeight-el.scrollTop-el.clientHeight<40;
@@ -9029,7 +9066,7 @@ if(AC_ON()){addEventListener('bb-signedout',acOut);if(window.bbSignedOut)acOut()
 /* ---------- desktop app: friends with the Claude desktop app can install the game as its own app ---------- */
 let DESK=null,DESKST='';
 function deskRow(){if(DESKST!=='available'&&DESKST!=='installed')return '';const inst=DESKST==='installed';
-  return `<h3 class="setH">Desktop app</h3><div class="setRow"><span>${inst?'Installed on this computer':'Play in its own window'}<small>${inst?'Open Bullseye bank as its own app.':'Install Bullseye bank as an app with its own icon. Needs the Claude desktop app.'}</small></span><button type="button" class="alt deskB" data-desk="1">${inst?'Open app':'Install app'}</button></div>`}
+  return `<div class="setRow"><span>${inst?'Installed on this computer':'Play in its own window'}<small>${inst?'Open Bullseye bank as its own app.':'Install Bullseye bank as an app with its own icon. Needs the Claude desktop app.'}</small></span><button type="button" class="alt deskB" data-desk="1">${inst?'Open app':'Install app'}</button></div>`}
 function deskUI(){const f=$('deskF'),show=DESKST==='available'||DESKST==='installed';f.hidden=!show;if(show)f.querySelector('span').textContent=DESKST==='installed'?'Open the desktop app':'Get the desktop app';
   if($('mdBody').dataset.set==='1'&&!$('modal').hidden)$('mdBody').innerHTML=setHTML()}
 async function deskState(){try{DESKST=DESK&&DESK.install?String(await DESK.install.state()):''}catch(e){DESKST=''}deskUI()}
