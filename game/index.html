@@ -3094,8 +3094,8 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
 #homeStats b{font-size:clamp(15px,1.36vw,22px);white-space:nowrap}
 @media(min-width:1240px) and (max-width:1379px){.topbar .logoTxt{display:none}}
 @media(min-width:1240px) and (max-width:1319px){.topbar{--w:calc(100vw - 32px);gap:0 8px}.topbar .right{gap:5px}.topbar nav.dock a:not(.dkPlay){padding:0 8px}.topbar nav.dock a.dkPlay{padding:0 12px;margin:0 4px}}
-/* the page no longer jumps sideways when a short page has no scrollbar */
-html{overflow-y:scroll}html:has(>body.fs){overflow-y:auto}
+/* the page has no scroll bar, so it never jumps sideways between short and long pages */
+html{overflow-y:auto;scrollbar-width:none;scrollbar-color:rgba(157,123,255,.5) transparent}html::-webkit-scrollbar{display:none}body *{scrollbar-width:thin}
 /* a soft shade behind the page's own column: headings and notes read clearly over the city and the sun, which stay bright at the sides */
 main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:min(100vw,1620px);transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,rgba(7,5,15,0),rgba(7,5,15,.64) 3%,rgba(7,5,15,.64) 97%,rgba(7,5,15,0))}body.fs main.band::before{display:none}
 :root{--glass:rgba(16,10,33,.93)}
