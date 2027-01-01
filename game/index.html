@@ -3022,7 +3022,8 @@ var SPL={on:false,seen:false};(function(){var d=document,r=d.getElementById('rin
   function go(skip){if(done)return;done=true;out(skip===true);clearTimeout(tm);SPL.on=false;r.classList.add('go');removeEventListener('pointerdown',cut,true);removeEventListener('keydown',cut,true);
     setTimeout(gone,900);}
   function cut(){go(true)}
-  function plan(){if(!ready||!t0||done)return;clearTimeout(tm);tm=setTimeout(go,Math.max(0,2550-(performance.now()-t0)))}
+  function plan(){if(!ready||!t0||done)return;clearTimeout(tm);tm=setTimeout(fin,Math.max(0,2550-(performance.now()-t0)))}
+  function fin(){var w=SPL.warm;if(w&&!w.done&&performance.now()-t0<6550&&!d.hidden){SPL.held=true;r.classList.add('wt');tm=setTimeout(fin,30);return}go()}
   addEventListener('pointerdown',cut,true);addEventListener('keydown',cut,true);
   requestAnimationFrame(function(){t0=performance.now();plan();setTimeout(snd,0)});
   d.addEventListener('DOMContentLoaded',function(){setTimeout(function(){ready=true;plan()},60)});
@@ -3039,7 +3040,7 @@ var SPL={on:false,seen:false};(function(){var d=document,r=d.getElementById('rin
    osc(type,f,t,a,p,d,{to:f2,tt,pan=0,send=.3,lp,lq=.7,lp2,det=0,hold=0}={}){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.detune.value=det;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+(tt||d));env(g.gain,t,a,p,d,hold);let n=o;if(lp){const l=ac.createBiquadFilter();l.type='lowpass';l.Q.value=lq;l.frequency.setValueAtTime(lp,t);if(lp2)l.frequency.exponentialRampToValueAtTime(lp2,t+a+hold+d*.7);o.connect(l);n=l}n.connect(g);to(g,pan,send);o.start(t);o.stop(t+a+hold+d+.05)},
    air(t,a,p,d,f0,f1,f2,{Q=.8,pan0=0,pan1=0,send=.25,type='bandpass'}={}){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),pn=ac.createStereoPanner();s.buffer=nb;s.loop=true;f.type=type;f.Q.value=Q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+a);f.frequency.exponentialRampToValueAtTime(f2,t+a+d);pn.pan.setValueAtTime(pan0,t);pn.pan.linearRampToValueAtTime(pan1,t+a+d);env(g.gain,t,a,p,d);s.connect(f);f.connect(g);g.connect(pn);to(pn,0,send);s.start(t,Math.random());s.stop(t+a+d+.05)}}};
   function snd(){var v=s.vol==null?.5:+s.vol,u=o.vUi==null?1:o.vUi/100;if(done||s.muted||o.ui==='off'||!(v*u>0)||!(window.bbDesktop||(navigator.userActivation&&navigator.userActivation.hasBeenActive)))return;
-    try{ac=new AudioContext();M=ac.createGain();M.gain.value=Math.min(1,v)*Math.min(1,u)*.8;M.connect(ac.destination);K=T(ac,M);ac.resume().then(function(){if(done)return;try{var p=performance.now()-t0;/* the picture's own clock */try{var n=r.querySelector('.spKick').getAnimations()[0].currentTime;if(n!=null)p=+n+performance.now()-d.timeline.currentTime}catch(e){}hit(K,ac.currentTime+.02,ac.currentTime+1.02-p/1000-(ac.outputLatency||ac.baseLatency||0))}catch(e){}})}catch(e){K=null}}
+    try{ac=new AudioContext();M=ac.createGain();M.gain.value=Math.min(1,v)*Math.min(1,u)*.8;M.connect(ac.destination);K=T(ac,M);ac.resume().then(function(){if(done)return;try{var p=performance.now()-t0;/* the picture's own clock */try{var n=r.querySelector('.spKick').getAnimations()[0].currentTime;if(n!=null)p=+n+performance.now()-d.timeline.currentTime}catch(e){}hit(K,ac.currentTime+.02,ac.currentTime+1.02-p/1000-(ac.outputLatency||ac.baseLatency||0))}catch(e){}},function(){})}catch(e){K=null}}
   function hit(k,q,z){if(z<q)return;const pl=(n,t,v,p=0,br=2600)=>{k.osc('sawtooth',mtof(n),t,.004,v,.26,{pan:p,send:.35,lp:br,lp2:380,lq:3,det:-5});k.osc('square',mtof(n),t,.004,v*.4,.2,{pan:-p,send:.25,lp:br*.8,lp2:320,det:6})};
   const run=[50,57,62,65,69,74,77,81],st=(z-q-.16)/8;if(z-q>.45)run.forEach((n,i)=>pl(n,q+.1+i*st,.05+.009*i,(i%2?1:-1)*.4,900+i*330));
   if(z-q>.45)k.air(q+.2,z-q-.22,.04,.12,600,4200,900,{pan0:-.4,pan1:.2,send:.3,Q:1});
@@ -3097,7 +3098,7 @@ setTimeout(function(){var w=document.getElementById('wlc');if(w&&w.classList.con
 /* the page has no scroll bar, so it never jumps sideways between short and long pages */
 html{overflow-y:auto;scrollbar-width:none;scrollbar-color:rgba(157,123,255,.5) transparent}html::-webkit-scrollbar{display:none}body *{scrollbar-width:thin}
 /* a soft shade behind the page's own column: headings and notes read clearly over the city and the sun, which stay bright at the sides */
-main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:min(100vw,1800px);transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,rgba(7,5,15,0),rgba(7,5,15,.8) 3%,rgba(7,5,15,.8) 97%,rgba(7,5,15,0))}body.fs main.band::before{display:none}
+main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:var(--shI,8px);right:var(--shI,8px);pointer-events:none;background:linear-gradient(90deg,rgba(7,5,15,0),rgba(7,5,15,.45) 10px,rgba(7,5,15,.8) 22px,rgba(7,5,15,.8) calc(100% - 22px),rgba(7,5,15,.45) calc(100% - 10px),rgba(7,5,15,0));-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}main.band:has(>#games:not([hidden])),main.band:has(>#type:not([hidden])){--shI:max(8px,calc(50% - 550px*var(--zs) - 24px))}main.band:has(>#mini:not([hidden]))::before{display:none}#mini{position:relative}#mini::before{content:"";position:absolute;z-index:-1;inset:0 -24px -64px;pointer-events:none;background:linear-gradient(90deg,rgba(7,5,15,0),rgba(7,5,15,.45) 10px,rgba(7,5,15,.8) 22px,rgba(7,5,15,.8) calc(100% - 22px),rgba(7,5,15,.45) calc(100% - 10px),rgba(7,5,15,0));-webkit-mask-image:linear-gradient(transparent,#000 18px calc(100% - 18px),transparent);mask-image:linear-gradient(transparent,#000 18px calc(100% - 18px),transparent)}body.fs #mini::before{display:none}main.band{position:relative}main.band:has(>#games:not([hidden]))>:last-child,main.band:has(>#type:not([hidden]))>:last-child{max-width:calc(1100px*var(--zs));margin-left:auto;margin-right:auto}main.band:has(>#mini:not([hidden]))>:last-child{text-align:center;justify-content:center}body.fs main.band::before{display:none}
 :root{--glass:rgba(16,10,33,.93)}
 /* Type Rush: the hint has its own line under the words */
 .tyBox{padding-bottom:58px}.tyHint{bottom:14px}
@@ -3189,6 +3190,8 @@ main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50
 .dMini small{font-size:14px;color:#dcd6f2}.dMini b{font-size:21px}.trResCard.dash>#ovX{font-size:16px}
 }
 #scrWay{position:fixed;top:14px;right:16px;display:flex;gap:8px;z-index:2}#scrWay[hidden]{display:none}#scrWay button{min-height:38px;padding:0 14px;font-size:14px}
+.scrB{display:flex;gap:6px;flex:none}.scrB[hidden]{display:none}@media(min-width:2200px){.scrB{position:fixed;right:16px;top:13px}}.topbar .scrB button{width:40px;min-width:40px;height:44px;min-height:44px;padding:0;display:grid;place-items:center}.scrB svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.topbar .scrB .x:hover{background:#e0243f;border-color:#ff6b7f;color:#fff}
+#warm{position:fixed;left:0;top:0;width:100vw;overflow:hidden;opacity:.004;z-index:10002;pointer-events:none;contain:strict}#warm>div>main{min-height:0}
 </style>
 <canvas id="floor" aria-hidden="true"></canvas>
 <script>
@@ -4896,15 +4899,19 @@ function scrRows(){if(!SCRA&&!(document.fullscreenEnabled&&document.documentElem
   <div class="setRow"><span>Open the game in</span>${scrSeg('open',[['full','Full screen'],['window','A window'],['last','How I left it']],SCR.open)}</div>
   <div class="setRow"><span>Leave the game</span><div class="seg setSeg"><button type="button" data-scr="min">Minimise</button><button type="button" data-scr="exit">Exit game</button></div></div>`:''}`}
 function scrUI(){const m=$('mdBody');if(!m)return;m.querySelectorAll('[data-scr][data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===(b.dataset.scr==='now'?(scrFull()?'on':'off'):SCR.open))))}
+const scrOld=()=>!SCRA&&!!window.bbDesktop&&innerHeight>=screen.height-1;
+function scrLeave(){try{save()}catch(e){}if(SCRA)SCRA.exit();else window.close()}
+function scrBar(){const on=!!(SCRA?SCR.full:scrOld()),R0=document.querySelector('.topbar .right');let b=$('scrB');if(!b){if(!on||!R0)return;b=document.createElement('div');b.id='scrB';b.className='scrB';b.innerHTML=(SCRA?'<button type="button" class="alt" aria-label="Minimise" title="Minimise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14"/></svg></button>':'')+'<button type="button" class="alt x" aria-label="Close the game" title="Close the game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';if(SCRA)b.firstChild.onclick=()=>SCRA.minimise();b.lastChild.onclick=scrLeave;R0.append(b)}b.hidden=!on;dispatchEvent(new Event('resize'))}
+if(window.bbDesktop&&!SCRA){let t=0;addEventListener('resize',()=>{const on=scrOld();if(on!==t){t=on;scrBar()}});setTimeout(scrBar,0)}
 function scrWay(){const w=$('wlc');if(!w)return;let n=$('scrWay');if(!SCR.full){if(n)n.hidden=true;return}if(!n){n=document.createElement('div');n.id='scrWay';n.innerHTML='<button type="button" class="alt">Minimise</button><button type="button" class="alt">Exit game</button>';n.firstChild.onclick=()=>SCRA.minimise();n.lastChild.onclick=()=>SCRA.exit();w.appendChild(n)}n.hidden=false}
-function scrSet(x){if(x&&typeof x==='object'){SCR.full=x.full===true;if(['full','window','last'].includes(x.open))SCR.open=x.open;scrUI();scrWay()}}
+function scrSet(x){if(x&&typeof x==='object'){SCR.full=x.full===true;if(['full','window','last'].includes(x.open))SCR.open=x.open;scrUI();scrWay();scrBar()}}
 $('mdBody').addEventListener('click',e=>{const b=e.target.closest('button[data-scr]');if(!b)return;const k=b.dataset.scr,v=b.dataset.v;
   if(SCRA){const ok=p=>p&&p.then&&p.then(scrSet,()=>{});if(k==='now')ok(SCRA.full(v==='on'));else if(k==='open')ok(SCRA.openIn(v));else if(k==='min')SCRA.minimise();else if(k==='exit'){try{save()}catch(x){}SCRA.exit()}}
   else if(k==='now'){try{const p=v==='on'?document.fullscreenElement?null:document.documentElement.requestFullscreen({navigationUI:'hide'}):document.fullscreenElement?document.exitFullscreen():null;if(p&&p.then)p.then(scrUI,scrUI)}catch(x){}}});
 document.addEventListener('fullscreenchange',scrUI);
 if(SCRA){try{SCRA.onChange(scrSet);SCRA.get().then(scrSet,()=>{})}catch(e){}
   /* once, the first time the game opens full screen: how to get out of it */
-  const t=setInterval(()=>{const w=$('wlc');if((w&&w.checkVisibility())||document.querySelector('.spl')&&document.querySelector('.spl').checkVisibility())return;clearInterval(t);SCRA.tell().then(y=>{if(y)toast('You\'re in full screen. <b>F11</b> switches to a window. Minimise and Exit are in Settings.')},()=>{})},3000)}
+  const t=setInterval(()=>{const w=$('wlc');if((w&&w.checkVisibility())||document.querySelector('.spl')&&document.querySelector('.spl').checkVisibility())return;clearInterval(t);SCRA.tell().then(y=>{if(y)toast('You\'re in full screen. <b>F11</b> switches to a window. The <b>✕</b> at the top right closes the game.')},()=>{})},3000)}
 /* moved to a monitor with a different scale: draw at its real pixels straight away */
 (function dprWatch(){matchMedia(`(resolution: ${devicePixelRatio||1}dppx)`).addEventListener('change',()=>{dprWatch();try{gfxApply()}catch(e){}try{drawWheel();if(LR.drawn)drawWheel('lrC');whDraw()}catch(e){}dispatchEvent(new Event('resize'));try{drawCrash()}catch(e){}},{once:true})})();
 function fsToggle(){const on=R.on?document.body.classList.contains('fs'):fsWant();S.fs=!on;save();if(R.on){if(on)exitFS();else enterFS()}if(!$('trSet').hidden)setRender()}
@@ -5242,6 +5249,37 @@ addEventListener('hashchange',route);
 const TTL={home:'',daily:'Daily',week:'Weekly tournament',games:'Games',type:'Type Rush',range:'Play',casino:'Casino',locker:'Shop',profile:'Profile',ranks:'Ranks',shop:'Bankroll'};
 function tabTitle(){const [h,sub]=location.hash.slice(1).split('/'),g=h==='casino'&&GAMES.find(x=>x.id===sub),T=h==='tables'&&typeof TB==='object'&&TB?TB:0,k=T?(T.s&&T.id===sub&&T.s.me>=0&&T.s.phase==='play'&&T.s.turn===T.s.me?'● Your turn':sub==='wheel'?'Live roulette':T.s&&T.id===sub?T.s.name:'Live tables'):h==='duels'?'Duels':g?g.n:h==='mini'&&MINI[sub]?MINI[sub].name:TTL[h]||'';document.title=(k?k+' '+String.fromCharCode(183)+' ':'')+'Bullseye bank'}
 addEventListener('hashchange',tabTitle);
+/* ---------- warm-up ----------
+   Draws a copy of each page once, at 0.4% strength, a screen at a time. It waits while you click, scroll, type or play */
+const WARMUP=(()=>{let el=null,it=null,hold=0,done=false,n=0;
+  for(const e of ['wheel','pointerdown','keydown'])addEventListener(e,()=>{hold=performance.now()+(SPL.on?0:900)},{capture:true,passive:true});
+  const wait=()=>performance.now()<hold||document.hidden||R.on||document.body.classList.contains('fs')||document.body.classList.contains('aim')||!$('mini').hidden;
+  function put(node){const m=document.createElement('main');m.className='band';node.hidden=false;m.append(node);const d=document.createElement('div');d.append(m);el.replaceChildren(d);try{BNR.scan()}catch(e){}return d}
+  function* strips(make,max=9000){let d;try{const x=make();if(!x)return;d=put(x)}catch(e){return}yield;const H=Math.min(max,d.offsetHeight);for(let y=0;y<H;y+=el.offsetHeight-10){d.style.transform='translateY(-'+y+'px)';yield}}
+  const copy=id=>$(id).cloneNode(true);
+  function shop(k){if(!$('shList').firstChild)renderLocker();const c=copy('locker'),was=shCat;shCat=k;try{c.querySelector('#shList').innerHTML=shHtml()}finally{shCat=was}return c}
+  function game(id){const c=copy('casino');for(const q of ['gMenu','jpHero','fsCard'])c.querySelector('#'+q).hidden=true;c.querySelector('#gPage').hidden=false;for(const g of GAMES){const e=c.querySelector('#g-'+g.id);if(g.id===id)e.hidden=false;else e.remove()}return c}
+  /* every avatar at the size of the shop's large preview */
+  function big(){const d=document.createElement('section');d.id='';d.style.cssText='display:flex;flex-wrap:wrap;gap:12px';d.innerHTML=COS.av.items.map(i=>'<div class="shPv" style="position:relative;top:0;overflow:visible;border:0;background:none;--rc:'+RAR[i.r].c+'"><div class="shFr" style="width:calc((100vh - 625px)/var(--zs));max-width:400px"><span class="av shBig shIn" style="--rc:'+RAR[i.r].c+'">'+avHTML(i,1)+'</span></div></div>').join('');return d}
+  /* Plinko and Crash paint their own boards, which only works on the real page: only while the opening covers everything */
+  function* boards(){const c=$('casino');for(const [id,f] of [['plinko',drawPlinko],['crash',drawCrash]]){if(!SPL.on||!c.hidden)return;const p=$('gPage').hidden,g=gCard(id).hidden;
+    c.hidden=$('gPage').hidden=gCard(id).hidden=false;c.style.cssText='position:fixed;left:0;top:0;width:min(100vw,1900px);opacity:.01;pointer-events:none';let now=location.hash;try{f()}catch(e){}yield;c.style.cssText='';if(location.hash===now){c.hidden=true;$('gPage').hidden=p;gCard(id).hidden=g}}}
+  function* all(){const V=innerHeight+200;
+    yield* strips(()=>shop('av'));yield* strips(big);for(const k of ['title','bn','cl'])yield* strips(()=>shop(k));
+    yield* boards();
+    yield* strips(()=>{if(!$('gMenu').firstChild)renderGMenu();const c=copy('casino');c.querySelector('#gPage').hidden=true;for(const q of ['gMenu','jpHero','fsCard'])c.querySelector('#'+q).hidden=false;return c},V);
+    yield* strips(()=>{if($('profile').hidden)renderProfile();return copy('profile')},3200);
+    for(const id of ['blackjack','roulette'])yield* strips(()=>game(id),V);
+    for(const id of ['tables','games','daily','ranks','week'])yield* strips(()=>{if(id==='ranks'&&$('ranks').hidden)renderRanks();return copy(id)},V);
+    yield* strips(()=>{const c=copy('range');c.querySelector('#rPick').hidden=false;return c},V);
+    for(const g of GAMES)if(g.id!=='blackjack'&&g.id!=='roulette')yield* strips(()=>game(g.id),V)}
+  function end(){done=true;W.end=performance.now();W.took=W.end-W.t0;if(el)el.remove();el=null}
+  function step(){if(done)return;if(SPL.on&&!SPL.held){setTimeout(step,30);return}if(wait()){if(el)el.style.display='none';setTimeout(step,250);return}
+    if(!W.t0)W.t0=performance.now();if(!el){el=document.createElement('div');el.id='warm';el.inert=true;el.setAttribute('aria-hidden','true');document.body.append(el)}el.style.display='';
+    el.style.height=innerHeight+'px';it=it||all();let r;try{r=it.next()}catch(e){end();return}n++;if(r.done){end();return}
+    /* the next strip waits until this one is really on the graphics card: a page change is only taken in once the last one is drawn */
+    let f=SPL.on?2:4;const q=performance.now(),go=()=>{if(--f)return requestAnimationFrame(go);/* weak graphics: not worth the wait */if(performance.now()-q>1200&&!document.hidden){end();return}setTimeout(step,SPL.on?0:60)};requestAnimationFrame(go)}
+  const W={get done(){return done},get n(){return n}};if(matchMedia('(pointer:fine)').matches){if(SPL.on)SPL.warm=W;setTimeout(step,SPL.on?60:900)}else done=true;return W})();
 /* tapping the dock item you're already on takes you back to the top of it */
 document.querySelector('nav.dock').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')===location.hash){e.preventDefault();route()}});
 
@@ -7397,12 +7435,15 @@ function shPanel(){const k=shCat,it=cosItem(k,shOn(k)),av=cosItem('av',shOn('av'
   $('shSee').textContent=['av','title','bn'].some(c=>shOn(c)!==S.cos.eq[c])?'How other players would see you':'How other players see you';
   $('shRow').classList.toggle('hasBn',!!bnId(shOn('bn')));$('shRow').innerHTML=`${bnCv(shOn('bn'))}<span class="av" style="--ac:${av.c};--rc:${RAR[av.r].c}">${avHTML(av,1)}</span><span class="shWho"><b>${esc(S.cos.name||'Operator')}</b><small>${tiHTML(ti)}</small></span>${emblem(me)}`;
   if(document.activeElement!==$('opNameIn'))$('opNameIn').value=S.cos.name;BNR.scan()}
-function renderLocker(){const sel=shOn(shCat);$('shLead').textContent=SH_P[shCat]+' Looks only, it never changes what you win.';
-  $('shTabs').innerHTML=Object.keys(COS).map(k=>{const L=COS[k].items,o=L.filter(i=>owns(k,i)).length;return `<button type="button" role="tab" data-cat="${k}" aria-selected="${k===shCat}"><svg viewBox="0 0 24 24" aria-hidden="true">${CAT_I[k]}</svg><span><b>${SH_TAB[k][0]}</b><small>${SH_TAB[k][1]}</small></span><em>${o} / ${L.length}</em></button>`}).join('');
-  for(const b of $('shF').children)b.setAttribute('aria-pressed',b.dataset.filt===shFilt);
+function shHtml(){
   const h=Object.keys(RAR_ORD).map(r=>{const all=COS[shCat].items.filter(i=>i.r===r),L=all.filter(i=>shFilt==='all'||(shFilt==='can'?!owns(shCat,i)&&i.p<=S.coins:(shFilt==='own')===owns(shCat,i))).sort(byRar);if(!L.length)return '';
     return `<div class="shSec r-${r}" style="--rc:${RAR[r].c}"><h3>${gems(r)}${RAR[r].n}<i></i><small>${all.filter(i=>owns(shCat,i)).length} of ${all.length} owned</small></h3><div class="shT ${shCat==='title'?'tt':shUse(shCat)?'bb':''}" style="--n:${all.length}">${L.map(it=>{const own=owns(shCat,it),on=S.cos.eq[shCat]===it.id;
       return `<button type="button" class="shI${on?' eq':''}" data-id="${it.id}">${goalIt()===it?'<span class="gFlag">Your goal</span>':''}${shUse(shCat)?`<span class="shC"><span class="shBn ${shCat}"><canvas class="bnC" data-${shCat}="${it.id}"${shCat==='cl'?' data-still="1"':''} aria-hidden="true"></canvas></span><span class="shN"><b>${it.n}</b>${shPrice(shCat,it)}</span></span>`:shCat==='av'?`<span class="shC"><span class="shA">${avHTML(it,1)}</span><span class="shN"><b>${it.n}</b>${shPrice(shCat,it)}</span></span>`:`<span class="shC">${tiFx(it)}<span class="shP"><i></i><span class="tW w-${it.id}">${tiHTML(it)}</span><i></i></span><span class="shN">${shPrice(shCat,it)}</span></span>`}</button>`}).join('')}</div></div>`}).join('')||`<p class="shNone">${shFilt==='own'?'Nothing here yet.':shFilt==='can'?'Nothing you can afford yet. Pick something to save up for.':'You own everything here. Impressive.'}</p>`;
+  return h}
+function renderLocker(){const sel=shOn(shCat);$('shLead').textContent=SH_P[shCat]+' Looks only, it never changes what you win.';
+  $('shTabs').innerHTML=Object.keys(COS).map(k=>{const L=COS[k].items,o=L.filter(i=>owns(k,i)).length;return `<button type="button" role="tab" data-cat="${k}" aria-selected="${k===shCat}"><svg viewBox="0 0 24 24" aria-hidden="true">${CAT_I[k]}</svg><span><b>${SH_TAB[k][0]}</b><small>${SH_TAB[k][1]}</small></span><em>${o} / ${L.length}</em></button>`}).join('');
+  for(const b of $('shF').children)b.setAttribute('aria-pressed',b.dataset.filt===shFilt);
+  const h=shHtml();
   if(renderLocker.h!==h){shIO.disconnect();$('shList').innerHTML=renderLocker.h=h;for(const e of $('shList').querySelectorAll('.shSec'))shIO.observe(e)}
   /* picking one only moves the frame, so the moving pictures don't start over */
   for(const b of $('shList').querySelectorAll('.shI')){const o=b.dataset.id===sel;b.classList.toggle('sel',o);b.setAttribute('aria-pressed',o)}shPanel()}

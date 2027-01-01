@@ -109,6 +109,9 @@ keep them at the top of the casino next to your latest ones, and going back to a
 **A detailed neon city behind every page.** Seven kinds of building, a Bullseye tower, lit windows, rooftop clutter, glowing
 signs, changing billboards and shops along a wet street. It's laid out differently each time you open the game.
 
+**No stutter when a page opens.** The opening logo holds for up to four seconds while every page is drawn once behind it, so
+the Shop, the casino and the rest open smoothly the first time too. Any click or key skips it.
+
 **Smooth on fast screens.** The moving city and snow redraw in step with your monitor (about 60 times a second,
 evenly spaced on 144 Hz and 240+ Hz screens), and nothing measures the page inside an animation. Settings → Effects:
 *Auto* turns the background effects down by itself if your computer starts dropping frames, *Light* keeps them still,
@@ -126,6 +129,7 @@ The game always loads the newest version from the server, so you only install on
 
 **Full screen (1.0.4 and later).** The app opens in full screen at your monitor's own resolution, on the monitor you last
 used. F11 switches to a window and back. Settings lets you choose how it opens, and has Minimise and Exit game buttons.
+In full screen, Minimise and Close also sit at the top right of every page.
 
 **Discord status (1.0.3 and later).** While Discord is open on the same PC, your Discord profile shows what you're
 playing (the drill, casino game or live table), with a timer and a "Play Bullseye bank" button. It never shows coins,
