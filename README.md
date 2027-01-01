@@ -48,6 +48,9 @@ table shows how many are watching, and you hear when a seat opens.
 Bomb Defuse. Quick skill games that pay coins. Penalty Shootout has a crowd that reacts to every kick, and
 Reaction Duel builds up to its DRAW signal in sound.
 
+**Opening.** Neon rings lock into a target, one shot lands, and the camera flies through the bullseye into the game while it loads behind.
+Any click or key skips it, Settings can turn it off, and it stays off for anyone who asks their device for less motion.
+
 **Weekly tournament.** One drill a week with the same targets for everyone, Monday to Monday (UTC). Three 60-second tries a day, your best one
 counts, and the server checks every shot. The top three win up to 5,000 play coins and a gold, silver or bronze trophy on their profile,
 and everyone who finishes a try wins something. The eight drills take turns.
