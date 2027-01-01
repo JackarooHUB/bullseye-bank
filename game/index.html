@@ -3127,6 +3127,18 @@ main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50
 .wkWon{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 10px 4px}.wkWon h2{margin:2px 0;font:900 calc(30px*var(--ft)) Orbitron,sans-serif;color:#fff}.wkWon p{margin:0;color:#ddd5f4}.wkWon .rpEye{color:#ffd54a}.wkWp{margin:8px 0;font:900 calc(26px*var(--ft)) Orbitron,sans-serif;color:#ffd54a}.wkWon .btn{margin-top:14px}.wkWn{font:900 64px/1.2 Orbitron,sans-serif;color:#c9b6ff}
 @media(prefers-reduced-motion:no-preference){html:not(.lessMotion) .wkWon>.wkCup{animation:wkPop .7s cubic-bezier(.2,1.4,.4,1) backwards}@keyframes wkPop{from{transform:translateY(40px) scale(.4);opacity:0}}}
 @media(max-width:1000px){.wkCols{grid-template-columns:1fr}.wkMe{grid-template-columns:1fr 1fr}.wkT{width:auto;padding-right:24px}}
+
+.trBox[data-h=pts]{position:relative}.trBox .trVs{position:absolute;right:clamp(8px,.8vw,14px);top:clamp(5px,.8vh,9px);font:700 clamp(15px,1.15vw,19px)/1 "Chakra Petch",sans-serif;font-style:normal;font-variant-numeric:tabular-nums;color:#8dffb0}.trBox .trVs.dn{color:#ff9db4}.trBox .trVs[hidden]{display:none}
+.trHud{display:flex}.trHud>.trBox{min-width:clamp(96px,11vw,200px)}.trHud>.trBox[data-h=pts]{min-width:clamp(168px,14.5vw,250px)}.trHud>.trBar{position:absolute;left:0;right:0;bottom:-8px}.range .chHud,#chHud{margin-top:9px}
+.spDlg{width:min(880px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 32px);overflow:auto;padding:clamp(18px,2.6vh,30px) clamp(18px,2.4vw,34px);border:1px solid rgba(34,242,255,.38);border-radius:20px;background:#0f0a22;color:#fff;box-shadow:0 30px 90px rgba(0,0,0,.7)}.spDlg::backdrop{background:rgba(6,4,16,.78)}
+.spDlg h2{margin:6px 0 4px;font:800 calc(27px*var(--ft)) Orbitron,sans-serif;color:#fff}.spLead{margin:0 0 18px;color:#d5cdf0;font-size:calc(16px + var(--fz))}
+.spOpts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.spOpts label{position:relative;display:block;cursor:pointer;margin:0}.spOpts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.spOpts label>span{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;height:100%;padding:16px 12px 14px;border:2px solid rgba(255,255,255,.15);border-radius:14px;background:#181130;transition:border-color .12s,background .12s}
+.spOpts label:hover>span{border-color:rgba(34,242,255,.55)}.spOpts input:checked+span{border-color:#22f2ff;background:#122540}.spOpts input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.spPic{width:120px;height:34px;fill:none;stroke:#22f2ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px}.spOpts b{font:800 calc(18px*var(--ft)) Orbitron,sans-serif;color:#fff}.spOpts small{color:#d5cdf0;font-size:calc(14px + var(--fz));line-height:1.35}.spOpts em{margin-top:auto;padding-top:6px;font-style:normal;font-weight:600;color:#8fe9f2;font-size:calc(14px + var(--fz))}
+.spRow{display:flex;align-items:end;flex-wrap:wrap;gap:14px;margin-top:18px}.spGame{display:flex;gap:14px;flex-wrap:wrap}.spGame[hidden]{display:none}.spRow label{display:grid;gap:6px;margin:0;color:#e9e4fa;font-weight:600;font-size:calc(14.5px + var(--fz))}.spRow input,.spRow select{box-sizing:border-box;height:44px;min-width:0;width:130px;margin:0;padding:0 12px;border:1px solid rgba(255,255,255,.28);border-radius:10px;background:#1b1436;color:#fff;font:600 calc(16px + var(--fz)) "Chakra Petch",sans-serif;color-scheme:dark}.spRow input:focus-visible,.spRow select:focus-visible{outline:2px solid #22f2ff;outline-offset:1px}.spRow select{width:250px}#spS{width:180px}.spRow [aria-invalid]{border-color:#ff7a98}.spTip{padding-bottom:12px;color:#c4bbe3;font-size:calc(14px + var(--fz))}
+.spErr{min-height:1.4em;margin:10px 0 0;color:#ff9db4;font-weight:600}.spBtns{display:flex;justify-content:flex-end;gap:12px;margin-top:6px}.spBtns button{min-height:48px;padding:0 24px}
+@media(max-width:720px){.spOpts{grid-template-columns:1fr 1fr}}
 </style>
 <canvas id="floor" aria-hidden="true"></canvas>
 <script>
@@ -3438,7 +3450,7 @@ main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50
     <div class="trStage" id="trStage">
       <canvas id="cv" aria-label="Aim trainer"></canvas>
       <div class="trHud" id="trHud" aria-hidden="true">
-        <div class="trBox" data-h="pts"><small>Points</small><b id="hP">0</b></div>
+        <div class="trBox" data-h="pts"><small>Points</small><b id="hP">0</b><em class="trVs" id="hV" data-h="vs"></em></div>
         <div class="trBox" data-h="time"><small>Time</small><b id="hT">01:00</b></div>
         <div class="trBox" data-h="acc"><small id="hAl">Accuracy</small><b id="hA">–</b></div>
         <div class="trBox" data-h="streak"><small>Streak</small><b id="hC">0</b></div>
@@ -4125,7 +4137,7 @@ const modeName=k=>(MODES[k]||{name:k==='car'?'Rush Hour':'Old mode'}).name;
 if(!MODES[S.mode])S.mode='grid';S.st.bestBy=S.st.bestBy||{};S.st.ptsBy=S.st.ptsBy||{};
 function renderModes(){}
 /* ---------- settings ---------- */
-const AD={prof:'bb',sens:1,fovT:'h169',fov:103,ads:true,adsFov:50,adsMul:1,dpi:800,raw:true,ySens:1,invY:false,
+const AD={prof:'bb',sens:.28,fovT:'h169',fov:103,ads:true,adsFov:50,adsMul:1,dpi:800,raw:true,ySens:1,invY:false,
   pad:true,padX:3,padY:2.5,padDz:.12,padCurve:'exp',padInv:false,
   xh:{lk:false,style:'cross',col:'#22f2ff',op:1,len:6,th:2,gap:3,dot:false,dotSz:2,out:true,outTh:1,outOp:.6,dyn:true},hitMark:true,
   tgCol:'#22e3f2',tgShape:'sphere',tgSize:1,tgGlow:.25,tgLit:true,tgFx:'burst',frame:false,frameCol:'#ff4d6d',
@@ -4133,8 +4145,8 @@ const AD={prof:'bb',sens:1,fovT:'h169',fov:103,ads:true,adsFov:50,adsMul:1,dpi:8
   vol:.8,hitOn:true,hitSnd:'beep',hitVol:.6,hitCd:40,pace:false,bullOn:true,bullSnd:'ding',bullVol:.6,shotOn:true,shotVol:.45,missOn:true,missVol:.5,cdSnd:true,
   res:100,dyn:true,fpsCap:0,showFps:false,shadows:true,aniso:8,bright:1,
   look:2,room:'neon',wall:'#ffffff',floor:'check',gun:false,gunSide:'right',sway:true,flash:true,tracer:true,holes:true,shake:true,pops:true,
-  hud:{pts:true,time:true,acc:true,streak:false,coins:true,bar:true},
-  len:60,cdLen:3,focusPause:true,
+  hud:{pts:true,vs:true,time:true,acc:true,streak:false,coins:true,bar:true},
+  len:60,cdLen:3,resCd:3,focusPause:true,
   keys:{fire:'M0',ads:'M2',restart:'KeyR',quit:'KeyQ',fs:'KeyF',hud:'KeyH',set:'KeyO'}};
 const aclone=o=>JSON.parse(JSON.stringify(o));
 /* keeps only known keys with the right type, so a bad save or a pasted code can't break anything */
@@ -4144,7 +4156,10 @@ function aimFix(src){const o=aclone(AD);if(!src||typeof src!=='object')return o;
     else if(typeof v===typeof d&&(typeof v!=='number'||Number.isFinite(v)))o[k]=v}
   return o}
 const aimLoad=v=>{const o=aimFix(v);if(v&&typeof v==='object'&&!v.look){if(o.room==='lab'&&o.wall==='#ffffff'&&o.floor==='check')o.room='neon';o.gun=false}return o};
-let A=aimLoad(S.aim);if(!S.aim&&+S.sens)A.sens=+S.sens;let AS=aclone(A);
+const aimNew=()=>!S.aim&&S.sens===1&&!(S.st&&S.st.rounds>0);
+let A,AS;
+function aimBoot(){A=aimLoad(S.aim);if(!S.aim&&+S.sens)A.sens=aimNew()&&!matchMedia('(pointer:coarse)').matches?AD.sens:+S.sens;AS=aclone(A)}
+aimBoot();
 function aimSave(){S.aim=aclone(A);AS=aclone(A);if(A.prof==='bb')S.sens=A.sens;save()}
 const aimDirty=()=>JSON.stringify(A)!==JSON.stringify(AS);
 /* yaw = degrees turned per mouse count at sensitivity 1, the same numbers the games use */
@@ -4411,7 +4426,7 @@ function trackAdv(k,dt,at){const a=areaK(),sp=(TRK[GV('trkSpd')]||3.6)*(.85+Math
   const lim=6*a;if(Math.abs(k.x)>lim){k.x=Math.sign(k.x)*lim;k.tx=-k.tx;k.vx=-k.vx}if(k.y<.9||k.y>3.7){k.y=Math.max(.9,Math.min(3.7,k.y));k.ty=-k.ty;k.vy=-k.vy}}}
 function trackStep(dt){const t=R.tg[0];if(!t)return;const k=R.trk;let x,y;
   if(R.fp){trackAdv(k,dt,R.t);x=k.x;y=k.y}else{const f=R.t/TSTEP,i=Math.floor(f),g=f-i;if(k.n==null)k.n=0;while(k.n<=i){k.px=k.x;k.py=k.y;trackAdv(k,TSTEP,k.n*TSTEP);k.n++}x=k.px+(k.x-k.px)*g;y=k.py+(k.y-k.py)*g}
-  t.m.position.set(x,y,-11);aim();ray.setFromCamera({x:0,y:0},cam);const on=ray.intersectObject(t.m,false).length>0&&(!GV('trkHold')||R.fire||R.padFire);
+  t.m.position.set(x,y,-11);t.m.updateMatrixWorld();aim();ray.setFromCamera({x:0,y:0},cam);const on=ray.intersectObject(t.m,false).length>0&&(!GV('trkHold')||R.fire||R.padFire);
   if(R.fp){const b=fpB();b.tt+=dt;if(on)b.on+=dt}else rsTrack(on);
   if(on){R.onT+=dt;if(R.bk)R.bk[bkI()]+=dt;R.off=0;R.tick+=dt;const lit=A.tgLit&&t.shape!=='disc';if(lit&&!t.lit){t.lit=1;t.m.material.emissive.set('#ffffff').multiplyScalar(.55)}
     while(R.tick>=.25){R.tick-=.25;R.combo++;R.maxC=Math.max(R.maxC,R.combo);R.pts+=25+Math.min(R.combo,40)*.625;if(!R.fp){const gain=Math.max(1,Math.round((2+S.lv.value)*.5*mult()));R.earned+=gain;S.coins+=gain;$('coins').textContent=fmt(S.coins)}
@@ -4626,14 +4641,26 @@ let lastHud='';
 function hud(){if(R.fp)fpPanel();const left=R.fp?Math.floor(R.t):Math.ceil(Math.max(0,R.on?R.dur-R.t:Math.min(120,(+A.len||60)+5*S.lv.time))),tr=isTrk(R.mode);
   const s=[fmt(Math.round(R.pts||0)),`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`,tr?(R.t?Math.round(R.onT/R.t*100)+'%':'–'):(R.shots?Math.round(R.hits/R.shots*100)+'%':'–'),R.combo,fmt(R.earned)];
   if(R.kind)s.push(chScore());const k=s.join('|');if(k===lastHud)return;lastHud=k;['hP','hT','hA','hC','hE'].forEach((id,i)=>$(id).textContent=s[i]);if(R.kind)chHudUpd()}
+/* a best round keeps its points at 30 even steps. Bests from before this was saved use their hits per part, or a straight line */
+const PK=30;
+function pcTick(){const i=Math.min(PK,Math.floor(R.t/R.dur*PK));while(R.pc.length<=i)R.pc.push(Math.round(R.pts))}
+function pcSave(){if(!S.st.pbPt||typeof S.st.pbPt!=='object'||Array.isArray(S.st.pbPt))S.st.pbPt={};while(R.pc.length<=PK)R.pc.push(Math.round(R.pts));R.pc[PK]=Math.round(R.pts);S.st.pbPt[R.mode]=R.pc.slice(0,PK+1)}
+function pcBest(m){const best=+(S.st.ptsBy&&S.st.ptsBy[m])||0;if(!(best>0))return null;const a=S.st.pbPt&&S.st.pbPt[m];
+  if(Array.isArray(a)&&a.length===PK+1&&a.every(v=>Number.isFinite(v)&&v>=0)&&a[PK]===best)return a;
+  const bk=pbBkOf(m),sum=bk?bk.reduce((x,v)=>x+v,0):0;if(!(sum>0))return[0,best];let c=0;return[0,...bk.map(v=>Math.round((c+=v)/sum*best))]}
+function vsTick(){const el=$('hV');if(!R.on||R.fp||R.kind||R.custom||R.cd>0&&!R.hold){if(el.textContent)el.textContent='';return}
+  if(R.vsB===null)R.vsB=pcBest(R.mode)||0;if(!R.vsB||R.t<1.5){if(el.textContent)el.textContent='';return}
+  if(R.t-R.vsT<.25&&R.vsT>=0&&R.t<R.dur-.3)return;R.vsT=R.t;
+  const b=R.vsB,x=Math.min(1,R.t/R.dur)*(b.length-1),i=Math.min(b.length-2,Math.floor(x)),d=Math.round((R.pts-(b[i]+(b[i+1]-b[i])*(x-i)))/10)*10;
+  el.textContent=(d<0?'\u2212':'+')+fmt(Math.abs(d));el.className='trVs '+(d<0?'dn':'up')}
 function hudLayout(){$('trHud').querySelectorAll('[data-h]').forEach(e=>e.hidden=!A.hud[e.dataset.h]);$('trHud').classList.toggle('off',HUDOFF);$('trFps').hidden=!A.showFps}
 /* ---------- rounds ---------- */
 function cdShow(n){const c=$('trCd');if(n<=0){c.hidden=true;return}c.hidden=false;c.querySelector('b').textContent=n;c.classList.remove('beat');void c.offsetWidth;c.classList.add('beat');if(A.cdSnd)sfxAt(.7,()=>tone(660,.09,{vol:.25,type:'triangle'}))}
 function cdTick(dt){const a=Math.ceil(R.cd);R.cd-=dt;const b=Math.ceil(R.cd);if(b!==a){cdShow(b);if(b<=0&&A.cdSnd)sfxAt(.7,()=>tone(990,.16,{vol:.28,type:'triangle'}))}}
 /* o = {kind:'daily'|'duel', mode, seed, len} for a challenge round: seeded targets, default drill settings, scored, never ranked */
-function startRound(o){ensure3d();if(!ren)return;delete $('go').dataset.wk;if(!PL)$('trPl').hidden=true;if(!$('rPick').hidden)pickShow(false);$('ovD').hidden=true;$('trAna').hidden=true;$('trAna').closest('.trResCard').classList.remove('ana');dashOff();const ch=o&&o.kind&&modeOk(o.mode)?o:null,fp=!!(o&&o.fp)&&!ch;R.wasFp=fp;RNG=ch?seeded(String(ch.seed)):fp?null:seeded(R.sd=rsSeed());
+function startRound(o){ensure3d();if(!ren)return;if(aimNew()&&!touchDev()){if(!(o&&o.kind)){spAsk(()=>startRound(o));return}S.sens=A.sens}delete $('go').dataset.wk;if(!PL)$('trPl').hidden=true;if(!$('rPick').hidden)pickShow(false);$('ovD').hidden=true;$('trAna').hidden=true;$('trAna').closest('.trResCard').classList.remove('ana');dashOff();const ch=o&&o.kind&&modeOk(o.mode)?o:null,fp=!!(o&&o.fp)&&!ch;R.wasFp=fp;RNG=ch?seeded(String(ch.seed)):fp?null:seeded(R.sd=rsSeed());
   $('ovR').hidden=true;$('ovX').hidden=true;$('lvUp').hidden=true;R.xpG=0;$('rStats').hidden=true;clearTargets();
-  const mode=fp?FP.mode:ch?ch.mode:modeOk(S.mode)?S.mode:'grid';
+  const mode=fp?FP.mode:ch?ch.mode:modeOk(S.mode)?S.mode:'grid';R.hold=null;R.pc=[];R.vsB=null;R.vsT=-1;
   Object.assign(R,{on:true,paused:false,t:0,dur:fp?Infinity:ch?(ch.len||30):Math.min(120,(+A.len||60)+5*S.lv.time),fp,fb:[],hits:0,shots:0,combo:0,maxC:0,earned:0,pts:0,mode,onT:0,off:0,tick:0,rtSum:0,rtN:0,bulls:0,exp:0,sh:[],bk:new Array(BK).fill(0),
     fc:0,gap:.5,prev:null,lastCell:-1,fire:false,padFire:false,kind:ch?ch.kind:'',ch,custom:!ch&&!fp&&isCustom(),cd:fp?0:ch?3:Math.min(+A.cdLen||0,reduce?1:5),sfBase:null,trk:null});
   if(!ch&&!fp&&PL&&PL.k==='sens'&&mode==='flick'){const m=PL.mul[PL.res.length];if(m){R.sfBase=PL.base;A.sens=+sensFmt(PL.base*m);R.dur=20;R.custom=true}}
@@ -4645,7 +4672,7 @@ function endRound(quit,again){if(!R.on)return;if(R.fp){fpEnd(again);return}if(R.
   clearTargets();tracer.material.opacity=0;if(!S.st.ptsBy||typeof S.st.ptsBy!=='object')S.st.ptsBy={};if(!S.st.bestBy||typeof S.st.bestBy!=='object')S.st.bestBy={};S.st.rounds++;S.st.earned+=R.earned;rsEnd(quit);const track=isTrk(R.mode),nm=modeName(R.mode);
   const acc=track?(R.t?Math.round(R.onT/R.t*100):0):(R.shots?Math.round(R.hits/R.shots*100):0),full=R.t>=R.dur-.1&&!quit,plain=!R.kind&&!R.custom,pts=Math.round(R.pts);
   if(plain&&R.earned>(S.st.bestBy[R.mode]||0))S.st.bestBy[R.mode]=R.earned;if(plain&&R.earned>S.st.best)S.st.best=R.earned;
-  const oldBest=S.st.ptsBy[R.mode]||0,pb=plain&&full&&pts>oldBest;if(pb){S.st.ptsBy[R.mode]=pts;pbBkSave()}if(plain&&full)histPush(R.mode,pts);
+  const oldBest=S.st.ptsBy[R.mode]||0,pb=plain&&full&&pts>oldBest;if(pb){S.st.ptsBy[R.mode]=pts;pbBkSave();pcSave()}if(plain&&full)histPush(R.mode,pts);
   const line=track?`${acc}% of the time on target, longest lock ${(R.maxC/4).toFixed(2)} s`:`${R.hits} hits from ${R.shots} shots, ${acc}% accuracy${R.exp?`, ${R.exp} got away`:''}`;
   if(R.earned)log(`${nm} round · ${line}`,R.earned);save();
   $('ovE').textContent=nm;$('ovT').textContent=pb?'New personal best!':quit?'Round ended early':'Round complete';$('ovS').hidden=false;$('ovS').innerHTML=`${fmt(pts)}<small>points</small>`;
@@ -4661,12 +4688,33 @@ function pause(){if(!R.on||R.paused)return;R.paused=true;R.fire=false;adsHeld=fa
   $('trPause').querySelector('[data-pm="restart"]').textContent=R.fp?'Reset stats':'Restart';$('trFpSet').hidden=!R.fp;$('trPause').classList.toggle('fpOn',!!R.fp);if(R.fp)fpSetRender();
   $('trPause').querySelector('[data-pm="restart"]').disabled=!!R.kind;$('trPause').hidden=false;if(document.pointerLockElement)document.exitPointerLock();
   setTimeout(()=>{const b=$('trPause').querySelector('[data-pm="resume"]');if(!$('trPause').hidden)b.focus({preventScroll:true})},30)}
-function resume(){if(!R.on||!R.paused)return;$('trPause').hidden=true;rsMix();if(!R.kind&&!R.fp&&isCustom()){R.custom=true;$('trCustom').hidden=false}buildFrame();R.paused=false;if(R.cd>0)cdShow(Math.ceil(R.cd));enterFS();
+function resume(){if(!R.on||!R.paused)return;$('trPause').hidden=true;rsMix();if(!R.kind&&!R.fp&&isCustom()){R.custom=true;$('trCustom').hidden=false}buildFrame();R.paused=false;if(!R.fp&&R.t>0&&+A.resCd>0){R.cd=Math.min(5,+A.resCd);R.hold=[yaw,pitch]}if(R.cd>0)cdShow(Math.ceil(R.cd));enterFS();
   /* the browser refuses to lock the mouse again for about a second after Esc */
   const w=Math.max(0,1150-(performance.now()-unlockAt));if(w)setTimeout(()=>{if(R.on&&!R.paused&&!locked)lock()},w);else lock()}
 $('trPause').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b||b.disabled)return;tone(880,.05,{vol:.08});const a=b.dataset.pm;
   if(a==='resume')resume();else if(a==='restart'){$('trPause').hidden=true;restart()}else if(a==='settings')setOpen();else if(a==='exit')endRound(true)});
 $('go').addEventListener('click',()=>{if(R.on)return;if($('go').dataset.wk){goHash('week');return}if(DU.state&&DU.state!=='ready'&&DU.state!=='done')return;$('ovRes').hidden=true;$('ovRe').hidden=true;const o=duStartOpts()||prStartOpts();startRound(o||(R.wasFp?{fp:1}:undefined))});
+/* ---------- first round: how fast the mouse turns ---------- */
+const SPD={slow:['Slow','Steady. Good for careful aim.',45],mid:['Medium','Comfortable for most people.',32],fast:['Fast','Quick turns, harder to be exact.',22]};
+const spSens=(cm,dpi)=>Math.max(.01,Math.min(5,360*2.54/(GPF.bb.y*dpi*cm)));
+function spAsk(go){let d=$('spDlg');if(d)d.remove();d=document.createElement('dialog');d.id='spDlg';d.className='spDlg';d.setAttribute('aria-labelledby','spH');
+  const pic=cm=>{const w=cm/45*100;return `<svg viewBox="0 0 120 34" class="spPic" aria-hidden="true"><path d="M${60-w/2} 26H${60+w/2}M${60-w/2} 20v12M${60+w/2} 20v12"/><rect x="53" y="2" width="14" height="20" rx="7"/><path d="M60 5v5"/></svg>`};
+  d.innerHTML=`<form method="dialog" novalidate><span class="rpEye">Before your first round</span><h2 id="spH">How fast should your mouse turn?</h2><p class="spLead">Pick one to start. You can change it any time in Settings.</p>
+  <div class="spOpts" role="radiogroup" aria-labelledby="spH">${Object.entries(SPD).map(([k,v])=>`<label><input type="radio" name="spd" value="${k}"${k==='mid'?' checked':''}><span>${pic(v[2])}<b>${v[0]}</b><small>${v[1]}</small><em>${v[2]} cm for a full turn</em></span></label>`).join('')}
+  <label><input type="radio" name="spd" value="game"><span><svg viewBox="0 0 120 34" class="spPic" aria-hidden="true"><path d="M44 8h32a9 9 0 0 1 9 9c0 7-3 12-7 12s-6-6-10-6H52c-4 0-6 6-10 6s-7-5-7-12a9 9 0 0 1 9-9zM48 13v7M44.500 16.500h7M70 14v.1M75 18v.1"/></svg><b>Copy my game</b><small>Same turn speed as a game you play.</small><em>Type in its sensitivity</em></span></label></div>
+  <div class="spRow"><div class="spGame" id="spGame" hidden><label>Game<select id="spG">${Object.entries(GPF).filter(([k])=>k!=='bb').map(([k,g])=>`<option value="${k}">${esc(g.n)}</option>`).join('')}</select></label><label>Sensitivity in that game<input id="spS" type="number" inputmode="decimal" step="any" min="0" autocomplete="off"></label></div>
+  <label class="spDpi">Mouse DPI<input id="spD" type="number" inputmode="numeric" min="100" max="32000" step="50" value="${+A.dpi||800}"></label><small class="spTip">Not sure? Leave it at 800.</small></div>
+  <p class="spErr" id="spErr" role="alert"></p>
+  <div class="spBtns"><button type="button" class="alt" id="spBack">Back</button><button type="submit" class="big" id="spGo">Start the round</button></div></form>`;
+  document.body.appendChild(d);const val=()=>d.querySelector('input[name=spd]:checked').value,err=(t,el)=>{$('spErr').textContent=t;if(el){el.setAttribute('aria-invalid','true');el.focus()}};
+  d.addEventListener('keydown',e=>e.stopPropagation());
+  d.addEventListener('input',e=>{$('spErr').textContent='';d.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));if(e.target.name==='spd')$('spGame').hidden=val()!=='game'});
+  $('spBack').addEventListener('click',()=>d.close());d.addEventListener('close',()=>{d.remove();const g=$('go');if(!R.on&&!$('ov').hidden)g.focus({preventScroll:true})});
+  d.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const k=val(),dpi=+$('spD').value;if(!(dpi>=100&&dpi<=32000))return err('Mouse DPI is a number between 100 and 32,000.',$('spD'));
+    if(k==='game'){const g=$('spG').value,p=GPF[g],v=+$('spS').value;if(!p||!(v>0&&v<=p.mx))return err(`Type the sensitivity you use in ${p?p.n:'your game'}, up to ${p?p.mx:10}.`,$('spS'));A.prof=g;A.sens=Math.max(p.st,v)}
+    else{A.prof='bb';A.sens=+spSens(SPD[k][2],dpi).toFixed(2)}
+    A.dpi=Math.round(dpi);aimSave();$('trSensChip').textContent=sensSummary();d.close();go()});
+  d.showModal();d.querySelector('input:checked').focus()}
 /* ---------- full screen while a round is on ---------- */
 const rangeEl=$('range'),fsWant=()=>S.fs!==false;
 /* Esc belongs to the trainer while it is full screen: the keyboard lock hands Esc to the page (pause menu)
@@ -4753,9 +4801,10 @@ function frame(ts){if(rangeSec.hidden){fOn=false;return}requestAnimationFrame(fr
   if(live&&A.dyn&&!+A.fpsCap){PR.acc+=dt;PR.n++;if(PR.n>=90){const avg=PR.acc/PR.n;PR.acc=PR.n=0;const nx=avg>.022?Math.max(PR.base*.5,PR.cur-.15):avg<.0165?Math.min(PR.base,PR.cur+.15):PR.cur;if(nx!==PR.cur){PR.cur=nx;ren.setPixelRatio(nx);resize()}}}
   padPoll(dt);
   if(live){if(R.cd>0)cdTick(dt);else if(R.fp){R.t+=dt;step(dt)}else{const q=R.t;R.t=Math.round((q+dt)*1e4)/1e4;step(R.t-q)}
-    if(free){const w=innerWidth,[mx]=mxy,e=w*.03;if(mx<e)yaw+=1.4*dt*(1-mx/e);else if(mx>w-e)yaw-=1.4*dt*(1-(w-mx)/e)}}
+    if(R.hold){if(R.cd>0){yaw=R.hold[0];pitch=R.hold[1]}else R.hold=null}
+    if(free&&!R.hold){const w=innerWidth,[mx]=mxy,e=w*.03;if(mx<e)yaw+=1.4*dt*(1-mx/e);else if(mx>w-e)yaw-=1.4*dt*(1-(w-mx)/e)}}
   effects(dt);pose(dt);prismStep(ts);ren.render(scene,cam);
-  if(R.on){$('tbar').style.transform=`scaleX(${Math.max(0,1-R.t/R.dur)})`;hud();if(live&&R.t>=R.dur)endRound()}}
+  if(R.on){$('tbar').style.transform=`scaleX(${Math.max(0,1-R.t/R.dur)})`;if(!R.fp&&R.t>0)pcTick();hud();vsTick();if(live&&R.t>=R.dur)endRound()}}
 /* ---------- settings window ---------- */
 const ST={tab:'sens',sub:{sens:'gen'},bind:null,from:null};
 const SW=['#ffffff','#22f2ff','#22e3f2','#b6ff3b','#ffe14a','#ff9f1c','#ff2bd6','#ff4d6d','#3bff7a','#9d7bff'];
@@ -4791,9 +4840,9 @@ function rows(tab,sub){const xl=false;A.xh.lk=false;switch(tab){
       ['h','Quality'],['shadows','Shadows','tog'],['aniso','Texture filtering','sel',{o:[[1,'Off'],[4,'4×'],[8,'8×'],[16,'16×']]}],['bright','Brightness','rng',rg(.6,1.6,.05,pct)]];
   case 'vis':return[['h','Room'],['room','Room','sel',{o:Object.entries(ROOMS).map(([k,r])=>[k,r.n])}],['wall','Wall tint','col'],['floor','Floor','seg',{o:[['check','Checker'],['plain','Plain']]}],
       ['h','Weapon'],['gun','Show weapon','tog'],['gunSide','Weapon side','seg',{o:[['left','Left'],['center','Centre'],['right','Right']],off:!A.gun}],['sway','Weapon sway','tog',{off:!A.gun}],['flash','Muzzle flash','tog',{off:!A.gun}],['tracer','Tracers','tog'],['holes','Bullet holes','tog'],['shake','Recoil kick','tog'],
-      ['h','HUD'],['hud.pts','Points','tog'],['hud.time','Time','tog'],['hud.acc','Accuracy','tog'],['hud.streak','Streak','tog'],['hud.coins','Coins earned','tog'],['hud.bar','Time bar','tog'],['pops','Score pop-ups','tog'],['showFps','Frame rate','tog']];
+      ['h','HUD'],['hud.pts','Points','tog'],['hud.vs','Ahead or behind your best','tog'],['hud.time','Time','tog'],['hud.acc','Accuracy','tog'],['hud.streak','Streak','tog'],['hud.coins','Coins earned','tog'],['hud.bar','Time bar','tog'],['pops','Score pop-ups','tog'],['showFps','Frame rate','tog']];
   case 'game':return[['h','Rounds'],['len','Round length','seg',{o:[[30,'30 s'],[60,'60 s'],[90,'90 s'],[120,'120 s']],note:'60 s is the ranked length. Range upgrades add a few seconds on top.'}],
-      ['cdLen','Countdown','seg',{o:[[0,'Off'],[3,'3 s'],[5,'5 s']]}],['fs','Full screen while playing','fs'],['focusPause','Pause when the window loses focus','tog']];
+      ['cdLen','Countdown','seg',{o:[[0,'Off'],[3,'3 s'],[5,'5 s']]}],['resCd','Countdown after a pause','seg',{o:[[0,'Off'],[1,'1 s'],[3,'3 s']]}],['fs','Full screen while playing','fs'],['focusPause','Pause when the window loses focus','tog']];
   case 'bind':return[['h','Controls'],['keys.fire','Fire','key'],['keys.ads','Zoom (aim down sights)','key'],['keys.restart','Restart round','key'],['keys.quit','Quit round','key'],['keys.fs','Full screen','key'],['keys.hud','Hide or show the HUD','key'],['keys.set','Open settings','key'],
       ['i','Pause','Esc always pauses (P works too). Click a control, then press a key or mouse button. Esc cancels.']];
   }
@@ -7160,10 +7209,11 @@ diag('Page started');
 function noWrite(){CANWRITE=false;if(!$('ranks').hidden)renderBoard()}
 const progress=s=>num(s&&s.rk&&s.rk.games)*1e6+num(s&&s.st&&s.st.rounds)*1e3+(num(s&&s.st&&s.st.earned)>0?1:0);
 const ACNEW=(()=>{try{return sessionStorage.getItem('bb-restored')==='new'}catch(e){return false}})();
-function adopt(next){const prefs={sens:S.sens,muted:S.muted,vol:S.vol,mode:S.mode,set:S.set,aim:S.aim};S=Object.assign(fresh(),next,ACNEW?{}:prefs);
+function adopt(next){const prefs={sens:S.sens,muted:S.muted,vol:S.vol,mode:S.mode,set:S.set,aim:S.aim};if(!prefs.aim&&next&&next.aim){prefs.aim=next.aim;if(+next.sens)prefs.sens=next.sens}S=Object.assign(fresh(),next,ACNEW?{}:prefs);
   const d=fresh();S.st=Object.assign(d.st,S.st||{});S.st.bestBy=S.st.bestBy||{};S.lv=Object.assign(d.lv,S.lv||{});
   S.cos=Object.assign({},d.cos,S.cos||{});S.cos.eq=Object.assign({},d.cos.eq,S.cos.eq||{});S.cos.own=S.cos.own||{};
   for(const k in COS)if(!COS[k].items.some(i=>i.id===S.cos.eq[k]))S.cos.eq[k]=d.cos.eq[k];S.cos.xc=cleanXC(S.cos.xc);
+  if(!R.on&&$('trSet').hidden&&!aimDirty()){const o=JSON.stringify(A);aimBoot();if(JSON.stringify(A)!==o){if(ren){buildRoom();gfxApply();tgApply();buildFrame()}aimApply('')}}
   S.rk=Object.assign({rr:0,peak:0,games:0},S.rk||{});if(!Array.isArray(S.log))S.log=[];normX();
   shopSync();$('coins').textContent=fmt(S.coins);applyCos();applyRank();hud();if(!C.on)$('cAuto').value=+S.cAuto>=1.01?+S.cAuto:'';if(!R.on)route(false)}
 async function syncAccount(user){

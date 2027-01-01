@@ -16,6 +16,8 @@
 and routines like a quick warm-up, a full benchmark and a sensitivity finder. Copy your sensitivity and field of view
 from the game you play, build your own crosshair and pick target colours and hit sounds. You shoot in a neon city room by default; three other rooms and a visible gun are in the settings. Every drill grades eight
 skills into an Aim Score out of 1,000 and moves your rank, from Bronze up. Pop-ups and notification sounds wait while a drill is running and show quietly when it ends.
+New players choose how fast their mouse turns before the first round, a number in the Points box shows how far you are ahead of or behind
+your best round, and the clock waits for a 3-2-1 after a pause.
 
 **Casino.** Sixteen play-coin games: Blackjack, Roulette, Slots, Plinko, Crash, Mines, Dice, Hi-Lo, Keno, Coin flip,
 Scratch card, Neon Nine (a baccarat-style card game: back Player, Banker or a Tie), Video poker (jacks or better, with
