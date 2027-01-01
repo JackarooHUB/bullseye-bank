@@ -5088,7 +5088,7 @@ function startRound(o){$('rkR').hidden=true;if(RV.on)rvClose(true);ensure3d();if
     fc:0,gap:.5,prev:null,lastCell:-1,fire:false,padFire:false,kind:ch?ch.kind:'',ch,custom:!ch&&!fp&&isCustom(),cd:fp?0:ch?3:Math.min(+A.cdLen||0,reduce?1:5),sfBase:null,trk:null});
   if(!ch&&!fp&&PL&&PL.k==='sens'&&mode==='flick'){const m=PL.mul[PL.res.length];if(m){R.sfBase=PL.base;A.sens=+sensFmt(PL.base*m);R.dur=20;R.custom=true}}
   R.nid=0;R.nx=.5;R.lg=null;RC=null;$('ovRw').hidden=true;if(!fp){rsStart(ch);if(R.sfBase==null)RC=rcNew()}fig.classList.toggle('fp',fp);fpPanel.k='';$('trFp').hidden=!fp;$('trFpSet').hidden=true;buildFrame();cdShow(Math.ceil(R.cd));$('chHud').hidden=!ch;$('trCustom').hidden=!R.custom;$('hAl').textContent=isTrk(mode)?'On target':'Accuracy';
-  lastHud='';yaw=0;pitch=0;adsHeld=false;$('ov').hidden=true;$('trPause').hidden=true;fig.dataset.mode=mode;SFX.start();enterFS();lock();hud()}
+  lastHud='';yaw=0;pitch=0;adsHeld=false;$('ov').hidden=true;$('trPause').hidden=true;fig.dataset.mode=mode;SFX.start();lock();enterFS();hud()}
 function restart(){if(!R.on||R.kind)return;if(R.fp){fpReset();if(R.paused)resume();return}endRound(true,true);startRound()}
 function endRound(quit,again){if(!R.on)return;if(R.fp){fpEnd(again);return}if(R.sfBase!=null){A.sens=R.sfBase;R.sfBase=null}if(!again)exitFS();$('trCd').hidden=true;R.cd=0;$('trPause').hidden=true;humSet(false,0);if(!again)SFX.end();R.on=false;R.paused=false;R.fire=false;adsHeld=false;document.body.classList.remove('aim');
   if(document.pointerLockElement&&!again)document.exitPointerLock();free=false;fig.classList.remove('free');touchOff();
@@ -5111,9 +5111,9 @@ function pause(){if(!R.on||R.paused)return;R.paused=true;R.fire=false;adsHeld=fa
   $('trPause').querySelector('[data-pm="restart"]').textContent=R.fp?'Reset stats':'Restart';$('trFpSet').hidden=!R.fp;$('trPause').classList.toggle('fpOn',!!R.fp);if(R.fp)fpSetRender();
   $('trPause').querySelector('[data-pm="restart"]').disabled=!!R.kind;$('trPause').hidden=false;if(document.pointerLockElement)document.exitPointerLock();
   setTimeout(()=>{const b=$('trPause').querySelector('[data-pm="resume"]');if(!$('trPause').hidden)b.focus({preventScroll:true})},30)}
-function resume(){if(!R.on||!R.paused)return;$('trPause').hidden=true;rsMix();if(!R.kind&&!R.fp&&isCustom()){R.custom=true;$('trCustom').hidden=false}buildFrame();R.paused=false;if(!R.fp&&R.t>0&&+A.resCd>0){R.cd=Math.min(5,+A.resCd);R.hold=[yaw,pitch]}if(R.cd>0)cdShow(Math.ceil(R.cd));enterFS();
+function resume(){if(!R.on||!R.paused)return;$('trPause').hidden=true;rsMix();if(!R.kind&&!R.fp&&isCustom()){R.custom=true;$('trCustom').hidden=false}buildFrame();R.paused=false;if(!R.fp&&R.t>0&&+A.resCd>0){R.cd=Math.min(5,+A.resCd);R.hold=[yaw,pitch]}if(R.cd>0)cdShow(Math.ceil(R.cd));
   /* the browser refuses to lock the mouse again for about a second after Esc */
-  const w=Math.max(0,1150-(performance.now()-unlockAt));if(w)setTimeout(()=>{if(R.on&&!R.paused&&!locked)lock()},w);else lock()}
+  const w=Math.max(0,1150-(performance.now()-unlockAt));if(w)setTimeout(()=>{if(R.on&&!R.paused&&!locked)lock()},w);else lock();enterFS()}
 $('trPause').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b||b.disabled)return;tone(880,.05,{vol:.08});const a=b.dataset.pm;
   if(a==='resume')resume();else if(a==='restart'){$('trPause').hidden=true;restart()}else if(a==='settings')setOpen();else if(a==='exit')endRound(true)});
 $('ovRw').addEventListener('click',()=>rvOpen($('ovRw').dataset.id,'res'));$('rvOpenL').addEventListener('click',rvListOpen);
@@ -5150,8 +5150,9 @@ const rangeEl=$('range'),fsWant=()=>S.fs!==false;
    no keyboard lock, Esc does leave full screen, and Resume puts it back. */
 function kbLock(){const k=navigator.keyboard;if(k&&k.lock&&document.fullscreenElement){try{const p=k.lock(['Escape']);if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
 function kbUnlock(){const k=navigator.keyboard;if(k&&k.unlock)try{k.unlock()}catch(e){}}
+let fsPend=false;
 function enterFS(){if(!fsWant())return;document.body.classList.add('fs');rangeEl.appendChild($('toasts'));
-  if(!document.fullscreenElement&&rangeEl.requestFullscreen){try{const p=rangeEl.requestFullscreen({navigationUI:'hide'});if(p&&p.then)p.then(kbLock,()=>{})}catch(e){}}else kbLock();requestAnimationFrame(resize)}
+  if(!document.fullscreenElement&&rangeEl.requestFullscreen){try{fsPend=true;const d=()=>setTimeout(()=>{fsPend=false},300),p=rangeEl.requestFullscreen({navigationUI:'hide'});if(p&&p.then)p.then(()=>{kbLock();d()},d);else d()}catch(e){fsPend=false}}else kbLock();requestAnimationFrame(resize)}
 function fsGone(){kbUnlock();document.body.classList.remove('fs');document.body.appendChild($('toasts'));requestAnimationFrame(resize)}
 function exitFS(){fsGone();if(document.fullscreenElement===rangeEl){try{const p=document.exitFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){if(R.on&&!R.paused)pause();if(!R.on)fsGone();if(RV.on)rvClose()}requestAnimationFrame(resize)});
@@ -5187,18 +5188,23 @@ function fsToggle(){const on=R.on?document.body.classList.contains('fs'):fsWant(
 /* ---------- mouse: raw pointer lock where the browser allows it, otherwise the mouse still turns the view ---------- */
 function lock(){if(touchDev()){touchOn();return}touchOff();free=false;fig.classList.remove('free');
   const fail=()=>{if(R.on&&!R.paused&&!locked)goFree()};
+  grab(fail);setTimeout(fail,600)}
+function grab(fail){
   try{let p;try{p=cv.requestPointerLock(A.raw?{unadjustedMovement:true}:undefined)}catch(e){p=cv.requestPointerLock()}
-    if(p&&p.catch)p.catch(e=>{if(A.raw&&e&&e.name==='NotSupportedError'){try{const q=cv.requestPointerLock();if(q&&q.catch)q.catch(fail)}catch(x){fail()}}else fail()})}catch(e){fail()}
-  setTimeout(fail,600)}
-function goFree(){if(locked||touchAim)return;free=true;fig.classList.add('free');document.body.classList.add('aim');hint('This page can\'t lock the mouse, so move it to look around. Esc pauses.')}
+    if(p&&p.catch)p.catch(e=>{if(A.raw&&e&&e.name==='NotSupportedError'){try{const q=cv.requestPointerLock();if(q&&q.catch)q.catch(fail)}catch(x){fail()}}else fail()})}catch(e){fail()}}
+function goFree(){if(locked||touchAim)return;free=true;fig.classList.add('free');document.body.classList.add('aim');hint('Click to hold the mouse in the game. Esc pauses.')}
+/* a click or a key may take the mouse again; where the page is never allowed to, moving it still turns the view */
+let reT=0;
+function relock(){if(!free||locked||touchAim||!R.on||R.paused||performance.now()-reT<1000)return;reT=performance.now();const no=()=>{if(free&&!relock.said){relock.said=true;hint('This page can\'t hold the mouse, so move it to look around. Esc pauses.')}};
+  grab(no)}
 function hint(t){const h=$('trHint');h.textContent=t;h.classList.add('on');clearTimeout(hint.t);hint.t=setTimeout(()=>h.classList.remove('on'),3800)}
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(locked){free=false;fig.classList.remove('free');document.body.classList.add('aim')}else{unlockAt=performance.now();if(R.on&&!R.paused&&!free)pause()}});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(locked){free=false;fig.classList.remove('free');document.body.classList.add('aim')}else{unlockAt=performance.now();if(R.on&&!R.paused&&!free){if(fsPend&&document.hasFocus()){fsPend=false;lock()}else pause()}}});
 document.addEventListener('pointerlockerror',()=>{if(R.on&&!R.paused&&!locked)goFree()});
 const rpcNow=()=>rpc()*(1+((+A.adsMul||1)-1)*adsK);
 document.addEventListener('mousemove',e=>{mxy=[e.clientX,e.clientY];if(!R.on||R.paused||!(locked||free))return;const k=rpcNow(),dx=e.movementX||0,dy=e.movementY||0;
   yaw-=dx*k;pitch=Math.max(-1.5,Math.min(1.5,pitch-dy*k*(+A.ySens||1)*(A.invY?-1:1)));if(A.sway){swayX=Math.max(-.035,Math.min(.035,swayX-dx*.00009));swayY=Math.max(-.03,Math.min(.03,swayY+dy*.00009))}});
 const inUI=e=>e.target.closest&&e.target.closest('.trPause,.trSet,.trRes,.tCtl,button,a,input,select');
-document.addEventListener('mousedown',e=>{if(!R.on||R.paused||!(locked||free)||inUI(e))return;const b='M'+e.button;
+document.addEventListener('mousedown',e=>{if(!R.on||R.paused||!(locked||free)||inUI(e))return;if(free)relock();const b='M'+e.button;
   if(b===A.keys.fire){e.preventDefault();R.fire=true;shoot()}else if(b===A.keys.ads){e.preventDefault();adsHeld=true}else keyAct(b,e)});
 document.addEventListener('mouseup',e=>{const b='M'+e.button;if(b===A.keys.fire)R.fire=false;if(b===A.keys.ads)adsHeld=false});
 fig.addEventListener('contextmenu',e=>{if(R.on)e.preventDefault()});
@@ -5231,7 +5237,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const ty
   if(!$('trSet').hidden){if(e.key==='Escape'){e.preventDefault();setClose()}return}
   if(rangeSec.hidden||typing)return;
   if(e.key==='Escape'){if(R.on&&!R.paused){e.preventDefault();pause()}else if(R.on&&R.paused&&performance.now()-unlockAt>600){e.preventDefault();resume()}return}
-  if(e.repeat)return;if(R.on&&!R.paused){if(e.code==='KeyP'){pause();return}if(keyAct(e.code,e))return}
+  if(e.repeat)return;if(R.on&&!R.paused){if(e.code==='KeyP'){pause();return}if(free)relock();if(keyAct(e.code,e))return}
   if(e.code===A.keys.restart&&!R.on&&!$('ov').hidden&&$('modal').hidden&&$('go').textContent==='Play again'&&$('go').checkVisibility()&&!$('go').disabled){e.preventDefault();$('go').click();return}
   if(e.code===A.keys.fs){e.preventDefault();fsToggle()}else if(e.code===A.keys.set&&!(R.on&&!R.paused)){e.preventDefault();setOpen()}
   else if((e.key===' '||e.key==='Enter')&&!R.on&&$('rPick').hidden&&!$('ov').hidden&&!(e.target.closest&&e.target.closest('button,a'))){e.preventDefault();$('go').click()}});
