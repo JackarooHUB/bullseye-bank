@@ -4,6 +4,7 @@
 const crypto = require('node:crypto');
 const R = require('./rules');
 const RD = require('./rounds');
+const { createWeekly } = require('./weekly');
 
 const MAX_BET = 1e9;
 const RANGE_RATE = 15;   // most coins per second per (2 + "Heavier rounds" level) a range round can pay
@@ -14,7 +15,7 @@ const MINE_COUNTS = new Set([1, 3, 5, 10]);
 
 const seededStr = RD.seeded;
 
-function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () => {}, nameOf = () => '', onDaily = () => {} }) {
+function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () => {}, nameOf = () => '', onDaily = () => {}, onWeek = () => {}, banned }) {
   let T = R.load(html);
   const LVMAX = (() => { const m = /const LVMAX=(\d+)/.exec(html); return m ? +m[1] : 100; })();
   const levelOf = xp => Math.min(LVMAX, 1 + Math.floor((Math.sqrt(10000 + 80 * (Number(xp) || 0)) - 100) / 40));
@@ -147,9 +148,13 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
   // the server's half of a leaderboard entry
   function lbOf(uid, xp) {
     const w = ranked(uid, get(uid)), o = Object.assign({}, w.rk, w.tot, { xp: Math.min(int(xp) || 0, Math.floor(w.xb * 1.1)), achN: Object.keys(w.ach || {}).length });
+    if (w.tro) o.tr = w.tro;
     for (const m of RD.MODES) o[m] = w.vb[m] || 0;
     return o;
   }
+  // how a player looks on the tournament board: the name and look the server already checked for the leaderboards
+  const cardOf = u => { const lb = store.get('lb/' + u), d = lb && lb.data || {}; return { name: d.name || nameOf(u) || 'Operator', av: d.av, title: d.title, bn: d.bn, rr: d.rr || 0, xp: d.xp || 0 }; };
+  const WEEK = createWeekly({ store, get, put, card: cardOf, log, banned, tell: onWeek });
   const dcOf = uid => { const w = get(uid); return w.dcs || null; };
   const dailyOf = day => { const r = seededStr('bb-daily-' + day); return { mode: ['flick', 'grid', 'track'][Math.floor(r() * 3)], seed: 'bb-daily-' + day }; };
   // a finished duel, counted once for each player
@@ -322,6 +327,8 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
         break;
       }
       case 'bal': o = { lv: w.lv }; break;
+      case 'week': return res(w, WEEK.view(uid, w, dayFor(c.tz)));   // only a look: nothing to save
+      case 'week.seen': delete w.wkp; o = {}; break;
 
       // ---------- the daily free spin: one a day (in the player's own day), always a small prize ----------
       case 'freespin': {
@@ -531,6 +538,9 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
             if (!w.dcs || w.dcs.day !== day) w.dcs = { day, n: 0, best: 0 };
             if (w.dcs.n >= 3) fail('no_tries');
             w.dcs.n++; Object.assign(run, { kind: 'daily', day, seed: q.seed, mode: q.mode, len: 30 });
+          } else if (a.kind === 'week') {
+            const q = WEEK.begin(w, dayFor(c.tz)); if (q.no) fail(q.no);
+            Object.assign(run, q);
           } else if (a.kind === 'duel') {
             // both players get the same targets, and each may start a duel's round once
             const id = String(a.id || '').slice(0, 60), d = duels.get(id);
@@ -590,6 +600,8 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
           }
         }
         if (r.kind === 'daily') { if (w.dcs && w.dcs.day === r.day) { if (full) w.dcs.done = 1; if (!full && (Number(a.t) || 0) < 1) w.dcs.n = Math.max(0, w.dcs.n - 1); o.dc = w.dcs; } }
+        // leaving in the first second gives the try back
+        if (r.kind === 'week') o.wk = WEEK.end(uid, w, r, full && q && !q.odd ? q.pts : 0, !full && (Number(a.t) || 0) < 1, dayFor(c.tz));
         if (r.kind === 'duel') { const d = duels.get(r.id); if (d) { d.rep = d.rep || {}; if (d.rep[uid] == null) d.rep[uid] = full && q && !q.odd ? q.pts : 0; } }
         if (why) o.why = why; else if (q && q.odd) o.why = 'odd';
         Object.assign(o, standing(w)); break;
@@ -780,7 +792,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
     return { lvl: levelOf(w.xb), made: w.made || 0, fav: Object.entries(gn).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([g, n]) => ({ g, n })),
       big: Array.isArray(w.bw) ? w.bw : [], bets: w.cnt ? w.cnt.bets : 0, wins: w.cnt ? w.cnt.wins : 0 };
   }
-  return { wears, shopMove, jpState, lbOf, dcOf, handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, tableBack, levelOf: levelOfUid, publicOf };
+  return { wears, shopMove, jpState, lbOf, dcOf, handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, tableBack, levelOf: levelOfUid, publicOf, week: WEEK };
 }
 
 module.exports = { createWallets };

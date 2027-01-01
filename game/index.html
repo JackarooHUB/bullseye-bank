@@ -842,7 +842,8 @@ main>section{scroll-margin-top:100vh}
   #casino{zoom:var(--zc)}
   #gPage{zoom:calc(var(--zs)/var(--zc))}
   #games,#type,#locker,#daily{zoom:var(--zs)}
-  main.band:has(>#daily:not([hidden])){max-width:calc(1480px*var(--zs))}
+  #week{zoom:var(--zs)}
+  main.band:has(>#daily:not([hidden])),main.band:has(>#week:not([hidden])){max-width:calc(1480px*var(--zs))}
   main.band:has(>#mini:not([hidden])){max-width:none}
   main.band:has(>#casino:not([hidden])){max-width:calc(1480px*var(--zc))}
   main.band:has(>#casino:not([hidden]) #gPage:not([hidden])),main.band:has(>#games:not([hidden])),main.band:has(>#type:not([hidden])),main.band:has(>#locker:not([hidden])){max-width:calc(1480px*var(--zs))}
@@ -3044,6 +3045,26 @@ main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50
 .rkStats{grid-template-columns:1.35fr 1fr 1fr}.rkStats b{white-space:nowrap;font-size:calc(14px + var(--fz))}
 .lbTk span:last-child{transform:translateX(-50%)}
 @media(min-width:901px) and (max-width:1399px){.gRow:has(>:nth-child(4)) .gTile{flex-direction:column;align-items:flex-start;gap:8px}.gRow:has(>:nth-child(4)) .gTile>svg{width:42px;height:42px}.gRow:has(>:nth-child(4)) em.lucky span{display:none}}
+
+/* ---- weekly tournament ---- */
+.wkCup{width:22px;height:22px;display:block;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--k) 55%,transparent))}
+.wkHero{position:relative;overflow:hidden;border-radius:20px;min-height:340px;background:#0d0722;border:1px solid rgba(169,139,255,.4)}.wkArt{position:absolute;right:0;top:0;height:100%;aspect-ratio:1416/430;-webkit-mask-image:linear-gradient(90deg,transparent 8%,#000 40%);mask-image:linear-gradient(90deg,transparent 8%,#000 40%)}
+.wkHero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d0722 0,rgba(13,7,34,.9) 30%,rgba(13,7,34,.3) 50%,transparent 60%);pointer-events:none}
+.wkT{position:relative;z-index:1;min-height:340px;width:min(56%,620px);padding:30px 0 30px 40px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.wkT .rpEye{color:#ffd54a}.wkT h2{margin:6px 0 8px;font:900 clamp(38px,4.4vw,62px)/1.02 Orbitron,sans-serif;text-transform:uppercase;color:#fff}.wkT p{margin:0 0 16px;font-size:calc(18px*var(--ft));color:#e4def8}
+.wkClk{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;margin:0 0 20px}.wkClk b{font:800 calc(22px*var(--ft)) Orbitron,sans-serif;color:#fff}.wkClk span{color:#cfc6ee;font-size:calc(15px + var(--fz))}
+.wkT .ctas{align-items:center;gap:12px 20px}.wkT .fGo{background:#ffd54a;color:#170c02;box-shadow:0 6px 20px rgba(0,0,0,.4)}.wkT .fGo:hover:not(:disabled){background:#fff}.wkT .fGo:disabled{background:#4a3f66;color:#d8d0ee;opacity:1;box-shadow:none}
+#wkTry{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#fff;font-size:calc(15px + var(--fz))}#wkTry i{width:13px;height:13px;border-radius:50%;background:#ffd54a;box-shadow:0 0 0 2px #0b0619,0 0 0 4px #ffd54a;margin:0 3px}#wkTry i.off{background:transparent;box-shadow:0 0 0 2px #0b0619,0 0 0 4px #6b5f8c}
+.wkMe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0}.wkMe .card{padding:14px 18px}.wkMe small{display:block;color:var(--mute);font-size:calc(14px + var(--fz))}.wkMe b{display:block;margin:3px 0 1px;font:800 calc(26px*var(--ft))/1.2 Orbitron,sans-serif;color:#fff;white-space:nowrap}.wkMe span{color:#cfc6ee;font-size:calc(14px + var(--fz))}
+.wkCols{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:16px;align-items:start}.wkSide{display:grid;gap:16px}.wkCols h3{margin:0 0 10px}.wkCols .ghead{margin-bottom:10px}.wkCols .ghead h3{margin:0}.wkOf{color:var(--mute);font-size:calc(14px + var(--fz))}
+.lbList li.lbEmpty{display:block}.wkCols .pos .wkCup{margin:auto}.wkSide .note{margin:8px 0 0}.wkNx b{color:#fff}
+.wkPz{list-style:none;margin:0;padding:0;display:grid;gap:5px}.wkPz li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 12px 7px 9px;border-radius:9px;background:rgba(5,3,12,.4)}.wkPz b{font-weight:600;color:#fff}.wkPz em{font:800 calc(15px + var(--fz)) Orbitron,sans-serif;font-style:normal;color:#ffd54a}.wkPz li.on{box-shadow:inset 0 0 0 1.5px var(--cyan);background:rgba(34,242,255,.1)}
+.wkPod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin-top:12px}.wkPl{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:0;background:none;border:0;box-shadow:none;color:#fff;min-height:0}.wkPl .av{width:52px;height:52px;border-radius:14px}.wkPl.p1 .av{width:68px;height:68px}.wkPl>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(14px + var(--fz))}.wkPl small{color:var(--mute);font-size:calc(13px + var(--fz))}.wkPl>i{display:grid;place-items:center;width:100%;height:40px;margin-top:4px;border-radius:9px 9px 0 0;background:linear-gradient(#3a2170,#1d1040)}.wkPl.p1>i{height:62px}.wkPl.p3>i{height:32px}.wkPl:hover>b{color:var(--cyan)}.wkWas b{color:#fff}
+.wkTr{display:inline-flex;gap:12px;margin-top:8px}.wkTr>span{display:inline-flex;align-items:center;gap:4px}.wkTr b{font:800 calc(14px + var(--fz)) Orbitron,sans-serif;color:#fff}.ppId .wkTr{display:flex;margin:8px 0 10px}@media(max-height:800px){.wkHero,.wkT{min-height:292px}.wkT{padding-top:18px;padding-bottom:18px}}
+.wkStrip{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:12px 18px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(90deg,rgba(255,213,74,.16),rgba(120,70,230,.2) 60%,rgba(12,8,28,.8)),#0e0820;border:1px solid rgba(255,213,74,.42)}.wkStrip[hidden]{display:none}.wkStrip:hover{border-color:#ffd54a}.wkSI .wkCup{width:36px;height:36px}.wkST{flex:1;min-width:0}.wkST b{display:block;font:800 calc(17px*var(--ft)) Orbitron,sans-serif}.wkST small{color:#ddd5f4;font-size:calc(14.5px + var(--fz))}.wkSG{padding:9px 20px;border-radius:10px;background:#ffd54a;color:#170c02;font-weight:800}
+.wkWon{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 10px 4px}.wkWon h2{margin:2px 0;font:900 calc(30px*var(--ft)) Orbitron,sans-serif;color:#fff}.wkWon p{margin:0;color:#ddd5f4}.wkWon .rpEye{color:#ffd54a}.wkWp{margin:8px 0;font:900 calc(26px*var(--ft)) Orbitron,sans-serif;color:#ffd54a}.wkWon .btn{margin-top:14px}.wkWn{font:900 64px/1.2 Orbitron,sans-serif;color:#c9b6ff}
+@media(prefers-reduced-motion:no-preference){html:not(.lessMotion) .wkWon>.wkCup{animation:wkPop .7s cubic-bezier(.2,1.4,.4,1) backwards}@keyframes wkPop{from{transform:translateY(40px) scale(.4);opacity:0}}}
+@media(max-width:1000px){.wkCols{grid-template-columns:1fr}.wkMe{grid-template-columns:1fr 1fr}.wkT{width:auto;padding-right:24px}}
 </style>
 <div class="rin" id="rin" hidden aria-hidden="true">
   <div class="rinBg"></div><div class="rinFlash"></div>
@@ -3193,6 +3214,7 @@ main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50
 
   <section id="daily" hidden>
     <div class="dyHead"><h2>Daily</h2><p>Your bonus, contracts and today's challenge. They reset at midnight.</p></div>
+    <a class="wkStrip" id="wkStrip" href="#week" hidden><span class="wkSI" aria-hidden="true"></span><span class="wkST"><b>Weekly tournament</b><small id="wkSS"></small></span><span class="wkSG">Open</span></a>
     <div class="hmGrid">
       <div class="card hmToday" role="region" aria-labelledby="hmTodayH">
         <div class="hmLbl"><span class="hmLblT"><svg class="hmLI" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/><path d="M12 7c-1.5-3.5-5.5-3.5-5 -.5.3 1.6 5 .5 5 .5s4.7 1.1 5-.5c.5-3-3.5-3-5 .5"/></svg><span id="hmTodayH">Daily rewards</span></span><span class="ctReset" id="ctReset"></span></div>
@@ -3222,6 +3244,35 @@ main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50
       </div>
     </div>
   </section>
+  <section id="week" hidden>
+    <div class="wkHero"><svg class="wkArt" viewBox="0 0 1416 430" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs>
+<linearGradient id="wps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0f4a"/><stop offset=".65" stop-color="#3a1a86"/><stop offset="1" stop-color="#1a0c3c"/></linearGradient>
+<linearGradient id="wpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".35" stop-color="#ffd54a"/><stop offset=".7" stop-color="#e79a1a"/><stop offset="1" stop-color="#a65d08"/></linearGradient>
+<linearGradient id="wpr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b6ff" stop-opacity=".3"/><stop offset="1" stop-color="#c9b6ff" stop-opacity="0"/></linearGradient>
+<radialGradient id="wpl"><stop offset="0" stop-color="#ffd54a" stop-opacity=".55"/><stop offset=".5" stop-color="#a98bff" stop-opacity=".28"/><stop offset="1" stop-color="#a98bff" stop-opacity="0"/></radialGradient>
+<radialGradient id="wpb" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".32" stop-color="#ff9ae8"/><stop offset=".75" stop-color="#e01fae"/><stop offset="1" stop-color="#6d0f62"/></radialGradient>
+<radialGradient id="wph"><stop offset=".5" stop-color="#ff2bd6" stop-opacity=".42"/><stop offset="1" stop-color="#ff2bd6" stop-opacity="0"/></radialGradient></defs>
+<rect width="1416" height="430" fill="url(#wps)"/>
+<g transform="translate(1040 0)"><path d="M-40-10L-330 430h190zM-14-10L-90 430H40zM20-10L120 430h190z" fill="url(#wpr)"/>
+<g fill="none" transform="translate(0 196)"><circle r="330" stroke="#a98bff" stroke-opacity=".13" stroke-width="34"/><circle r="250" stroke="#a98bff" stroke-opacity=".2" stroke-width="30"/><circle r="174" stroke="#c9b6ff" stroke-opacity=".3" stroke-width="26"/></g>
+<circle cy="190" r="240" fill="url(#wpl)"/></g>
+<g class=""><rect x="958" y="215" width="9.4" height="16.2" fill="#c9b6ff" transform="rotate(123 958 215)"/><rect x="787" y="148" width="9.4" height="13.7" fill="#ffd54a" transform="rotate(117 787 148)"/><rect x="936" y="212" width="7.1" height="16.7" fill="#22f2ff" transform="rotate(46 936 212)"/><rect x="1102" y="257" width="9.8" height="11.1" fill="#ffd54a" transform="rotate(152 1102 257)"/><rect x="865" y="310" width="8.7" height="17.0" fill="#22f2ff" transform="rotate(35 865 310)"/><rect x="980" y="287" width="8.8" height="11.7" fill="#ffd54a" transform="rotate(142 980 287)"/><rect x="878" y="187" width="7.1" height="14.0" fill="#ff2bd6" transform="rotate(176 878 187)"/><rect x="1187" y="296" width="6.3" height="13.7" fill="#22f2ff" transform="rotate(50 1187 296)"/><rect x="1345" y="180" width="8.4" height="13.6" fill="#c9b6ff" transform="rotate(140 1345 180)"/><rect x="940" y="178" width="7.4" height="16.5" fill="#ff2bd6" transform="rotate(44 940 178)"/><rect x="1237" y="26" width="8.4" height="14.8" fill="#22f2ff" transform="rotate(25 1237 26)"/><rect x="987" y="45" width="8.8" height="16.4" fill="#22f2ff" transform="rotate(14 987 45)"/><rect x="1064" y="76" width="6.3" height="13.9" fill="#22f2ff" transform="rotate(62 1064 76)"/><rect x="1169" y="66" width="9.8" height="17.7" fill="#ff2bd6" transform="rotate(169 1169 66)"/><rect x="723" y="116" width="9.3" height="16.2" fill="#ff2bd6" transform="rotate(78 723 116)"/><rect x="1014" y="21" width="8.7" height="15.4" fill="#ff2bd6" transform="rotate(179 1014 21)"/><rect x="1296" y="31" width="7.0" height="13.0" fill="#22f2ff" transform="rotate(170 1296 31)"/><rect x="953" y="240" width="8.9" height="12.5" fill="#c9b6ff" transform="rotate(92 953 240)"/><rect x="1011" y="198" width="7.1" height="11.0" fill="#c9b6ff" transform="rotate(91 1011 198)"/><rect x="731" y="96" width="9.7" height="17.9" fill="#22f2ff" transform="rotate(78 731 96)"/><rect x="979" y="174" width="8.6" height="16.9" fill="#c9b6ff" transform="rotate(56 979 174)"/><rect x="852" y="253" width="6.9" height="15.7" fill="#ff2bd6" transform="rotate(44 852 253)"/><rect x="796" y="257" width="8.3" height="15.5" fill="#c9b6ff" transform="rotate(14 796 257)"/><rect x="925" y="24" width="8.6" height="11.7" fill="#22f2ff" transform="rotate(18 925 24)"/><rect x="702" y="207" width="6.9" height="13.3" fill="#ffd54a" transform="rotate(111 702 207)"/><rect x="1141" y="238" width="7.3" height="16.0" fill="#ff2bd6" transform="rotate(160 1141 238)"/></g>
+<g transform="translate(772 150)"><circle r="51" fill="url(#wph)"/><circle r="30" fill="url(#wpb)"/></g><g transform="translate(1302 104)"><circle r="40.8" fill="url(#wph)"/><circle r="24" fill="url(#wpb)"/></g><g transform="translate(1358 262)"><circle r="57.8" fill="url(#wph)"/><circle r="34" fill="url(#wpb)"/></g><g transform="translate(844 300)" opacity="0.85"><circle r="28.9" fill="url(#wph)"/><circle r="17" fill="url(#wpb)"/></g>
+<path d="M790 430l44-58h412l44 58z" fill="#0f0727"/><path d="M834 372h412" stroke="#a98bff" stroke-width="3"/><path d="M900 372l20-34h240l20 34z" fill="#22104c"/><path d="M920 338h240" stroke="#ffe7a0" stroke-width="3"/>
+<g class="" transform="translate(1040 186) scale(2.05)"><path d="M-48-46h-28c-4 38 12 60 44 64M48-46h28c4 38-12 60-44 64" fill="none" stroke="url(#wpg)" stroke-width="11"/><path d="M-54-62h108c0 62-14 94-54 104c-40-10-54-42-54-104z" fill="url(#wpg)"/><path d="M-40-54c1 44 8 68 26 82c-22-14-34-40-36-82z" fill="#fff" opacity=".5"/><ellipse cy="-62" rx="54" ry="10" fill="#fff1b0"/><ellipse cy="-61" rx="45" ry="6.5" fill="#8a5600"/><path d="M-9 40h18l5 20h-28z" fill="#c98a12"/><path d="M-30 58h60l5 16h-70z" fill="#1a0b33"/><path d="M-30 58h60" stroke="#ffe7a0" stroke-width="2.4"/><g fill="none" stroke="#8a5600" stroke-width="4.5"><circle cy="-14" r="20"/><circle cy="-14" r="8.5"/></g><path d="M0-40v12M0 0v12M-26-14h12M14-14h12" stroke="#8a5600" stroke-width="4.5"/></g></svg>
+      <div class="wkT"><span class="rpEye">Weekly tournament</span><h2 id="wkN">&nbsp;</h2><p id="wkD"></p>
+        <div class="wkClk"><b id="wkLeft">–</b><span id="wkWhen"></span></div>
+        <div class="ctas"><button type="button" class="fGo big" id="wkGo" disabled>Loading…</button><span id="wkTry"></span></div></div></div>
+    <div class="wkMe" id="wkMe"></div>
+    <div class="wkCols">
+      <div class="card"><div class="ghead"><h3>This week's board</h3><span class="wkOf" id="wkOf"></span></div><ol class="lbList" id="wkList"></ol></div>
+      <div class="wkSide">
+        <div class="card"><h3>Prizes</h3><ul class="wkPz" id="wkPz"></ul><p class="note">Play coins, paid by themselves when the week ends. Ties go to whoever got the score first.</p></div>
+        <div class="card" id="wkLast"></div>
+        <div class="card wkNx"><h3>How it works</h3><p class="note">Every try is a 60-second round with the same targets for everyone. You get 3 tries a day and your best one counts, so you can come back and beat it. The server checks every shot.</p><p class="note" id="wkNext"></p></div>
+      </div>
+    </div>
+  </section>
   <section id="home">
     <div class="bn" id="feat" data-s="0" role="region" aria-roledescription="carousel" aria-label="Featured">
       <div class="bnV" id="bnV">
@@ -3239,6 +3290,21 @@ main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50
 <g stroke="#b6ff3b" stroke-width="4" stroke-linecap="round"><path d="M890 98v22M890 180v22M838 150h22M920 150h22"/></g>
 <g class="bnPts"><rect x="926" y="52" width="86" height="40" rx="20" fill="#120a26" stroke="#ffc94a" stroke-width="2"/><circle cx="948" cy="72" r="12" fill="#ffc94a"/><circle cx="948" cy="72" r="7.5" fill="none" stroke="#9a6400" stroke-width="2.2"/><circle cx="948" cy="72" r="2.4" fill="#9a6400"/><text x="968" y="80" font-family="Orbitron,sans-serif" font-weight="900" font-size="21" fill="#ffe7a0">+5</text></g>
 <g class="bnGun"><circle cx="1112" cy="288" r="56" fill="url(#bn-mz)"/><path d="M1100 282l44-16 200 120 72 60h-196l-108-122z" fill="url(#bn-gun)"/><path d="M1100 282l44-16 208 126-54 12z" fill="#38315a"/><path d="M1100 282l198 122" stroke="#22f2ff" stroke-width="7"/><path d="M1298 404l118-2v13l-114 3z" fill="#22f2ff"/><path d="M1100 282v24l120 134" stroke="#0a0714" stroke-width="3" fill="none"/><ellipse cx="1106" cy="288" rx="8" ry="10" fill="#07050f" stroke="#4b4370" stroke-width="3"/><path d="M1132 246h17v22l-17 5z" fill="#ff2bd6"/><path d="M1196 356l22 20v30l-22-24z" fill="#b6ff3b"/></g></svg></div><div class="bnT"><h2>Hit targets.<br>Get paid.</h2><p>Every hit on the range earns play coins. Eight drills grade your aim and move you up the ranks.</p><div class="ctas"><button type="button" class="fGo" data-bg="0">Start shooting</button><button type="button" class="alt" data-ba="0">Play Gridshot</button></div></div></div>
+<div class="bnS bW" data-i="w" id="bnWkS" style="--fc:#ffd54a" inert role="group" aria-label="Weekly tournament"><div class="bnPic" aria-hidden="true"><svg class="bnArt" viewBox="0 0 1416 430" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs>
+<linearGradient id="bws" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0f4a"/><stop offset=".65" stop-color="#3a1a86"/><stop offset="1" stop-color="#1a0c3c"/></linearGradient>
+<linearGradient id="bwg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".35" stop-color="#ffd54a"/><stop offset=".7" stop-color="#e79a1a"/><stop offset="1" stop-color="#a65d08"/></linearGradient>
+<linearGradient id="bwr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b6ff" stop-opacity=".3"/><stop offset="1" stop-color="#c9b6ff" stop-opacity="0"/></linearGradient>
+<radialGradient id="bwl"><stop offset="0" stop-color="#ffd54a" stop-opacity=".55"/><stop offset=".5" stop-color="#a98bff" stop-opacity=".28"/><stop offset="1" stop-color="#a98bff" stop-opacity="0"/></radialGradient>
+<radialGradient id="bwb" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".32" stop-color="#ff9ae8"/><stop offset=".75" stop-color="#e01fae"/><stop offset="1" stop-color="#6d0f62"/></radialGradient>
+<radialGradient id="bwh"><stop offset=".5" stop-color="#ff2bd6" stop-opacity=".42"/><stop offset="1" stop-color="#ff2bd6" stop-opacity="0"/></radialGradient></defs>
+<rect width="1416" height="430" fill="url(#bws)"/>
+<g transform="translate(1012 0)"><path d="M-40-10L-330 430h190zM-14-10L-90 430H40zM20-10L120 430h190z" fill="url(#bwr)"/>
+<g fill="none" transform="translate(0 196)"><circle r="330" stroke="#a98bff" stroke-opacity=".13" stroke-width="34"/><circle r="250" stroke="#a98bff" stroke-opacity=".2" stroke-width="30"/><circle r="174" stroke="#c9b6ff" stroke-opacity=".3" stroke-width="26"/></g>
+<circle cy="190" r="240" fill="url(#bwl)"/></g>
+<g class="bnConf"><rect x="862" y="72" width="8.6" height="17.4" fill="#ff2bd6" transform="rotate(7 862 72)"/><rect x="1302" y="35" width="8.2" height="14.9" fill="#22f2ff" transform="rotate(179 1302 35)"/><rect x="1053" y="253" width="6.7" height="11.1" fill="#22f2ff" transform="rotate(110 1053 253)"/><rect x="1092" y="83" width="9.9" height="13.0" fill="#22f2ff" transform="rotate(64 1092 83)"/><rect x="678" y="93" width="8.6" height="13.4" fill="#c9b6ff" transform="rotate(94 678 93)"/><rect x="1209" y="36" width="6.4" height="14.9" fill="#22f2ff" transform="rotate(88 1209 36)"/><rect x="791" y="52" width="9.1" height="14.7" fill="#ffd54a" transform="rotate(1 791 52)"/><rect x="679" y="146" width="9.7" height="11.5" fill="#22f2ff" transform="rotate(122 679 146)"/><rect x="1265" y="279" width="8.2" height="14.7" fill="#ffd54a" transform="rotate(73 1265 279)"/><rect x="1290" y="231" width="6.7" height="17.5" fill="#22f2ff" transform="rotate(59 1290 231)"/><rect x="698" y="309" width="6.4" height="11.6" fill="#c9b6ff" transform="rotate(2 698 309)"/><rect x="820" y="17" width="8.7" height="15.6" fill="#22f2ff" transform="rotate(38 820 17)"/><rect x="858" y="303" width="7.0" height="11.5" fill="#ffd54a" transform="rotate(127 858 303)"/><rect x="818" y="45" width="8.0" height="15.9" fill="#ffd54a" transform="rotate(49 818 45)"/><rect x="701" y="34" width="9.9" height="12.1" fill="#c9b6ff" transform="rotate(149 701 34)"/><rect x="731" y="17" width="6.7" height="16.1" fill="#ff2bd6" transform="rotate(63 731 17)"/><rect x="1012" y="98" width="7.7" height="15.0" fill="#ff2bd6" transform="rotate(13 1012 98)"/><rect x="1051" y="252" width="6.7" height="13.7" fill="#22f2ff" transform="rotate(90 1051 252)"/><rect x="1221" y="21" width="6.6" height="14.7" fill="#ffd54a" transform="rotate(105 1221 21)"/><rect x="1070" y="70" width="8.2" height="11.2" fill="#ffd54a" transform="rotate(127 1070 70)"/><rect x="1263" y="195" width="7.5" height="13.4" fill="#ffd54a" transform="rotate(120 1263 195)"/><rect x="798" y="17" width="8.2" height="11.3" fill="#ffd54a" transform="rotate(112 798 17)"/><rect x="878" y="251" width="7.8" height="13.8" fill="#c9b6ff" transform="rotate(5 878 251)"/><rect x="1348" y="212" width="9.0" height="15.7" fill="#ffd54a" transform="rotate(119 1348 212)"/><rect x="1027" y="202" width="8.5" height="13.7" fill="#22f2ff" transform="rotate(148 1027 202)"/><rect x="956" y="180" width="8.9" height="11.2" fill="#ff2bd6" transform="rotate(18 956 180)"/></g>
+<g transform="translate(744 150)"><circle r="51" fill="url(#bwh)"/><circle r="30" fill="url(#bwb)"/></g><g transform="translate(1274 104)"><circle r="40.8" fill="url(#bwh)"/><circle r="24" fill="url(#bwb)"/></g><g transform="translate(1330 262)"><circle r="57.8" fill="url(#bwh)"/><circle r="34" fill="url(#bwb)"/></g><g transform="translate(816 300)" opacity="0.85"><circle r="28.9" fill="url(#bwh)"/><circle r="17" fill="url(#bwb)"/></g>
+<path d="M762 430l44-58h412l44 58z" fill="#0f0727"/><path d="M806 372h412" stroke="#a98bff" stroke-width="3"/><path d="M872 372l20-34h240l20 34z" fill="#22104c"/><path d="M892 338h240" stroke="#ffe7a0" stroke-width="3"/>
+<g class="bnCup" transform="translate(1012 186) scale(2.05)"><path d="M-48-46h-28c-4 38 12 60 44 64M48-46h28c4 38-12 60-44 64" fill="none" stroke="url(#bwg)" stroke-width="11"/><path d="M-54-62h108c0 62-14 94-54 104c-40-10-54-42-54-104z" fill="url(#bwg)"/><path d="M-40-54c1 44 8 68 26 82c-22-14-34-40-36-82z" fill="#fff" opacity=".5"/><ellipse cy="-62" rx="54" ry="10" fill="#fff1b0"/><ellipse cy="-61" rx="45" ry="6.5" fill="#8a5600"/><path d="M-9 40h18l5 20h-28z" fill="#c98a12"/><path d="M-30 58h60l5 16h-70z" fill="#1a0b33"/><path d="M-30 58h60" stroke="#ffe7a0" stroke-width="2.4"/><g fill="none" stroke="#8a5600" stroke-width="4.5"><circle cy="-14" r="20"/><circle cy="-14" r="8.5"/></g><path d="M0-40v12M0 0v12M-26-14h12M14-14h12" stroke="#8a5600" stroke-width="4.5"/></g></svg></div><div class="bnT"><h2>One week<br>one drill</h2><p>Everyone gets the same targets until Monday. The top three win coins and a trophy.</p><div class="bnTry" id="bnWk"></div><div class="ctas"><button type="button" class="fGo" data-bg="w">Enter the tournament</button></div></div></div>
 <div class="bnS b1" data-i="1" style="--fc:#3dffa8" inert role="group" aria-label="2 of 5"><div class="bnPic" aria-hidden="true"><svg class="bnArt" viewBox="0 0 1416 430" preserveAspectRatio="xMaxYMid slice"><defs><radialGradient id="bn-ft" gradientUnits="userSpaceOnUse" cx="930" cy="230" r="620" gradientTransform="matrix(1 0 0 .62 0 87)"><stop offset="0" stop-color="#1c9a63"/><stop offset=".55" stop-color="#0d5c40"/><stop offset="1" stop-color="#052a22"/></radialGradient><linearGradient id="bn-rl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2a78"/><stop offset=".5" stop-color="#2b123f"/><stop offset="1" stop-color="#12071c"/></linearGradient><radialGradient id="bn-lp" gradientUnits="userSpaceOnUse" cx="930" cy="40" r="420"><stop offset="0" stop-color="#ffd36b" stop-opacity=".34"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient></defs>
 <rect width="1416" height="430" fill="#0e0620"/><ellipse cx="960" cy="560" rx="1010" ry="520" fill="url(#bn-rl)"/><ellipse cx="960" cy="566" rx="976" ry="492" fill="#ffc94a"/><ellipse cx="960" cy="567" rx="973" ry="490" fill="url(#bn-ft)"/><ellipse cx="960" cy="574" rx="930" ry="452" fill="none" stroke="#ffc94a" stroke-opacity=".5" stroke-width="2"/>
 
@@ -3257,7 +3323,7 @@ main.band::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50
 <g stroke="#fff" stroke-opacity=".12" stroke-width="16"><path d="M520 430l160-430M600 430l160-430M680 430l160-430"/></g><g stroke="#fff" stroke-opacity=".1" stroke-width="16"><path d="M1130 430l160-430M1210 430l160-430M1290 430l160-430"/></g>
 <path d="M1060 0L980 190l26 12L872 430l58-190-28-10L1026 0z" fill="#fff"/><path d="M1052 0L972 196l24 12-104 176 48-158-28-8L1030 0z" fill="#ffe75c"/></svg><span class="bnAv me" id="bnMe"></span><span class="bnAv op" id="bnOp"></span><span class="bnStk k4"><i class="chp c100" style="--i:0"></i><i class="chp c100" style="--i:1"></i><i class="chp c5k" style="--i:2"></i><i class="chp c5k" style="--i:3"></i><i class="chp c1k" style="--i:4"></i></span><span class="bnStk k5"><i class="chp c500" style="--i:0"></i><i class="chp c500" style="--i:1"></i><i class="chp c500" style="--i:2"></i><i class="chp c1k" style="--i:3"></i><i class="chp c1k" style="--i:4"></i><i class="chp c1k" style="--i:5"></i><i class="chp c5k" style="--i:6"></i></span><span class="bnStk k6"><i class="chp c5" style="--i:0"></i><i class="chp c5" style="--i:1"></i><i class="chp c25" style="--i:2"></i><i class="chp c25" style="--i:3"></i></span></div><div class="bnT"><h2>Winner takes<br>the pot</h2><p>Same targets, same clock, equal stakes. Call out a friend or anyone online.</p><div class="ctas"><button type="button" class="fGo" data-bg="4">Find a duel</button><button type="button" class="alt" data-ba="4">How it pays</button></div></div></div>
       </div>
-      <div class="bnNav"><button type="button" class="bnAr" data-bn="-1" aria-label="Previous banner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bnSeg" id="fDots" role="group" aria-label="Choose a banner"><button type="button" aria-label="The range" title="The range" style="--fc:#22f2ff"><i></i></button><button type="button" aria-label="Live tables" title="Live tables" style="--fc:#3dffa8"><i></i></button><button type="button" aria-label="Jackpot" title="Jackpot" style="--fc:#ffc94a"><i></i></button><button type="button" aria-label="Daily challenge" title="Daily challenge" style="--fc:#b6ff3b"><i></i></button><button type="button" aria-label="Duels" title="Duels" style="--fc:#ff6fe0"><i></i></button></div><button type="button" class="bnAr" data-bn="1" aria-label="Next banner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="fPause" id="fPause" aria-pressed="false" aria-label="Pause the banners"><i></i></button></div>
+      <div class="bnNav"><button type="button" class="bnAr" data-bn="-1" aria-label="Previous banner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bnSeg" id="fDots" role="group" aria-label="Choose a banner"><button type="button" aria-label="The range" title="The range" style="--fc:#22f2ff"><i></i></button><button type="button" id="bnWkD" aria-label="Weekly tournament" title="Weekly tournament" style="--fc:#ffd54a"><i></i></button><button type="button" aria-label="Live tables" title="Live tables" style="--fc:#3dffa8"><i></i></button><button type="button" aria-label="Jackpot" title="Jackpot" style="--fc:#ffc94a"><i></i></button><button type="button" aria-label="Daily challenge" title="Daily challenge" style="--fc:#b6ff3b"><i></i></button><button type="button" aria-label="Duels" title="Duels" style="--fc:#ff6fe0"><i></i></button></div><button type="button" class="bnAr" data-bn="1" aria-label="Next banner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="fPause" id="fPause" aria-pressed="false" aria-label="Pause the banners"><i></i></button></div>
     </div>
     <a class="lvHome" id="lvHome" href="#profile"></a>
     <a class="goal" id="goal" href="#locker" hidden></a>
@@ -4263,10 +4329,10 @@ function rsTrack(on){const g=R.lg;if(!g||R.fp)return;const T=Math.round(R.t*1e4)
   g.pT=T}
 function rsClose(g){if(!g.open)return;g.open=0;if(g.e>g.st){g.on.push(g.st-g.le,g.e-g.st);g.le=g.e}}
 function rsEnd(quit){if(!SRVW)return;const g=R.lg;R.lg=null;if(!g){wRunEnd(R,R.earned);return}rsClose(g);
-  const solo=!R.kind,ranked=solo&&!R.custom&&!quit&&R.t>=R.dur-.1,daily=R.kind==='daily',duel=R.kind==='duel';
+  const solo=!R.kind,ranked=solo&&!R.custom&&!quit&&R.t>=R.dur-.1,daily=R.kind==='daily',duel=R.kind==='duel',week=R.kind==='week';
   wRunEnd(R,R.earned,{t:R.t,quit:quit?1:0,p:g.p,cu:R.custom?1:0,log:g.bad?null:isTrk(R.mode)?{on:g.on,a:g.a}:{s:g.s}},x=>{
-    rsTake(x);if(daily&&x.dc&&x.dc.best>0)dcSubmit();save();pushLB();if(!$('ranks').hidden)renderBoard();
-    if((ranked||daily||duel)&&(!x||x.why))toast('The server couldn\'t check that round, so it doesn\'t count for ranks or boards.','var(--lose)')})}
+    rsTake(x);if(week)wkRes(x);if(daily&&x.dc&&x.dc.best>0)dcSubmit();save();pushLB();if(!$('ranks').hidden)renderBoard();
+    if((ranked||daily||duel||week&&!quit)&&(!x||x.why))toast('The server couldn\'t check that round, so it doesn\'t count for ranks or boards.','var(--lose)')})}
 /* a value moving at a steady speed and bouncing between two walls */
 function bounce(p0,v,t,lo,hi){const w=hi-lo;let k=(p0-lo+v*t)%(2*w);if(k<0)k+=2*w;return lo+(k>w?2*w-k:k)}
 /* ---------- targets and drills ---------- */
@@ -4526,7 +4592,7 @@ function hudLayout(){$('trHud').querySelectorAll('[data-h]').forEach(e=>e.hidden
 function cdShow(n){const c=$('trCd');if(n<=0){c.hidden=true;return}c.hidden=false;c.querySelector('b').textContent=n;c.classList.remove('beat');void c.offsetWidth;c.classList.add('beat');if(A.cdSnd)sfxAt(.7,()=>tone(660,.09,{vol:.25,type:'triangle'}))}
 function cdTick(dt){const a=Math.ceil(R.cd);R.cd-=dt;const b=Math.ceil(R.cd);if(b!==a){cdShow(b);if(b<=0&&A.cdSnd)sfxAt(.7,()=>tone(990,.16,{vol:.28,type:'triangle'}))}}
 /* o = {kind:'daily'|'duel', mode, seed, len} for a challenge round: seeded targets, default drill settings, scored, never ranked */
-function startRound(o){ensure3d();if(!ren)return;if(!PL)$('trPl').hidden=true;if(!$('rPick').hidden)pickShow(false);$('ovD').hidden=true;$('trAna').hidden=true;$('trAna').closest('.trResCard').classList.remove('ana');dashOff();const ch=o&&o.kind&&modeOk(o.mode)?o:null,fp=!!(o&&o.fp)&&!ch;R.wasFp=fp;RNG=ch?seeded(String(ch.seed)):fp?null:seeded(R.sd=rsSeed());
+function startRound(o){ensure3d();if(!ren)return;delete $('go').dataset.wk;if(!PL)$('trPl').hidden=true;if(!$('rPick').hidden)pickShow(false);$('ovD').hidden=true;$('trAna').hidden=true;$('trAna').closest('.trResCard').classList.remove('ana');dashOff();const ch=o&&o.kind&&modeOk(o.mode)?o:null,fp=!!(o&&o.fp)&&!ch;R.wasFp=fp;RNG=ch?seeded(String(ch.seed)):fp?null:seeded(R.sd=rsSeed());
   $('ovR').hidden=true;$('ovX').hidden=true;$('lvUp').hidden=true;R.xpG=0;$('rStats').hidden=true;clearTargets();
   const mode=fp?FP.mode:ch?ch.mode:modeOk(S.mode)?S.mode:'grid';
   Object.assign(R,{on:true,paused:false,t:0,dur:fp?Infinity:ch?(ch.len||30):Math.min(120,(+A.len||60)+5*S.lv.time),fp,fb:[],hits:0,shots:0,combo:0,maxC:0,earned:0,pts:0,mode,onT:0,off:0,tick:0,rtSum:0,rtN:0,bulls:0,exp:0,sh:[],bk:new Array(BK).fill(0),
@@ -4549,7 +4615,7 @@ function endRound(quit,again){if(!R.on)return;if(R.fp){fpEnd(again);return}if(R.
   roundReport(full,acc,track);achRound(full,acc,track);roundXP(full,acc,track);
   const kind=R.kind,custom=R.custom;R.kind='';RNG=null;$('chHud').hidden=true;$('trCustom').hidden=true;
   if(kind){$('ovR').hidden=true;chEnd(kind,full,quit)}else showRR(rateRound(full&&!custom,acc,track));
-  $('go').textContent='Play again';plAfter(quit,full,pts,kind,again);
+  $('go').textContent='Play again';if(kind==='week'){$('go').dataset.wk=1;$('go').textContent='Back to the tournament'}plAfter(quit,full,pts,kind,again);
   {const ks=Object.keys(MODES),nx=ks[(ks.indexOf(R.mode)+1)%ks.length];$('ovNext').hidden=!!PL||!!kind;$('trAna').closest('.trResCard').classList.toggle('hasPl',!$('trPl').hidden);$('ovNext').dataset.next=nx;$('ovNext').textContent=`Next: ${modeName(nx)}`}$('ov').hidden=false;buildFrame();hud();setTimeout(lvShow,600);if(!again)setTimeout(()=>{const g=$('go');if(!$('ov').hidden&&$('trSet').hidden)g.focus({preventScroll:true})},80)}
 function pause(){if(!R.on||R.paused)return;R.paused=true;R.fire=false;adsHeld=false;document.body.classList.remove('aim');$('trCd').hidden=true;humSet(false,0);
   $('trPauseInfo').textContent=R.fp?`Free play · ${modeName(R.mode)} · ${fmtT(R.t)} since your last reset`:`${modeName(R.mode)} · ${fmt(Math.round(R.pts))} points · ${Math.max(0,Math.ceil(R.dur-R.t))} s left`;
@@ -4561,7 +4627,7 @@ function resume(){if(!R.on||!R.paused)return;$('trPause').hidden=true;rsMix();if
   const w=Math.max(0,1150-(performance.now()-unlockAt));if(w)setTimeout(()=>{if(R.on&&!R.paused&&!locked)lock()},w);else lock()}
 $('trPause').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b||b.disabled)return;tone(880,.05,{vol:.08});const a=b.dataset.pm;
   if(a==='resume')resume();else if(a==='restart'){$('trPause').hidden=true;restart()}else if(a==='settings')setOpen();else if(a==='exit')endRound(true)});
-$('go').addEventListener('click',()=>{if(R.on)return;if(DU.state&&DU.state!=='ready'&&DU.state!=='done')return;$('ovRes').hidden=true;$('ovRe').hidden=true;const o=duStartOpts()||prStartOpts();startRound(o||(R.wasFp?{fp:1}:undefined))});
+$('go').addEventListener('click',()=>{if(R.on)return;if($('go').dataset.wk){goHash('week');return}if(DU.state&&DU.state!=='ready'&&DU.state!=='done')return;$('ovRes').hidden=true;$('ovRe').hidden=true;const o=duStartOpts()||prStartOpts();startRound(o||(R.wasFp?{fp:1}:undefined))});
 /* ---------- full screen while a round is on ---------- */
 const rangeEl=$('range'),fsWant=()=>S.fs!==false;
 /* Esc belongs to the trainer while it is full screen: the keyboard lock hands Esc to the page (pause menu)
@@ -4776,7 +4842,7 @@ $('trImpGo').addEventListener('click',()=>{const v=$('trImpIn').value.trim();let
 addEventListener('resize',()=>{if(!$('trSet').hidden&&ST.tab==='sens')setPrev()});
 
 /* ---------- tabs ---------- */
-const tabs=['home','daily','range','casino','shop','locker','ranks','profile','type','games','mini','admin','tables'];
+const tabs=['home','daily','week','range','casino','shop','locker','ranks','profile','type','games','mini','admin','tables'];
 const MODE_UI={grid:{c:'var(--mag)',s:'Clear a wall grid as fast as you can.'},flick:{c:'var(--cyan)',s:'Flick out to a target and back to the middle.'},micro:{c:'#ffc94a',s:'Tiny targets that punish sloppy clicks.'},multi:{c:'#9d7bff',s:'Six small targets at once.'},track:{c:'var(--lime)',s:'Stay locked on a strafing target.'},reflex:{c:'#ff4d6d',s:'Hit targets before they vanish.'},drift:{c:'#ff8a3d',s:'Click targets that slide across the wall.'},orbit:{c:'#3dffc8',s:'Track a target that circles and swerves.'}};
 /* ---- home: "what to do next". Up to four cards picked from the player's real progress: rewards ready to claim first,
    then today's challenge, the contract closest to done, live duels, the lucky casino game, a cosmetic you can afford and the next level. ---- */
@@ -4866,10 +4932,13 @@ function goHash(h){if(location.hash==='#'+h)route();else location.hash=h}
 var ONLINE=0;
 const FEAT=[[()=>goHash('range'),()=>playMode('grid')],[()=>goHash(SRVW?'tables':'casino/blackjack'),()=>goHash(SRVW?'tables/wheel':'casino/roulette')],[()=>goHash('casino'),()=>goHash('casino/slots')],[()=>$('dcGo').click(),()=>{lbTab='daily';goHash('ranks')}],
   [()=>goHash('duels'),()=>toast('<b>How duels pay.</b> Both stakes are held when the duel is accepted. The winner gets double, a draw or a no contest gives both stakes back, and leaving after you start forfeits yours.')]];
+if(window.BULLSEYE_STANDALONE&&typeof window.bbWallet==='function')FEAT.splice(1,0,[()=>goHash('week'),()=>goHash('week')]);else{$('bnWkS').remove();$('bnWkD').remove()}
+$('feat').querySelectorAll('.bnS').forEach((e,i,L)=>e.setAttribute('aria-label',(i+1)+' of '+L.length));
 let featI=0,featStop=false;
 /* the live parts: pot, tries, today's leaders, your avatar */
 function bnFill(){
   const pot=fmt(Math.floor(Math.max(JP0,num(S.jp)))),j=$('bnJp');if(j.dataset.v!==pot){j.dataset.v=pot;j.innerHTML=[...pot].map(c=>c===','?'<em>,</em>':'<span>'+c+'</span>').join('')}
+  wkBn();
   const left=+$('dcTries').textContent||0;
   $('bnTry').innerHTML=[0,1,2].map(i=>'<i class="'+(i<left?'':'off')+'"></i>').join('')+'<span>'+esc($('dcMode').textContent||'Today')+' · '+(left?left+(left===1?' try':' tries')+' left':'back tomorrow')+'</span>';
   const li=[...$('dcTop').querySelectorAll('li:not(.empty) b')];[1,2,3].forEach(n=>{const e=$('bnP'+n),x=li[n-1]?li[n-1].textContent:'Open spot';if(e.textContent!==x)e.textContent=x;e.classList.toggle('free',!li[n-1])});
@@ -4892,7 +4961,7 @@ setInterval(()=>{if(!$('home').hidden&&!document.hidden)featShow(featI,true)},30
 const YOU=['profile','ranks','shop'];
 var WAY={at:'',y:{}};
 function wayBack(nav){const to=location.hash.slice(1)||'home',from=WAY.at,up=x=>x.startsWith('casino/')||x==='tables'?'casino':x.startsWith('tables/')?'tables':x==='type'||x.startsWith('mini/')?'games':'';if(nav===false){WAY.at=to;return 0}WAY.y[from]=WAY.now||0;WAY.at=to;return up(from)===to?WAY.y[to]||0:0}
-function route(nav){WAY.now=scrollY;const wayY=wayBack(nav);if(location.hash.slice(1).split('/')[0]==='admin'&&!(OWNER&&SRVW))history.replaceState(null,'','#home');const arriving=$('range').hidden;const [h,sub]=location.hash.slice(1).split('/'),game=h==='casino'&&GAMES.some(g=>g.id===sub)?sub:'',t=tabs.includes(h)?h:h==='duels'?'range':'home',key=YOU.includes(t)?'you':t==='type'||t==='mini'?'games':t==='tables'?'casino':t;if(t==='mini')miniOpen(sub);else miniClose();if(t==='admin')admOpen();if(t==='tables')tbOpen(sub);else tbClose();tbShowPromo();
+function route(nav){WAY.now=scrollY;const wayY=wayBack(nav);if(location.hash.slice(1).split('/')[0]==='admin'&&!(OWNER&&SRVW))history.replaceState(null,'','#home');const arriving=$('range').hidden;const [h,sub]=location.hash.slice(1).split('/'),game=h==='casino'&&GAMES.some(g=>g.id===sub)?sub:'',t=tabs.includes(h)?h:h==='duels'?'range':'home',key=YOU.includes(t)?'you':t==='type'||t==='mini'?'games':t==='tables'?'casino':t==='week'?'daily':t;if(t==='week')wkOpen();if(t==='daily')wkGet();if(t==='mini')miniOpen(sub);else miniClose();if(t==='admin')admOpen();if(t==='tables')tbOpen(sub);else tbClose();tbShowPromo();
   for(const id of tabs)$(id).hidden=id!==t;
   document.querySelectorAll('nav.dock a').forEach(a=>a.dataset.t===key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('subnav').hidden=key!=='you';$('reset').hidden=t!=='profile';document.querySelectorAll('#subnav a').forEach(a=>a.dataset.s===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -4904,7 +4973,7 @@ function route(nav){WAY.now=scrollY;const wayY=wayBack(nav);if(location.hash.sli
   /* leaving the Crash page mid-round cashes you out rather than losing the bet off-screen */
   if(game!=='crash'&&C.on){gCard('crash').hidden=true;$('cOut').click()}if(game!=='crash'&&C.fly)crashLand(true);if(t==='home'||t==='daily')renderHome();if(t==='locker')renderLocker();if(t==='ranks')renderRanks();if(t==='profile')renderProfile();if(t==='shop')renderShop();if(t==='range'){if((arriving||h==='duels')&&nav!==false&&!R.on&&!(DU.state&&DU.state!=='done'))pickShow(true);ensure3d();resize();frameGo();if(h==='duels'&&!$('rPick').hidden&&nav!==false)setTimeout(()=>$('duelsBox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),80)}if(t==='casino')showGame(game,nav);if(t==='games'){const b=S.ty&&num(S.ty.wpm);$('mgTyB').textContent=b?b+' WPM':'\u2013'}if(typeof TY==='object'&&TY){if(t==='type')tyRender();else if(TY.on)tyEnd(true)}}
 addEventListener('hashchange',route);
-const TTL={home:'',daily:'Daily',games:'Games',type:'Type Rush',range:'Play',casino:'Casino',locker:'Shop',profile:'Profile',ranks:'Ranks',shop:'Bankroll'};
+const TTL={home:'',daily:'Daily',week:'Weekly tournament',games:'Games',type:'Type Rush',range:'Play',casino:'Casino',locker:'Shop',profile:'Profile',ranks:'Ranks',shop:'Bankroll'};
 function tabTitle(){const [h,sub]=location.hash.slice(1).split('/'),g=h==='casino'&&GAMES.find(x=>x.id===sub),T=h==='tables'&&typeof TB==='object'&&TB?TB:0,k=T?(T.s&&T.id===sub&&T.s.me>=0&&T.s.phase==='play'&&T.s.turn===T.s.me?'● Your turn':sub==='wheel'?'Live roulette':T.s&&T.id===sub?T.s.name:'Live tables'):h==='duels'?'Duels':g?g.n:h==='mini'&&MINI[sub]?MINI[sub].name:TTL[h]||'';document.title=(k?k+' '+String.fromCharCode(183)+' ':'')+'Bullseye bank'}
 addEventListener('hashchange',tabTitle);
 /* tapping the dock item you're already on takes you back to the top of it */
@@ -6997,7 +7066,7 @@ const LBT=[['rr','Rank'],['daily',"Today's challenge"],['flick','Flick best'],['
 const TOPN=50,MAXGAIN=35;
 let DB=null,UID=null,OWNER=false,SYNCED=false,CANWRITE=true,lbState='connecting',lbTab='rr',lastPush='',lastSave='',pushT=0,saveT=0;
 const LBD={},SUBS={};
-function myEntry(){const e=myEntry0();if(SRVW)e.bn=S.cos.eq.bn;if(SRVW)for(const k in MODES)e[k]=num(RS.vb[k]);return e}
+function myEntry(){const e=myEntry0();if(WK.d&&WK.d.tr)e.tr=WK.d.tr;if(SRVW)e.bn=S.cos.eq.bn;if(SRVW)for(const k in MODES)e[k]=num(RS.vb[k]);return e}
 function myEntry0(){return{name:cleanName(S.cos.name),av:S.cos.eq.av,title:S.cos.eq.title,rr:num(S.rk.rr),peak:num(S.rk.peak),games:num(S.rk.games),
   flick:num(S.st.bestBy.flick),track:num(S.st.bestBy.track),grid:num(S.st.bestBy.grid),car:num(S.st.bestBy.car),micro:num(S.st.bestBy.micro),multi:num(S.st.bestBy.multi),reflex:num(S.st.bestBy.reflex),drift:num(S.st.bestBy.drift),orbit:num(S.st.bestBy.orbit),earned:num(S.st.earned),
   /* public profile: what other players see when they click your name */
@@ -7008,6 +7077,7 @@ const plausible=r=>r.games<1e5&&r.rr<=r.games*MAXGAIN&&r.peak>=r.rr&&r.peak<=r.g
 const numC=(v,max)=>Math.min(max,num(v)),cleanName=v=>{const s=String(v||'').replace(/[\p{C}]/gu,'').trim().slice(0,16);return !s||NF.bad(s)?'Operator':s};
 function clean(r){const o={id:String(r.id),bn:bnId(r.bn)||'plain',name:cleanName(r.name),av:COS.av.items.some(i=>i.id===r.av)?r.av:COS.av.items[[...String(r.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%3].id,title:r.title,
   rr:numC(r.rr,1e7),games:numC(r.games,1e6),flick:numC(r.flick,1e7),track:numC(r.track,1e7),grid:numC(r.grid,1e7),car:numC(r.car,1e7),micro:numC(r.micro,1e7),multi:numC(r.multi,1e7),reflex:numC(r.reflex,1e7),drift:numC(r.drift,1e7),orbit:numC(r.orbit,1e7),earned:numC(r.earned,1e10)};o.peak=numC(r.peak,1e7);if(r.peak==null)o.peak=o.rr;
+  if(Array.isArray(r.tr))o.tr=[0,1,2].map(i=>Math.min(999,Math.floor(num(r.tr[i]))));
   /* profile fields: only known ids and plain numbers survive */
   o.pins=Array.isArray(r.pins)?r.pins.filter(id=>typeof id==='string'&&ACHM[id]).slice(0,3):[];o.achN=Math.min(num(r.achN),ACH.length);
   for(const k of ['hits','bulls','rounds','dw','dl','dcN'])o[k]=numC(r[k],1e8);
@@ -7084,7 +7154,7 @@ function boardRows(){const me=clean({...myEntry(),bn:S.cos.eq.bn,id:UID||'me'}),
   if(pos>=TOPN){rows.splice(pos,1);outside=me}
   return{rows:rows.slice(0,TOPN),outside,live}}
 function renderBoard(){subTab(lbTab);
-  $('lbTabs').innerHTML=LBT.map(([k,n])=>`<button role="tab" data-lb="${k}" aria-selected="${k===lbTab}">${n}</button>`).join('');
+  $('lbTabs').innerHTML=(SRVW?'<button role="tab" data-lb="week" aria-selected="false">Tournament</button>':'')+LBT.map(([k,n])=>`<button role="tab" data-lb="${k}" aria-selected="${k===lbTab}">${n}</button>`).join('');
   const st=$('lbStatus');st.className='lbStatus'+(lbState==='on'?' live':'');
   st.textContent=!CANWRITE?'View only: your scores are not posted':lbState==='on'?(SYNCED?`Live · top ${TOPN}${SRVW?MODES[lbTab]?' · best full round at default settings, in points per 60 seconds, checked by the server':' · checked by the server':''}`:'Syncing your progress…'):lbState==='connecting'?'Connecting…':lbState==='slow'?'Still connecting…':'Offline: showing only you';
   const {rows,outside}=boardRows(),me=UID||'me',val=r=>lbTab==='rr'?`${fmt(r.rr)} RR`:lbTab==='daily'?`${fmt(r.daily)} pts`:lbTab==='xp'?`${fmt(r.xp)} XP`:SRVW&&MODES[lbTab]?`${fmt(r[lbTab])} pts`:fmt(r[lbTab]);
@@ -7094,7 +7164,7 @@ function renderBoard(){subTab(lbTab);
       <button type="button" class="who" data-prof="${esc(r.id)}" aria-label="View ${esc(r.name)}'s profile"><b>${esc(r.name)}${mine?' (you)':''}</b><small>${r.xp==null?'':`<span class="lvS">Lv ${lvOf(r.xp).n}</span> · `}${tiHTML(ti)} · ${esc(rk.n)}</small></button>${emblem(rk)}<span class="val">${val(r)}${del}</span></li>`};
   $('lbList').innerHTML=(rows.map((r,i)=>row(r,i+1)).join('')||'<li class="lbEmpty">No scores yet.</li>')+(outside?`<li class="lbGap">Outside the top ${TOPN}</li>`+row(outside,'—'):'');
   $('lbNote').hidden=CANWRITE;BNR.scan()}
-$('lbTabs').addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b)return;lbTab=b.dataset.lb;renderBoard()});
+$('lbTabs').addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b)return;if(b.dataset.lb==='week'){goHash('week');return}lbTab=b.dataset.lb;renderBoard()});
 $('lbList').addEventListener('click',async e=>{const pf=e.target.closest('[data-prof]');if(pf){openProfile(pf.dataset.prof);return}
   const b=e.target.closest('[data-del]');if(!b||!OWNER)return;
   if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Remove'}},3000);return}
@@ -7212,7 +7282,7 @@ function ppHero(r){const av=cosItem('av',r.av),ti=cosItem('title',r.title),rk=ra
   if(b.dataset.id!==id){b.dataset.id=id;b.innerHTML=bnCv(r.bn);b.parentNode.classList.toggle('no',!b.firstChild)}
   const f=rk.hi?(r.rr-rk.lo)/(rk.hi-rk.lo)*100:100;$('lvProf').style.setProperty('--rk',rk.c);
   $('myProf').innerHTML=`<span class="av ppAv" style="--ac:${av.c};--rc:${RAR[av.r].c}">${avHTML(av,1)}</span>
-    <div class="ppId"><h2>${esc(r.name)}</h2><b class="pfTitle">${tiHTML(ti)}</b>
+    <div class="ppId"><h2>${esc(r.name)}</h2><b class="pfTitle">${tiHTML(ti)}</b>${wkTro(r.tr)}
       <a class="ppRank" href="#ranks">${emblem(rk)}<span><b>${esc(rk.n)}</b><small>${rk.hi?`${fmt(r.rr)} RR · ${fmt(rk.hi-r.rr)} to ${esc(rankOf(rk.hi).n)}`:`${fmt(r.rr)} RR · top rank`}</small><span class="ppRb"><i style="width:${f}%"></i></span></span></a></div>
     <a class="ppEdit" href="#locker">Change your look</a>`}
 function ppSide(r){$('ppNums').innerHTML=ppNums(r).map(([l,v])=>`<div class="card"><b>${v}</b><small>${l}</small></div>`).join('');
@@ -7226,7 +7296,7 @@ function profHTML(r,mine){const av=cosItem('av',r.av),ti=cosItem('title',r.title
   const stat=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`,dr=PP_DR.filter(k=>r[k]>0);
   return `<div class="pfTop${bnId(r.bn)?' hasBn':''}" style="--rc:${rk.c}">${bnCv(r.bn)}<span class="av pfAv" style="--ac:${av.c};--rc:${RAR[av.r].c}">${avHTML(av,1)}</span>
     <div class="pfId"><h3 id="mdT">${esc(r.name)}${mine?' <small>(you)</small>':''}</h3><b class="pfTitle">${tiHTML(ti)}${r.xp==null?'':' '+lvBadge(lvOf(r.xp).n)}</b>
-    <span class="pfRank">${emblem(rk)}<span>${esc(rk.n)} · ${fmt(r.rr)} RR<br><small>Peak ${esc(rankOf(r.peak).n)}</small></span></span></div></div>
+    <span class="pfRank">${emblem(rk)}<span>${esc(rk.n)} · ${fmt(r.rr)} RR<br><small>Peak ${esc(rankOf(r.peak).n)}</small></span></span>${wkTro(r.tr)}</div></div>
     <div class="pfPins">${pins.length?pins.map(a=>`<div class="pin" title="${esc(a.d)}">${medal(a,1)}<b>${esc(a.n)}</b></div>`).join(''):`<p class="note">${mine?'Pin achievements below to show them here.':'No achievements pinned yet.'}</p>`}</div>
     <div class="pfStats">${stat('Achievements',`${r.achN}/${ACH.length}`)}${ppNums(r).map(([l,v])=>stat(l,v)).join('')}</div>
     ${dr.length?`<h4 class="pfDh">Drill bests</h4><div class="pfStats">${dr.map(k=>stat(modeName(k),fmt(r[k]))).join('')}</div>`:''}`}
@@ -7282,7 +7352,8 @@ $('dcGo').addEventListener('click',()=>{const t=dcState();if(S.dc.tries>=DC_MAX|
 async function dcSubmit(){if(!DB||!UID||!SYNCED||!CANWRITE||!S.dc.best)return;const t=dcState(),e=myEntry();
   try{await DB.doc('dc/'+UID).set({day:t.day,score:S.dc.best,name:e.name,av:e.av,title:e.title,rr:e.rr,peak:e.peak,games:e.games,mode:t.mode,ts:Date.now()})}catch(err){diag('Challenge score refused · '+errTxt(err),'bad')}}
 function chHudUpd(){const s=fmt(chScore()),h=$('chHud');
-  if(R.kind==='daily')h.innerHTML=`<span>Daily challenge</span><b>${s}</b><small>pts</small>`;
+  if(R.kind==='week')h.innerHTML=`<span>Tournament</span><b>${s}</b><small>pts</small>${WK.d&&WK.d.me.best?`<i>best</i><b class="opp">${fmt(WK.d.me.best)}</b>`:''}`;
+  else if(R.kind==='daily')h.innerHTML=`<span>Daily challenge</span><b>${s}</b><small>pts</small>`;
   else if(R.kind==='duel'){const o=DU.opp||{};h.innerHTML=`<span>You</span><b>${s}</b><i>vs</i><span>${esc(o.name||'Opponent')}</span><b class="opp">${fmt(DU.oppScore||0)}</b>${DU.oppDone?'<small>done</small>':''}${DU.stake?`<small>pot ${fmt(DU.stake*2)}</small>`:''}${SER?`<small>game ${SER.n} · ${SER.me}–${SER.op}</small>`:''}`;duPush()}
   else if(R.kind==='party'&&PRD.r){const top=[...PRD.r.sc].filter(([pe])=>pe!==MYPEER).map(([,v])=>v).sort((a,b)=>b.s-a.s)[0];h.innerHTML=`<span>Party round</span><b>${s}</b>${top?`<i>vs</i><span>${esc(top.n)}</span><b class="opp">${fmt(top.s)}</b>`:''}`}}
 function chEnd(kind,full,quit){const score=chScore();
@@ -7298,8 +7369,69 @@ function chEnd(kind,full,quit){const score=chScore();
     $('ovT').textContent=pb?'New best for today!':'Daily challenge done';$('ovS').textContent=fmt(score)+' pts';
     $('ovP').textContent=`${modeName(t.mode)} · ${R.hits} hits, ${R.bulls} bullseyes. Today's best ${fmt(S.dc.best)} (#${pos} so far). ${DC_MAX-S.dc.tries} tries left.${bonus}`;
     toast(`Daily challenge: <b>${fmt(score)}</b> pts`,'var(--lime)')}
+  else if(kind==='week')wkEnd(score,full);
   else if(kind==='duel')duFinish(quit?0:score);
   else if(kind==='party')prFinish(score,quit)}
+
+/* ================= weekly tournament =================
+   WK.d is the server's last answer: this week's drill, targets, board, your best and tries, and last week's podium. */
+const WK={d:null,at:0,busy:0,off:0,T:0};
+const WK_C=['#ffd54a','#dfe7f5','#e59a5c'],WK_N=['Gold','Silver','Bronze'],wkTh=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+const wkCup=(i,z)=>`<svg class="wkCup" viewBox="0 0 24 24" style="--k:${WK_C[i]}${z?`;width:${z}px;height:${z}px`:''}" aria-hidden="true"><path d="M7 5H3.4c0 4 1.6 6 4.6 6.4M17 5h3.6c0 4-1.6 6-4.6 6.4" fill="none" stroke="var(--k)" stroke-width="1.8"/><path d="M6.4 3h11.2c0 7-1.4 10.4-5.6 11.4C7.8 13.4 6.4 10 6.4 3z" fill="var(--k)"/><path d="M11 14h2v3.4h-2z" fill="var(--k)"/><path d="M7.6 17.4h8.8V21H7.6z" fill="var(--k)"/><path d="M8.6 5c.2 3.6 .8 5.6 2 7.2" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+function wkTro(t){if(!Array.isArray(t)||!t.some(n=>num(n)>0))return '';return `<span class="wkTr" title="Weekly tournament trophies">${t.slice(0,3).map((n,i)=>num(n)>0?`<span aria-label="${num(n)} ${WK_N[i]}">${wkCup(i)}<b>${fmt(num(n))}</b></span>`:'').join('')}</span>`}
+const wkNow=()=>Date.now()+WK.off,wkMs=()=>WK.d?Math.max(0,WK.d.ends-wkNow()):0;
+function wkSpan(ms){const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?`${d} ${d>1?'days':'day'}${h?' '+h+' h':''}`:h?`${h} h ${m%60} min`:ms>0?`${Math.max(1,m)} min`:'any moment'}
+const wkTries=n=>`${n} ${n===1?'try':'tries'}`;
+/* the server's answer, with anything that isn't what it should be left out */
+function wkTake(r){if(!r||!modeOk(r.mode)||!r.me)return;const row=x=>Object.assign(clean({...x,id:x.u}),{s:num(x.s),lv:lvOf(numC(x.xp,1e7)).n});
+  WK.off=num(r.now)-Date.now();WK.at=Date.now();
+  WK.d={...r,top:(Array.isArray(r.top)?r.top:[]).slice(0,50).map(row),last:r.last&&modeOk(r.last.mode)?{mode:r.last.mode,of:num(r.last.of),top:(r.last.top||[]).slice(0,3).map(row)}:null};
+  if(r.got)wkWon();wkDraw()}
+function wkGet(){if(!SRVW||WK.busy)return;WK.busy=1;W('week').then(r=>{WK.busy=0;wShow();wkTake(r)},()=>{WK.busy=0;if(!WK.d){$('wkGo').textContent="Can't reach the tournament";clearTimeout(WK.T);WK.T=setTimeout(wkGet,8000)}})}
+function wkOpen(){if(!SRVW){location.replace('#daily');return}wkGet();wkDraw()}
+function wkBn(){if(!SRVW||!WK.d)return;const d=WK.d,h=`<span>${esc(modeName(d.mode))} · ${wkSpan(wkMs())} left${d.me.place>0?' · you\'re '+wkTh(d.me.place):''}</span>`,e=$('bnWk');if(e&&e.dataset.v!==h){e.dataset.v=h;e.innerHTML=h}}
+function wkStrip(){const d=WK.d,e=$('wkStrip');e.hidden=!SRVW||!d;if(e.hidden)return;if(!e.dataset.v){e.dataset.v=1;e.querySelector('.wkSI').innerHTML=wkCup(0)}
+  $('wkSS').textContent=`${modeName(d.mode)} · ${d.me.place>0?`you're ${wkTh(d.me.place)} of ${fmt(d.of)}`:'you\'re not on the board yet'} · ${d.me.left?wkTries(d.me.left)+' left today':'new tries at midnight'} · ends in ${wkSpan(wkMs())}`}
+function wkDraw(){wkStrip();try{wkBn()}catch(e){}if($('week').hidden||!WK.d)return;const d=WK.d,m=d.me,me=UID||'me',ms=wkMs(),shut=ms<num(d.late);
+  $('wkN').textContent=modeName(d.mode);$('wkD').textContent=MODES[d.mode].sum;$('wkLeft').textContent=ms?wkSpan(ms)+' left':'Counting the scores…';
+  $('wkWhen').textContent='Ends '+new Date(d.ends-WK.off).toLocaleString([],{weekday:'long',hour:'numeric',minute:'2-digit'});
+  const g=$('wkGo');g.disabled=!m.left||shut;g.textContent=shut?'This week is closing':!m.left?'No tries left today':m.best?'Beat your score':'Play a try';
+  $('wkTry').innerHTML=[0,1,2].map(i=>`<i class="${i<m.left?'':'off'}"></i>`).join('')+(m.left?wkTries(m.left)+' left today':'New tries at midnight');
+  const st=(l,v,n)=>`<div class="card"><small>${l}</small><b>${v}</b><span>${n}</span></div>`;
+  $('wkMe').innerHTML=st('Your best',m.best?fmt(m.best):'–',m.best?'points':'Play a try to get on the board')+st('Your place',m.place>0?wkTh(m.place):'–',m.place>0?`of ${fmt(d.of)} ${d.of===1?'player':'players'}`:`${fmt(d.of)} ${d.of===1?'player is':'players are'} in`)
+    +st('To move up',m.up?'+'+fmt(m.up-m.best+1):m.place===1?'Leading':'–',m.up?`points to reach ${wkTh(m.place-1)}`:m.place===1?'Everyone is chasing you':'Get on the board first')+st('If it ended now',m.prize?'+'+fmt(m.prize):'–',m.prize?'coins'+(m.place<=3?` and a ${WK_N[m.place-1].toLowerCase()} trophy`:''):'Finish one try to win coins');
+  $('wkOf').textContent=d.of>50?`Top 50 of ${fmt(d.of)}`:d.of?`${fmt(d.of)} ${d.of===1?'player':'players'}`:'';
+  const h=d.top.map((r,i)=>{const av=cosItem('av',r.av),ti=cosItem('title',r.title),rk=rankOf(r.rr),mine=r.id===me;return `<li class="${mine?'me':''}${bnId(r.bn)?' hasBn':''}">${bnCv(r.bn,i>2&&!mine)}<span class="pos">${i<3?wkCup(i):i+1}</span><span class="av" style="--ac:${av.c};--rc:${RAR[av.r].c}">${avHTML(av,i<10)}</span><button type="button" class="who" data-prof="${esc(r.id)}" data-pn="${esc(r.name)}" aria-label="View ${esc(r.name)}'s profile"><b>${esc(r.name)}${mine?' (you)':''}</b><small><span class="lvS">Lv ${r.lv}</span> · ${tiHTML(ti)}</small></button>${emblem(rk)}<span class="val">${fmt(r.s)}</span></li>`}).join('')
+    ||'<li class="lbEmpty">Nobody has played yet this week. The first score takes the lead.</li>',L=$('wkList');
+  if(L._h!==h){L._h=h;L.innerHTML=h}
+  const pz=[...d.pz.top.map((v,i)=>[wkCup(i),wkTh(i+1)+' place',v]),['','4th to 10th',d.pz.ten],['','Everyone else who finishes a try',d.pz.join]];
+  $('wkPz').innerHTML=pz.map(([c,n,v],i)=>{const on=m.place>0&&(i<3?m.place===i+1:i===3?m.place>3&&m.place<11:m.place>10);return `<li class="${on?'on':''}"><span>${c}</span><b>${n}</b><em>+${fmt(num(v))}</em></li>`}).join('');
+  const l=d.last,w=d.was;$('wkLast').hidden=!l;if(l)$('wkLast').innerHTML=`<h3>Last week</h3><p class="note">${esc(modeName(l.mode))} · ${fmt(l.of)} ${l.of===1?'player':'players'}</p><div class="wkPod">${[1,0,2].map(i=>{const r=l.top[i];if(!r)return '<span class="wkPl no"></span>';const av=cosItem('av',r.av);return `<button type="button" class="wkPl p${i+1}" data-prof="${esc(r.id)}" data-pn="${esc(r.name)}"><span class="av" style="--ac:${av.c};--rc:${RAR[av.r].c}">${avHTML(av,1)}</span><b>${esc(r.name)}</b><small>${fmt(r.s)}</small><i>${wkCup(i)}</i></button>`}).join('')}</div>${w&&w.place>0?`<p class="note wkWas">You came <b>${wkTh(num(w.place))}</b> of ${fmt(num(w.of))} and won <b>${fmt(num(w.prize))}</b> coins.</p>`:''}`;
+  $('wkNext').innerHTML=`Next week: <b>${esc(modeOk(d.next)?modeName(d.next):'a new drill')}</b>`;BNR.scan()}
+$('week').addEventListener('click',e=>{const b=e.target.closest('[data-prof]');if(b){if(b.dataset.prof===UID)location.hash='#profile';else profOpen(b.dataset.prof,b.dataset.pn)}});
+$('wkGo').addEventListener('click',()=>{const d=WK.d;if(!d||!d.me.left||R.on||DU.state)return;ensure3d();if(!ren){toast('The range is still loading. Try again in a moment.');return}
+  d.me.left--;WK.pt='';location.hash='#range';route();startRound({kind:'week',mode:d.mode,seed:d.seed,len:d.len})});
+/* the page's own count shows at once; the server's checked score follows a moment later */
+function wkEnd(score,full){$('ovT').textContent=full?'Tournament try done':'Try ended early';$('ovS').textContent=full?fmt(score)+' pts':'0 pts';
+  $('ovP').textContent=full?'Checking your score with the server…':R.t<1?'You left before the round started, so you keep the try.':'Quitting uses up the try without a score.'}
+function wkRes(x){const w=x&&x.wk;if(!w){wkGet();return}
+  if(w.late){$('ovT').textContent='The week ended while you played';$('ovP').textContent='This round started last week, so it can\'t count. A new tournament is open.';wkGet();return}
+  const d=WK.d;if(d)Object.assign(d.me,w);
+  if(num(w.pts)>0&&$('go').dataset.wk){const t=num(w.left)?wkTries(num(w.left))+' left today.':'New tries at midnight.';
+    $('ovS').textContent=fmt(num(w.pts))+' pts';$('ovT').textContent=w.pb?(w.place===1?'You\'re in the lead!':'New best this week!'):'Tournament try done';
+    $('ovP').textContent=`${w.pb?'':`Your best is still ${fmt(num(w.best))}. `}You're ${wkTh(num(w.place))} of ${fmt(num(w.of))}${w.up?`, ${fmt(num(w.up)-num(w.best)+1)} points behind ${wkTh(num(w.place)-1)}`:''}. ${t}`;
+    if(w.pb&&w.place<=3)try{SFX.win(false)}catch(e){}}
+  else if(x.why&&$('go').dataset.wk&&!$('ovP').textContent.startsWith('You left'))$('ovP').textContent='The server couldn\'t check that round, so it doesn\'t count.';
+  wkGet()}
+/* how last week went: shown once, and never on top of a round */
+function wkWon(){const w=WK.d.was;if(!w||WK.told===w.id)return;WK.told=w.id;
+  const go=()=>{if(R.on||!$('modal').hidden||document.hidden||!$('wlc').hidden){setTimeout(go,3000);return}W('week.seen').then(wShow).catch(()=>{});const p=num(w.place);log('Weekly tournament, '+wkTh(p)+' place',num(w.prize));
+    if(p>10){toast(`Weekly tournament: you came <b>${wkTh(p)}</b> of ${fmt(num(w.of))} and won <b>${fmt(num(w.prize))}</b> coins.`,'#ffd54a');return}
+    openModal(`<div class="wkWon">${p<=3?wkCup(p-1,132):'<div class="wkWn">'+wkTh(p)+'</div>'}<span class="rpEye">Weekly tournament · ${esc(modeName(w.mode))}</span><h2 id="mdT">${p===1?'You won the week!':`You came ${wkTh(p)}!`}</h2><p>${fmt(num(w.s))} points, ${p>1?'out of '+fmt(num(w.of))+' players':num(w.of)>1?'the best of '+fmt(num(w.of))+' players':'the only score of the week'}.</p><b class="wkWp">+${fmt(num(w.prize))} coins</b>${p<=3?`<p class="note">Your ${WK_N[p-1].toLowerCase()} trophy is on your profile, where everyone can see it.</p>`:''}<a class="btn" href="#week" data-wkx="1">See this week</a></div>`);
+    try{SFX.win(p<=3)}catch(e){}};go()}
+$('mdBody').addEventListener('click',e=>{if(e.target.closest('[data-wkx]'))closeModal()});
+addEventListener('bb-push',e=>{if(e.detail&&e.detail.k==='week')setTimeout(wkGet,Math.random()*4000)});
+setInterval(()=>{if(!SRVW||document.hidden||R.on)return;if(!$('week').hidden&&Date.now()-WK.at>24000)wkGet();else if(WK.d&&(!$('week').hidden||!$('daily').hidden))wkDraw()},15000);
 
 /* ================= live duels =================
    Everyone with the game open shares a lobby (room presence: name, avatar, rank, busy).
@@ -7467,7 +7599,7 @@ async function profOpen(uid,fb){if(!uidOk(uid)&&!fb)return;const on=duPeerOf(uid
   const since=p&&num(p.made)>0?new Date(num(p.made)).toLocaleDateString([],{month:'short',year:'numeric'}):'';
   const status=on?((on.presence||{}).busy?'In a round right now':'Online now'):'Offline';
   const canDuel=!!on&&duCan()&&!(on.presence||{}).busy&&!(on.presence||{}).dnd,canInv=!!on&&!!ROOM&&MYPEER&&(!SOC.pt||SOC.pt.lead===MYPEER&&SOC.pt.mem.length<PT_MAX&&!SOC.pt.mem.some(x=>x.peer===on.peer));
-  let h=`<div class="pfTop${bnId(bn)?' hasBn':''}">${bnCv(bn)}${socAv(av)}<div><h2 id="mdT">${nm}</h2><p>${fr?'Friend · ':''}${status}${since?' · playing since '+since:''}</p></div></div>
+  let h=`<div class="pfTop${bnId(bn)?' hasBn':''}">${bnCv(bn)}${socAv(av)}<div><h2 id="mdT">${nm}</h2><p>${fr?'Friend · ':''}${status}${since?' · playing since '+since:''}</p>${p&&Array.isArray(p.tr)?wkTro(p.tr):''}</div></div>
     <div class="pfStats">${stats.map(([l,v])=>`<div><small>${l}</small><b>${v}</b></div>`).join('')}</div>`;
   if(fav.length)h+=`<div><h4>Favourite games</h4><div class="pfRow">${fav.map(f=>`<span>${esc(GNAME(f.g))} <b>${fmt(num(f.n))}</b></span>`).join('')}</div></div>`;
   if(best.length)h+=`<div><h4>Best round scores</h4><div class="pfRow">${best.map(k=>`<span>${esc(modeName(k))} <b>${fmt(num(p[k]))}</b></span>`).join('')}</div></div>`;
@@ -7896,7 +8028,7 @@ async function waitClaude(ms){const t0=Date.now();while(!(window.claude&&typeof 
     try{const w=await user.can('data.write');diag('Can write shared data: '+(w===false?'no':w===true?'yes':'not told'));if(w===false)CANWRITE=false}catch(e){}
     clearTimeout(slow);set('on');subTab(lbTab);
     for(let i=0;!SYNCED;i++){try{await syncAccount(user)}catch(e){diag('Loading your save failed · '+errTxt(e)+(String(e&&e.message)==='timeout'?' (check for a permission prompt from Claude)':''),'bad');saveUI('error');await sleep(Math.min(30000,2000*(i+1)))}}
-    escCheck();payOpen();wHello();subDaily();achSoon();liveStart();if(!$('home').hidden)renderHome();
+    escCheck();payOpen();wHello();subDaily();achSoon();liveStart();wkGet();if(!$('home').hidden)renderHome();
     if(!$('ranks').hidden)renderBoard()}catch(e){clearTimeout(slow);diag('Connection error · '+errTxt(e),'bad');offline()}})();
 
 

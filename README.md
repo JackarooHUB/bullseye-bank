@@ -48,6 +48,10 @@ table shows how many are watching, and you hear when a seat opens.
 Bomb Defuse. Quick skill games that pay coins. Penalty Shootout has a crowd that reacts to every kick, and
 Reaction Duel builds up to its DRAW signal in sound.
 
+**Weekly tournament.** One drill a week with the same targets for everyone, Monday to Monday (UTC). Three 60-second tries a day, your best one
+counts, and the server checks every shot. The top three win up to 5,000 play coins and a gold, silver or bronze trophy on their profile,
+and everyone who finishes a try wins something. The eight drills take turns.
+
 **Every day.** A daily challenge with its own leaderboard, daily contracts and a daily login bonus that grows with
 your streak.
 
@@ -84,7 +88,7 @@ standard settings. Rounds with other lengths or bigger targets still pay coins, 
 **Music.** Two original tracks: *Lock In* plays around the game and *After Midnight* in the casino. They're made by code on your
 computer, so there's nothing extra to download. Music has its own volume and off switch, and pauses in mini games.
 
-**Home page.** Five illustrated banners built from the game itself: the range, the live tables, the jackpot with its real
+**Home page.** Six illustrated banners built from the game itself: the range, the weekly tournament, the live tables, the jackpot with its real
 amount, the daily challenge with today's top three on the podium, and duels with your own avatar.
 
 **Seasonal themes.** Snow, lights and a daily gift through December; fireworks and a midnight countdown for New Year.
@@ -118,7 +122,7 @@ bets or other players, and you can turn it off in Settings → Discord status.
 | Folder | What it is |
 | --- | --- |
 | `game/` | The game itself (one HTML file). Edit this to change the game. |
-| `server/` | The game server: accounts, cloud saves, leaderboards, daily challenge, live duels and the blackjack tables (`table.js`). It also serves the game at `/`. |
+| `server/` | The game server: accounts, cloud saves, leaderboards, daily challenge, live duels the weekly tournament (`weekly.js`) and the blackjack tables (`table.js`). It also serves the game at `/`. |
 | `app/` | The Windows program (Electron). It opens the game from the server and updates itself from GitHub Releases. |
 
 Every player write goes through the server, which checks it: players can only write their own save and their own
@@ -189,7 +193,7 @@ it protects against a bug or a bad edit, not against losing the database itself.
 
 ### Tests
 
-`node test/<name>.js` for `engine`, `exploits`, `cheat`, `limits`, `duel`, `social`, `tables`, `games`, `jackpot` and `account`.
+`node test/<name>.js` for `engine`, `exploits`, `cheat`, `limits`, `duel`, `social`, `tables`, `games`, `jackpot`, `weekly` and `account`.
 `node test/load.mjs` starts its own server and adds up to 300 simulated players. Never point a load test at the live server.
 
 ### Accounts and recovery codes

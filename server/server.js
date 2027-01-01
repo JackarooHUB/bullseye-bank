@@ -456,7 +456,7 @@ function feedAdd(uid, e) {
 function profileOf(u) {
   const lb = store.get('lb/' + u), d = lb ? lb.data : {}, pub = wallets.publicOf(u);
   if (!lb && !pub) return null;
-  const keep = ['rr', 'peak', 'games', 'flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex', 'drift', 'orbit', 'achN', 'rounds', 'dw', 'dl', 'av', 'title', 'bn', 'pins'];
+  const keep = ['rr', 'peak', 'games', 'flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex', 'drift', 'orbit', 'achN', 'rounds', 'dw', 'dl', 'av', 'title', 'bn', 'pins', 'tr'];
   const o = { uid: u, name: nameOf(u) || 'Operator' };
   for (const k of keep) if (d[k] != null) o[k] = d[k];
   return Object.assign(o, pub || {});
@@ -527,11 +527,11 @@ function admin(c, op, a) {
       const u = who();
       if (ADMINS.has(u)) bad('cannot_ban_admin');
       const ids = bans(); if (!ids.includes(u)) store.set('sys/bans', { ids: ids.concat(u).slice(-5000) });
-      kick(u, 4003, 'banned'); return { ok: 1 };
+      wallets.week.resort(); kick(u, 4003, 'banned'); return { ok: 1 };
     }
-    case 'unban': { const u = who(); store.set('sys/bans', { ids: bans().filter(x => x !== u) }); return { ok: 1 }; }
+    case 'unban': { const u = who(); store.set('sys/bans', { ids: bans().filter(x => x !== u) }); wallets.week.resort(); return { ok: 1 }; }
     case 'kick': { const u = who(); if (u === c.uid) bad('cannot_kick_self'); kick(u, 4004, 'kicked'); return { ok: 1 }; }
-    case 'lbdel': { const u = who(); for (const k of ['lb', 'dc']) if (store.get(k + '/' + u)) { store.delete(k + '/' + u); touched(k); } return { ok: 1 }; }
+    case 'lbdel': { const u = who(); for (const k of ['lb', 'dc']) if (store.get(k + '/' + u)) { store.delete(k + '/' + u); touched(k); } wallets.week.drop(u); return { ok: 1 }; }
     case 'problems': return { list: alerts.list(), discord: alerts.discord };
     case 'problems.clear': alerts.clear(); return { ok: 1 };
     case 'problems.test': alerts.add('Test alert', 'If you can read this, alerts work. Sent ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'); return { discord: alerts.discord };
@@ -604,8 +604,10 @@ process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
   let jpSent = -1;
   function jpSend(st, won) { jpSent = st.v; for (const c of conns) if (c.uid) send(c, { t: 'push', k: 'jp', v: st.v, last: st.last, won: won ? { n: won.n, v: won.v } : undefined, mine: won && won.u === c.uid ? 1 : 0 }); }
   setInterval(() => { if (!wallets) return; const st = wallets.jpState(); if (st.v !== jpSent) jpSend(st); }, 3000).unref();
-  wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, onDaily: dailyBest, onJp: jpSend, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
+  wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, onDaily: dailyBest, onJp: jpSend, banned: u => BANNED.has(u) || bans().includes(u), onWeek: () => { touched('lb'); for (const c of conns) if (c.uid) send(c, { t: 'push', k: 'week' }); }, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
   cleanBoards(); wallets.shopMove();
+  // closes the tournament week on time, even when nobody is playing it
+  wallets.week.cur(); setInterval(() => { try { wallets.week.cur(); } catch (e) { log('[week]', e.stack || e.message); alertSoon('Tournament trouble', e.message); } }, 15000).unref();
   accounts = createAccounts({
     store,
     banned: u => BANNED.has(u) || bans().includes(u),
