@@ -57,6 +57,8 @@ Any click or key skips it, Settings can turn it off, and it stays off for anyone
 
 **Made for new players.** After choosing a name you can take a short tour, and Home shows four first steps. Settings can start the tour again.
 
+**Ranked duels.** Press Find a ranked match and the server pairs you with someone near your rating for one 30-second round on a surprise drill. It replays both rounds itself, decides the winner and moves your rating through six leagues, from Scrapper to Champion. Leaving a match counts as a loss.
+
 **Settings in six short sections.** Look, Screen, Sound, Play, Account and Shortcuts sit in a menu on the left, with one section open at a time. Press ? for the keyboard shortcuts.
 
 **Colour-blind mode.** Red-green and blue-yellow options change wins, losses, roulette and your aim targets to colours that are easier to tell apart.
@@ -68,7 +70,7 @@ and everyone who finishes a try wins something. The eight core drills take turns
 **Every day.** A daily challenge with its own leaderboard, daily contracts and a daily login bonus that grows with
 your streak.
 
-**Progress and style.** Levels and XP, ranks, achievements, and a Shop to spend coins in: 33 original avatars, 24 titles,
+**Progress and style.** Levels and XP, ranks, achievements, and a Shop to spend coins in: 37 original avatars, 28 titles,
 animated profile banners and win celebrations. Banners sit behind you on your profile, the leaderboards and before a
 duel. Celebrations play on your big wins, and at the live blackjack tables everyone sees yours. Looks only: nothing in
 the Shop changes your odds.
@@ -154,7 +156,7 @@ run it again and upload the result after each change to the game.
 | Folder | What it is |
 | --- | --- |
 | `game/` | The game itself (one HTML file). Edit this to change the game. |
-| `server/` | The game server: accounts, cloud saves, leaderboards, daily challenge, live duels the weekly tournament (`weekly.js`) and the blackjack tables (`table.js`). It also serves the game at `/`. |
+| `server/` | The game server: accounts, cloud saves, leaderboards, daily challenge, live duels ranked duels (`duelrank.js`), the weekly tournament (`weekly.js`) and the blackjack tables (`table.js`). It also serves the game at `/`. |
 | `app/` | The Windows program (Electron). It opens the game from the server and updates itself from GitHub Releases. |
 
 Every player write goes through the server, which checks it: players can only write their own save and their own
@@ -225,7 +227,7 @@ it protects against a bug or a bad edit, not against losing the database itself.
 
 ### Tests
 
-`node test/<name>.js` for `engine`, `exploits`, `cheat`, `limits`, `duel`, `social`, `tables`, `games`, `jackpot`, `weekly` and `account`.
+`node test/<name>.js` for `engine`, `exploits`, `cheat`, `limits`, `duel`, `social`, `tables`, `games`, `jackpot`, `weekly`, `ranked` and `account`.
 `node test/load.mjs` starts its own server and adds up to 300 simulated players. Never point a load test at the live server.
 
 ### Accounts and recovery codes

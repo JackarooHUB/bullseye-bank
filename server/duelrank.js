@@ -1,0 +1,113 @@
+'use strict';
+// Ranked duels. The server picks the two players and the drill, and decides the result from the rounds it replayed itself
+// (rounds.js), so a page can't report a score, choose an opponent or dodge a loss.
+const crypto = require('node:crypto');
+
+const DAY = 86400000, LEN = 30, START = 1000, FLOOR = 100;
+const WAIT = 12000;         // a player who hasn't asked again for this long has stopped looking
+const ACCEPT = 30000;       // time to press Play once a match is found
+const BEGIN = 60000;        // time to start the round once both have accepted
+const SPARE = 25000;        // a started round has this long on top of its length to come in
+const SAME = 5;             // rated matches a day against the same player
+const MODES = ['grid', 'flick', 'micro', 'multi', 'track', 'drift', 'orbit', 'reflex', 'sides', 'dart', 'fade', 'sweep'];
+const expect = (a, b) => 1 / (1 + 10 ** ((b - a) / 400));
+// new players move faster, so they reach their level in about ten matches
+const change = (a, b, s, games) => { const d = Math.round((games < 10 ? 48 : 24) * (s - expect(a, b))); return s === 1 ? Math.max(1, d) : s === 0 ? Math.min(-1, d) : d; };
+
+// get/put: a player's wallet; card: a player's name and look; post: new numbers for a player's leaderboard row
+function createDuelRank({ duels, get, put, card, post = () => {}, log = () => {}, banned = () => false }) {
+  const Q = new Map();   // uid -> { at, seen }: players looking for a match
+  const M = new Map();   // uid -> duel id: the match each player was last given
+  const day = () => new Date(Date.now()).toISOString().slice(0, 10);
+  const rating = u => { const d = get(u).dr; return d ? d.r : START; };
+  const met = (u, o) => { const p = get(u).drp; return p && p.day === day() && p.o[o] || 0; };
+  const of = u => { const id = M.get(u), d = id && duels.get(id); return d && d.rk && d.rk.p.includes(u) ? d : null; };
+  const mine = u => { const d = get(u).dr; return d ? { r: d.r, g: d.g, w: d.w, l: d.l, d: d.d, hi: d.hi } : { r: START, g: 0, w: 0, l: 0, d: 0, hi: START }; };
+  const looking = () => { const t = Date.now(); for (const [u, q] of Q) if (t - q.seen > WAIT) Q.delete(u); return Q; };
+
+  function pair(u) {
+    const me = looking().get(u), t = Date.now(), r = rating(u); let best = null, gap = 0;
+    for (const [o, q] of Q) {
+      if (o === u || banned(o) || met(u, o) >= SAME) continue;
+      const g = Math.abs(rating(o) - r), s = Math.max(t - me.at, t - q.at) / 1000;
+      // close ratings first; after 15 seconds anyone will do
+      if (g > 200 && s < 15) continue;
+      if (!best || g < gap) { best = o; gap = g; }
+    }
+    if (!best) return null;
+    const id = 'rk' + crypto.randomBytes(10).toString('hex'), mode = MODES[crypto.randomInt(MODES.length)];
+    const d = { stakes: {}, started: {}, paid: false, ts: t, game: { mode, len: LEN }, rk: { p: [u, best], at: t, go: {}, ready: 0, end: null } };
+    duels.set(id, d); d.id = id; Q.delete(u); Q.delete(best); M.set(u, id); M.set(best, id);
+    log('[ranked] match', id, mode, u, best);
+    return d;
+  }
+
+  // closes a match once its result can't change any more
+  function settle(d) {
+    const k = d.rk, t = Date.now(); if (k.end) return k.end;
+    if (!k.ready) { if (t - k.at > ACCEPT) k.end = { void: 'skip' }; return k.end; }
+    const rep = d.rep = d.rep || {}, s = k.p.map(u => {
+      if (rep[u] != null) return rep[u];
+      // never started, or started and never finished
+      const late = d.started[u] ? t > d.started[u] + LEN * 1000 + SPARE : t > k.ready + BEGIN;
+      return late ? -1 : null;
+    });
+    if (s[0] === null || s[1] === null) return null;
+    if (s[0] < 0 && s[1] < 0) return k.end = { void: 'none' };
+    const [a, b] = k.p, W = [get(a), get(b)], R = [rating(a), rating(b)], end = { res: {}, by: {}, to: {}, s: {} };
+    k.p.forEach((u, i) => {
+      const w = W[i], o = k.p[1 - i], v = s[i] === s[1 - i] ? .5 : s[i] > s[1 - i] ? 1 : 0;
+      const x = w.dr || (w.dr = { r: START, g: 0, w: 0, l: 0, d: 0, hi: START });
+      const was = x.r; x.r = Math.max(FLOOR, x.r + change(R[i], R[1 - i], v, x.g)); x.g++; x[v === 1 ? 'w' : v ? 'd' : 'l']++; x.hi = Math.max(x.hi, x.r);
+      if (!w.drp || w.drp.day !== day()) w.drp = { day: day(), o: {} };
+      w.drp.o[o] = (w.drp.o[o] || 0) + 1;
+      rep[u] = s[i]; end.res[u] = v === 1 ? 'w' : v ? 'd' : 'l'; end.by[u] = x.r - was; end.to[u] = x.r; end.s[u] = Math.max(0, s[i]);
+      if (s[i] < 0) end.out = u;
+    });
+    k.end = end;
+    k.p.forEach((u, i) => { put(u, W[i]); post(u, lb(W[i])); });
+    log('[ranked] over', d.id, a, s[0], b, s[1]);
+    return end;
+  }
+  // a player's leaderboard numbers
+  const lb = w => w.dr && w.dr.g ? { dr: w.dr.r, drg: w.dr.g, drw: w.dr.w, drl: w.dr.l } : {};
+
+  function view(u, d) {
+    const k = d.rk, o = k.p.find(x => x !== u), c = card(o) || {}, t = Date.now(), e = settle(d);
+    const v = { id: d.id, mode: d.game.mode, len: LEN, opp: { u: o, n: c.name || 'Operator', av: c.av, bn: c.bn, r: rating(o) }, go: !!k.go[u], ready: !!k.ready };
+    v.left = Math.max(0, Math.round(((k.ready ? k.ready + BEGIN : k.at + ACCEPT) - t) / 1000));
+    v.op = !!(d.started[o]); v.in = !!(d.rep && d.rep[o] != null);
+    if (e) v.end = e.void ? { void: e.void, by: k.off === u ? 'me' : 'them' } : { r: e.res[u], by: e.by[u], to: e.to[u], me: e.s[u], op: e.s[o], out: e.out ? (e.out === u ? 'me' : 'them') : '' };
+    return v;
+  }
+
+  return {
+    lb, settle,
+    // the numbers on the Duels page
+    me: u => Object.assign(mine(u), { q: [...looking().keys()].filter(x => x !== u).length }),
+    // asked every few seconds while looking
+    join(u) {
+      if (banned(u)) return { q: 0 };
+      const d = of(u);
+      if (d && !settle(d)) return { m: view(u, d) };
+      const q = looking().get(u), t = Date.now(); if (q) q.seen = t; else Q.set(u, { at: t, seen: t });
+      const n = pair(u);
+      if (n) return { m: view(u, n) };
+      // why nobody was picked, when the only ones looking are players you've already met enough today
+      const o = [...Q.keys()].filter(x => x !== u);
+      return { q: o.length, met: o.length > 0 && o.every(x => met(u, x) >= SAME) };
+    },
+    // stop looking, or turn a match down before both have accepted
+    off(u) { Q.delete(u); const d = of(u); if (d && !d.rk.end && !d.rk.ready) { d.rk.end = { void: 'skip' }; d.rk.off = u; } return {}; },
+    go(u, id) {
+      const d = of(u); if (!d || d.id !== id) return { gone: 1 };
+      if (!settle(d) && !d.rk.ready) { d.rk.go[u] = 1; if (d.rk.p.every(x => d.rk.go[x])) d.rk.ready = Date.now(); }
+      return { m: view(u, d) };
+    },
+    see(u, id) { const d = duels.get(id); return d && d.rk && d.rk.p.includes(u) ? { m: view(u, d) } : { gone: 1 }; },
+    // may this player start the round? ('' = yes)
+    start(u, d) { const k = d.rk; return !k.p.includes(u) ? 'not_yours' : k.end || !k.ready ? 'not_ready' : !d.started[u] && Date.now() > k.ready + BEGIN ? 'too_late' : ''; },
+    sweep() { looking(); for (const d of duels.values()) if (d.rk && !d.rk.end) settle(d); },
+  };
+}
+module.exports = { createDuelRank, change, START, LEN };

@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const R = require('./rules');
 const RD = require('./rounds');
 const { createWeekly } = require('./weekly');
+const { createDuelRank } = require('./duelrank');
 
 const MAX_BET = 1e9;
 const RANGE_RATE = 15;   // most coins per second per (2 + "Heavier rounds" level) a range round can pay
@@ -15,7 +16,7 @@ const MINE_COUNTS = new Set([1, 3, 5, 10]);
 
 const seededStr = RD.seeded;
 
-function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () => {}, nameOf = () => '', onDaily = () => {}, onWeek = () => {}, banned }) {
+function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () => {}, nameOf = () => '', onDaily = () => {}, onWeek = () => {}, onRank = () => {}, banned }) {
   let T = R.load(html);
   const LVMAX = (() => { const m = /const LVMAX=(\d+)/.exec(html); return m ? +m[1] : 100; })();
   const levelOf = xp => Math.min(LVMAX, 1 + Math.floor((Math.sqrt(10000 + 80 * (Number(xp) || 0)) - 100) / 40));
@@ -149,12 +150,14 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
   function lbOf(uid, xp) {
     const w = ranked(uid, get(uid)), o = Object.assign({}, w.rk, w.tot, { xp: Math.min(int(xp) || 0, Math.floor(w.xb * 1.1)), achN: Object.keys(w.ach || {}).length });
     if (w.tro) o.tr = w.tro;
+    Object.assign(o, DR.lb(w));
     for (const m of RD.MODES) o[m] = w.vb[m] || 0;
     return o;
   }
   // how a player looks on the tournament board: the name and look the server already checked for the leaderboards
   const cardOf = u => { const lb = store.get('lb/' + u), d = lb && lb.data || {}; return { name: d.name || nameOf(u) || 'Operator', av: d.av, title: d.title, bn: d.bn, rr: d.rr || 0, xp: d.xp || 0 }; };
   const WEEK = createWeekly({ store, get, put, card: cardOf, log, banned, tell: onWeek });
+  const DR = createDuelRank({ duels, get, put, card: cardOf, log, banned, post: (u, n) => { const lb = store.get('lb/' + u); if (lb) { store.set('lb/' + u, Object.assign({}, lb.data, n)); onRank(u); } } });
   const dcOf = uid => { const w = get(uid); return w.dcs || null; };
   const dailyOf = day => { const r = seededStr('bb-daily-' + day); return { mode: ['flick', 'grid', 'track'][Math.floor(r() * 3)], seed: 'bb-daily-' + day }; };
   // a finished duel, counted once for each player
@@ -327,6 +330,12 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
         break;
       }
       case 'bal': o = { lv: w.lv }; break;
+      // ranked duels: looking for a match, and how it is going (settling a match saves both players itself)
+      case 'rk.me': return res(w, DR.me(uid));
+      case 'rk.join': return res(w, DR.join(uid));
+      case 'rk.off': return res(w, DR.off(uid));
+      case 'rk.go': return res(w, DR.go(uid, String(a.id || '').slice(0, 60)));
+      case 'rk.see': return res(w, DR.see(uid, String(a.id || '').slice(0, 60)));
       case 'week': return res(w, WEEK.view(uid, w, dayFor(c.tz)));   // only a look: nothing to save
       case 'week.seen': delete w.wkp; o = {}; break;
 
@@ -602,7 +611,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
         if (r.kind === 'daily') { if (w.dcs && w.dcs.day === r.day) { if (full) w.dcs.done = 1; if (!full && (Number(a.t) || 0) < 1) w.dcs.n = Math.max(0, w.dcs.n - 1); o.dc = w.dcs; } }
         // leaving in the first second gives the try back
         if (r.kind === 'week') o.wk = WEEK.end(uid, w, r, full && q && !q.odd ? q.pts : 0, !full && (Number(a.t) || 0) < 1, dayFor(c.tz));
-        if (r.kind === 'duel') { const d = duels.get(r.id); if (d) { d.rep = d.rep || {}; if (d.rep[uid] == null) d.rep[uid] = full && q && !q.odd ? q.pts : 0; } }
+        if (r.kind === 'duel') { const d = duels.get(r.id); if (d) { d.rep = d.rep || {}; if (d.rep[uid] == null) d.rep[uid] = full && q && !q.odd ? q.pts : d.rk && !full ? -1 : 0; } } // leaving a ranked round is a loss, even against 0
         if (why) o.why = why; else if (q && q.odd) o.why = 'odd';
         Object.assign(o, standing(w)); break;
       }
@@ -690,6 +699,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
         if (stake > w.coins) fail('not_enough_coins');
         let d = duels.get(id);
         if (!d) { d = { stakes: {}, started: {}, paid: false, ts: Date.now() }; duels.set(id, d); }
+        if (d.rk) fail('ranked');
         if (d.stakes[uid]) fail('already_staked');
         if (Object.keys(d.stakes).length >= 2) fail('duel_full');
         w.coins -= stake; d.stakes[uid] = stake;
@@ -700,6 +710,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
         if (!/^[A-Za-z0-9_-]{4,60}$/.test(did)) fail('bad_duel');
         let d = duels.get(did);
         if (!d) { d = { stakes: {}, started: {}, paid: false, ts: Date.now() }; duels.set(did, d); }
+        if (d.rk) { const no = DR.start(uid, d); if (no) fail(no); }
         if (!d.started[uid]) { d.started[uid] = Date.now(); w.cnt.du++; }
         o = {}; break;
       }
@@ -746,6 +757,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
     } catch { return json; }
   }
 
+  setInterval(() => DR.sweep(), 5000).unref();
   setInterval(() => { const now = Date.now(); for (const [id, d] of duels) if (now - d.ts > 3 * 3600000) duels.delete(id); }, 600000).unref();
 
   // ---- admin only (server.js checks the caller): a player's wallet, and coins added or taken by the owner
