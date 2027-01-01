@@ -9,15 +9,18 @@ const ACCEPT = 30000;       // time to press Play once a match is found
 const BEGIN = 60000;        // time to start the round once both have accepted
 const SPARE = 25000;        // a started round has this long on top of its length to come in
 const SAME = 5;             // rated matches a day against the same player
+const TELL = 300000;        // other players hear that someone is looking at most once in this long, per player looking
 const MODES = ['grid', 'flick', 'micro', 'multi', 'track', 'drift', 'orbit', 'reflex', 'sides', 'dart', 'fade', 'sweep'];
 const expect = (a, b) => 1 / (1 + 10 ** ((b - a) / 400));
 // new players move faster, so they reach their level in about ten matches
 const change = (a, b, s, games) => { const d = Math.round((games < 10 ? 48 : 24) * (s - expect(a, b))); return s === 1 ? Math.max(1, d) : s === 0 ? Math.min(-1, d) : d; };
 
+// note: adds a finished match to a player's history; onLook: someone is looking (with a test for who could play them)
 // get/put: a player's wallet; card: a player's name and look; post: new numbers for a player's leaderboard row
-function createDuelRank({ duels, get, put, card, post = () => {}, log = () => {}, banned = () => false }) {
+function createDuelRank({ duels, get, put, card, post = () => {}, note = () => {}, onLook = () => {}, log = () => {}, banned = () => false }) {
   const Q = new Map();   // uid -> { at, seen }: players looking for a match
   const M = new Map();   // uid -> duel id: the match each player was last given
+  const T = new Map();   // uid -> when the others were last told this player is looking
   const day = () => new Date(Date.now()).toISOString().slice(0, 10);
   const rating = u => { const d = get(u).dr; return d ? d.r : START; };
   const met = (u, o) => { const p = get(u).drp; return p && p.day === day() && p.o[o] || 0; };
@@ -65,7 +68,11 @@ function createDuelRank({ duels, get, put, card, post = () => {}, log = () => {}
       if (s[i] < 0) end.out = u;
     });
     k.end = end;
-    k.p.forEach((u, i) => { put(u, W[i]); post(u, lb(W[i])); });
+    k.p.forEach((u, i) => {
+      const o = k.p[1 - i], e = { o, m: d.game.mode, l: LEN, s: end.s[u], q: end.s[o], r: end.res[u], k: 1, by: end.by[u], to: end.to[u] };
+      if (end.out) e.x = end.out === u ? 1 : 2;   // who left: 1 = this player, 2 = the other one
+      note(W[i], e); put(u, W[i]); post(u, lb(W[i]));
+    });
     log('[ranked] over', d.id, a, s[0], b, s[1]);
     return end;
   }
@@ -81,10 +88,18 @@ function createDuelRank({ duels, get, put, card, post = () => {}, log = () => {}
     return v;
   }
 
+  // could this player be matched with the one who is looking?
+  const could = (u, o) => o !== u && !Q.has(o) && !banned(o) && met(u, o) < SAME && !(of(o) && !of(o).rk.end);
+  function tell() {
+    const t = Date.now(); for (const [u, at] of T) if (t - at > TELL) T.delete(u);
+    // the first seconds are left alone: most searches that can be matched at once already have been
+    for (const [u, q] of looking()) if (t - q.at >= 3000 && !T.has(u) && !banned(u)) { T.set(u, t); onLook(o => could(u, o)); }
+  }
+
   return {
     lb, settle,
     // the numbers on the Duels page
-    me: u => Object.assign(mine(u), { q: [...looking().keys()].filter(x => x !== u).length }),
+    me: u => Object.assign(mine(u), { q: banned(u) ? 0 : [...looking().keys()].filter(x => x !== u && !banned(x) && met(u, x) < SAME).length }),
     // asked every few seconds while looking
     join(u) {
       if (banned(u)) return { q: 0 };
@@ -107,7 +122,7 @@ function createDuelRank({ duels, get, put, card, post = () => {}, log = () => {}
     see(u, id) { const d = duels.get(id); return d && d.rk && d.rk.p.includes(u) ? { m: view(u, d) } : { gone: 1 }; },
     // may this player start the round? ('' = yes)
     start(u, d) { const k = d.rk; return !k.p.includes(u) ? 'not_yours' : k.end || !k.ready ? 'not_ready' : !d.started[u] && Date.now() > k.ready + BEGIN ? 'too_late' : ''; },
-    sweep() { looking(); for (const d of duels.values()) if (d.rk && !d.rk.end) settle(d); },
+    sweep() { tell(); for (const d of duels.values()) if (d.rk && !d.rk.end) settle(d); },
   };
 }
 module.exports = { createDuelRank, change, START, LEN };

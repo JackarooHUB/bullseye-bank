@@ -3296,6 +3296,32 @@ body.rvon #toasts{bottom:170px!important}body.rvon :is(#lvUp,.lvUp){display:none
 .rkP{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 20px;border-radius:14px;background:#120c26;border:1px solid var(--cyan);box-shadow:0 14px 44px rgba(0,0,0,.6);font-size:17px}.rkP[hidden]{display:none}.rkP b{font-variant-numeric:tabular-nums;color:var(--cyan)}.rkP button{min-height:38px;padding:0 15px;font-size:15px}.rkP i{width:10px;height:10px;border-radius:50%;background:var(--cyan);animation:rkp 1.2s ease-in-out infinite alternate}@keyframes rkp{to{opacity:.2}}.lessMotion .rkP i{animation:none}
 .rkI{display:flex;align-items:center;gap:14px;margin:10px 0 4px}.rkI b{display:block;font-size:19px}.rkI small{color:#c9c3de;font-size:15px}
 .rkR{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0}.rkR[hidden]{display:none}.rkR span{text-align:left}.rkR b{display:block;font:800 24px/1.2 Orbitron,sans-serif;font-variant-numeric:tabular-nums}.rkR b em{font-style:normal;margin-left:10px}.rkR .up{color:var(--lime)}.rkR .dn{color:var(--lose)}.rkR small{color:#c9c3de;font-size:16px}
+/* Shop search and sorting */
+.shSk{position:relative;flex:0 1 330px;min-width:220px}.shSk input{width:100%;box-sizing:border-box;min-height:44px;padding:0 16px 0 44px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(8,5,20,.85);color:#fff;font:600 16px "Chakra Petch",sans-serif}.shSk input::placeholder{color:#a79dc8}.shSk input:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}.shSk input::-webkit-search-cancel-button{filter:invert(1) brightness(1.6);cursor:pointer}
+.shSk svg{position:absolute;left:15px;top:13px;width:18px;height:18px;fill:none;stroke:#bdb3dc;stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+.shBarT{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;margin:-8px 0 20px}.shSo{display:flex;align-items:center;gap:10px;margin:0;color:#bdb3dc;font-weight:600;font-size:15px}
+.shSo select{appearance:none;-webkit-appearance:none;min-height:44px;padding:0 38px 0 15px;border-radius:12px;border:1px solid rgba(255,255,255,.16);color:#fff;font:600 15.5px "Chakra Petch",sans-serif;cursor:pointer;background:#0b0719 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23bdb3dc' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center}.shSo select:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+.shI .nFlag{position:absolute;z-index:3;right:8px;top:8px;padding:3px 10px;border-radius:9px;background:var(--cyan);color:#06121c;font:700 13px/1.3 "Chakra Petch",sans-serif}.r-legend .shI .nFlag{right:11px;top:11px}
+.shTabs em i{font-style:normal;margin-left:9px;color:var(--cyan)}
+.shHead{flex-wrap:nowrap}.shHead>div:first-child{flex:1;min-width:0}@media(max-width:900px){.shHead{flex-wrap:wrap}}
+/* one list with every rarity in it */
+.shSec .shT.fl{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.shSec .shT.fl.tt,.shSec .shT.fl.bb{grid-template-columns:repeat(3,minmax(0,1fr))}.shW{display:grid;min-width:0}
+.fl:not(.tt):not(.bb) .shN{flex-direction:column;align-items:flex-start}.shT.fl .shN b{font-size:16px}.shT.fl .shN em{font-size:15px}.shT.fl .shW.r-legend .shN{padding:10px 13px 12px}.fl .shBn,.r-legend .fl .shBn,.fl .r-legend .shBn{height:128px}.fl.tt .shI{min-height:124px}.fl.tt .r-legend .shN em{padding:4px 12px;border-radius:99px;background:rgba(8,4,16,.78)}
+.shW.off *,.shW.off *::before{animation-play-state:paused!important}
+@media(max-width:1180px){.shSec .shT.fl{grid-template-columns:repeat(3,minmax(0,1fr))}.shSec .shT.fl.tt,.shSec .shT.fl.bb{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* match history and jackpot winners */
+#modal .modal:has(#mdBody[data-w="1"]){width:min(780px,calc(100vw - 48px));padding:26px 28px;background:#110c22;border:1px solid rgba(255,255,255,.13);border-radius:18px}
+.hsT{margin:0 48px 4px 0;font:800 25px/1.2 Orbitron,sans-serif;color:#fff}.hsN{margin:0 0 16px;color:#c9c3de;font-size:16px;line-height:1.45}
+.hsF{display:inline-flex;gap:3px;margin:0 0 14px;padding:4px;border-radius:12px;background:#1d1733}.hsF button{min-height:38px;padding:0 16px;border:0;border-radius:9px;background:none;box-shadow:none;color:#bdb7d3;font-size:15.5px}.hsF button[aria-pressed=true]{background:#3a3158;color:#fff}
+.hsL{list-style:none;margin:0;padding:0;display:grid;gap:7px}.hsL li{--k:#8d86a8;display:grid;grid-template-columns:54px 42px minmax(0,1fr) auto 104px;align-items:center;gap:14px;padding:9px 16px 9px 14px;border-radius:11px;background:#1a1430;border-left:4px solid var(--k)}.hsL .w{--k:var(--lime)}.hsL .l{--k:var(--lose)}
+.hsL em{font:700 17px "Chakra Petch",sans-serif;color:var(--k)}.hsL .av{width:42px;height:42px}.hsL b{display:block;color:#fff;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hsL small{display:block;color:#b9b3d0;font-size:14.5px}.hsL .sc{text-align:right;font:700 17px "Chakra Petch",sans-serif;font-variant-numeric:tabular-nums;color:#e9e4fa;white-space:nowrap}.hsL .sc i{font-style:normal;color:#9a93b5}
+.hsL .ch{text-align:right;font-variant-numeric:tabular-nums}.hsL .ch b{color:#c9c3de}.hsL .ch .up{color:var(--lime)}.hsL .ch .dn{color:var(--lose)}.hsW,.hsW:hover{display:block;min-width:0;min-height:0;padding:0;border:0;background:none;box-shadow:none;transform:none;text-align:left;letter-spacing:0;text-transform:none;font:inherit;cursor:pointer}.hsW:hover b{text-decoration:underline}
+.hsE{padding:34px 10px;text-align:center;color:#c9c3de;font-size:17px}
+.hsL.jw li{grid-template-columns:42px minmax(0,1fr) auto;--k:#ffc94a}.hsL.jw .me{background:#2a2110}.hsL.jw .sc{color:#ffd868;font-size:19px}.hsL.jw .av.no{display:grid;place-items:center;border-radius:10px;background:#2a2244;color:#b9b3d0;font:800 18px Orbitron,sans-serif}
+.jpLast button{display:inline;min-height:0;padding:2px 4px;margin-left:8px;border:0;background:none;box-shadow:none;color:#ffe49a;font:inherit;font-weight:700;letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.jpLast button:hover{color:#fff}
+.rkG .rkLk{display:flex;justify-content:center;gap:6px 18px;flex-wrap:wrap}.rkLk button,#duHsB{min-height:0;padding:0;border:0;background:none;box-shadow:none;color:var(--cyan);font:inherit;font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;cursor:pointer}.rkLk button{text-decoration:underline;text-underline-offset:3px}.rkLk a{color:var(--cyan);font-weight:600;text-underline-offset:3px}#duHsB[hidden]{display:none}#duHsB{justify-self:start;margin-top:14px}
+/* the quiet note that someone is looking for a match */
+.rkN{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:59;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:10px 12px 10px 20px;border-radius:14px;background:#120c26;border:1px solid rgba(255,255,255,.2);box-shadow:0 12px 36px rgba(0,0,0,.55);font-size:17px;color:#fff;animation:rkn .25s ease-out}.rkN[hidden]{display:none}.rkN span{margin-right:8px}.rkN button{min-height:38px;padding:0 16px;font-size:15px}@keyframes rkn{from{opacity:0;transform:translate(-50%,10px)}}.lessMotion .rkN{animation:none}
 </style>
 <canvas id="floor" aria-hidden="true"></canvas>
 <script>
@@ -3485,7 +3511,7 @@ body.rvon #toasts{bottom:170px!important}body.rvon :is(#lvUp,.lvUp){display:none
 
 <div class="toasts" id="toasts" aria-live="polite"></div><div class="bigWin" id="bigWin" hidden><div><small id="bwK">Big win</small><b id="bwN">0</b><span id="bwS"></span></div></div>
 <div class="modalBg" id="modal" hidden><div class="modal card" role="dialog" aria-modal="true" aria-labelledby="mdT"><button type="button" class="alt mdX" id="mdX" aria-label="Close">✕</button><div id="mdBody"></div></div></div>
-<div class="invite card" id="invite" role="alertdialog" aria-live="assertive" hidden></div><div class="rkP" id="rkP" role="status" hidden></div>
+<div class="invite card" id="invite" role="alertdialog" aria-live="assertive" hidden></div><div class="rkP" id="rkP" role="status" hidden></div><div class="rkN" id="rkN" role="status" hidden></div>
 <button type="button" class="soc" id="soc" aria-label="Friends and party" aria-expanded="false" aria-controls="socP" title="Friends and party"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19.5c.6-3.6 3.1-5.6 6.2-5.6s5.6 2 6.2 5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16.6 14.1c2.6 0 4.3 1.6 4.8 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="socN" id="socN" hidden></span></button>
 <section class="socP card" id="socP" role="dialog" aria-label="Friends and party" hidden>
   <div class="socHd"><div class="socTabs" role="tablist"><button type="button" role="tab" data-stab="party">Party<em id="socPtN"></em></button><button type="button" role="tab" data-stab="fr">Friends<em id="socFrN"></em></button><button type="button" role="tab" data-stab="pub">Everyone<em id="socPubN"></em></button></div><button type="button" class="alt socX" id="socX" aria-label="Close">✕</button></div>
@@ -3705,7 +3731,7 @@ body.rvon #toasts{bottom:170px!important}body.rvon :is(#lvUp,.lvUp){display:none
           <div class="card">
             <div class="ghead"><h3>Players online</h3></div>
             <ul class="duList" id="duList"></ul>
-            <div class="stats rdRec" id="duStats"></div>
+            <div class="stats rdRec" id="duStats"></div><button type="button" id="duHsB" data-hs="open">Match history</button>
           </div>
         </div>
         <div hidden><ul id="duHist"></ul><ol id="duTop"></ol></div>
@@ -4170,8 +4196,10 @@ body.rvon #toasts{bottom:170px!important}body.rvon :is(#lvUp,.lvUp){display:none
       </aside>
       <div class="shMain">
         <div class="shHead"><div><h2>Shop</h2><p id="shLead"></p></div>
-          <div class="shF" id="shF" role="group" aria-label="Show"><button type="button" data-filt="all">All</button><button type="button" data-filt="own">Owned</button><button type="button" data-filt="not">Not owned</button><button type="button" data-filt="can">Can afford</button></div></div>
+          <label class="shSk"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.500" cy="8.500" r="6"/><path d="M13 13l5 5"/></svg><input type="search" id="shQ" maxlength="30" placeholder="Search the Shop" aria-label="Search the Shop" autocomplete="off" spellcheck="false"></label></div>
         <div class="shTabs" id="shTabs" role="tablist" aria-label="What to browse"></div>
+        <div class="shBarT"><div class="shF" id="shF" role="group" aria-label="Show"><button type="button" data-filt="all">All</button><button type="button" data-filt="own">Owned</button><button type="button" data-filt="not">Not owned</button><button type="button" data-filt="can">Can afford</button></div>
+          <label class="shSo">Sort by<select id="shSo"><option value="rar">Rarity</option><option value="new">Newest</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option></select></label></div>
         <div id="shList"></div>
       </div>
     </div>
@@ -6849,7 +6877,7 @@ setInterval(()=>{if(SES.r0==null)SES.r0=S.st.rounds;const r=num(S.set&&S.set.rem
 
 /* ================= settings and keyboard shortcuts ================= */
 var THEMES={neon:['Neon','#22f2ff','#ff2bd6','#b6ff3b'],sunset:['Sunset','#ffb347','#ff4f8b','#ffe66d'],toxic:['Toxic','#3bffb0','#a6ff00','#e8ff59'],ice:['Ice','#8fd8ff','#b49cff','#c8fff4'],royal:['Royal','#ffd35a','#b05cff','#ffe9a8']};
-function setDef(){S.set=Object.assign({theme:'neon',motion:'auto',big:true,confirm:true,remind:0,text:'n',ui:'full',fx:'auto',onl:true,discord:true,intro:true,cb:'off',vCas:100,vUi:100,vMini:100,vMus:20,mus:true},S.set&&typeof S.set==='object'?S.set:{});if(THEMES&&!THEMES[S.set.theme])S.set.theme='neon';return S.set}
+function setDef(){S.set=Object.assign({theme:'neon',motion:'auto',big:true,confirm:true,remind:0,text:'n',ui:'full',fx:'auto',onl:true,discord:true,intro:true,rkal:true,cb:'off',vCas:100,vUi:100,vMini:100,vMus:20,mus:true},S.set&&typeof S.set==='object'?S.set:{});if(THEMES&&!THEMES[S.set.theme])S.set.theme='neon';return S.set}
 var CBT={off:['#22e3f2','Normal'],rg:['#ffd60a','Red-green'],by:['#3bff7a','Blue-yellow']},CBC={rg:['#4fb3ff','#ffa02e'],by:['#22f2ff','#ff4d4d']};
 /* targets follow the setting unless you picked your own color for them */
 function cbTargets(v){const mine=![...Object.values(CBT).map(x=>x[0])].includes(A.tgCol);if(mine||A.tgCol===CBT[v][0])return;A.tgCol=CBT[v][0];aimSave();try{tgApply()}catch(e){}}
@@ -6878,7 +6906,7 @@ function setRows(sec){const s=setDef(),row=(t,d,c)=>'<div class="setRow"><span>'
   if(sec==='sound')return sw('mus','Music','Pauses in mini games and while the window is hidden')+volRows()+row('Interface sounds','',seg('ui','Interface sounds',[['full','All'],['clicks','No hover'],['off','Off']]))+'<p class="stT">The speaker in the top bar turns everything up or down together. The aim trainer has its own volume in its settings.</p>';
   if(sec==='play')return sw('confirm','Check big bets','Asks for a second click before you bet half your coins or more')
     +row('Play-time reminder','Suggests a break while you play',seg('remind','Play-time reminder',[[0,'Off'],[30,'30 min'],[60,'1 hour']]))
-    +sw('onl','Player online alerts','A note when another player comes online')
+    +sw('onl','Player online alerts','A note when another player comes online')+(SRVW?sw('rkal','Ranked match alerts','A quiet note when someone is looking for a ranked match. Never while you\'re playing'):'')
     +(window.bbDesktop?sw('discord','Discord status','Shows what you\'re playing on your profile. Never coins, bets or other players'):'')
     +(Array.isArray(S.chm)&&S.chm.length?row('Hidden players','You don\'t see chat messages from '+(S.chm.length===1?'1 player':S.chm.length+' players'),'<button type="button" class="alt" data-unhide>Show them again</button>'):'')
     +row('Show me around','A quick tour of the main parts of the game','<button type="button" class="alt" data-tour>Start the tour</button>');
@@ -7290,7 +7318,7 @@ addEventListener('bb-push',e=>{const m=e.detail;if(!m)return;
     if(m.won&&!m.mine){toast(`<b>JACKPOT!</b> ${esc(cleanName(String(m.won.n||'A player')))} just won <b>${fmt(num(m.won.v))}</b> coins`,'#ffc94a')}}});
 function jpLastShow(l){const e=$('jpLast');if(!e)return;if(!l||!num(l.v)){e.hidden=true;return}e.hidden=false;
   const ago=Math.max(0,Date.now()-num(l.t)),t=ago<36e5?Math.max(1,Math.round(ago/6e4))+' min ago':ago<864e5?Math.round(ago/36e5)+' h ago':Math.round(ago/864e5)+' days ago';
-  e.innerHTML=`Last won by <b>${esc(cleanName(String(l.n||'a player')))}</b>: ${fmt(num(l.v))} coins, ${t}`}
+  e.innerHTML=`Last won by <b>${esc(cleanName(String(l.n||'a player')))}</b>: ${fmt(num(l.v))} coins, ${t}<button type="button" data-jw="1">All winners</button>`}
 
 /* ---------- live blackjack tables (game server only): the server deals and settles, this page shows the table and sends choices ---------- */
 var TB={id:null,s:null,end:0,span:1,rw:0,seen:{},n:-1,last:0,lobbyT:0,busy:false};
@@ -7820,7 +7848,7 @@ function goalShow(){const it=goalIt(),e=$('goal');if(!it){e.hidden=true;return}c
   e.querySelector('b').innerHTML=(ok?'You saved enough for ':'Saving for ')+(k==='title'?tiHTML(it):it.n);e.querySelector('.shBar i').style.transform='scaleX('+v.toFixed(3)+')';
   e.querySelector('.gN').innerHTML=ok?'Go and buy it':'<b>'+fmt(S.coins)+'</b> of '+fmt(it.p)}
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-soclink]');if(!b)return;const u=SRVW?location.origin:'https://bullseye-bank.onrender.com';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{b.textContent='Copied. Send it to a friend'},()=>{b.textContent=u})});
-$('goal').addEventListener('click',()=>{const it=goalIt();if(it){shCat=S.goal.k;shTry[shCat]=it.id}});
+$('goal').addEventListener('click',()=>{const it=goalIt();if(it){shCat=S.goal.k;shQ='';shTry[shCat]=it.id}});
 function shPanel(){const k=shCat,it=cosItem(k,shOn(k)),av=cosItem('av',shOn('av')),ti=cosItem('title',shOn('title')),r=RAR[it.r],own=owns(k,it),on=S.cos.eq[k]===it.id,pv=$('shPv'),me=rankOf(S.rk.rr);
   pv.className='card shPv r-'+it.r;pv.style.setProperty('--rc',r.c);
   const b=$('shBig');b.style.setProperty('--rc',RAR[av.r].c);if(b.dataset.v!==av.id+reduce){b.dataset.v=av.id+reduce;b.innerHTML=avHTML(av,1)}
@@ -7835,23 +7863,39 @@ function shPanel(){const k=shCat,it=cosItem(k,shOn(k)),av=cosItem('av',shOn('av'
   $('shSee').textContent=['av','title','bn'].some(c=>shOn(c)!==S.cos.eq[c])?'How other players would see you':'How other players see you';
   $('shRow').classList.toggle('hasBn',!!bnId(shOn('bn')));$('shRow').innerHTML=`${bnCv(shOn('bn'))}<span class="av" style="--ac:${av.c};--rc:${RAR[av.r].c}">${avHTML(av,1)}</span><span class="shWho"><b>${esc(S.cos.name||'Operator')}</b><small>${tiHTML(ti)}</small></span>${emblem(me)}`;
   if(document.activeElement!==$('opNameIn'))$('opNameIn').value=S.cos.name;BNR.scan()}
-function shHtml(){
-  const h=Object.keys(RAR_ORD).map(r=>{const all=COS[shCat].items.filter(i=>i.r===r),L=all.filter(i=>shFilt==='all'||(shFilt==='can'?!owns(shCat,i)&&i.p<=S.coins:(shFilt==='own')===owns(shCat,i))).sort(byRar);if(!L.length)return '';
-    return `<div class="shSec r-${r}" style="--rc:${RAR[r].c}"><h3>${gems(r)}${RAR[r].n}<i></i><small>${all.filter(i=>owns(shCat,i)).length} of ${all.length} owned</small></h3><div class="shT ${shCat==='title'?'tt':shUse(shCat)?'bb':''}" style="--n:${all.length===4?2:all.length}">${L.map(it=>{const own=owns(shCat,it),on=S.cos.eq[shCat]===it.id;
-      return `<button type="button" class="shI${on?' eq':''}" data-id="${it.id}">${goalIt()===it?'<span class="gFlag">Your goal</span>':''}${shUse(shCat)?`<span class="shC"><span class="shBn ${shCat}"><canvas class="bnC" data-${shCat}="${it.id}"${shCat==='cl'?' data-still="1"':''} aria-hidden="true"></canvas></span><span class="shN"><b>${it.n}</b>${shPrice(shCat,it)}</span></span>`:shCat==='av'?`<span class="shC"><span class="shA">${avHTML(it,1)}</span><span class="shN"><b>${it.n}</b>${shPrice(shCat,it)}</span></span>`:`<span class="shC">${tiFx(it)}<span class="shP"><i></i><span class="tW w-${it.id}">${tiHTML(it)}</span><i></i></span><span class="shN">${shPrice(shCat,it)}</span></span>`}</button>`}).join('')}</div></div>`}).join('')||`<p class="shNone">${shFilt==='own'?'Nothing here yet.':shFilt==='can'?'Nothing you can afford yet. Pick something to save up for.':'You own everything here. Impressive.'}</p>`;
-  return h}
-function renderLocker(){const sel=shOn(shCat);$('shLead').textContent=SH_P[shCat]+' Looks only, it never changes what you win.';
-  $('shTabs').innerHTML=Object.keys(COS).map(k=>{const L=COS[k].items,o=L.filter(i=>owns(k,i)).length;return `<button type="button" role="tab" data-cat="${k}" aria-selected="${k===shCat}"><svg viewBox="0 0 24 24" aria-hidden="true">${CAT_I[k]}</svg><span><b>${SH_TAB[k][0]}</b><small>${SH_TAB[k][1]}</small></span><em>${o} / ${L.length}</em></button>`}).join('');
+/* what came out when, latest first. Items from the latest release carry a "New" tag for two weeks, until you own them */
+const SH_REL=[["2027-01-01",{"av":["toast","diver","pilot","eclipse"],"title":["warm","again","boss","zero"],"bn":["target","koi","jelly","warp"],"cl":["balloons","paint","dice","meteor"]}],["2026-12-30",{"av":["cactus","mole","duck","octo","yeti","parrot","cobra","doc","fortune","stag","thunder","sevens"]}]],SH_SO={rar:'Rarity',new:'Newest first',lo:'Lowest price first',hi:'Highest price first'};let shQ='';
+const shAge=(k,it)=>{const i=SH_REL.findIndex(r=>(r[1][k]||[]).includes(it.id));return i<0?SH_REL.length:i};
+const shNew=(k,it)=>shAge(k,it)===0&&Date.now()-Date.parse(SH_REL[0][0])<15*864e5&&!owns(k,it);
+const shSort=()=>{const v=setDef().shs;return Object.hasOwn(SH_SO,String(v))?v:'rar'};
+const shFits=(k,i)=>shFilt==='all'||(shFilt==='can'?!owns(k,i)&&i.p<=S.coins:(shFilt==='own')===owns(k,i));
+const shBy={rar:()=>byRar,new:k=>(a,b)=>shAge(k,a)-shAge(k,b)||byRar(b,a),lo:()=>(a,b)=>a.p-b.p||byRar(a,b),hi:()=>(a,b)=>b.p-a.p||byRar(b,a)};
+function shTile(k,it){const on=S.cos.eq[k]===it.id,tag=(goalIt()===it?'<span class="gFlag">Your goal</span>':'')+(shNew(k,it)?'<span class="nFlag">New</span>':'');
+  return `<button type="button" class="shI${on?' eq':''}" data-k="${k}" data-id="${it.id}">${tag}${shUse(k)?`<span class="shC"><span class="shBn ${k}"><canvas class="bnC" data-${k}="${it.id}"${k==='cl'?' data-still="1"':''} aria-hidden="true"></canvas></span><span class="shN"><b>${it.n}</b>${shPrice(k,it)}</span></span>`:k==='av'?`<span class="shC"><span class="shA">${avHTML(it,1)}</span><span class="shN"><b>${it.n}</b>${shPrice(k,it)}</span></span>`:`<span class="shC">${tiFx(it)}<span class="shP"><i></i><span class="tW w-${it.id}">${tiHTML(it)}</span><i></i></span><span class="shN">${shPrice(k,it)}</span></span>`}</button>`}
+const shKind=k=>k==='title'?'tt':shUse(k)?'bb':'';
+/* every rarity in one list: each tile keeps its own rarity's look */
+const shFlat=(k,L,head,note)=>'<div class="shSec flS" style="--rc:#e6defa"><h3>'+head+'<i></i><small>'+note+'</small></h3><div class="shT fl '+shKind(k)+'">'+L.map(it=>'<div class="shW r-'+it.r+'" style="--rc:'+RAR[it.r].c+'">'+shTile(k,it)+'</div>').join('')+'</div></div>';
+function shHtml(){const so=shSort(),q=shQ.trim().toLowerCase();
+  if(q){const H=Object.keys(COS).map(k=>{const L=COS[k].items.filter(i=>(i.n.toLowerCase().includes(q)||RAR[i.r].n.toLowerCase()===q)&&shFits(k,i)).sort(shBy[so](k));return L.length?shFlat(k,L,SH_TAB[k][0],L.length+' found'):''}).join('');
+    return H||'<p class="shNone">Nothing called \u201c'+esc(shQ.trim())+'\u201d'+(shFilt==='all'?'.':' with this filter on.')+'</p>'}
+  const none='<p class="shNone">'+(shFilt==='own'?'Nothing here yet.':shFilt==='can'?'Nothing you can afford yet. Pick something to save up for.':'You own everything here. Impressive.')+'</p>',A=COS[shCat].items,mine=A.filter(i=>owns(shCat,i)).length;
+  if(so!=='rar'){const L=A.filter(i=>shFits(shCat,i)).sort(shBy[so](shCat));return L.length?shFlat(shCat,L,SH_SO[so],mine+' of '+A.length+' owned'):none}
+  return Object.keys(RAR_ORD).map(r=>{const all=A.filter(i=>i.r===r),L=all.filter(i=>shFits(shCat,i)).sort(byRar);if(!L.length)return '';
+    return '<div class="shSec r-'+r+'" style="--rc:'+RAR[r].c+'"><h3>'+gems(r)+RAR[r].n+'<i></i><small>'+all.filter(i=>owns(shCat,i)).length+' of '+all.length+' owned</small></h3><div class="shT '+shKind(shCat)+'" style="--n:'+(all.length===4?2:all.length)+'">'+L.map(it=>shTile(shCat,it)).join('')+'</div></div>'}).join('')||none}
+const shMark=()=>{for(const b of $('shList').querySelectorAll('.shI')){const k=b.dataset.k,o=k===shCat&&b.dataset.id===shOn(k);b.classList.toggle('sel',o);b.setAttribute('aria-pressed',o)}};
+function renderLocker(){if($('shQ').value!==shQ)$('shQ').value=shQ;$('shSo').value=shSort();$('shLead').textContent=SH_P[shCat]+' Looks only, it never changes what you win.';
+  $('shTabs').innerHTML=Object.keys(COS).map(k=>{const L=COS[k].items,o=L.filter(i=>owns(k,i)).length,nw=L.filter(i=>shNew(k,i)).length;return `<button type="button" role="tab" data-cat="${k}" aria-selected="${k===shCat}"><svg viewBox="0 0 24 24" aria-hidden="true">${CAT_I[k]}</svg><span><b>${SH_TAB[k][0]}</b><small>${SH_TAB[k][1]}</small></span><em>${o} / ${L.length}${nw?`<i>${nw} new</i>`:''}</em></button>`}).join('');
   for(const b of $('shF').children)b.setAttribute('aria-pressed',b.dataset.filt===shFilt);
   const h=shHtml();
-  if(renderLocker.h!==h){shIO.disconnect();$('shList').innerHTML=renderLocker.h=h;for(const e of $('shList').querySelectorAll('.shSec'))shIO.observe(e)}
+  if(renderLocker.h!==h){shIO.disconnect();$('shList').innerHTML=renderLocker.h=h;for(const e of $('shList').querySelectorAll('.shSec:not(.flS),.shW'))shIO.observe(e)}
   /* picking one only moves the frame, so the moving pictures don't start over */
-  for(const b of $('shList').querySelectorAll('.shI')){const o=b.dataset.id===sel;b.classList.toggle('sel',o);b.setAttribute('aria-pressed',o)}shPanel()}
+  shMark();shPanel()}
 const shIO=new IntersectionObserver(L=>{for(const e of L)e.target.classList.toggle('off',!e.isIntersecting)},{rootMargin:'80px'});
-$('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){shCat=b.dataset.cat;renderLocker()}});
+$('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){shCat=b.dataset.cat;shQ='';renderLocker()}});
+$('shQ').addEventListener('input',e=>{shQ=e.target.value;renderLocker()});$('shQ').addEventListener('keydown',e=>{if(e.key==='Escape'&&shQ){e.stopPropagation();e.preventDefault();shQ='';renderLocker()}});
+$('shSo').addEventListener('change',e=>{setDef().shs=e.target.value;save();renderLocker()});
 $('shF').addEventListener('click',e=>{const b=e.target.closest('[data-filt]');if(b){shFilt=b.dataset.filt;renderLocker()}});
-$('shList').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;shTry[shCat]=id;
-  for(const x of $('shList').querySelectorAll('.shI')){const o=x.dataset.id===id;x.classList.toggle('sel',o);x.setAttribute('aria-pressed',o)}shPanel();{const c=$('shPb').querySelector('[data-cl]');if(c)c._re=1}
+$('shList').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id,k=b.dataset.k;if(!COS[k])return;shTry[k]=id;if(k!==shCat){shCat=k;renderLocker()}else{shMark();shPanel()}{const c=$('shPb').querySelector('[data-cl]');if(c)c._re=1}
   if(!reduce){const g=$('shBig');g.classList.remove('shIn');void g.offsetWidth;g.classList.add('shIn')}});
 function shWear(k,id){S.cos.eq[k]=id;delete shTry[k];save();applyCos();if(!$('locker').hidden)renderLocker();try{duPresence()}catch(e){}}
 $('shInfo').addEventListener('click',e=>{const gb=e.target.closest('[data-goal]');if(gb){const on=goalIt()&&S.goal.k===shCat&&S.goal.id===gb.dataset.goal;S.goal=on?null:{k:shCat,id:gb.dataset.goal};SFX.flip();save();renderLocker();if(!on)toast('Your progress shows on Home, and you\'ll hear when you can afford it.','#ffc94a');return}
@@ -8175,7 +8219,7 @@ $('profile').addEventListener('click',e=>{const b=e.target.closest('[data-ag],[d
 function findRow(id){for(const k in LBD){const r=(LBD[k]||[]).find(x=>x.id===id);if(r)return r}return null}
 /* the dialog keeps keyboard focus inside while open, and hands it back to whatever opened it */
 let mdBack=null;
-function openModal(html){mdBack=document.activeElement;delete $('mdBody').dataset.set;$('mdBody').innerHTML=html;$('modal').hidden=false;$('mdX').focus();BNR.scan()}
+function openModal(html){mdBack=document.activeElement;delete $('mdBody').dataset.set;delete $('mdBody').dataset.w;$('mdBody').innerHTML=html;$('modal').hidden=false;$('mdX').focus();BNR.scan()}
 function closeModal(){if($('modal').hidden)return;$('modal').hidden=true;{const c=$('acCode');if(c)$('mdBody').innerHTML=''}/* a recovery code doesn't stay in the page */if(mdBack&&mdBack.isConnected&&mdBack.focus)mdBack.focus({preventScroll:true});mdBack=null}
 $('modal').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...$('modal').querySelectorAll('button,a[href],input,select,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];
   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
@@ -8353,9 +8397,9 @@ const rkE=(l,c='')=>{let d='';for(let i=0;i<l.i;i++)d+='<path d="M'+(26+i*3.4)+'
 const RK={on:false,t0:0,me:null,at:0,q:0,met:false,inv:null,tm:0};
 function rkLoad(){if(!SRVW||performance.now()-RK.at<9000)return;RK.at=performance.now();W('rk.me').then(m=>{RK.me=m;rkDraw()},()=>{RK.at=0})}
 const rkSec=()=>{const s=Math.max(0,Math.floor((performance.now()-RK.t0)/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function rkDraw(){const e=$('rkC');if(!e)return;e.hidden=!SRVW;if(SRVW&&!$('range').hidden&&!$('rPick').hidden){const m=RK.me||{r:1000,g:0,w:0,l:0,d:0},l=rkL(m.r),on=ROOM?new Set(LOBBY.filter(p=>!p.isMe&&p.kind==='viewer').map(p=>p.by)).size:0;e.style.setProperty('--k',l.c);
+function rkDraw(){const e=$('rkC');if(!e)return;e.hidden=!SRVW;$('duHsB').hidden=SRVW;if(SRVW&&!$('range').hidden&&!$('rPick').hidden){const m=RK.me||{r:1000,g:0,w:0,l:0,d:0},l=rkL(m.r),on=ROOM?new Set(LOBBY.filter(p=>!p.isMe&&p.kind==='viewer').map(p=>p.by)).size:0;e.style.setProperty('--k',l.c);
     duPut('rkC',rkE(l)+'<div class="rkT"><small>Ranked duels</small><h3>'+l.n+'<b>'+fmt(m.r)+'</b></h3><div class="rkBar" role="img" aria-label="'+(l.hi?fmt(l.hi-m.r)+' to '+l.nx:'Top league')+'"><i style="width:'+(l.hi?Math.max(2,Math.min(100,(m.r-l.lo)/(l.hi-l.lo)*100)):100)+'%"></i></div><p>'+(m.g?(m.w+' won, '+m.l+' lost'+(m.d?', '+m.d+' drawn':'')+'. '):'')+(l.hi?fmt(l.hi-m.r)+' more to reach '+l.nx+'.':'You\'re in the top league.')+(m.g?'':' One 30-second round on a surprise drill. Win to go up, lose to go down.')+'</p></div>'
-    +'<div class="rkG"><button type="button" data-rk="'+(RK.on?'off':'on')+'" class="'+(RK.on?'alt':'')+'" '+(!RK.on&&(DU.state||!ROOM||!CANWRITE)?'disabled':'')+'>'+(RK.on?'Stop looking':'Find a ranked match')+'</button><p>'+(RK.on?(RK.met?'You\'ve played the only other player looking 5 times today. Waiting for someone new.':'Looking for a player. You can keep using the game.'):!ROOM?'Connecting…':num(m.q)>0?'<b>'+(m.q===1?'1 player is':m.q+' players are')+' looking right now</b>':on?(on===1?'1 other player is online':on+' other players are online'):'Nobody else is online yet')+'</p><a href="#ranks" data-rk="board">See the ranked board</a></div>')}
+    +'<div class="rkG"><button type="button" data-rk="'+(RK.on?'off':'on')+'" class="'+(RK.on?'alt':'')+'" '+(!RK.on&&(DU.state||!ROOM||!CANWRITE)?'disabled':'')+'>'+(RK.on?'Stop looking':'Find a ranked match')+'</button><p>'+(RK.on?(RK.met?'You\'ve played the only other player looking 5 times today. Waiting for someone new.':'Looking for a player. You can keep using the game.'):!ROOM?'Connecting…':num(m.q)>0?'<b>'+(m.q===1?'1 player is':m.q+' players are')+' looking right now</b>':on?(on===1?'1 other player is online':on+' other players are online'):'Nobody else is online yet')+'</p><div class="rkLk"><a href="#ranks" data-rk="board">Ranked board</a><button type="button" data-hs="open">Match history</button></div></div>')}
   const p=$('rkP');p.hidden=!RK.on||R.on;if(!p.hidden){if(!p.firstChild)p.innerHTML='<i></i><span>Looking for a ranked match</span><b></b><button type="button" class="alt" data-rk="off">Stop</button>';p.querySelector('b').textContent=rkSec()}}
 function rkOn(){if(RK.on||!SRVW)return;if(!duCan()){toast('Finish what you\'re playing first.','var(--mute)');return}audio();RK.on=true;RK.met=false;RK.t0=performance.now();RK.err=0;rkDraw();rkAsk()}
 function rkOff(tell){const was=RK.on;RK.on=false;clearTimeout(RK.tm);if(was&&tell!==false)W('rk.off').catch(()=>{});RK.at=0;rkLoad();rkDraw()}
@@ -8384,6 +8428,41 @@ function rkMissed(e){const n=DU.opp.name;$('go').disabled=false;duReset();duOvRe
 function rkShow(e){const b=$('rkR'),l=rkL(num(e.to)),was=rkL(num(e.to)-e.by),up=e.by>0;b.hidden=false;b.innerHTML=rkE(l,'sm')+'<span><b>'+fmt(num(e.to))+'<em class="'+(up?'up':e.by<0?'dn':'')+'">'+(up?'+':e.by<0?'\u2212':'\u00B1')+Math.abs(Math.round(e.by)||0)+'</em></b><small>'+(l.i>was.i?'Promoted to '+l.n+'!':l.i<was.i?'Down to '+l.n:l.n)+'</small></span>';if(l.i>was.i)toast('You reached <b>'+l.n+'</b> in ranked duels!','var(--lime)')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;const a=b.dataset.rk;if(a==='on')rkOn();else if(a==='off')rkOff();else if(a==='board')lbTab='dr'});
 setInterval(()=>{if(RK.on)rkDraw();else if(!$('range').hidden&&!$('rPick').hidden&&!document.hidden)rkLoad()},1000);
+/* ---- match history: the server's list of your last 20 duels. Duels from before it kept one come from this page's own list ---- */
+const HSL={f:'all',list:[],n:0};
+const hsLocal=old=>duHist().filter(h=>!old||!num(h.t)).map(h=>({o:h.u,n:h.n,m:h.m,l:h.l,s:h.me,q:h.op,r:h.r,t:num(h.t),k:h.k,by:h.by,to:h.to,st:h.s}));
+function hsOpen(){HSL.f='all';HSL.list=null;const n=++HSL.n;hsDraw();const got=L=>{if(n!==HSL.n)return;HSL.list=L.filter(h=>h&&modeOk(h.m)&&['w','l','d'].includes(h.r)).slice(0,20);if(!$('modal').hidden&&$('mdBody').dataset.w==='1'&&$('hsB'))hsDraw()};
+  if(!SRVW){got(hsLocal());return}W('du.hist').then(o=>got([...(Array.isArray(o.list)?o.list:[]),...hsLocal(true)]),()=>{if(n===HSL.n&&$('hsB'))$('hsB').innerHTML='<p class="hsE">Could not load your duels. Try again in a moment.</p>'})}
+const hsWho=(u,nm)=>uidOk(u)?'<button type="button" class="hsW" data-prof="'+esc(u)+'" data-pn="'+nm+'">':'<span>';
+$('mdBody').addEventListener('click',e=>{const b=e.target.closest('.hsW');if(!b)return;if(b.dataset.prof===UID){closeModal();location.hash='#profile'}else profOpen(b.dataset.prof,b.dataset.pn)});
+function hsRow(h){const nm=esc(cleanName(String(h.n||'Operator'))),by=Math.round(+h.by)||0,st=num(h.st),sg=v=>v>0?'+':v<0?'\u2212':'\u00B1',cl=v=>v>0?'up':v<0?'dn':'';
+  const ch=h.k?'<b class="'+cl(by)+'">'+sg(by)+Math.abs(by)+'</b><small>'+fmt(num(h.to))+'</small>':st?'<b class="'+(h.r==='w'?'up':h.r==='l'?'dn':'')+'">'+(h.r==='d'?'Returned':(h.r==='w'?'+':'\u2212')+fmt(st))+'</b><small>coins</small>':'<small>Friendly</small>';
+  return '<li class="'+h.r+'"><em>'+({w:'Won',l:'Lost',d:'Draw'})[h.r]+'</em>'+socAv(h)+hsWho(h.o,nm)+'<b>'+nm+'</b><small>'+esc(modeName(h.m))+', '+(num(h.l)||30)+' s'+(num(h.t)?' \u00B7 '+tAgo(h.t):'')+(h.x===2?' \u00B7 they left':h.x===1?' \u00B7 you left':'')+'</small>'+(uidOk(h.o)?'</button>':'</span>')+'<span class="sc">'+fmt(num(h.s))+' <i>\u2013</i> '+fmt(num(h.q))+'</span><span class="ch">'+ch+'</span></li>'}
+function hsDraw(){const A=HSL.list,L=A&&A.filter(h=>HSL.f==='all'||(HSL.f==='rk')===!!h.k),c=r=>L.filter(h=>h.r===r).length;
+  const body=!A?'<p class="hsE">Loading\u2026</p>':!L.length?'<p class="hsE">'+(A.length?HSL.f==='rk'?'No ranked duels yet.':'No friendly duels yet.':'No duels yet. Your last 20 will be listed here.')+'</p>':'<ol class="hsL">'+L.map(hsRow).join('')+'</ol>';
+  const note=L&&L.length?(L.length===1?'1 duel':L.length===20?'Last 20 duels':L.length+' duels')+': '+c('w')+' won, '+c('l')+' lost'+(c('d')?', '+c('d')+' drawn':'')+'.':'Your last 20 duels, newest first.';
+  const f=SRVW&&A&&A.length?'<div class="hsF" role="group" aria-label="Show">'+[['all','All'],['rk','Ranked'],['fr','Friendly']].map(([v,l])=>'<button type="button" data-hs="'+v+'" aria-pressed="'+(HSL.f===v)+'">'+l+'</button>').join('')+'</div>':'';
+  const h='<h2 class="hsT" id="mdT">Match history</h2><p class="hsN">'+note+'</p>'+f+'<div id="hsB">'+body+'</div>';
+  if(!$('modal').hidden&&$('hsB')){const on=document.activeElement&&document.activeElement.dataset.hs;$('mdBody').innerHTML=h;const b=on&&$('mdBody').querySelector('[data-hs="'+on+'"]');if(b)b.focus({preventScroll:true})}else openModal(h);$('mdBody').dataset.w='1'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hs]');if(!b)return;if(b.dataset.hs==='open'){hsOpen();return}HSL.f=b.dataset.hs;hsDraw()});
+/* ---- jackpot winners ---- */
+function jwOpen(){openModal('<h2 class="hsT" id="mdT">Jackpot winners</h2><div id="jwB"><p class="hsE">Loading\u2026</p></div>');$('mdBody').dataset.w='1';
+  W('jp.list').then(o=>{const e=$('jwB');if(!e)return;const L=(Array.isArray(o.list)?o.list:[]).filter(x=>x&&num(x.v)).slice(0,20);if(!L.length){e.innerHTML='<p class="hsE">Nobody has won it yet. It could be you.</p>';return}
+    const top=L.reduce((a,b)=>num(b.v)>num(a.v)?b:a),who=x=>x.me?'you':x.n?esc(cleanName(String(x.n))):'a player';
+    e.innerHTML='<p class="hsN">'+(L.length===20?'The last 20 wins':L.length===1?'1 win so far':L.length+' wins so far')+(L.length>1?'. Biggest here: <b>'+fmt(num(top.v))+'</b> coins, won by '+who(top):'')+'.</p><ol class="hsL jw">'+L.map(x=>{const nm=x.n?esc(cleanName(String(x.n))):'A player';
+      return '<li class="'+(x.me?'me':'')+'">'+(x.n?socAv(x):'<span class="av no" aria-hidden="true">?</span>')+hsWho(x.u,nm)+'<b>'+nm+(x.me?' (you)':'')+'</b><small>'+(x.g?'on '+esc(GNAME(x.g))+' \u00B7 ':'')+tAgo(x.t)+'</small>'+(uidOk(x.u)?'</button>':'</span>')+'<span class="sc">'+fmt(num(x.v))+'</span></li>'}).join('')+'</ol>'},()=>{const e=$('jwB');if(e)e.innerHTML='<p class="hsE">Could not load the winners. Try again in a moment.</p>'})}
+document.addEventListener('click',e=>{if(e.target.closest('[data-jw]'))jwOpen()});
+/* ---- someone is looking for a ranked match: a quiet note, only between games. It asks the server first, so it never shows for a search that's over ---- */
+const RKA={at:0,next:0,ask:false,end:0};
+/* a game page counts as playing, even between hands */
+function rkIdle(){const h=location.hash.slice(1).split('/');return duCan()&&!RK.on&&!RK.inv&&!PEND&&!document.hidden&&!PL&&$('modal').hidden&&$('mini').hidden&&h[0]!=='type'&&h[0]!=='mini'&&!((h[0]==='casino'||h[0]==='tables')&&h[1])&&!document.body.classList.contains('fs')&&!document.body.classList.contains('aim')}
+function rkaHide(ms){$('rkN').hidden=true;RKA.at=RKA.end=0;if(ms)RKA.next=Date.now()+ms}
+function rkaTick(){const e=$('rkN'),now=Date.now();if(!e.hidden){if(now>RKA.end||!rkIdle()||setDef().rkal===false)rkaHide();return}
+  if(!RKA.at||RKA.ask)return;if(now-RKA.at>120000||now<RKA.next||setDef().rkal===false){RKA.at=0;return}if(!rkIdle())return;
+  RKA.ask=true;W('rk.me').then(m=>{RKA.ask=false;RKA.at=0;RK.me=m;if(!(num(m.q)>0)||!rkIdle())return;RKA.end=Date.now()+15000;RKA.next=Date.now()+300000;
+    e.innerHTML='<span>Someone is looking for a ranked match</span><button type="button" data-rka="go">Play them</button><button type="button" class="alt" data-rka="no">Not now</button>';e.hidden=false},()=>{RKA.ask=false;RKA.at=0})}
+addEventListener('bb-push',e=>{if(e.detail&&e.detail.k==='rkq')RKA.at=Date.now()});if(SRVW)setInterval(rkaTick,1000);
+$('rkN').addEventListener('click',e=>{const b=e.target.closest('[data-rka]');if(!b)return;if(b.dataset.rka==='go'){rkaHide(300000);rkOn()}else{rkaHide(1800000);if(!RKA.said){RKA.said=1;toast('No more of these for 30 minutes. You can turn them off in Settings, under Play.','var(--mute)')}}});
 /* ---- the Duels page ---- */
 /* what you've picked for your next challenge; 'any' rolls a mode when the challenge is sent */
 const DUO={mode:'flick',len:30,stake:0,bo:1},LENS=[15,30,60],lenOk=v=>LENS.includes(v);
@@ -8436,7 +8515,7 @@ function renderDuel(){const n=duCount();if($('range').hidden||$('rPick').hidden)
   const d=S.du,tot=d.w+d.l+d.d,net=num(Math.abs(d.net||0)),paid=d.rd===dayKey()?num(d.paid):0;
   duPut('duStats',[['Wins',fmt(d.w),'var(--lime)'],['Losses',fmt(d.l),'var(--lose)'],['Draws',fmt(d.d),'var(--mute)'],['Win rate',tot?Math.round(d.w/tot*100)+'%':'–','var(--cyan)']].map(([l,v,c])=>`<div class="stat" style="--c:${c}"><small>${l}</small><b>${v}</b></div>`).join(''));
   const R_T={w:'Won',l:'Lost',d:'Draw',n:'No contest'};
-  duPut('duHist',duHist().map((h,i)=>{const on=duPeerOf(h.u),ok=on&&can&&!(on.presence||{}).busy&&!(on.presence||{}).dnd,g=num(Math.abs(h.p||0));
+  duPut('duHist',duHist().slice(0,8).map((h,i)=>{const on=duPeerOf(h.u),ok=on&&can&&!(on.presence||{}).busy&&!(on.presence||{}).dnd,g=num(Math.abs(h.p||0));
     return `<li class="${R_T[h.r]?h.r:'n'}"><em>${R_T[h.r]||R_T.n}</em><span><b>${esc(cleanName(h.n))}</b><small>${modeName(h.m)}, ${num(h.l)||30} s · ${fmt(num(h.me))} – ${fmt(num(h.op))}${h.p?` · ${h.p>0?'+':'−'}${fmt(g)}`:''}</small></span>${h.u?`<button type="button" class="alt" data-re="${i}" ${ok?'':'disabled'} aria-label="${on?'Rematch':'Offline:'} ${esc(cleanName(h.n))}">${on?'Rematch':'Offline'}</button>`:''}</li>`}).join('')||'<li class="empty">Your last 8 duels will show up here, with a rematch button.</li>');
   const me=clean({...myEntry(),id:UID||'me'}),top=(LBD.dw||[]).filter(r=>r.id!==me.id&&plausible(r)&&r.dw>0);if(me.dw>0)top.push(me);top.sort((a,b)=>b.dw-a.dw||a.dl-b.dl||a.name.localeCompare(b.name));
   duPut('duTop',top.slice(0,8).map((r,i)=>`<li class="${r.id===me.id?'me':''}"><span>${i+1}</span><b>${esc(r.name)}${r.id===me.id?' (you)':''}</b><em>${fmt(r.dw)} ${r.dw===1?'win':'wins'}</em></li>`).join('')||'<li class="empty">No duel wins yet. Take the first spot.</li>')}
@@ -8883,7 +8962,7 @@ function duResult(why){if(DU.state!=='waiting'||DU.rk&&!DU.rkR)return;const Z=DU
     pay=nc||S.du.paid>=10||(res!=='w'&&me<=0)?0:res==='w'?150:res==='d'?50:25;if(pay){S.du.paid++;setCoins(S.coins+pay);log(`Duel vs ${opName}`,pay)}
     msg=pay?`+${pay} coins. `:nc?'No coins for a no contest. ':S.du.paid>=10?'Daily duel rewards already reached. ':''}
   if(!nc){S.du[res]++;if(res==='w'){S.du.stk=num(S.du.stk)+1;S.du.bst=Math.max(num(S.du.bst),S.du.stk)}else if(res==='l')S.du.stk=0}
-  S.du.hist=[{n:opName,u:DU.opp.uid||'',m:DU.mode,l:DU.len,s:stake,r:nc?'n':res,me,op,p:stake?(res==='w'?stake:res==='l'?-stake:0):pay},...duHist()].slice(0,8);$('ovD').hidden=false;if(!nc&&me>0){addXP(Math.round((res==='w'?60:20)*Math.min(1,DU.len/30)),1);showXP()}save();
+  S.du.hist=[{n:opName,u:DU.opp.uid||'',m:DU.mode,l:DU.len,s:stake,r:nc?'n':res,me,op,p:stake?(res==='w'?stake:res==='l'?-stake:0):pay,t:Date.now(),...(Z?{k:1,by:Z.by,to:Z.to}:{})},...duHist()].slice(0,20);$('ovD').hidden=false;if(!nc&&me>0){addXP(Math.round((res==='w'?60:20)*Math.min(1,DU.len/30)),1);showXP()}save();
   $('ovT').textContent=nc?'No contest':Z?(res==='w'?'You win!':res==='l'?opName+' wins':'Drawn'):res==='w'?'You win the duel!':res==='l'?`${opName} wins the duel`:'Duel drawn';$('ovS').hidden=false;$('ovS').textContent=`${fmt(me)} – ${fmt(op)}`;
   $('ovP').textContent=`${DU.oppBad?`${opName}'s score didn't add up, so this duel doesn't count. `:why==='timeout'?`${opName} didn't finish in time. `:why==='void'||DU.void?`${opName}'s game called the duel off. `:why==='left'||DU.forfeit?`${opName} left, so the win is yours. `:''}${Z&&Z.out==='them'?opName+' left the match. ':''}${msg}${Z?'':'Record: '+duRec()+'.'}`;if(Z){rkShow(Z);RK.at=0;rkLoad()}
   $('modes').hidden=false;$('go').textContent='Go again';if(res==='w'){SFX.win(true);toast(`Duel won · <b>+${fmt(pay)}</b>`,'var(--lime)')}else SFX.end();

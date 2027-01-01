@@ -604,8 +604,8 @@ process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
   let jpSent = -1;
   function jpSend(st, won) { jpSent = st.v; for (const c of conns) if (c.uid) send(c, { t: 'push', k: 'jp', v: st.v, last: st.last, won: won ? { n: won.n, v: won.v } : undefined, mine: won && won.u === c.uid ? 1 : 0 }); }
   setInterval(() => { if (!wallets) return; const st = wallets.jpState(); if (st.v !== jpSent) jpSend(st); }, 3000).unref();
-  wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, onDaily: dailyBest, onJp: jpSend, banned: u => BANNED.has(u) || bans().includes(u), onRank: () => touched('lb'), onWeek: () => { touched('lb'); for (const c of conns) if (c.uid) send(c, { t: 'push', k: 'week' }); }, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
-  cleanBoards(); wallets.shopMove();
+  wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, onDaily: dailyBest, onJp: jpSend, banned: u => BANNED.has(u) || bans().includes(u), onRank: () => touched('lb'), onLook: ok => { for (const c of conns) if (c.uid && ok(c.uid)) send(c, { t: 'push', k: 'rkq' }); }, onWeek: () => { touched('lb'); for (const c of conns) if (c.uid) send(c, { t: 'push', k: 'week' }); }, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
+  cleanBoards(); wallets.shopMove(); wallets.jpPast();
   // closes the tournament week on time, even when nobody is playing it
   wallets.week.cur(); setInterval(() => { try { wallets.week.cur(); } catch (e) { log('[week]', e.stack || e.message); alertSoon('Tournament trouble', e.message); } }, 15000).unref();
   accounts = createAccounts({

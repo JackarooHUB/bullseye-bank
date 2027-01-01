@@ -16,7 +16,7 @@ const MINE_COUNTS = new Set([1, 3, 5, 10]);
 
 const seededStr = RD.seeded;
 
-function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () => {}, nameOf = () => '', onDaily = () => {}, onWeek = () => {}, onRank = () => {}, banned }) {
+function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () => {}, nameOf = () => '', onDaily = () => {}, onWeek = () => {}, onRank = () => {}, onLook = () => {}, banned }) {
   let T = R.load(html);
   const LVMAX = (() => { const m = /const LVMAX=(\d+)/.exec(html); return m ? +m[1] : 100; })();
   const levelOf = xp => Math.min(LVMAX, 1 + Math.floor((Math.sqrt(10000 + 80 * (Number(xp) || 0)) - 100) / 40));
@@ -157,11 +157,18 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
   // how a player looks on the tournament board: the name and look the server already checked for the leaderboards
   const cardOf = u => { const lb = store.get('lb/' + u), d = lb && lb.data || {}; return { name: d.name || nameOf(u) || 'Operator', av: d.av, title: d.title, bn: d.bn, rr: d.rr || 0, xp: d.xp || 0 }; };
   const WEEK = createWeekly({ store, get, put, card: cardOf, log, banned, tell: onWeek });
-  const DR = createDuelRank({ duels, get, put, card: cardOf, log, banned, post: (u, n) => { const lb = store.get('lb/' + u); if (lb) { store.set('lb/' + u, Object.assign({}, lb.data, n)); onRank(u); } } });
+  // a player's last 20 duels, newest first. Only the other player's id is kept (names are looked up when shown)
+  const duNote = (w, e) => { w.dh = [Object.assign({ t: Date.now() }, e), ...(Array.isArray(w.dh) ? w.dh : [])].slice(0, 20); };
+  const duList = w => (Array.isArray(w.dh) ? w.dh : []).map(e => { const c = cardOf(e.o); return Object.assign({}, e, { n: c.name, av: c.av }); });
+  const DR = createDuelRank({ duels, get, put, note: duNote, onLook, card: cardOf, log, banned, post: (u, n) => { const lb = store.get('lb/' + u); if (lb) { store.set('lb/' + u, Object.assign({}, lb.data, n)); onRank(u); } } });
   const dcOf = uid => { const w = get(uid); return w.dcs || null; };
   const dailyOf = day => { const r = seededStr('bb-daily-' + day); return { mode: ['flick', 'grid', 'track'][Math.floor(r() * 3)], seed: 'bb-daily-' + day }; };
   // a finished duel, counted once for each player
-  function duelDone(w, d, uid, r) { if (!d || !r || (d.told = d.told || {})[uid]) return; d.told[uid] = 1; if (r === 'w') { w.cnt.dw++; w.tot.dw++; } else if (r === 'l') w.tot.dl++; }
+  function duelDone(w, d, uid, r) { if (!d || !r || (d.told = d.told || {})[uid]) return; d.told[uid] = 1;
+    // ranked matches are added when the server settles them
+    const o = Object.keys(d.started).find(u => u !== uid), rep = d.rep || {};
+    if (!d.rk && o && d.game) duNote(w, Object.assign({ o, m: d.game.mode, l: d.game.len, s: int(rep[uid]) || 0, q: int(rep[o]) || 0, r }, d.stakes[uid] ? { st: d.stakes[uid] } : {}));
+    if (r === 'w') { w.cnt.dw++; w.tot.dw++; } else if (r === 'l') w.tot.dl++; }
   const L = uid => { if (!live.has(uid)) live.set(uid, {}); return live.get(uid); };
 
   function take(w, bet) {
@@ -177,9 +184,23 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
   // Only the winner's id is kept (names are looked up when shown). Requests run one at a time, so two can't win one pot.
   const JP_PATH = 'data/jackpot';
   const POT = (() => { const d = store.get(JP_PATH), v = d && d.data;
-    return v && Number.isFinite(v.v) ? { v: Math.max(T.JP0, Math.min(1e8, v.v)), n: v.n | 0, in: +v.in || 0, last: v.last || null } : { v: T.JP0, n: 0, in: 0, last: null }; })();
-  const potSave = () => store.set(JP_PATH, { v: POT.v, n: POT.n, in: POT.in, last: POT.last });
-  const jpLast = () => POT.last ? { n: nameOf(POT.last.u) || 'A player', v: POT.last.v, t: POT.last.t } : null;
+    return v && Number.isFinite(v.v) ? { v: Math.max(T.JP0, Math.min(1e8, v.v)), n: v.n | 0, in: +v.in || 0, last: v.last || null, won: Array.isArray(v.won) ? v.won : null } : { v: T.JP0, n: 0, in: 0, last: null, won: null }; })();
+  const potSave = () => store.set(JP_PATH, { v: POT.v, n: POT.n, in: POT.in, last: POT.last, won: POT.won });
+  // someone who hides their big wins from the feed isn't named as a jackpot winner either
+  const jpName = u => { const w = get(u); return w.pf && w.pf.hideFeed ? '' : nameOf(u); };
+  // the last 20 winners. Wins from before this list existed are found once, in the big wins kept on players' profiles
+  function jpPast() {
+    if (POT.won) return; const L = [];
+    for (const p of store.paths('data/users/')) {
+      const m = /^data\/users\/([^/]+)\/wallet$/.exec(p); if (!m) continue;
+      const d = store.get(p), bw = d && d.data && d.data.bw;
+      for (const e of Array.isArray(bw) ? bw : []) if (e && e.jp) L.push({ u: m[1], v: int(e.r) || 0, t: +e.t || 0, g: String(e.g || '') });
+    }
+    const l = POT.last; if (l && !L.some(x => x.u === l.u && x.v === l.v)) L.push({ u: l.u, v: l.v, t: l.t, g: '' });
+    POT.won = L.sort((a, b) => b.t - a.t).slice(0, 20); potSave(); log('[jackpot] past winners found', POT.won.length);
+  }
+  const jpList = uid => ({ n: POT.n, list: (POT.won || []).map(x => { const n = jpName(x.u), o = { v: x.v, t: x.t, g: x.g }; if (x.u === uid) o.me = 1; if (n || o.me) { o.u = x.u; o.n = n || nameOf(x.u); o.av = cardOf(x.u).av; } return o; }) });
+  const jpLast = () => POT.last ? { n: jpName(POT.last.u) || 'A player', v: POT.last.v, t: POT.last.t } : null;
   const jpState = () => ({ v: Math.floor(POT.v), last: jpLast() });
   function jackpot(w, bet, out, gid, tz, uid = CUR) {
     if (!(bet >= T.BET_MIN)) return;
@@ -187,10 +208,10 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
     const lucky = gid && gid === R.luckyId(T.GAME_IDS, dayFor(tz)) ? 2 : 1;
     if (R.rand() < Math.min(.001, bet / 1e6) * lucky) {
       const v = Math.floor(POT.v); w.coins += v; out.jpWon = v; w.cnt.jp++;
-      POT.v = T.JP0; POT.n++; POT.last = { u: uid, v, t: Date.now() };
+      POT.v = T.JP0; POT.n++; POT.last = { u: uid, v, t: Date.now() }; POT.won = [{ u: uid, v, t: POT.last.t, g: gid || '' }, ...(POT.won || [])].slice(0, 20);
       log('[jackpot]', uid, 'won', v, 'on', gid);
       bigWin(uid, w, gid, bet, v, true);
-      potSave(); try { onJp(jpState(), { u: uid, n: nameOf(uid) || 'A player', v }); } catch (err) { log('[jp]', err.message); }
+      potSave(); try { onJp(jpState(), { u: uid, n: jpName(uid) || 'A player', v }); } catch (err) { log('[jp]', err.message); }
     } else potSave();
   }
   const GID = { flip: 'coin-flip', slots: 'slots', plinko: 'plinko', roulette: 'roulette', dice: 'dice', keno: 'keno', scratch: 'scratch', nine: 'nine', wheel: 'wheel', limbo: 'limbo' };
@@ -331,6 +352,8 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
       }
       case 'bal': o = { lv: w.lv }; break;
       // ranked duels: looking for a match, and how it is going (settling a match saves both players itself)
+      case 'du.hist': return res(w, { list: duList(w) });
+      case 'jp.list': return res(w, jpList(uid));
       case 'rk.me': return res(w, DR.me(uid));
       case 'rk.join': return res(w, DR.join(uid));
       case 'rk.off': return res(w, DR.off(uid));
@@ -804,7 +827,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
     return { lvl: levelOf(w.xb), made: w.made || 0, fav: Object.entries(gn).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([g, n]) => ({ g, n })),
       big: Array.isArray(w.bw) ? w.bw : [], bets: w.cnt ? w.cnt.bets : 0, wins: w.cnt ? w.cnt.wins : 0 };
   }
-  return { wears, shopMove, jpState, lbOf, dcOf, handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, tableBack, levelOf: levelOfUid, publicOf, week: WEEK };
+  return { wears, shopMove, jpPast, rank: DR, jpState, lbOf, dcOf, handle, patchSave, get, reload: h => { T = R.load(h); }, adminView, adminCoins, tableTake, tablePay, tableBack, levelOf: levelOfUid, publicOf, week: WEEK };
 }
 
 module.exports = { createWallets };

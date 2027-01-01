@@ -27,7 +27,7 @@ the pay table beside your cards), Neon Wheel (a big wheel from ×0 to ×50, each
 Tower climb (pick one of three doors per floor and cash out any time) and Limbo (pick a target, one roll, with a bar that shows your real chance of winning). There's also
 a **daily free spin** on the casino page: one a day, and every spin wins 10 to 1,000 coins.
 
-**Shared progressive jackpot.** One pot for every player. Every bet of 10 or more, by anyone, at any casino game or
+**Shared progressive jackpot.** One pot for every player, with a list of the last 20 winners. Every bet of 10 or more, by anyone, at any casino game or
 live table, adds 0.5% of itself to the pot, and any such bet can win all of it (1 in 1,000 on a 1,000-coin bet, twice
 that on the day's lucky game). Everyone online sees the pot grow and hears when someone wins it.
 
@@ -57,7 +57,7 @@ Any click or key skips it, Settings can turn it off, and it stays off for anyone
 
 **Made for new players.** After choosing a name you can take a short tour, and Home shows four first steps. Settings can start the tour again.
 
-**Ranked duels.** Press Find a ranked match and the server pairs you with someone near your rating for one 30-second round on a surprise drill. It replays both rounds itself, decides the winner and moves your rating through six leagues, from Scrapper to Champion. Leaving a match counts as a loss.
+**Ranked duels.** Press Find a ranked match and the server pairs you with someone near your rating for one 30-second round on a surprise drill. It replays both rounds itself, decides the winner and moves your rating through six leagues, from Scrapper to Champion. Leaving a match counts as a loss. A quiet note tells you when someone is looking for a match (never while you're playing, and you can turn it off), and Match history lists your last 20 duels with scores and rating changes.
 
 **Settings in six short sections.** Look, Screen, Sound, Play, Account and Shortcuts sit in a menu on the left, with one section open at a time. Press ? for the keyboard shortcuts.
 
@@ -73,7 +73,7 @@ your streak.
 **Progress and style.** Levels and XP, ranks, achievements, and a Shop to spend coins in: 37 original avatars, 28 titles,
 animated profile banners and win celebrations. Banners sit behind you on your profile, the leaderboards and before a
 duel. Celebrations play on your big wins, and at the live blackjack tables everyone sees yours. Looks only: nothing in
-the Shop changes your odds.
+the Shop changes your odds. Search the whole Shop, sort it by rarity, price or newest, and look for the New tag on the latest items.
 Pick one you can't afford yet as your goal: Home shows how close you are, and you're told when you have enough.
 
 **Online.** Your progress is saved to your account on the server. Settings → Recovery code gives you a 16-character code
@@ -156,7 +156,7 @@ run it again and upload the result after each change to the game.
 | Folder | What it is |
 | --- | --- |
 | `game/` | The game itself (one HTML file). Edit this to change the game. |
-| `server/` | The game server: accounts, cloud saves, leaderboards, daily challenge, live duels ranked duels (`duelrank.js`), the weekly tournament (`weekly.js`) and the blackjack tables (`table.js`). It also serves the game at `/`. |
+| `server/` | The game server: accounts, cloud saves, leaderboards, daily challenge, live duels, ranked duels (`duelrank.js`), the weekly tournament (`weekly.js`) and the blackjack tables (`table.js`). It also serves the game at `/`. |
 | `app/` | The Windows program (Electron). It opens the game from the server and updates itself from GitHub Releases. |
 
 Every player write goes through the server, which checks it: players can only write their own save and their own
@@ -227,7 +227,7 @@ it protects against a bug or a bad edit, not against losing the database itself.
 
 ### Tests
 
-`node test/<name>.js` for `engine`, `exploits`, `cheat`, `limits`, `duel`, `social`, `tables`, `games`, `jackpot`, `weekly`, `ranked` and `account`.
+`node test/<name>.js` for `engine`, `exploits`, `cheat`, `limits`, `duel`, `social`, `tables`, `games`, `jackpot`, `weekly`, `ranked`, `history` and `account`.
 `node test/load.mjs` starts its own server and adds up to 300 simulated players. Never point a load test at the live server.
 
 ### Accounts and recovery codes
