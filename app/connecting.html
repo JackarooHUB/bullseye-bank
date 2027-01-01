@@ -19,6 +19,8 @@
   .err{color:#ff6b8a;font-weight:700}
   button{margin-top:6px;padding:10px 20px;border-radius:12px;border:0;background:#22f2ff;color:#05030c;font-weight:800;font-size:15px;cursor:pointer}
   button[hidden]{display:none}
+  nav{position:fixed;top:14px;right:16px;display:flex;gap:8px;z-index:2}nav[hidden]{display:none}
+  nav button{margin:0;padding:8px 14px;background:rgba(255,255,255,.08);color:#d9d3f0;font-weight:600;font-size:14px}nav button:hover{background:rgba(255,255,255,.18)}
   small{color:#6f6890;position:fixed;bottom:14px;right:16px}
 </style>
 </head>
@@ -31,11 +33,15 @@
   <p class="err" id="err" hidden></p>
   <button id="retry" hidden>Try again</button>
 </main>
+<nav id="nav" hidden><button id="min">Minimise</button><button id="exit">Exit game</button></nav>
 <small id="ver"></small>
 <script>
   const q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
   if (q.get('msg')) { $('err').textContent = q.get('msg'); $('err').hidden = false; }
   window.bb.version().then(v => { $('ver').textContent = 'v' + v; });
+  // no title bar in full screen, so the way out is on the page
+  const scr = window.bb.screen, bar = s => { $('nav').hidden = !(s && s.full); };
+  scr.get().then(bar); scr.onChange(bar); $('min').onclick = scr.minimise; $('exit').onclick = scr.exit;
   let tries = 0, stop = false;
   async function go() {
     stop = false; $('retry').hidden = true;

@@ -2,7 +2,7 @@
 // Bullseye bank for Windows.
 // The game itself comes from the game server every time it opens, so players always have the newest build.
 // The program around it updates itself from GitHub Releases when a new installer is published.
-const { app, BrowserWindow, shell, Menu, ipcMain } = require('electron');
+const { app, BrowserWindow, shell, Menu, ipcMain, screen } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -26,9 +26,74 @@ app.commandLine.appendSwitch('force_high_performance_gpu');
 // location, notifications...) is ever granted, whatever a page asks for
 const ALLOWED = new Set(['pointerLock', 'fullscreen', 'keyboardLock', 'clipboard-sanitized-write']);
 
+// ---------- full screen, and where the window was ----------
+// The game opens in full screen at the desktop's own resolution (the monitor's mode is never changed), on the monitor it
+// was last used on. window.json keeps how to open (full, window or last), whether it was full screen when it closed, the
+// window's own size and place, and the monitor. Anything odd in the file, or a monitor that's gone, falls back safely.
+const MIN = [960, 640], SIZE = [1440, 900], HOW = ['full', 'window', 'last'];
+const stateFile = () => path.join(app.getPath('userData'), 'window.json');
+const rect = r => r && typeof r === 'object' && ['x', 'y', 'width', 'height'].every(k => Number.isFinite(r[k]) && Math.abs(r[k]) < 1e5) && r.width > 0 && r.height > 0
+  ? { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) } : null;
+let place = { open: 'full', full: true, bounds: null, max: false, display: null, told: false }, htmlFull = false, saveT = 0;
+function readPlace() {
+  try {
+    const p = JSON.parse(fs.readFileSync(stateFile(), 'utf8'));
+    if (!p || typeof p !== 'object') return;
+    place = { open: HOW.includes(p.open) ? p.open : 'full', full: p.full !== false, bounds: rect(p.bounds), max: p.max === true,
+      display: p.display && rect(p.display.bounds) ? { id: p.display.id, bounds: rect(p.display.bounds) } : null, told: p.told === true };
+  } catch { /* first start, or an unreadable file */ }
+}
+function savePlace() {
+  clearTimeout(saveT);
+  if (!win || win.isDestroyed()) return;
+  // the trainer's own full screen doesn't count: only the player's choice does
+  if (!htmlFull) place.full = win.isFullScreen();
+  if (!win.isMinimized()) {
+    const d = screen.getDisplayMatching(win.getBounds());
+    place.display = { id: d.id, bounds: d.bounds };
+  }
+  if (!win.isFullScreen()) { place.max = win.isMaximized(); place.bounds = win.getNormalBounds(); }
+  try { fs.writeFileSync(stateFile() + '.tmp', JSON.stringify(place)); fs.renameSync(stateFile() + '.tmp', stateFile()); } catch { /* not worth stopping for */ }
+}
+const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(savePlace, 500); };
+// the monitor the game belongs on: the saved one if it's still there, else the one holding most of the saved window, else the main one
+const reach = (b, d) => { const a = d.workArea, w = Math.min(b.x + b.width, a.x + a.width) - Math.max(b.x, a.x), top = b.y >= a.y - 10 && b.y < a.y + a.height - 60; return top && w > 200 ? w : 0; };
+function homeDisplay() {
+  const all = screen.getAllDisplays(), s = place.display, same = (a, b) => ['x', 'y', 'width', 'height'].every(k => a[k] === b[k]);
+  return (s && (all.find(d => d.id === s.id) || all.find(d => same(d.bounds, s.bounds)))) || (place.bounds && all.find(d => reach(place.bounds, d))) || screen.getPrimaryDisplay();
+}
+// the window's size and place on that monitor: as it was if its title bar can still be reached, else centred
+function windowBounds(d) {
+  const a = d.workArea, b = place.bounds, w = Math.min(a.width, Math.max(MIN[0], b ? b.width : SIZE[0])), h = Math.min(a.height, Math.max(MIN[1], b ? b.height : SIZE[1]));
+  if (b && reach(b, d)) return { x: b.x, y: b.y, width: w, height: h };
+  return { x: Math.round(a.x + (a.width - w) / 2), y: Math.round(a.y + (a.height - h) / 2), width: w, height: h };
+}
+function setFull(on) {
+  if (!win) return;
+  place.full = on; // the player's own choice, also in the middle of a round (see savePlace)
+  win.setFullScreen(on);
+  if (!on) { const d = screen.getDisplayMatching(win.getBounds()); if (!win.isMaximized() && !reach(win.getBounds(), d)) win.setBounds(windowBounds(d)); }
+  saveSoon();
+}
+// a monitor was unplugged or changed resolution: full screen must cover the one it's on now, and a window must be reachable
+let refitT = 0;
+function refit() {
+  clearTimeout(refitT);
+  refitT = setTimeout(() => {
+    if (!win || win.isDestroyed() || win.isMinimized()) return;
+    const b = win.getBounds(), d = screen.getDisplayMatching(b);
+    if (win.isFullScreen()) { if (['x', 'y', 'width', 'height'].some(k => Math.abs(b[k] - d.bounds[k]) > 2)) { win.setFullScreen(false); win.setBounds(windowBounds(d)); win.setFullScreen(true); } }
+    else if (!win.isMaximized() && !reach(b, d)) { place.bounds = b; win.setBounds(windowBounds(d)); }
+  }, 400);
+}
+const screenState = () => ({ full: !!win && win.isFullScreen(), open: place.open });
+const tellScreen = () => { if (win && !win.isDestroyed()) win.webContents.send('bb:screen', screenState()); };
+
 function createWindow() {
+  readPlace();
+  const home = homeDisplay(), startFull = place.open === 'full' || (place.open === 'last' && place.full);
   win = new BrowserWindow({
-    width: 1440, height: 900, minWidth: 960, minHeight: 640,
+    ...windowBounds(home), minWidth: MIN[0], minHeight: MIN[1],
     backgroundColor: '#05030c', title: 'Bullseye bank', show: false,
     icon: path.join(__dirname, 'build', 'icon.png'),
     autoHideMenuBar: true,
@@ -43,7 +108,17 @@ function createWindow() {
   if (STEAM) serveGame(ses);
   try { ses.preconnect({ url: SERVER, numSockets: 2 }); } catch { /* older Electron */ }
   Menu.setApplicationMenu(null);
-  win.once('ready-to-show', () => win.show());
+  // full screen (or maximised) before the window is first shown, so no small window flashes up
+  win.once('ready-to-show', () => {
+    if (startFull) win.setFullScreen(true); else if (place.max) win.maximize();
+    win.show();
+  });
+  win.webContents.on('enter-html-full-screen', () => { htmlFull = true; });
+  win.webContents.on('leave-html-full-screen', () => { htmlFull = false; saveSoon(); });
+  for (const ev of ['enter-full-screen', 'leave-full-screen']) win.on(ev, () => { setTimeout(tellScreen, 60); saveSoon(); }); // the event comes just before isFullScreen() changes
+  for (const ev of ['moved', 'resized', 'maximize', 'unmaximize']) win.on(ev, saveSoon);
+  win.on('close', savePlace);
+  for (const ev of ['display-metrics-changed', 'display-removed', 'display-added']) screen.on(ev, refit);
 
   // links to other sites open in the normal browser, never inside the game window
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
@@ -54,7 +129,7 @@ function createWindow() {
   // F11 full screen, F5 / Ctrl+R reload, Ctrl+Shift+I developer tools
   win.webContents.on('before-input-event', (e, i) => {
     if (i.type !== 'keyDown') return;
-    if (i.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
+    if (i.key === 'F11') { if (!i.isAutoRepeat) setFull(!win.isFullScreen()); e.preventDefault(); }
     else if (i.key === 'F5' || (i.control && i.key.toLowerCase() === 'r')) { win.webContents.reload(); e.preventDefault(); }
     else if (i.control && i.shift && i.key.toLowerCase() === 'i') { win.webContents.toggleDevTools(); e.preventDefault(); }
   });
@@ -99,6 +174,14 @@ const presence = createPresence({ clientId: process.env.BULLSEYE_DISCORD_ID || C
 const fromGame = e => { try { return new URL(e.senderFrame.url).origin === ORIGIN; } catch { return false; } };
 ipcMain.on('bb:presence', (e, a) => { if (fromGame(e)) presence.set(a); });
 ipcMain.on('bb:presence-off', e => { if (fromGame(e)) presence.clear(); });
+// full screen, minimise and exit buttons: only for the game's own page and the connecting screen
+const fromApp = e => { try { return !e.senderFrame.parent && (fromGame(e) || e.senderFrame.url.startsWith(require('node:url').pathToFileURL(path.join(__dirname, 'connecting.html')).href)); } catch { return false; } };
+ipcMain.handle('bb:screen-get', e => (fromApp(e) ? screenState() : null));
+ipcMain.handle('bb:screen-full', (e, on) => { if (!fromApp(e)) return null; setFull(on === true); return screenState(); });
+ipcMain.handle('bb:screen-open', (e, how) => { if (!fromApp(e) || !HOW.includes(how)) return null; place.open = how; savePlace(); return screenState(); });
+ipcMain.handle('bb:screen-told', e => { if (!fromApp(e) || place.told || !win.isFullScreen()) return false; place.told = true; savePlace(); return true; });
+ipcMain.on('bb:screen-min', e => { if (fromApp(e) && win) win.minimize(); });
+ipcMain.on('bb:screen-exit', e => { if (fromApp(e) && win) win.close(); });
 ipcMain.handle('bb:presence-on', e => fromGame(e) && !!(process.env.BULLSEYE_DISCORD_ID || CONFIG.discordClientId));
 app.on('before-quit', () => presence.stop());
 
