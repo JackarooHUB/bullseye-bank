@@ -52,7 +52,8 @@ table shows how many are watching, and you hear when a seat opens.
 Bomb Defuse. Quick skill games that pay coins. Penalty Shootout has a crowd that reacts to every kick, and
 Reaction Duel builds up to its DRAW signal in sound.
 
-**Opening.** Neon rings lock into a target, one shot lands, and the camera flies through the bullseye into the game while it loads behind.
+**Opening.** Neon rings lock into a target, one shot lands, and the camera flies through the bullseye into the game.
+Everything is drawn before it starts, so the animation itself runs smoothly.
 Any click or key skips it, Settings can turn it off, and it stays off for anyone who asks their device for less motion.
 
 **Made for new players.** After choosing a name you can take a short tour, and Home shows four first steps. Settings can start the tour again.
@@ -119,8 +120,8 @@ keep them at the top of the casino next to your latest ones, and going back to a
 **A detailed neon city behind every page.** Seven kinds of building, a Bullseye tower, lit windows, rooftop clutter, glowing
 signs, changing billboards and shops along a wet street. It's laid out differently each time you open the game.
 
-**No stutter when a page opens.** The opening logo holds for up to four seconds while every page is drawn once behind it, so
-the Shop, the casino and the rest open smoothly the first time too. Any click or key skips it.
+**No stutter when a page opens.** The Shop's first screen is drawn before the opening plays. The casino and the other pages are
+prepared afterwards in small pieces while you're on Home and the mouse is still.
 
 **Smooth on fast screens.** The moving city and snow redraw in step with your monitor (about 60 times a second,
 evenly spaced on 144 Hz and 240+ Hz screens), and nothing measures the page inside an animation. Settings → Effects:
