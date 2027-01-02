@@ -3,7 +3,7 @@
 **Aim sharp. Bet bold.** A free aim trainer where every hit earns play coins, and a neon casino to risk them in.
 
 1. **Shoot.** Twelve aim drills that grade your skill, move your rank and pay you for every hit.
-2. **Bet.** Sixteen casino games plus live blackjack and roulette tables with other players.
+2. **Bet.** Sixteen casino games plus live Crash, roulette and blackjack with other players.
 3. **Beat someone.** Duel a friend on the same targets, winner takes the pot, or climb leaderboards the server checks shot by shot.
 
 ▶ **Play now in your browser:** https://bullseye-bank.onrender.com  ·  ⬇ **Windows app:** [latest release](../../releases/latest)
@@ -18,6 +18,9 @@ from the game you play, build your own crosshair and pick target colours and hit
 skills into an Aim Score out of 1,000, from Bronze up. Pop-ups and notification sounds wait while a drill is running and show quietly when it ends.
 Watch any of your last rounds again with replays: slow them down, jump to each miss and see where your aim went. Replays stay on
 your computer. Give a drill its own sensitivity, crosshair or targets, and save up to eight setups to switch between.
+After each round a coach tip points out one thing to work on. Your progress page charts your scores in every drill, maps where your misses
+land and shows your practice days. Set a daily practice goal and keep a streak, play a workout made from your three weakest skills, or
+build up to six routines of your own.
 New players choose how fast their mouse turns before the first round, a number in the Points box shows how far you are ahead of or behind
 your best round, and the clock waits for a 3-2-1 after a pause.
 
@@ -36,6 +39,10 @@ last 20 bets plus this session's wins, win rate and best win.
 
 **Fair odds.** The server deals every result with a secure random generator. Casino games return 96–99% of what is bet on average (a small house edge, like a real casino; video poker needs good holds to reach about 98%, and the Neon Nine tie bet returns about 86%, as in the real card game), and payouts are rounded fairly to whole coins, so small bets get the same odds as big ones.
 
+**Live Crash.** One shared rocket: everyone bets before take-off, watches the same climb and sees where each player cashed out. Set an
+automatic cash-out, bet on the next flight early, and chat while it flies. Same odds as the solo game, and the server picks the
+crash point and runs the clock. Leaving in mid-flight cashes you out.
+
 **Live roulette.** One shared wheel for everyone: bets are open for 20 seconds, then a single spin settles every bet.
 Bet on numbers, colours, odd or even and high or low, see who else is betting, repeat your last bets in one click, and
 big wins pop up as speech bubbles and in the table chat.
@@ -48,8 +55,8 @@ centre, and you bet by tapping chips and play with the buttons on the table itse
 with quick messages ("Nice!", "Unlucky", "GG") that pop up over the speaker's seat. Anyone can drop in to watch: the
 table shows how many are watching, and you hear when a seat opens.
 
-**Mini games.** Type Rush, Target Rush, Reaction Duel, Stack Tower, Memory Flip, Score Attack, Penalty Shootout and
-Bomb Defuse. Quick skill games that pay coins. Penalty Shootout has a crowd that reacts to every kick, and
+**Mini games.** Type Rush, Target Rush, Reaction Duel, Stack Tower, Memory Flip, Score Attack, Penalty Shootout,
+Bomb Defuse, Safe Cracker and Laser Vault. Quick skill games that pay coins. Penalty Shootout has a crowd that reacts to every kick, and
 Reaction Duel builds up to its DRAW signal in sound.
 
 **Opening.** Neon rings lock into a target, one shot lands, and the camera flies through the bullseye into the game.
@@ -58,7 +65,7 @@ Any click or key skips it, Settings can turn it off, and it stays off for anyone
 
 **Made for new players.** After choosing a name you can take a short tour, and Home shows four first steps. Settings can start the tour again.
 
-**Ranked duels.** Press Find a ranked match and the server pairs you with someone near your rating for one 30-second round on a surprise drill. It replays both rounds itself, decides the winner and moves your rating through six leagues, from Scrapper to Champion. Leaving a match counts as a loss. A quiet note tells you when someone is looking for a match (never while you're playing, and you can turn it off), and Match history lists your last 20 duels with scores and rating changes.
+**Ranked duels.** Press Find a ranked match and the server pairs you with someone near your rating for one 30-second round on a surprise drill. It replays both rounds itself, decides the winner and moves your rating through six leagues, from Scrapper to Champion. Leaving a match counts as a loss. A quiet note tells you when someone is looking for a match (never while you're playing, and you can turn it off), and Match history lists your last 20 duels with scores and rating changes. A season lasts one calendar month: when it ends you're paid 500 to 10,000 play coins for the league you finished in (after at least 5 matches), and ratings move halfway back to 1,000.
 
 **Settings in six short sections.** Look, Screen, Sound, Play, Account and Shortcuts sit in a menu on the left, with one section open at a time. Press ? for the keyboard shortcuts.
 
@@ -76,6 +83,7 @@ animated profile banners and win celebrations. Banners sit behind you on your pr
 duel. Celebrations play on your big wins, and at the live blackjack tables everyone sees yours. Looks only: nothing in
 the Shop changes your odds. Search the whole Shop, sort it by rarity, price or newest, and look for the New tag on the latest items.
 Pick one you can't afford yet as your goal: Home shows how close you are, and you're told when you have enough.
+Save whole looks as outfits and switch with one click.
 
 **Online.** Your progress is saved to your account on the server. Settings → Recovery code gives you a 16-character code
 that brings the account back on any computer, and links the browser and the desktop app (each starts with its own
@@ -94,6 +102,12 @@ from accounts at level 5 or higher that are at least two days old, so new accoun
 A "Big wins right now" feed on the Casino page shows wins of ×10 with 500+ coins profit (you can hide your own),
 and the bell in the top bar collects friend requests, party invites, missed duel challenges, gifts and rewards to claim.
 
+**Party codes.** Every party has a five-letter code and an invite link, so friends can join straight from a message while the leader is online.
+
+**Quick find.** Press Ctrl+K to jump to any game, drill, page, setting or Shop item.
+
+**Daily bet limit.** Optional, in Settings under Play. Lowering it works straight away; raising it or turning it off starts the next day.
+
 **Chat.** The Everyone tab in the Friends panel (the people button in the top bar) is a public chat for all players online (from level 2, with a word
 filter and rate limits). Click a name to open their profile, or hide a player you don't want to see.
 
@@ -110,7 +124,7 @@ computer, so there's nothing extra to download. Music has its own volume and off
 **Home page.** Six illustrated banners built from the game itself: the range, the weekly tournament, the live tables, the jackpot with its real
 amount, the daily challenge with today's top three on the podium, and duels with your own avatar.
 
-**Seasonal themes.** Snow, lights and a daily gift through December; fireworks and a midnight countdown for New Year.
+**Seasonal themes.** Snow, lights and a daily gift through December; fireworks and a midnight countdown for New Year; hearts for Valentine's week.
 You can switch them off in Settings.
 
 **Comfortable to play.** On large monitors aim rounds, the results page, every casino game and the live tables scale up so they're easy to read. Pages scroll without a scroll bar on the side. Volume sliders for the casino, interface and mini games, a large-text option, reduced
@@ -157,7 +171,7 @@ run it again and upload the result after each change to the game.
 | Folder | What it is |
 | --- | --- |
 | `game/` | The game itself (one HTML file). Edit this to change the game. |
-| `server/` | The game server: accounts, cloud saves, leaderboards, daily challenge, live duels, ranked duels (`duelrank.js`), the weekly tournament (`weekly.js`) and the blackjack tables (`table.js`). It also serves the game at `/`. |
+| `server/` | The game server: accounts, cloud saves, leaderboards, daily challenge, live duels, ranked duels (`duelrank.js`), the weekly tournament (`weekly.js`) live Crash (`rocket.js`), live roulette (`wheel.js`) and the blackjack tables (`table.js`). It also serves the game at `/`. |
 | `app/` | The Windows program (Electron). It opens the game from the server and updates itself from GitHub Releases. |
 
 Every player write goes through the server, which checks it: players can only write their own save and their own
@@ -228,7 +242,7 @@ it protects against a bug or a bad edit, not against losing the database itself.
 
 ### Tests
 
-`node test/<name>.js` for `engine`, `exploits`, `cheat`, `limits`, `duel`, `social`, `tables`, `games`, `jackpot`, `weekly`, `ranked`, `history` and `account`.
+`node test/<name>.js` for `engine`, `exploits`, `cheat`, `limits`, `duel`, `social`, `tables`, `games`, `jackpot`, `weekly`, `ranked`, `season`, `rocket`, `history` and `account`.
 `node test/load.mjs` starts its own server and adds up to 300 simulated players. Never point a load test at the live server.
 
 ### Accounts and recovery codes

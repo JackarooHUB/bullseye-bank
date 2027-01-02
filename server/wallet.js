@@ -160,7 +160,7 @@ function createWallets({ store, html, log, pushTo, onFeed = () => {}, onJp = () 
   // a player's last 20 duels, newest first. Only the other player's id is kept (names are looked up when shown)
   const duNote = (w, e) => { w.dh = [Object.assign({ t: Date.now() }, e), ...(Array.isArray(w.dh) ? w.dh : [])].slice(0, 20); };
   const duList = w => (Array.isArray(w.dh) ? w.dh : []).map(e => { const c = cardOf(e.o); return Object.assign({}, e, { n: c.name, av: c.av }); });
-  const DR = createDuelRank({ duels, get, put, note: duNote, onLook, card: cardOf, log, banned, post: (u, n) => { const lb = store.get('lb/' + u); if (lb) { store.set('lb/' + u, Object.assign({}, lb.data, n)); onRank(u); } } });
+  const DR = createDuelRank({ duels, get, put, all: () => (store.paths ? store.paths('lb/').filter(p => { const r = store.get(p); return r && r.data && r.data.drg > 0; }).map(p => p.slice(3)) : []), note: duNote, onLook, card: cardOf, log, banned, post: (u, n) => { const lb = store.get('lb/' + u); if (lb) { store.set('lb/' + u, Object.assign({}, lb.data, n)); onRank(u); } } });
   const dcOf = uid => { const w = get(uid); return w.dcs || null; };
   const dailyOf = day => { const r = seededStr('bb-daily-' + day); return { mode: ['flick', 'grid', 'track'][Math.floor(r() * 3)], seed: 'bb-daily-' + day }; };
   // a finished duel, counted once for each player

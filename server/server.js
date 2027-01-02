@@ -15,6 +15,7 @@ const { openStore } = require('./store');
 const { createWallets } = require('./wallet');
 const { createTables } = require('./table');
 const { createWheel } = require('./wheel');
+const { createRocket } = require('./rocket');
 const { createAccounts, okSecret } = require('./account');
 const { createAlerts } = require('./alerts');
 const { createLimits } = require('./limits');
@@ -89,6 +90,7 @@ const STATIC = {
     .map(n => ['/fonts/' + n + '.woff2', { file: path.join(__dirname, 'public', 'fonts', n + '.woff2'), type: 'font/woff2', cache: 'public, max-age=31536000, immutable' }])),
   ...Object.fromEntries(fs.readdirSync(path.join(__dirname, 'public', 'snd')).filter(f => f.endsWith('.ogg'))
     .map(f => ['/snd/' + f, { file: path.join(__dirname, 'public', 'snd', f), type: 'audio/ogg', cache: 'public, max-age=31536000, immutable' }])),
+  '/favicon.ico': { file: path.join(__dirname, 'public', 'icon.png'), type: 'image/png', cache: 'public, max-age=86400' },   // browsers ask for it by this name
   '/icon.png': { file: path.join(__dirname, 'public', 'icon.png'), type: 'image/png', cache: 'public, max-age=86400' },
 };
 
@@ -428,10 +430,10 @@ function handle(c, m) {
     }
     case 'tbl': {
       // public blackjack tables: the server deals, the page only sends choices
-      // live roulette shares the tables channel under the id 'wheel'; the lobby lists both
+      // live roulette ('wheel') and live Crash ('rocket') share the tables channel; the lobby lists all of them
       try {
-        if (a.op === 'list') return reply(c, id, true, Object.assign(tables.handle(c, a), { wheel: wheel.lobby() }));
-        return reply(c, id, true, (a.id === 'wheel' ? wheel : tables).handle(c, a));
+        if (a.op === 'list') return reply(c, id, true, Object.assign(tables.handle(c, a), { wheel: wheel.lobby(), rocket: rocket.lobby() }));
+        return reply(c, id, true, (a.id === 'wheel' ? wheel : a.id === 'rocket' ? rocket : tables).handle(c, a));
       }
       catch (e) { if (e.code) return reply(c, id, false, e.code); log('[table error]', e.stack || e.message); alertSoon('Live table error', e.message, String(e.stack || '').split('\n')[1]); return reply(c, id, false, 'server_error'); }
     }
@@ -545,7 +547,7 @@ function admin(c, op, a) {
   }
 }
 
-let store, tables, wheel;
+let store, tables, wheel, rocket;
 // ---------- chat: one public room for everyone online, and a room at each live table ----------
 // Messages go through the same word filter as player names. Everyone gets 1 message every 1.5 s and 6 every 20 s;
 // public chat needs level 2 (so a brand-new account can't spam it). The owner can delete a message or mute a player.
@@ -616,6 +618,7 @@ process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
   });
   tables = createTables({ wallets, send, conns, nameOf, avOf, clOf, log, chat });
   wheel = createWheel({ wallets, send, conns, nameOf, log, chat });
+  rocket = createRocket({ wallets, send, conns, nameOf, log, chat });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });
   wss.on('connection', (ws, req) => {
     const ip = limits.ipOf(req), no = limits.enter(ip, conns.size); wsKind = addrKind(req) + ' ' + (limits.openOf(ip) || no);
@@ -645,6 +648,7 @@ process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
       for (const n of [...c.rooms.keys()]) leaveRoom(c, n);
       if (tables) tables.drop(c);
       if (wheel) wheel.drop(c);
+      if (rocket) rocket.drop(c);
     });
   });
   // drop connections that stopped answering

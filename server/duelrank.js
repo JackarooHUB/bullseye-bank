@@ -11,21 +11,40 @@ const SPARE = 25000;        // a started round has this long on top of its lengt
 const SAME = 5;             // rated matches a day against the same player
 const TELL = 300000;        // other players hear that someone is looking at most once in this long, per player looking
 const MODES = ['grid', 'flick', 'micro', 'multi', 'track', 'drift', 'orbit', 'reflex', 'sides', 'dart', 'fade', 'sweep'];
+// A season is a calendar month (UTC). When a new one starts, every rating moves halfway back to 1,000 and the count starts
+// again. Players who finished at least ${MIN} matches get coins for the league they ended in (the page shows the same leagues).
+const MIN = 5, PRIZE = [[1550, 10000], [1375, 6000], [1200, 3500], [1050, 2000], [900, 1000], [0, 500]];
+const seasonOf = t => new Date(t).toISOString().slice(0, 7);
+const prizeOf = (r, g) => (g >= MIN ? PRIZE.find(p => r >= p[0])[1] : 0);
+const pullBack = r => Math.max(FLOOR, Math.round(START + (r - START) / 2));
 const expect = (a, b) => 1 / (1 + 10 ** ((b - a) / 400));
 // new players move faster, so they reach their level in about ten matches
 const change = (a, b, s, games) => { const d = Math.round((games < 10 ? 48 : 24) * (s - expect(a, b))); return s === 1 ? Math.max(1, d) : s === 0 ? Math.min(-1, d) : d; };
 
 // note: adds a finished match to a player's history; onLook: someone is looking (with a test for who could play them)
 // get/put: a player's wallet; card: a player's name and look; post: new numbers for a player's leaderboard row
-function createDuelRank({ duels, get, put, card, post = () => {}, note = () => {}, onLook = () => {}, log = () => {}, banned = () => false }) {
+function createDuelRank({ duels, get, put, card, post = () => {}, note = () => {}, onLook = () => {}, log = () => {}, banned = () => false, all = () => [] }) {
+  let seen = '';         // the season every ranked player has been brought up to
   const Q = new Map();   // uid -> { at, seen }: players looking for a match
   const M = new Map();   // uid -> duel id: the match each player was last given
   const T = new Map();   // uid -> when the others were last told this player is looking
   const day = () => new Date(Date.now()).toISOString().slice(0, 10);
-  const rating = u => { const d = get(u).dr; return d ? d.r : START; };
+  // a player's wallet, with the season brought up to date first. Ratings from before seasons existed count for the current one
+  function cur(u) {
+    const w = get(u), d = w.dr, now = seasonOf(Date.now()); if (!d || d.s === now) return w;
+    if (d.s && d.g) {
+      const n = prizeOf(d.r, d.g); w.coins += n;
+      w.drs = { s: d.s, r: d.r, g: d.g, w: d.w, l: d.l, d: d.d, n, tell: 1 };
+      w.dr = { r: pullBack(d.r), g: 0, w: 0, l: 0, d: 0, hi: pullBack(d.r), s: now };
+      log('[ranked] season', d.s, 'over for', u, d.r, 'paid', n);
+      put(u, w); post(u, { dr: 0, drg: 0, drw: 0, drl: 0 });
+    } else { d.s = now; put(u, w); }
+    return w;
+  }
+  const rating = u => { const d = cur(u).dr; return d ? d.r : START; };
   const met = (u, o) => { const p = get(u).drp; return p && p.day === day() && p.o[o] || 0; };
   const of = u => { const id = M.get(u), d = id && duels.get(id); return d && d.rk && d.rk.p.includes(u) ? d : null; };
-  const mine = u => { const d = get(u).dr; return d ? { r: d.r, g: d.g, w: d.w, l: d.l, d: d.d, hi: d.hi } : { r: START, g: 0, w: 0, l: 0, d: 0, hi: START }; };
+  const mine = u => { const d = cur(u).dr; return d ? { r: d.r, g: d.g, w: d.w, l: d.l, d: d.d, hi: d.hi } : { r: START, g: 0, w: 0, l: 0, d: 0, hi: START }; };
   const looking = () => { const t = Date.now(); for (const [u, q] of Q) if (t - q.seen > WAIT) Q.delete(u); return Q; };
 
   function pair(u) {
@@ -57,10 +76,10 @@ function createDuelRank({ duels, get, put, card, post = () => {}, note = () => {
     });
     if (s[0] === null || s[1] === null) return null;
     if (s[0] < 0 && s[1] < 0) return k.end = { void: 'none' };
-    const [a, b] = k.p, W = [get(a), get(b)], R = [rating(a), rating(b)], end = { res: {}, by: {}, to: {}, s: {} };
+    const [a, b] = k.p, W = [cur(a), cur(b)], R = [rating(a), rating(b)], end = { res: {}, by: {}, to: {}, s: {} };
     k.p.forEach((u, i) => {
       const w = W[i], o = k.p[1 - i], v = s[i] === s[1 - i] ? .5 : s[i] > s[1 - i] ? 1 : 0;
-      const x = w.dr || (w.dr = { r: START, g: 0, w: 0, l: 0, d: 0, hi: START });
+      const x = w.dr || (w.dr = { r: START, g: 0, w: 0, l: 0, d: 0, hi: START, s: seasonOf(t) });
       const was = x.r; x.r = Math.max(FLOOR, x.r + change(R[i], R[1 - i], v, x.g)); x.g++; x[v === 1 ? 'w' : v ? 'd' : 'l']++; x.hi = Math.max(x.hi, x.r);
       if (!w.drp || w.drp.day !== day()) w.drp = { day: day(), o: {} };
       w.drp.o[o] = (w.drp.o[o] || 0) + 1;
@@ -77,7 +96,7 @@ function createDuelRank({ duels, get, put, card, post = () => {}, note = () => {
     return end;
   }
   // a player's leaderboard numbers
-  const lb = w => w.dr && w.dr.g ? { dr: w.dr.r, drg: w.dr.g, drw: w.dr.w, drl: w.dr.l } : {};
+  const lb = w => w.dr && w.dr.g && (!w.dr.s || w.dr.s === seasonOf(Date.now())) ? { dr: w.dr.r, drg: w.dr.g, drw: w.dr.w, drl: w.dr.l } : {};
 
   function view(u, d) {
     const k = d.rk, o = k.p.find(x => x !== u), c = card(o) || {}, t = Date.now(), e = settle(d);
@@ -96,10 +115,17 @@ function createDuelRank({ duels, get, put, card, post = () => {}, note = () => {
     for (const [u, q] of looking()) if (t - q.at >= 3000 && !T.has(u) && !banned(u)) { T.set(u, t); onLook(o => could(u, o)); }
   }
 
+  // when the season ends, how the last one went, and (once) what it paid
+  function seasonInfo(u) {
+    const w = get(u), t = new Date(Date.now()), L = w.drs, o = { ends: Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 1), min: MIN };
+    if (L) { o.last = { s: L.s, r: L.r, g: L.g, w: L.w, l: L.l, n: L.n }; if (L.tell) { o.new = 1; delete L.tell; put(u, w); } }
+    return o;
+  }
+
   return {
     lb, settle,
     // the numbers on the Duels page
-    me: u => Object.assign(mine(u), { q: banned(u) ? 0 : [...looking().keys()].filter(x => x !== u && !banned(x) && met(u, x) < SAME).length }),
+    me: u => Object.assign(mine(u), seasonInfo(u), { q: banned(u) ? 0 : [...looking().keys()].filter(x => x !== u && !banned(x) && met(u, x) < SAME).length }),
     // asked every few seconds while looking
     join(u) {
       if (banned(u)) return { q: 0 };
@@ -122,7 +148,11 @@ function createDuelRank({ duels, get, put, card, post = () => {}, note = () => {
     see(u, id) { const d = duels.get(id); return d && d.rk && d.rk.p.includes(u) ? { m: view(u, d) } : { gone: 1 }; },
     // may this player start the round? ('' = yes)
     start(u, d) { const k = d.rk; return !k.p.includes(u) ? 'not_yours' : k.end || !k.ready ? 'not_ready' : !d.started[u] && Date.now() > k.ready + BEGIN ? 'too_late' : ''; },
-    sweep() { tell(); for (const d of duels.values()) if (d.rk && !d.rk.end) settle(d); },
+    sweep() {
+      const s = seasonOf(Date.now()); if (seen !== s) { seen = s; for (const u of all()) try { cur(u); } catch (e) { log('[ranked] season', u, e.message); } }
+      tell(); 
+      for (const d of duels.values()) if (d.rk && !d.rk.end) settle(d);
+    },
   };
 }
-module.exports = { createDuelRank, change, START, LEN };
+module.exports = { createDuelRank, change, prizeOf, pullBack, START, LEN };

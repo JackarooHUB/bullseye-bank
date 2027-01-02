@@ -1,0 +1,26 @@
+'use strict';
+// Ranked seasons: the turn of the month, coins for the league you ended in, the softer start, and the board.
+const fs = require('fs'), path = require('path');
+let now = Date.UTC(2027, 0, 20, 12); Date.now = () => now;
+const { createWallets } = require('../wallet'), { prizeOf, pullBack } = require('../duelrank');
+const html = fs.readFileSync(path.join(__dirname, '..', '..', 'game', 'index.html'), 'utf8'), mem = new Map();
+const store = { get: p => (mem.has(p) ? { data: mem.get(p) } : null), set: (p, d) => mem.set(p, JSON.parse(JSON.stringify(d))), delete: p => mem.delete(p), list: () => [] };
+const W = createWallets({ store, html, log: () => {}, pushTo: () => {}, banned: () => false, onRank: () => {} });
+const C = n => ({ uid: 'u_' + n, sess: n, tz: 0 }), t = (c, op, a) => W.handle(c, op, a);
+let bad = 0; const ok = (n, v, w = true) => { const g = JSON.stringify(v) === JSON.stringify(w); if (!g) bad++; console.log(g ? 'ok  ' : 'BAD ', n, g ? '' : JSON.stringify(v) + ' wanted ' + JSON.stringify(w)); };
+const A = C('a'), B = C('b'), D = C('d');
+for (const u of ['a', 'b']) mem.set('lb/u_' + u, { name: u });
+t(A, 'rk.me'); W.get('u_a').dr = { r: 1240, g: 12, w: 8, l: 4, d: 0, hi: 1260 }; W.get('u_b').dr = { r: 880, g: 3, w: 1, l: 2, d: 0, hi: 1000 };
+let m = t(A, 'rk.me'); ok('a rating from before seasons is kept this month', [m.r, m.g, m.last], [1240, 12, undefined]); ok('the season ends on the 1st', m.ends, Date.UTC(2027, 1, 1)); ok('and is marked with this month', W.get('u_a').dr.s, '2027-01');
+t(B, 'rk.me'); const ca = W.get('u_a').coins, cb = W.get('u_b').coins;
+now = Date.UTC(2027, 0, 31, 23, 59, 59); ok('a second before midnight: nothing yet', t(A, 'rk.me').r, 1240);
+now = Date.UTC(2027, 1, 1, 0, 0, 1); ok('the old rating leaves the board at once', W.rank.lb(W.get('u_a')), {});
+m = t(A, 'rk.me'); ok('halfway back to 1,000, count starts again', [m.r, m.g, m.w, m.hi], [1120, 0, 0, 1120]);
+ok('the last season is shown once as new', [m.last.r, m.last.w, m.last.n, m.new, t(A, 'rk.me').new, t(A, 'rk.me').last.r], [1240, 8, 3500, 1, undefined, 1240]);
+ok('coins are paid once', W.get('u_a').coins - ca, 3500); t(A, 'rk.me'); ok('and not again', W.get('u_a').coins - ca, 3500); ok('the board row is cleared', mem.get('lb/u_a').dr, 0);
+m = t(B, 'rk.me'); ok('fewer than five matches: no coins, but the same fresh start', [m.r, m.last.n, W.get('u_b').coins - cb], [940, 0, 0]);
+ok('someone who never played ranked', [t(D, 'rk.me').r, t(D, 'rk.me').last], [1000, undefined]);
+now = Date.UTC(2027, 3, 2); m = t(A, 'rk.me'); ok('no matches for months: no more coins, last season stays', [m.r, m.last.s, W.get('u_a').coins - ca], [1120, '2027-01', 3500]);
+ok('year end', (now = Date.UTC(2027, 11, 15), t(A, 'rk.me').ends), Date.UTC(2028, 0, 1));
+ok('prizes', [prizeOf(1600, 5), prizeOf(1550, 5), prizeOf(1000, 5), prizeOf(300, 9), prizeOf(1600, 4)], [10000, 10000, 1000, 500, 0]); ok('pull', [pullBack(1600), pullBack(700), pullBack(100), pullBack(1000)], [1300, 850, 550, 1000]);
+console.log(bad ? bad + ' FAILED' : 'all season checks passed'); process.exit(bad ? 1 : 0);
