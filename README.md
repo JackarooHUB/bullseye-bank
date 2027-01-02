@@ -147,7 +147,7 @@ amount, the daily challenge with today's top three on the podium, and duels with
 **Seasonal themes.** Snow, lights and a daily gift through December; fireworks and a midnight countdown for New Year; hearts for Valentine's week.
 You can switch them off in Settings.
 
-**Comfortable to play.** On large monitors aim rounds, the results page, every casino game and the live tables scale up so they're easy to read. Pages scroll without a scroll bar on the side. Volume sliders for the casino, interface and mini games, a large-text option, reduced
+**Comfortable to play.** On large monitors aim rounds, the results page, every casino game and the live tables scale up so they're easy to read. Pages scroll without a scroll bar on the side. Ordinary buttons are silent, and there are volume sliders for the casino, interface and mini games, a large-text option, reduced
 motion, and keyboard shortcuts for the menu, the casino games and live blackjack (press `?`). Star your favourite casino games to
 keep them at the top of the casino next to your latest ones, and going back to a list returns you to where you were in it.
 

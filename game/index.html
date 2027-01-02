@@ -4416,7 +4416,7 @@ function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioCont
   if(AC.state==='suspended')AC.resume().catch(()=>{});(MAIN||master).gain.value=S.muted?0:S.vol;catSync();return AC}
 /* volume groups (Settings): casino, interface and mini game sounds each pass through their own gain, then the master volume and mute.
    The range keeps its own Trainer volume: while it plays a sound it swaps master for its own gain, and that swap always wins here. */
-const CATS=[['vCas','cas','Casino sounds','Cards, chips, Plinko, slots, wins and losses'],['vUi','ui','Interface','Hover ticks, taps, page notes, toasts and coins'],['vMini','mini','Mini games','The Games tab and Type Rush'],['vMus','mus','Music','Lock In around the game, After Midnight in the casino']];
+const CATS=[['vCas','cas','Casino sounds','Cards, chips, Plinko, slots, wins and losses'],['vUi','ui','Interface','Hover ticks, switches, page notes, toasts and coins'],['vMini','mini','Mini games','The Games tab and Type Rush'],['vMus','mus','Music','Lock In around the game, After Midnight in the casino']];
 const catG={};let SND_CAT='';
 function catLv(k){const c=CATS.find(x=>x[1]===k),v=c&&S.set&&S.set[c[0]]!=null?+S.set[c[0]]:NaN;return Number.isFinite(v)?Math.max(0,Math.min(100,v))/100:1}
 function catNode(k){if(!AC||!MAIN)return master;let g=catG[k];if(!g){g=catG[k]=AC.createGain();g.gain.value=catLv(k);g.connect(MAIN)}return g}
@@ -7374,13 +7374,13 @@ function setUI(){const s=setDef(),m=$('mdBody');m.querySelectorAll('button[data-
 $('mdBody').addEventListener('click',e=>{const b=e.target.closest('button[data-sec]');if(!b||b.dataset.sec===setSec)return;setSec=b.dataset.sec;$('mdBody').innerHTML=setHTML();const f=$('mdBody').querySelector('[data-sec="'+setSec+'"]');if(f)f.focus()});
 function openSettings(sec){if(typeof sec==='string')setSec=sec;openModal(setHTML());$('mdBody').dataset.set='1';acSeen();acLoad()}
 /* one slider per sound group: applied live while sliding, saved and sampled when you let go */
-function volRows(){const s=setDef(),N={vMus:['Music volume',''],vCas:['Casino','Cards, chips, slots, wins and losses'],vMini:['Mini games','The Games tab and Type Rush'],vUi:['Interface','Clicks, page sounds, notes and coins']};
+function volRows(){const s=setDef(),N={vMus:['Music volume',''],vCas:['Casino','Cards, chips, slots, wins and losses'],vMini:['Mini games','The Games tab and Type Rush'],vUi:['Interface','Switches, page sounds, notes and coins']};
   return ['vMus','vCas','vMini','vUi'].map(key=>{const [n,d]=N[key],v=Math.round(Math.max(0,Math.min(100,Number.isFinite(+s[key])?+s[key]:key==='vMus'?20:100)));
     return `<div class="setRow"><span>${n}${d?`<small>${d}</small>`:''}</span><label class="volSl"><input type="range" min="0" max="100" step="1" value="${v}" data-vol="${key}" aria-label="${n.replace(' volume','')} volume"><output>${v}%</output></label></div>`}).join('')}
 $('mdBody').addEventListener('input',e=>{const el=e.target.closest('[data-vol]');if(!el)return;const v=Math.max(0,Math.min(100,Math.round(+el.value)||0));
   setDef()[el.dataset.vol]=v;const o=el.parentNode.querySelector('output');if(o)o.textContent=v+'%';if(AC)catSync();if(el.dataset.vol==='vMus')musTick()});
 $('mdBody').addEventListener('change',e=>{const el=e.target.closest('[data-vol]');if(!el)return;save();if(!audio())return;
-  const k=(CATS.find(c=>c[0]===el.dataset.vol)||[])[1];if(k==='ui')UIS.tap();else if(k==='cas')sndAs('cas',()=>SFX.win());else if(k==='mini')sndAs('mini',()=>SFX.start())});
+  const k=(CATS.find(c=>c[0]===el.dataset.vol)||[])[1];if(k==='ui')UIS.on();else if(k==='cas')sndAs('cas',()=>SFX.win());else if(k==='mini')sndAs('mini',()=>SFX.start())});
 $('setB').addEventListener('click',openSettings);
 $('mdBody').addEventListener('click',e=>{if(!e.target.closest('[data-unhide]'))return;S.chm=[];save();pubRender();tbChatRender();$('mdBody').innerHTML=setHTML();const f=$('mdBody').querySelector('[data-sec=play]');if(f)f.focus();toast('You can see everyone in chat again.')});
 $('mdBody').addEventListener('click',e=>{const b=e.target.closest('[data-copyid]');if(!b||!UID)return;(navigator.clipboard?navigator.clipboard.writeText(UID):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Select it'})});
@@ -8463,7 +8463,7 @@ function ofDraw(){const L=ofAll(),me=ofNow(),on=L.some(o=>ofSame(o,me)),h='<h4>S
 $('ofB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const L=ofAll(),d=b.dataset;
   if(d.ofs){if(L.length<OF_MAX){L.push(ofNow());save();ofDraw();toast('Outfit saved.','var(--lime)')}}
   else if(d.ofx!=null){L.splice(+d.ofx,1);save();ofDraw()}
-  else if(d.of!=null){const o=L[+d.of];if(!o)return;for(const k of OF_K){const it=COS[k].items.find(i=>i.id===o[k]);if(it&&owns(k,it))S.cos.eq[k]=it.id;delete shTry[k]}save();applyCos();renderLocker();try{UIS.tap()}catch(e){}try{duPresence()}catch(e){}}});
+  else if(d.of!=null){const o=L[+d.of];if(!o)return;for(const k of OF_K){const it=COS[k].items.find(i=>i.id===o[k]);if(it&&owns(k,it))S.cos.eq[k]=it.id;delete shTry[k]}save();applyCos();renderLocker();try{duPresence()}catch(e){}}});
 function shPanel(){ofDraw();const k=shCat,it=cosItem(k,shOn(k)),av=cosItem('av',shOn('av')),ti=cosItem('title',shOn('title')),r=RAR[it.r],own=owns(k,it),on=S.cos.eq[k]===it.id,pv=$('shPv'),me=rankOf(S.rk.rr);
   pv.className='card shPv r-'+it.r;pv.style.setProperty('--rc',r.c);
   const b=$('shBig');b.style.setProperty('--rc',RAR[av.r].c);if(b.dataset.v!==av.id+reduce){b.dataset.v=av.id+reduce;b.innerHTML=avHTML(av,1)}
@@ -9719,7 +9719,7 @@ function ensure3d(){if(ensure3d.done)return;T=window.THREE;
   SPL.build=()=>{const w=$('wlc');if(window.THREE&&!document.hidden&&(!w||w.hidden)&&!ensure3d.done)ensure3d()};
   setTimeout(function f(){if(SPL.on)setTimeout(f,500);else setTimeout(go,1500)},3500)})();
 try{applySet();diceUI();kenoUI();hlUI();updJP();if(!S.ch.length)chPush()}catch(e){console.error(e)}
-/* ---------- interface sounds: every tap, toggle, page change and coin gets its own small sound ---------- */
+/* ---------- interface sounds: toggles, page changes and coins get their own small sound; ordinary buttons are silent ---------- */
 var UIS=(()=>{
   let bus=null,wet=null,ready=false,lastGesture=0,lastHover=0,lastBig=0,lastNav='home';
   setTimeout(()=>{ready=true;lastNav=navNow()},1500);
@@ -9747,10 +9747,8 @@ var UIS=(()=>{
   const K={
     /* soft glassy tick when the pointer lands on something clickable */
     hover(){v(2900*r(.03),.035,{vol:.022,send:.25});n(.02,{vol:.018,freq:7000,q:3,send:0})},
-    /* the main click: a tight wooden "tock" with a crisp top */
-    tap(soft){const k=soft?.6:1;v(1250*r(),.045,{vol:.11*k,to:620,send:.15});v(240*r(),.06,{type:'triangle',vol:.09*k,to:150,send:0});n(.018,{vol:.12*k,freq:5200,q:.9,send:0})},
-    /* choosing a mode or a game: a firm press that blooms into a chord */
-    select(){K.tap();[659.25,987.77,1318.5].forEach((f,i)=>v(f,.42,{type:'triangle',vol:.06,at:.04+i*.035,lp:4200,send:.9}));n(.35,{vol:.045,freq:900,q:.6,to:5200,at:.02,send:.6})},
+    /* choosing a mode or a game: a soft chord */
+    select(){[659.25,987.77,1318.5].forEach((f,i)=>v(f,.42,{type:'triangle',vol:.06,at:.04+i*.035,lp:4200,send:.9}));n(.35,{vol:.045,freq:900,q:.6,to:5200,at:.02,send:.6})},
     /* switching pages: a pluck tuned to the page, with a soft shimmer a fifth above */
     nav(i){const f=NAV[(i|0)%NAV.length];v(f,.32,{type:'triangle',vol:.075,at:.035,lp:3600,send:.8});v(f*1.5,.38,{vol:.04,at:.07,send:.9})},
     on(){v(740,.07,{type:'triangle',vol:.08,send:.3});v(1108.7,.16,{type:'triangle',vol:.08,at:.055,send:.6});n(.02,{vol:.08,freq:5000,send:0})},
@@ -9783,8 +9781,7 @@ var UIS=(()=>{
       if(el.matches(SEL)&&!inGame){K.select();return}
       if(was!=null&&!isSet&&el.id!=='mute'){(el.getAttribute('aria-pressed')==='true'?K.on:K.off)();return}
       if(el.id==='mute'){if(!S.muted)K.on();return}
-      if(isSet){if(was!=='true')K.on();return}
-      K.tap(inGame)},0)},true);
+      if(isSet&&was!=='true')K.on()},0)},true);
   /* hover ticks on things you can click, computers only */
   const fine=matchMedia('(hover:hover) and (pointer:fine)');
   document.addEventListener('pointerover',e=>{if(!fine.matches||mode()!=='full')return;const el=e.target.closest('nav.dock a,button,.rpCard,[data-g],.gTile,.gLucky,.mgCard,.shelf a,.jbCard');if(!el||el.disabled||el.contains(e.relatedTarget))return;
