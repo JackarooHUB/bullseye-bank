@@ -1,6 +1,6 @@
 // Plays real rounds in the real page and checks the server works out the same score from the log.
 // Every round is paused twice, so the countdown after a pause is checked too.
-// All twelve drills run at once, each in its own window with its own player, so it takes about 90 seconds.
+// All fourteen drills run at once, each in its own window with its own player, so it takes about 90 seconds.
 // usage: node test/replay.mjs [drill ...]      (needs Microsoft Edge)
 import { spawn, execSync } from 'node:child_process';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -13,7 +13,7 @@ fs.writeFileSync(path.join(tmp, 'game.html'), game.replace(END, END.slice(0, -1)
 const srv = spawn(process.execPath, [path.join(here, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR: tmp, GAME_FILE: path.join(tmp, 'game.html'), DATABASE_URL: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let out = ''; srv.stdout.on('data', d => out += d); srv.stderr.on('data', d => out += d);
 const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', `--remote-debugging-port=${DBG}`, `--user-data-dir=${tmp}/edge`, '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11', '--mute-audio', '--window-size=900,600', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: 'ignore' });
-let bad = 0, ws; const ALL = ['grid', 'flick', 'micro', 'multi', 'drift', 'reflex', 'track', 'orbit', 'sides', 'dart', 'fade', 'sweep'], MODES = process.argv.length > 2 ? process.argv.slice(2) : ALL;
+let bad = 0, ws; const ALL = ['grid', 'flick', 'micro', 'multi', 'drift', 'reflex', 'track', 'orbit', 'sides', 'dart', 'fade', 'sweep', 'split', 'turn'], MODES = process.argv.length > 2 ? process.argv.slice(2) : ALL;
 // plays like a person: moves towards the target, shoots a few times a second, misses some
 const BOT = `(()=>{let next=0,nx=0,ny=0,nt=0;const go=()=>{requestAnimationFrame(go);if(!R.on)return;if(R.paused){resume();return}if(R.t>(window.__p||0)*20+15&&(window.__p||0)<2){window.__p=(window.__p||0)+1;pause();return}if(R.cd>0||!R.tg.length)return;
   const trk=isTrk(R.mode),t=R.tg[0],p=t.m.position,dx=p.x,dy=p.y-1.6,dz=p.z,Y=Math.atan2(-dx,-dz),P=Math.asin(dy/Math.hypot(dx,dy,dz)),n=performance.now();

@@ -48,5 +48,7 @@ const RAR = Object.fromEntries([...html.matchAll(/"id":"([a-z0-9]+)","n":"[^"]*"
 const span = r => { const p = Object.values(RAR).filter(x => x[0] === r && x[1] > 0).map(x => x[1]); return [Math.min(...p), Math.max(...p)]; };
 const S = ['common', 'rare', 'epic', 'legend'].map(span);
 check('every rarity costs more than the one below it', S.every((x, i) => !i || x[0] >= S[i - 1][1] * 1.9), JSON.stringify(S));
-check('only the starter items are free', Object.values(RAR).filter(x => !x[1]).length === 7);
+const PATHI = [['av', 'astro'], ['title', 'sone'], ['bn', 'circuit'], ['cl', 'hoops']];
+check('only the starter items and the season path items have no price', Object.values(RAR).filter(x => !x[1]).length === 7 + PATHI.length);
+check('season path items cannot be bought or worn before they are earned', PATHI.every(([k, id]) => t(old, 'shop.buy', { k, id }).err === 'unknown' && W.wears('u_old', k, id) !== id));
 console.log(bad ? bad + ' FAILED' : 'all passed'); process.exit(bad ? 1 : 0);

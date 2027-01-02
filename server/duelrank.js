@@ -10,13 +10,15 @@ const BEGIN = 60000;        // time to start the round once both have accepted
 const SPARE = 25000;        // a started round has this long on top of its length to come in
 const SAME = 5;             // rated matches a day against the same player
 const TELL = 300000;        // other players hear that someone is looking at most once in this long, per player looking
-const MODES = ['grid', 'flick', 'micro', 'multi', 'track', 'drift', 'orbit', 'reflex', 'sides', 'dart', 'fade', 'sweep'];
+const MODES = ['grid', 'flick', 'micro', 'multi', 'track', 'drift', 'orbit', 'reflex', 'sides', 'dart', 'fade', 'sweep', 'split', 'turn'];
 // A season is a calendar month (UTC). When a new one starts, every rating moves halfway back to 1,000 and the count starts
 // again. Players who finished at least ${MIN} matches get coins for the league they ended in (the page shows the same leagues).
 const MIN = 5, PRIZE = [[1550, 10000], [1375, 6000], [1200, 3500], [1050, 2000], [900, 1000], [0, 500]];
 const seasonOf = t => new Date(t).toISOString().slice(0, 7);
 const prizeOf = (r, g) => (g >= MIN ? PRIZE.find(p => r >= p[0])[1] : 0);
 const pullBack = r => Math.max(FLOOR, Math.round(START + (r - START) / 2));
+// seasons finished before badges existed: the last one is still on record
+const badges = w => (Array.isArray(w.bdg) ? w.bdg : w.drs && w.drs.g >= MIN ? [{ s: w.drs.s, r: w.drs.r }] : []);
 const expect = (a, b) => 1 / (1 + 10 ** ((b - a) / 400));
 // new players move faster, so they reach their level in about ten matches
 const change = (a, b, s, games) => { const d = Math.round((games < 10 ? 48 : 24) * (s - expect(a, b))); return s === 1 ? Math.max(1, d) : s === 0 ? Math.min(-1, d) : d; };
@@ -34,6 +36,8 @@ function createDuelRank({ duels, get, put, card, post = () => {}, note = () => {
     const w = get(u), d = w.dr, now = seasonOf(Date.now()); if (!d || d.s === now) return w;
     if (d.s && d.g) {
       const n = prizeOf(d.r, d.g); w.coins += n;
+      // a badge for the league the season ended in, kept for the profile (the newest 24)
+      if (d.g >= MIN) w.bdg = [{ s: d.s, r: d.r }, ...badges(w)].slice(0, 24);
       w.drs = { s: d.s, r: d.r, g: d.g, w: d.w, l: d.l, d: d.d, n, tell: 1 };
       w.dr = { r: pullBack(d.r), g: 0, w: 0, l: 0, d: 0, hi: pullBack(d.r), s: now };
       log('[ranked] season', d.s, 'over for', u, d.r, 'paid', n);
@@ -123,7 +127,7 @@ function createDuelRank({ duels, get, put, card, post = () => {}, note = () => {
   }
 
   return {
-    lb, settle,
+    lb, settle, badges: u => badges(cur(u)),
     // the numbers on the Duels page
     me: u => Object.assign(mine(u), seasonInfo(u), { q: banned(u) ? 0 : [...looking().keys()].filter(x => x !== u && !banned(x) && met(u, x) < SAME).length }),
     // asked every few seconds while looking

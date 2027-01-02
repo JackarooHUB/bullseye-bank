@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 let now = Date.UTC(2027, 0, 5, 12); Date.now = () => now;
 const { createWallets } = require('../wallet'), { micro } = require('./play'), R = require('../rules');
-const ri = crypto.randomInt; crypto.randomInt = (...a) => (a.length === 1 && a[0] === 12 ? 2 : ri(...a));
+const ri = crypto.randomInt; crypto.randomInt = (...a) => (a.length === 1 && a[0] === 14 ? 2 : ri(...a));
 const html = fs.readFileSync(path.join(__dirname, '..', '..', 'game', 'index.html'), 'utf8'), mem = new Map();
 const store = { get: p => (mem.has(p) ? { data: mem.get(p) } : null), set: (p, d) => mem.set(p, JSON.parse(JSON.stringify(d))), delete: p => mem.delete(p), list: () => [], paths: x => [...mem.keys()].filter(k => k.startsWith(x)) };
 const N = { u_a: 'Ann', u_b: 'Ben', u_d: 'Dee', u_old: 'Olga' }; let looks = [], jp = [];

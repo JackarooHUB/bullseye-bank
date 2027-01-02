@@ -33,7 +33,7 @@ function load(html) {
     BON: ev(grab(html, 'BON')),
     CT: ev(grab(html, 'CT')),
     ACH: ev(grab(html, 'ACH')).map(a => ({ id: a.id, r: Number(a.r) || 0, n: a.n })),
-    COS: Object.fromEntries(Object.entries(ev(grab(html, 'COS'))).map(([k, c]) => [k, Object.fromEntries(c.items.map(i => [i.id, { p: Number(i.p) || 0 }]))])),
+    COS: Object.fromEntries(Object.entries(ev(grab(html, 'COS'))).map(([k, c]) => [k, Object.fromEntries(c.items.map(i => [i.id, Object.assign({ p: Number(i.p) || 0 }, i.sp ? { sp: 1 } : {})]))])),
     UP: ev(grab(html, 'UP')).map(u => ({ k: u.k, base: u.base, max: u.max })),
     lvCoins: ev(grab(html, 'lvCoins')),
     BET_MIN: ev(grab(html, 'BET_MIN')),

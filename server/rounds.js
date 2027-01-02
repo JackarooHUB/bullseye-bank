@@ -8,9 +8,9 @@
 // Times are whole ticks of 1/10,000 s; angles are in 1/100,000 rad.
 
 const TK = 1e4, AN = 1e5, D2R = Math.PI / 180, EY = 1.6, WZ = -12, STEP = 1 / 240;
-const MODES = new Set(['grid', 'flick', 'micro', 'multi', 'track', 'drift', 'orbit', 'reflex', 'sides', 'dart', 'fade', 'sweep']);
+const MODES = new Set(['grid', 'flick', 'micro', 'multi', 'track', 'drift', 'orbit', 'reflex', 'sides', 'dart', 'fade', 'sweep', 'split', 'turn']);
 const isTrk = m => m === 'track' || m === 'orbit' || m === 'sweep', isFast = m => m === 'flick' || m === 'reflex' || m === 'sides';
-const MF = { grid: .7, multi: .7, flick: 1.2, micro: 1.2, reflex: 1.4, drift: 1, sides: 1.2, dart: 1.3, fade: .8 };
+const MF = { grid: .7, multi: .7, flick: 1.2, micro: 1.2, reflex: 1.4, drift: 1, sides: 1.2, dart: 1.3, fade: .8, split: .9, turn: 1.5 };
 const SHAPE = { sphere: 1.01, disc: 1.03, cube: 1.26 }; // how far past its radius each target shape can be hit
 const AREA = { tight: .75, normal: 1, wide: 1.3 }, TRK = { slow: 2.4, normal: 3.6, fast: 5 };
 
@@ -84,6 +84,14 @@ function shotRound(mode, rnd, P, dur, log, lv) {
       const w = 10 * a, h = 4.2 * a, x0 = (rnd() - .5) * w, y0 = Math.max(.5, 2.2 + (rnd() - .5) * h), sp = (3.6 + rnd() * 1.8) * (.9 + Math.min(.35, t / dur * .35)), vx = (rnd() < .5 ? -1 : 1) * sp, vy = (rnd() - .5) * sp * .6;
       put({ r: .27 * sz, born: t, at: n => [bounce(x0, vx, n - t, -5 * a, 5 * a), bounce(y0, vy, n - t, Math.max(.5, 2.2 - 2.1 * a), 2.2 + 2.1 * a), WZ] });
     },
+    // Split: one big target. Hitting it throws out two small ones, flying apart from where it was
+    split(t) { const p = wall(t, 1); put({ r: .62 * sz, born: t, big: 1, at: still(p.x, p.y, WZ) }); },
+    halves(t, x, y) {
+      const sp = 1.7 + rnd() * 1.1, an = (rnd() - .5) * 1.2, vx = Math.cos(an) * sp, vy = Math.sin(an) * sp;
+      for (const k of [-1, 1]) put({ r: .3 * sz, born: t, at: n => [bounce(x, k * vx, n - t, -5 * a, 5 * a), bounce(y, k * vy, n - t, Math.max(.5, 2.2 - 2.1 * a), 2.2 + 2.1 * a), WZ] });
+    },
+    // About-face: each target is at least a third of a turn away from the last one, all the way round the player
+    turn(t) { const yd = (prev ? prev.yd + (rnd() < .5 ? -1 : 1) * (110 + rnd() * 70) : 0); prev = { yd: yd - 360 * Math.round(yd / 360) }; const pd = -2 + rnd() * 14 * a, dz = -Math.cos(prev.yd * D2R) * Math.cos(pd * D2R), d = dz > 0 ? Math.min(11, 5 / dz) : 11; put({ r: .05 * d * sz, born: t, at: still(...dir(prev.yd, pd, d)) }); },   // the wall behind is closer, so those targets are too (and smaller, to look the same size)
     // the target shrinks to a third of its size over its life
     fade(t) {
       const p = wall(t, 1.4), life = (1.6 + rnd() * 1.2) * P.life;
@@ -129,7 +137,7 @@ function shotRound(mode, rnd, P, dur, log, lv) {
     pts += 100 + (bull ? 50 : 0) + Math.min(combo, 20) * 5 + (isFast(mode) ? Math.max(0, Math.round(150 - react * 200)) : 0);
     if (mode === 'grid') lastCell = g.cell;
     tg.delete(g.id);
-    if (mode === 'reflex') next = t + .2 + rnd() * .4; else spawn[mode](t);
+    if (mode === 'reflex') next = t + .2 + rnd() * .4; else if (mode === 'split') { if (g.big) spawn.halves(t, q[0], q[1]); else if (!tg.size) spawn.split(t); } else spawn[mode](t);
   }
   // faster than any person: hitting a brand-new target in under a tenth of a second, or 14 hits a second for 5 seconds
   let odd = '';
@@ -215,7 +223,7 @@ function replay({ mode, seed, dur, p, log, lv }) {
 
 // rank points for one full round: the same sums the page shows
 function rankGain(rr, mode, dur, o) {
-  const a = o.acc / 100, top = { grid: 55, multi: 45, micro: 20, flick: 22, reflex: 22, drift: 40, sides: 22, dart: 20, fade: 38 }[mode] || 22;
+  const a = o.acc / 100, top = { grid: 55, multi: 45, micro: 20, flick: 22, reflex: 22, drift: 40, sides: 22, dart: 20, fade: 38, split: 40, turn: 15 }[mode] || 22;
   const s = isTrk(mode) ? Math.min(100, o.acc * (.85 + .15 * Math.min(1, o.maxC / 40))) : Math.min(100, o.hits / dur * 30 / top * 100 * (.55 + .45 * a));
   const exp = 25 + rr / 25; let d = Math.max(-20, Math.min(35, Math.round((s - exp) * .8)));
   if (d === 0) d = s >= exp ? 1 : -1;

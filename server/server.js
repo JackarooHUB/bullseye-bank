@@ -16,6 +16,10 @@ const { createWallets } = require('./wallet');
 const { createTables } = require('./table');
 const { createWheel } = require('./wheel');
 const { createRocket } = require('./rocket');
+const { createNine } = require('./nine');
+const { createCrews } = require('./crews');
+const { createTourney } = require('./tourney');
+const { createWatch } = require('./watch');
 const { createAccounts, okSecret } = require('./account');
 const { createAlerts } = require('./alerts');
 const { createLimits } = require('./limits');
@@ -432,10 +436,15 @@ function handle(c, m) {
       // public blackjack tables: the server deals, the page only sends choices
       // live roulette ('wheel') and live Crash ('rocket') share the tables channel; the lobby lists all of them
       try {
-        if (a.op === 'list') return reply(c, id, true, Object.assign(tables.handle(c, a), { wheel: wheel.lobby(), rocket: rocket.lobby() }));
-        return reply(c, id, true, (a.id === 'wheel' ? wheel : a.id === 'rocket' ? rocket : tables).handle(c, a));
+        if (a.op === 'list') return reply(c, id, true, Object.assign(tables.handle(c, a), { wheel: wheel.lobby(), rocket: rocket.lobby(), nine: nine.lobby(), tour: tour.lobby() }));
+        return reply(c, id, true, (a.id === 'wheel' ? wheel : a.id === 'rocket' ? rocket : a.id === 'nine' ? nine : tables).handle(c, a));
       }
       catch (e) { if (e.code) return reply(c, id, false, e.code); log('[table error]', e.stack || e.message); alertSoon('Live table error', e.message, String(e.stack || '').split('\n')[1]); return reply(c, id, false, 'server_error'); }
+    }
+    // crews, the daily casino tournament, and watching duels
+    case 'crew': case 'tour': case 'dw': {
+      try { return reply(c, id, true, (m.t === 'crew' ? crews : m.t === 'tour' ? tour : watch).handle(c, a)); }
+      catch (e) { if (e.code) return reply(c, id, false, e.code); log('[' + m.t + ' error]', e.stack || e.message); alertSoon('Server error', e.message, String(e.stack || '').split('\n')[1]); return reply(c, id, false, 'server_error'); }
     }
     case 'adm': {
       // every admin request is checked here against the owner list, whatever the page shows
@@ -458,7 +467,7 @@ function feedAdd(uid, e) {
 function profileOf(u) {
   const lb = store.get('lb/' + u), d = lb ? lb.data : {}, pub = wallets.publicOf(u);
   if (!lb && !pub) return null;
-  const keep = ['rr', 'peak', 'games', 'flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex', 'drift', 'orbit', 'sides', 'dart', 'fade', 'sweep', 'achN', 'rounds', 'dw', 'dl', 'dr', 'drg', 'drw', 'drl', 'av', 'title', 'bn', 'pins', 'tr'];
+  const keep = ['rr', 'peak', 'games', 'flick', 'track', 'grid', 'car', 'micro', 'multi', 'reflex', 'drift', 'orbit', 'sides', 'dart', 'fade', 'sweep', 'split', 'turn', 'achN', 'rounds', 'dw', 'dl', 'dr', 'drg', 'drw', 'drl', 'av', 'title', 'bn', 'pins', 'tr'];
   const o = { uid: u, name: nameOf(u) || 'Operator' };
   for (const k of keep) if (d[k] != null) o[k] = d[k];
   return Object.assign(o, pub || {});
@@ -529,11 +538,12 @@ function admin(c, op, a) {
       const u = who();
       if (ADMINS.has(u)) bad('cannot_ban_admin');
       const ids = bans(); if (!ids.includes(u)) store.set('sys/bans', { ids: ids.concat(u).slice(-5000) });
-      wallets.week.resort(); kick(u, 4003, 'banned'); return { ok: 1 };
+      wallets.week.resort(); tour.resort(); kick(u, 4003, 'banned'); return { ok: 1 };
     }
-    case 'unban': { const u = who(); store.set('sys/bans', { ids: bans().filter(x => x !== u) }); wallets.week.resort(); return { ok: 1 }; }
+    case 'unban': { const u = who(); store.set('sys/bans', { ids: bans().filter(x => x !== u) }); wallets.week.resort(); tour.resort(); return { ok: 1 }; }
     case 'kick': { const u = who(); if (u === c.uid) bad('cannot_kick_self'); kick(u, 4004, 'kicked'); return { ok: 1 }; }
     case 'lbdel': { const u = who(); for (const k of ['lb', 'dc']) if (store.get(k + '/' + u)) { store.delete(k + '/' + u); touched(k); } wallets.week.drop(u); return { ok: 1 }; }
+    case 'crew.del': { const ok = crews.remove(String(a.crew || '')); return { removed: ok }; }
     case 'problems': return { list: alerts.list(), discord: alerts.discord };
     case 'problems.clear': alerts.clear(); return { ok: 1 };
     case 'problems.test': alerts.add('Test alert', 'If you can read this, alerts work. Sent ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'); return { discord: alerts.discord };
@@ -547,7 +557,7 @@ function admin(c, op, a) {
   }
 }
 
-let store, tables, wheel, rocket;
+let store, tables, wheel, rocket, nine, crews, tour, watch;
 // ---------- chat: one public room for everyone online, and a room at each live table ----------
 // Messages go through the same word filter as player names. Everyone gets 1 message every 1.5 s and 6 every 20 s;
 // public chat needs level 2 (so a brand-new account can't spam it). The owner can delete a message or mute a player.
@@ -606,7 +616,13 @@ process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
   let jpSent = -1;
   function jpSend(st, won) { jpSent = st.v; for (const c of conns) if (c.uid) send(c, { t: 'push', k: 'jp', v: st.v, last: st.last, won: won ? { n: won.n, v: won.v } : undefined, mine: won && won.u === c.uid ? 1 : 0 }); }
   setInterval(() => { if (!wallets) return; const st = wallets.jpState(); if (st.v !== jpSent) jpSend(st); }, 3000).unref();
-  wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, onDaily: dailyBest, onJp: jpSend, banned: u => BANNED.has(u) || bans().includes(u), onRank: () => touched('lb'), onLook: ok => { for (const c of conns) if (c.uid && ok(c.uid)) send(c, { t: 'push', k: 'rkq' }); }, onWeek: () => { touched('lb'); for (const c of conns) if (c.uid) send(c, { t: 'push', k: 'week' }); }, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
+  wallets = createWallets({ store, html: GAME.raw, log, nameOf, onFeed: feedAdd, onDaily: dailyBest, onJp: jpSend, banned: u => BANNED.has(u) || bans().includes(u), onRank: () => touched('lb'), onPoints: (u, n) => crews && crews.points(u, n), crewOf: u => (crews ? crews.tagOf(u) : null), onDuel: (ev, ...x) => watch && watch[ev](...x), onLook: ok => { for (const c of conns) if (c.uid && ok(c.uid)) send(c, { t: 'push', k: 'rkq' }); }, onWeek: () => { touched('lb'); for (const c of conns) if (c.uid) send(c, { t: 'push', k: 'week' }); }, pushTo: (uid, m) => { for (const c of conns) if (c.uid === uid) send(c, m); } });
+  const out = u => BANNED.has(u) || bans().includes(u);
+  crews = createCrews({ store, wallets, send, conns, nameOf, chat, log, banned: out, card: wallets.card, bad: n => (NF ? NF.bad(n) : false) });
+  tour = createTourney({ store, wallets, log, banned: out, card: wallets.card });
+  watch = createWatch({ send, log, card: wallets.card });
+  crews.week(); tour.cur();
+  setInterval(() => { try { crews.week(); tour.cur(); watch.sweep(); } catch (e) { log('[clock]', e.stack || e.message); alertSoon('Crew or tournament trouble', e.message); } }, 15000).unref();
   cleanBoards(); wallets.shopMove(); wallets.jpPast();
   // closes the tournament week on time, even when nobody is playing it
   wallets.week.cur(); setInterval(() => { try { wallets.week.cur(); } catch (e) { log('[week]', e.stack || e.message); alertSoon('Tournament trouble', e.message); } }, 15000).unref();
@@ -619,6 +635,7 @@ process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
   tables = createTables({ wallets, send, conns, nameOf, avOf, clOf, log, chat });
   wheel = createWheel({ wallets, send, conns, nameOf, log, chat });
   rocket = createRocket({ wallets, send, conns, nameOf, log, chat });
+  nine = createNine({ wallets, send, nameOf, log, chat });
   const wss = new WebSocketServer({ server, path: '/ws', maxPayload: MAX_MSG });
   wss.on('connection', (ws, req) => {
     const ip = limits.ipOf(req), no = limits.enter(ip, conns.size); wsKind = addrKind(req) + ' ' + (limits.openOf(ip) || no);
@@ -649,6 +666,8 @@ process.on('uncaughtException', crash); process.on('unhandledRejection', crash);
       if (tables) tables.drop(c);
       if (wheel) wheel.drop(c);
       if (rocket) rocket.drop(c);
+      if (nine) nine.drop(c);
+      if (watch) watch.drop(c);
     });
   });
   // drop connections that stopped answering

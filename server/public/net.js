@@ -274,6 +274,8 @@
   Object.defineProperty(window, 'bbChat', { value: (op, a) => req('chat', Object.assign({}, a, { op })), writable: false, configurable: false });
   Object.defineProperty(window, 'bbSoc', { value: (op, a) => req('soc', Object.assign({}, a, { op })), writable: false, configurable: false });
   Object.defineProperty(window, 'bbTable', { value: (op, a) => req('tbl', Object.assign({}, a, { op })), writable: false, configurable: false });
+  // crews ('crew'), the daily casino tournament ('tour') and watching duels ('dw')
+  Object.defineProperty(window, 'bbLive', { value: (t, op, a) => (['crew', 'tour', 'dw'].includes(t) ? req(t, Object.assign({}, a, { op })) : Promise.reject(Object.assign(new Error('unknown'), { code: 'unknown' }))), writable: false, configurable: false });
   Object.defineProperty(window, 'bbAdmin', { value: (op, a) => req('adm', Object.assign({}, a, { op })), writable: false, configurable: false });
   Object.defineProperty(window, 'bbWallet', { value: (op, a) => { if (op === 'hello') helloArgs = { ...a }; return req('w', Object.assign({}, a, { op })); }, writable: false, configurable: false });
   // errors on this page go to the server so the owner can see and fix them: the message and where it happened, nothing else

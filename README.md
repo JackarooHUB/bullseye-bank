@@ -2,8 +2,8 @@
 
 **Aim sharp. Bet bold.** A free aim trainer where every hit earns play coins, and a neon casino to risk them in.
 
-1. **Shoot.** Twelve aim drills that grade your skill, move your rank and pay you for every hit.
-2. **Bet.** Sixteen casino games plus live Crash, roulette and blackjack with other players.
+1. **Shoot.** Fourteen aim drills that grade your skill, move your rank and pay you for every hit.
+2. **Bet.** Sixteen casino games plus live Crash, roulette, blackjack and Neon Nine with other players.
 3. **Beat someone.** Duel a friend on the same targets, winner takes the pot, or climb leaderboards the server checks shot by shot.
 
 ▶ **Play now in your browser:** https://bullseye-bank.onrender.com  ·  ⬇ **Windows app:** [latest release](../../releases/latest)
@@ -12,12 +12,14 @@
 
 ## What's in the game
 
-**Aim trainer.** Twelve drills (Gridshot, Flick, Precision, Cluster, Tracking, Drift, Orbit, Reflex, Side to Side, Dart, Fade and Sweep), plus free play
+**Aim trainer.** Fourteen drills (Gridshot, Flick, Precision, Cluster, Tracking, Drift, Orbit, Reflex, Side to Side, Dart, Fade, Sweep, Split and About-Face), plus free play
 and routines like a quick warm-up, a full benchmark and a sensitivity finder. Copy your sensitivity and field of view
 from the game you play, build your own crosshair and pick target colours and hit sounds. You shoot in a neon city room by default; three other rooms and a visible gun are in the settings. Every drill moves your rank, and the eight core drills grade eight
 skills into an Aim Score out of 1,000, from Bronze up. Pop-ups and notification sounds wait while a drill is running and show quietly when it ends.
 Watch any of your last rounds again with replays: slow them down, jump to each miss and see where your aim went. Replays stay on
 your computer. Give a drill its own sensitivity, crosshair or targets, and save up to eight setups to switch between.
+The results show how many points you lost to being slow and how many to missing. Race your best round to play the same targets again with
+your best run's shots and score beside you; it pays coins but doesn't change your rank or records.
 After each round a coach tip points out one thing to work on. Your progress page charts your scores in every drill, maps where your misses
 land and shows your practice days. Set a daily practice goal and keep a streak, play a workout made from your three weakest skills, or
 build up to six routines of your own.
@@ -47,6 +49,13 @@ crash point and runs the clock. Leaving in mid-flight cashes you out.
 Bet on numbers, colours, odd or even and high or low, see who else is betting, repeat your last bets in one click, and
 big wins pop up as speech bubbles and in the table chat.
 
+**Live Neon Nine.** One shared table of the baccarat-style card game: back Player, Banker or a Tie before the deal, watch the cards turn
+together and chat. Same third-card rules and payouts as the solo game.
+
+**Daily casino tournament.** Everyone gets 1,000 tournament chips and 30 bets on a coin flip, roulette, limbo and the Neon Wheel, and the
+highest total when the day ends (UTC) wins. It's free to enter once a day and never touches your own coins. Prizes run from 100 play
+coins for finishing to 3,000 for first place.
+
 **Live blackjack tables.** Three public tables (Neon Lounge, High Voltage and Midnight, with bets from 10 up to
 500,000) where up to five players sit with one dealer run by the server. Pick a seat, bet, then hit, stand, double or
 split on your turn while everyone watches. When the dealer shows an ace you can take insurance (half your bet, pays
@@ -65,7 +74,18 @@ Any click or key skips it, Settings can turn it off, and it stays off for anyone
 
 **Made for new players.** After choosing a name you can take a short tour, and Home shows four first steps. Settings can start the tour again.
 
-**Ranked duels.** Press Find a ranked match and the server pairs you with someone near your rating for one 30-second round on a surprise drill. It replays both rounds itself, decides the winner and moves your rating through six leagues, from Scrapper to Champion. Leaving a match counts as a loss. A quiet note tells you when someone is looking for a match (never while you're playing, and you can turn it off), and Match history lists your last 20 duels with scores and rating changes. A season lasts one calendar month: when it ends you're paid 500 to 10,000 play coins for the league you finished in (after at least 5 matches), and ratings move halfway back to 1,000.
+**Ranked duels.** Press Find a ranked match and the server pairs you with someone near your rating for one 30-second round on a surprise drill. It replays both rounds itself, decides the winner and moves your rating through six leagues, from Scrapper to Champion. Leaving a match counts as a loss. A quiet note tells you when someone is looking for a match (never while you're playing, and you can turn it off), and Match history lists your last 20 duels with scores and rating changes. A season lasts one calendar month: when it ends you're paid 500 to 10,000 play coins for the league you finished in (after at least 5 matches), and ratings move halfway back to 1,000. The league you finish in stays on your profile as a badge.
+
+**Watch live duels.** The Duels page lists the matches being played. Open one to see both players' view side by side with their scores.
+You can stop others watching yours in Settings.
+
+**Duel links.** Copy a link from the Duels page and send it to a friend: when they open it, your duel starts. If it has a stake they're asked first.
+
+**Crews.** Team up with up to eleven others under your own name, tag and emblem, with a crew chat and a join code. Training adds points to
+your crew's weekly total, and the top three crews win play coins. Starting one costs 1,000 coins from level 3.
+
+**Season path.** Twenty free rewards each month for training: coins, plus a title, a celebration, a banner and an avatar you can't buy.
+Betting never earns points, and anything you forget to collect is paid out when the month ends.
 
 **Settings in six short sections.** Look, Screen, Sound, Play, Account and Shortcuts sit in a menu on the left, with one section open at a time. Press ? for the keyboard shortcuts.
 
@@ -78,7 +98,7 @@ and everyone who finishes a try wins something. The eight core drills take turns
 **Every day.** A daily challenge with its own leaderboard, daily contracts and a daily login bonus that grows with
 your streak.
 
-**Progress and style.** Levels and XP, ranks, achievements, and a Shop to spend coins in: 37 original avatars, 28 titles,
+**Progress and style.** Levels and XP, ranks, achievements, and a Shop to spend coins in: 39 original avatars, 30 titles,
 animated profile banners and win celebrations. Banners sit behind you on your profile, the leaderboards and before a
 duel. Celebrations play on your big wins, and at the live blackjack tables everyone sees yours. Looks only: nothing in
 the Shop changes your odds. Search the whole Shop, sort it by rarity, price or newest, and look for the New tag on the latest items.
@@ -171,7 +191,7 @@ run it again and upload the result after each change to the game.
 | Folder | What it is |
 | --- | --- |
 | `game/` | The game itself (one HTML file). Edit this to change the game. |
-| `server/` | The game server: accounts, cloud saves, leaderboards, daily challenge, live duels, ranked duels (`duelrank.js`), the weekly tournament (`weekly.js`) live Crash (`rocket.js`), live roulette (`wheel.js`) and the blackjack tables (`table.js`). It also serves the game at `/`. |
+| `server/` | The game server: accounts, cloud saves, leaderboards, daily challenge, live duels, ranked duels (`duelrank.js`), the weekly tournament (`weekly.js`), crews (`crews.js`), the season path (`path.js`), the daily casino tournament (`tourney.js`), watching duels (`watch.js`), live Crash (`rocket.js`), live roulette (`wheel.js`), live Neon Nine (`nine.js`) and the blackjack tables (`table.js`). It also serves the game at `/`. |
 | `app/` | The Windows program (Electron). It opens the game from the server and updates itself from GitHub Releases. |
 
 Every player write goes through the server, which checks it: players can only write their own save and their own
@@ -179,7 +199,7 @@ leaderboard rows, names go through the profanity and slur filter, and messages a
 
 ### How scores are checked
 
-`server/rounds.js` replays each round from its seed and shot log (`node test/replay.mjs` plays all twelve drills in a real
+`server/rounds.js` replays each round from its seed and shot log (`node test/replay.mjs` plays all fourteen drills in a real
 browser and compares). A hit counts only if the aim was really on a target that was really there, seeds are single-use, and a
 60-second round takes 60 seconds. Coins, ranks, daily challenge and duel results all come from the replay. Rounds with
 superhuman speed or precision stay off the boards and show in the admin panel. The limit: a bot that aims like a good human
@@ -242,7 +262,7 @@ it protects against a bug or a bad edit, not against losing the database itself.
 
 ### Tests
 
-`node test/<name>.js` for `engine`, `exploits`, `cheat`, `limits`, `duel`, `social`, `tables`, `games`, `jackpot`, `weekly`, `ranked`, `season`, `rocket`, `history` and `account`.
+`node test/<name>.js` for `engine`, `exploits`, `cheat`, `limits`, `duel`, `social`, `tables`, `games`, `jackpot`, `weekly`, `ranked`, `season`, `rocket`, `history`, `shop`, `play`, `clubs` (crews, season path, casino tournament, live Neon Nine and watching duels) and `account`.
 `node test/load.mjs` starts its own server and adds up to 300 simulated players. Never point a load test at the live server.
 
 ### Accounts and recovery codes
